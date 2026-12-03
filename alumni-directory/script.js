@@ -1,13 +1,8 @@
-/* ==========================================
-   MECHANICAL ALUMNI DIRECTORY
-   Demo Member Data + Search & Filter System
-========================================== */
-
 document.addEventListener("DOMContentLoaded", () => {
   const members = [
     {
       name: "Md. Rahim Uddin",
-      id: "ME-2020-001",
+      batchId: "DPIANS-2020-001",
       category: "Students",
       blood: "O+",
       status: "Verified",
@@ -31,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Nusrat Jahan",
-      id: "ME-2018-014",
+      batchId: "DPIANS-2018-001",
       category: "Teachers",
       blood: "A+",
       status: "Verified",
@@ -55,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Sabbir Ahmed",
-      id: "ME-2022-027",
+      batchId: "DPIANS-2022-001",
       category: "Students",
       blood: "B+",
       status: "Pending",
@@ -79,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Mst. Tania Akter",
-      id: "ME-2021-035",
+      batchId: "DPIANS-2021-001",
       category: "Students",
       blood: "AB+",
       status: "Verified",
@@ -103,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Abdullah Al Mamun",
-      id: "ME-2019-042",
+      batchId: "DPIANS-2019-001",
       category: "Teachers",
       blood: "O-",
       status: "Verified",
@@ -127,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Rasheed",
-      id: "ME-2023-052",
+      batchId: "DPIANS-2023-001",
       category: "Students",
       blood: "B-",
       status: "Verified",
@@ -151,41 +146,71 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   ];
 
-  // Populate Session (Now - 1955) & Passing Year (Now - 1955)
-  const currentYear = new Date().getFullYear();
-  const sessionFilter = document.getElementById("sessionFilter");
-  const yearFilter = document.getElementById("yearFilter");
-
-  for (let y = currentYear; y >= 1955; y--) {
-    const nextShort = String((y + 1) % 100).padStart(2, "0");
-    const sessionVal = `${y}-${nextShort}`;
-    const sOpt = document.createElement("option");
-    sOpt.value = sessionVal;
-    sOpt.textContent = sessionVal;
-    sessionFilter.appendChild(sOpt);
-
-    const yOpt = document.createElement("option");
-    yOpt.value = String(y);
-    yOpt.textContent = String(y);
-    yearFilter.appendChild(yOpt);
+  function getDeptCode(member) {
+    const raw = `${member.deptCode || ""} ${member.trade || ""} ${member.institute || ""}`.toLowerCase();
+    if (raw.includes("computer")) return "CT";
+    if (raw.includes("electrical")) return "EE";
+    if (raw.includes("electronics")) return "ET";
+    if (raw.includes("civil")) return "CV";
+    return "ME";
   }
 
-  const searchInput = document.getElementById("alumniSearch");
-  const searchBtn = document.getElementById("searchBtn");
-  const categoryFilter = document.getElementById("categoryFilter");
-  const bloodFilter = document.getElementById("bloodFilter");
-  const resetBtn = document.getElementById("resetBtn");
-  const memberList = document.getElementById("memberList");
-  const resultCount = document.getElementById("resultCount");
+  function assignAutoAlumniIds(list) {
+    const yearCounts = {};
+    let overallCount = 0;
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
+    return list.map((member) => {
+      if (member.alumniId && member.alumniId.trim()) {
+        return { ...member, id: member.alumniId.trim() };
+      }
+
+      overallCount += 1;
+      const dept = getDeptCode(member);
+      const overallSerial = String(overallCount).padStart(5, "0");
+
+      const passYear = String(member.year || "0000").trim();
+      yearCounts[passYear] = (yearCounts[passYear] || 0) + 1;
+      const yearSerial = String(yearCounts[passYear]).padStart(3, "0");
+
+      const generatedId = `DPIANS-${dept}${overallSerial}/${passYear}-${yearSerial}`;
+      return {
+        ...member,
+        alumniId: generatedId,
+        id: generatedId
+      };
+    });
+  }
+
+  const processedMembers = assignAutoAlumniIds(members);
+
+  const currentYear = 2026;
+  const sessionFilter = document.getElementById("sessionFilter");
+  for (let y = currentYear; y >= 1955; y--) {
+    const nextShort = String((y + 1) % 100).padStart(2, "0");
+    const val = `${y}-${nextShort}`;
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = val;
+    sessionFilter.appendChild(opt);
+  }
+
+  const yearFilter = document.getElementById("yearFilter");
+  for (let y = currentYear; y >= 1955; y--) {
+    const opt = document.createElement("option");
+    opt.value = String(y);
+    opt.textContent = String(y);
+    yearFilter.appendChild(opt);
+  }
+
+  const directoryView = document.getElementById("directoryView");
+  const profileView = document.getElementById("profileView");
+  const toastMsg = document.getElementById("toastMsg");
+
+  function showToast(text) {
+    toastMsg.textContent = text;
+    toastMsg.classList.remove("hidden");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => toastMsg.classList.add("hidden"), 2500);
   }
 
   function getInitials(name) {
@@ -197,6 +222,36 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
   }
 
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function updateView(activeProfileId = null) {
+    if (activeProfileId) {
+      directoryView.classList.add("hidden");
+      profileView.classList.remove("hidden");
+      renderProfile(activeProfileId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      profileView.classList.add("hidden");
+      directoryView.classList.remove("hidden");
+    }
+  }
+
+  const searchInput = document.getElementById("alumniSearch");
+  const searchBtn = document.getElementById("searchBtn");
+  const categoryFilter = document.getElementById("categoryFilter");
+  const bloodFilter = document.getElementById("bloodFilter");
+  const resetBtn = document.getElementById("resetBtn");
+  const memberList = document.getElementById("memberList");
+  const resultCount = document.getElementById("resultCount");
+
   function renderMembers() {
     const searchText = searchInput.value.trim().toLowerCase();
     const selectedCategory = categoryFilter.value;
@@ -204,10 +259,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const selectedYear = yearFilter.value;
     const selectedBlood = bloodFilter.value;
 
-    const filteredMembers = members.filter((member) => {
+    const filteredMembers = processedMembers.filter((member) => {
       const searchableText = [
         member.name,
         member.id,
+        member.batchId,
         member.category,
         member.blood,
         member.status,
@@ -255,32 +311,127 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((member) => {
         const name = escapeHTML(member.name);
         const id = escapeHTML(member.id);
+        const batchId = escapeHTML(member.batchId);
         const role = escapeHTML(member.role);
         const categoryLabel = member.category === "Teachers" ? "Teacher" : "Student";
         const initials = escapeHTML(getInitials(member.name));
-        const profileURL = "profile.html?id=" + encodeURIComponent(member.id);
 
         return `
           <article class="member-card">
             <div class="member-avatar" aria-hidden="true">${initials}</div>
             <div class="member-details">
               <div class="member-name">${name}</div>
-              <div class="member-id">ID: ${id}</div>
+              <div class="member-id">Alumni ID: ${id} &bull; Batch ID: ${batchId}</div>
               ${role ? `<div class="member-role">${role}</div>` : ""}
             </div>
             <div class="member-right">
               <span class="member-category ${member.category === "Teachers" ? "teacher" : ""}">
                 ${categoryLabel}
               </span>
-              <a href="${profileURL}" class="view-profile">
+              <button type="button" class="view-profile" data-profile-id="${id}">
                 View Profile &#8599;
-              </a>
+              </button>
             </div>
           </article>
         `;
       })
       .join("");
   }
+
+  function setText(elementID, value) {
+    const element = document.getElementById(elementID);
+    if (!element) return;
+    element.textContent = value && String(value).trim() ? value : "N/A";
+  }
+
+  function renderProfile(memberID) {
+    const member = processedMembers.find((item) => item.id === memberID);
+    if (!member) return;
+
+    document.getElementById("profilePhoto").textContent = getInitials(member.name);
+    setText("profileName", member.name);
+    setText("profileID", `Alumni ID: ${member.id} | Batch ID: ${member.batchId}`);
+
+    const verificationStatus = document.getElementById("verificationStatus");
+    if (member.status === "Verified") {
+      verificationStatus.textContent = "✓ Verified Alumni";
+      verificationStatus.className = "verified-status";
+    } else {
+      verificationStatus.textContent = "● Pending Verification";
+      verificationStatus.className = "pending-status";
+    }
+
+    const categoryLabel = member.category === "Teachers" ? "Teacher" : "Student";
+    const tags = [categoryLabel, member.blood, member.upazila + ", " + member.district];
+    document.getElementById("profileTags").innerHTML = tags
+      .map((t) => `<span class="profile-tag">${escapeHTML(t)}</span>`)
+      .join("");
+
+    setText("personalName", member.name);
+    setText("personalID", member.id);
+    setText("personalBatchID", member.batchId);
+    setText("personalCategory", categoryLabel);
+    setText("personalBlood", member.blood);
+    setText("personalUpazila", member.upazila);
+    setText("personalDistrict", member.district);
+    setText("personalDivision", member.division);
+
+    setText("educationExam", member.exam);
+    setText("educationTrade", member.trade);
+    setText("educationSession", member.session);
+    setText("educationYear", member.year);
+    setText("educationInstitute", member.institute);
+
+    setText("profession", member.profession);
+    setText("designation", member.designation);
+    setText("organization", member.organization);
+    setText("workLocation", member.workLocation);
+
+    const roleBox = document.getElementById("associationRole");
+    if (member.role && member.role.trim()) {
+      roleBox.textContent = member.role + " · Mechanical Alumni Association";
+      roleBox.hidden = false;
+    } else {
+      roleBox.hidden = true;
+    }
+    setText("membershipStatus", member.status);
+    setText("memberSince", member.memberSince);
+
+    const contactNumber = document.getElementById("contactNumber");
+    if (member.contact) {
+      contactNumber.textContent = member.contact;
+      contactNumber.href = "tel:" + member.contact.replace(/[^\d+]/g, "");
+    } else {
+      contactNumber.textContent = "N/A";
+      contactNumber.removeAttribute("href");
+    }
+
+    const contactEmail = document.getElementById("contactEmail");
+    if (member.email) {
+      contactEmail.textContent = member.email;
+      contactEmail.href = "mailto:" + member.email;
+    } else {
+      contactEmail.textContent = "N/A";
+      contactEmail.removeAttribute("href");
+    }
+
+    setText("contactAddress", member.address);
+  }
+
+  document.getElementById("backHomeBtn").addEventListener("click", () => {
+    showToast("In production, this navigates to ../index.html");
+  });
+
+  document.getElementById("backToDirectoryBtn").addEventListener("click", () => {
+    updateView(null);
+  });
+
+  memberList.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-profile-id]");
+    if (btn) {
+      updateView(btn.dataset.profileId);
+    }
+  });
 
   searchBtn.addEventListener("click", renderMembers);
   searchInput.addEventListener("input", renderMembers);
@@ -295,4 +446,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   renderMembers();
+  updateView();
 });
