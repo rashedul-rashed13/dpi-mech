@@ -1,30 +1,29 @@
-/* ==========================================
-   MECHANICAL ALUMNI DIRECTORY
-   Navy Blue (#101d39) + Gold (#c5a45d)
-   Responsive Design
-========================================== */
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   padding: 0;
   background: #f5f7fb;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #17233d;
 }
 
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================
+   DIRECTORY CONTAINER & HEADER
+========================================== */
 .directory-container {
   width: 100%;
   max-width: 1050px;
   margin: 8px auto 25px;
   padding: 0 15px;
-  font-family: 'Poppins', sans-serif;
-  color: #17233d;
-  box-sizing: border-box;
 }
 
-.directory-container * {
-  box-sizing: border-box;
-}
-
-/* DIRECTORY HEADER */
 .directory-header {
   background: #101d39;
   border: 1px solid #c7a65b;
@@ -49,11 +48,14 @@ body {
   text-decoration: none;
   color: #f4d58a;
   border: 1px solid #b99a57;
+  background: transparent;
   padding: 8px 14px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
+  font-family: inherit;
   white-space: nowrap;
+  cursor: pointer;
   transition: 0.2s;
 }
 
@@ -62,7 +64,9 @@ body {
   color: #101d39;
 }
 
-/* SEARCH SECTION */
+/* ==========================================
+   SEARCH SECTION
+========================================== */
 .directory-search-section {
   background: #fff;
   border: 1px solid #e0e5ed;
@@ -129,7 +133,9 @@ body {
   color: #101d39;
 }
 
-/* FILTER GRID */
+/* ==========================================
+   FILTER GRID
+========================================== */
 .directory-filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -190,7 +196,9 @@ body {
   background: #e9edf4;
 }
 
-/* RESULT HEADER & MEMBER CARDS */
+/* ==========================================
+   RESULT HEADER & MEMBER CARDS
+========================================== */
 .result-header {
   display: flex;
   justify-content: space-between;
@@ -311,6 +319,10 @@ body {
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
 }
 
 .view-profile:hover {
@@ -327,30 +339,345 @@ body {
   background: #fff;
 }
 
-.directory-note {
+.directory-note,
+.profile-footer {
   font-size: 10px;
   color: #8992a3;
   text-align: center;
   padding: 15px 5px;
 }
 
-/* MOBILE RESPONSIVE */
+/* ==========================================
+   PROFILE VIEW
+========================================== */
+.profile-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 8px auto 25px;
+  padding: 0 15px;
+}
+
+.profile-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.back-directory {
+  display: inline-block;
+  background: #142344;
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.back-directory:hover {
+  background: #c5a45d;
+  color: #101d39;
+}
+
+.topbar-title {
+  color: #142344;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.profile-hero {
+  background: #fff;
+  border: 1px solid #e1e5ec;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.profile-cover {
+  height: 105px;
+  background: linear-gradient(120deg, #101d39, #263d65);
+  border-bottom: 3px solid #c5a45d;
+}
+
+.profile-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: 13px;
+  padding: 0 16px;
+  margin-top: -40px;
+  position: relative;
+}
+
+.profile-photo {
+  width: 82px;
+  height: 82px;
+  flex: 0 0 82px;
+  border: 4px solid #fff;
+  border-radius: 10px;
+  background: #142344;
+  color: #f4d58a;
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(16, 29, 57, 0.15);
+}
+
+.profile-basic {
+  padding-bottom: 4px;
+  min-width: 0;
+}
+
+.profile-basic h1 {
+  color: #142344;
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-basic p {
+  color: #69758b;
+  font-size: 11px;
+  margin: 3px 0;
+}
+
+.verified-status {
+  font-size: 10px;
+  color: #21845d;
+  font-weight: 700;
+}
+
+.pending-status {
+  font-size: 10px;
+  color: #b07821;
+  font-weight: 700;
+}
+
+.profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 13px 16px;
+}
+
+.profile-tag {
+  display: inline-block;
+  background: #e9f1ff;
+  color: #28569a;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.profile-section {
+  background: #fff;
+  border: 1px solid #e1e5ec;
+  border-radius: 8px;
+  padding: 13px 15px;
+  margin-bottom: 11px;
+}
+
+.profile-section h2 {
+  font-size: 13px;
+  color: #142344;
+  font-weight: 800;
+  margin: 0 0 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 12px;
+}
+
+.profile-item {
+  min-width: 0;
+}
+
+.profile-item small {
+  display: block;
+  font-size: 10px;
+  color: #7b8598;
+  margin-bottom: 4px;
+}
+
+.profile-item strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #253550;
+  overflow-wrap: anywhere;
+}
+
+.association-role {
+  background: #f5f0e4;
+  border-left: 3px solid #c5a45d;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5d4a22;
+  margin-bottom: 12px;
+}
+
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-list > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11px;
+  color: #34425a;
+  overflow-wrap: anywhere;
+}
+
+.contact-list > div > span:first-child {
+  color: #bd984e;
+}
+
+.contact-list strong {
+  white-space: nowrap;
+}
+
+.contact-list a {
+  color: #2878cf;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contact-list a:hover {
+  text-decoration: underline;
+}
+
+.toast-msg {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  background: #101d39;
+  color: #f4d58a;
+  border: 1px solid #c7a65b;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(16, 29, 57, 0.25);
+  z-index: 99;
+}
+
 @media (max-width: 600px) {
-  .directory-container { padding: 0 10px; }
-  .directory-header { padding: 11px 12px; gap: 8px; }
-  .directory-title { font-size: 15px; }
-  .back-home { font-size: 11px; padding: 7px 10px; }
-  .directory-search-section { padding: 12px; }
-  .search-heading { font-size: 15px; }
-  .search-row input { font-size: 11px; padding: 0 8px; }
-  .search-button { padding: 0 11px; font-size: 11px; }
-  .directory-filters { gap: 9px 8px; }
-  .filter-group label { font-size: 10px; }
-  .filter-group select { font-size: 10px; padding: 0 5px; }
-  .member-card { gap: 8px; padding: 8px; }
-  .member-avatar { width: 39px; height: 39px; flex-basis: 39px; font-size: 12px; }
-  .member-name { font-size: 11px; }
-  .member-id, .member-role { font-size: 9px; }
-  .member-category { font-size: 8px; padding: 4px 6px; }
-  .view-profile { font-size: 9px; }
+  .directory-container,
+  .profile-container {
+    padding: 0 10px;
+  }
+
+  .directory-header {
+    padding: 11px 12px;
+    gap: 8px;
+  }
+
+  .directory-title {
+    font-size: 15px;
+  }
+
+  .back-home {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+
+  .directory-search-section {
+    padding: 12px;
+  }
+
+  .search-heading {
+    font-size: 15px;
+  }
+
+  .search-row input {
+    font-size: 11px;
+    padding: 0 8px;
+  }
+
+  .search-button {
+    padding: 0 11px;
+    font-size: 11px;
+  }
+
+  .directory-filters {
+    gap: 9px 8px;
+  }
+
+  .filter-group label {
+    font-size: 10px;
+  }
+
+  .filter-group select {
+    font-size: 10px;
+    padding: 0 5px;
+  }
+
+  .member-card {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .member-avatar {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+    font-size: 12px;
+  }
+
+  .member-name {
+    font-size: 11px;
+  }
+
+  .member-id,
+  .member-role {
+    font-size: 9px;
+  }
+
+  .member-category {
+    font-size: 8px;
+    padding: 4px 6px;
+  }
+
+  .view-profile {
+    font-size: 9px;
+  }
+
+  .profile-cover {
+    height: 90px;
+  }
+
+  .profile-identity {
+    gap: 10px;
+    padding: 0 12px;
+    margin-top: -35px;
+  }
+
+  .profile-photo {
+    width: 72px;
+    height: 72px;
+    flex-basis: 72px;
+    font-size: 20px;
+  }
+
+  .profile-basic h1 {
+    font-size: 14px;
+  }
 }
