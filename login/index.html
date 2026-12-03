@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#103e35">
+
+    <title>Login Portal | Mechanical Alumni Association</title>
+
+    <link rel="stylesheet" href="portal.css">
+</head>
+
+<body>
+
+    <main class="portal-container">
+
+        <!-- BRAND HEADER -->
+        <header class="brand-header">
+
+            <div class="brand-logo">MAA</div>
+
+            <div class="brand-info">
+                <h2>MECHANICAL ALUMNI ASSOCIATION</h2>
+                <p>Dhaka Govt. Polytechnic Institute</p>
+            </div>
+
+        </header>
+
+
+        <!-- LOGIN PORTAL -->
+        <section class="portal-card">
+
+            <div class="portal-heading">
+
+                <span class="eyebrow">WELCOME BACK</span>
+
+                <h1>Select Your Login Portal</h1>
+
+                <p>
+                    Choose the portal that matches your account.
+                </p>
+
+            </div>
+
+
+            <div class="portal-options">
+
+                <!-- STUDENT -->
+                <a href="student/index.html"
+                   class="portal-option student-option">
+
+                    <div class="portal-icon">🎓</div>
+
+                    <h3>Student / Alumni</h3>
+
+                    <p>Access your alumni account</p>
+
+                    <span>Continue →</span>
+
+                </a>
+
+
+                <!-- TEACHER -->
+                <a href="teacher/index.html"
+                   class="portal-option teacher-option">
+
+                    <div class="portal-icon">📖</div>
+
+                    <h3>Honorable Teacher</h3>
+
+                    <p>Faculty and mentor access</p>
+
+                    <span>Continue →</span>
+
+                </a>
+
+
+                <!-- ADMINISTRATION -->
+                <a href="administration/index.html"
+                   class="portal-option admin-option">
+
+                    <div class="portal-icon">🛡️</div>
+
+                    <h3>Administration</h3>
+
+                    <p>Authorized personnel only</p>
+
+                    <span>Secure Access →</span>
+
+                </a>
+
+            </div>
+
+
+            <!-- BACK HOME -->
+            <a href="../index.html" class="back-home">
+                ⌂ Back to Home
+            </a>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="portal-footer">
+
+            © <span id="year"></span>
+            Mechanical Alumni Association
+
+            <br>
+
+            Dhaka Govt. Polytechnic Institute
+
+        </footer>
+
+    </main>
+
+
+    <script>
+        document.getElementById("year").textContent =
+            new Date().getFullYear();
+    </script>
+
+</body>
+</html>
