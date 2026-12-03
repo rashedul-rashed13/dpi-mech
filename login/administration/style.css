@@ -1,0 +1,488 @@
+
+/* =========================================
+   MECHANICAL ALUMNI ASSOCIATION
+   ADMINISTRATION LOGIN PAGE - CSS
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ROOT */
+:root {
+  --primary: #17283f;
+  --primary-dark: #101c2d;
+  --primary-light: #294363;
+  --gold: #c9a646;
+  --gold-light: #e5cf82;
+
+  --background: #f2f4f7;
+  --white: #ffffff;
+  --text: #26313e;
+  --muted: #788391;
+  --border: #e1e6ed;
+
+  --danger: #c43d3d;
+  --danger-bg: #fff0f0;
+  --success: #18794e;
+  --success-bg: #eaf8f0;
+
+  --shadow: 0 15px 45px rgba(18, 34, 55, 0.12);
+}
+
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background: var(--background);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 16px;
+}
+
+/* MAIN WRAPPER */
+.login-wrapper {
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+}
+
+/* LOGIN CARD */
+.login-card {
+  background: var(--white);
+  border-radius: 17px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 40, 63, 0.07);
+  box-shadow: var(--shadow);
+}
+
+/* HEADER */
+.login-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 27px 24px 25px;
+  color: var(--white);
+  background: linear-gradient(
+    135deg,
+    var(--primary-dark),
+    var(--primary),
+    var(--primary-light)
+  );
+  border-bottom: 3px solid var(--gold);
+}
+
+/* LOGO */
+.logo-link {
+  display: inline-flex;
+  margin-bottom: 12px;
+}
+
+.login-logo {
+  width: 69px;
+  height: 69px;
+  object-fit: contain;
+  padding: 4px;
+  background: var(--white);
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+}
+
+/* BRAND TEXT */
+.header-text h1 {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.header-text p {
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 500;
+}
+
+/* ROLE BADGE */
+.role-badge {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 6px 13px;
+  border-radius: 30px;
+  border: 1px solid rgba(229, 207, 130, 0.65);
+  background: rgba(201, 166, 70, 0.13);
+  color: var(--gold-light);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+/* LOGIN CONTENT */
+.login-content {
+  padding: 30px 35px 27px;
+  text-align: center;
+}
+
+/* LOGIN ICON */
+.login-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: #edf0f5;
+  border: 1px solid #e2e6ed;
+}
+
+.user-icon {
+  font-size: 34px;
+  font-style: normal;
+  line-height: 1;
+}
+
+/* TITLE */
+.login-content h2 {
+  color: var(--primary-dark);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.login-description {
+  max-width: 310px;
+  margin: 9px auto 25px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ALERT MESSAGES */
+.alert {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 19px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.alert strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+
+.alert-error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid #f3cccc;
+}
+
+.alert-success {
+  color: var(--success);
+  background: var(--success-bg);
+  border: 1px solid #c8ead7;
+}
+
+.alert[hidden] {
+  display: none !important;
+}
+
+/* FORM */
+#adminLoginForm {
+  text-align: left;
+}
+
+.form-group {
+  margin-bottom: 19px;
+}
+
+.form-group label,
+.label-row label {
+  display: block;
+  margin-bottom: 8px;
+  color: #35404d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* INPUT */
+.form-group input {
+  width: 100%;
+  height: 47px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background: #fcfdfe;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input::placeholder {
+  color: #a2aab4;
+}
+
+.form-group input:focus {
+  border-color: var(--primary-light);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(41, 67, 99, 0.10);
+}
+
+/* LABEL ROW */
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.label-row a {
+  margin-bottom: 8px;
+  color: var(--primary-light);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.label-row a:hover {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+/* PASSWORD WRAPPER */
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 65px;
+}
+
+.toggle-password {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--primary-light);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* FIELD ERROR */
+.field-error {
+  display: block;
+  min-height: 0;
+  margin-top: 5px;
+  color: var(--danger);
+  font-size: 10px;
+}
+
+.field-error:not(:empty) {
+  min-height: 13px;
+}
+
+/* INVALID INPUT */
+.form-group input.invalid {
+  border-color: var(--danger);
+  background: #fffafa;
+}
+
+/* REMEMBER OPTION */
+.form-options {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 3px 0 21px;
+}
+
+.remember-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.remember-option input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* LOGIN BUTTON */
+.login-button {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #b8953c;
+  border-radius: 7px;
+  background: linear-gradient(
+    135deg,
+    #b8953c,
+    var(--gold)
+  );
+  color: #17283f;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 13px rgba(201, 166, 70, 0.20);
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.login-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(201, 166, 70, 0.27);
+}
+
+.login-button:active {
+  transform: translateY(0);
+}
+
+.login-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.button-arrow {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* SECURITY NOTE */
+.security-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 12px;
+  border: 1px solid #e9e2cf;
+  border-radius: 7px;
+  background: #faf8f1;
+  color: #7c6a3e;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.security-icon {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+/* FOOTER */
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 12px;
+  background: #fafbfd;
+  border-top: 1px solid #edf0f3;
+}
+
+.login-footer a {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-footer a:hover {
+  color: var(--gold);
+}
+
+.footer-divider {
+  color: #c6ced5;
+  font-size: 12px;
+}
+
+/* COPYRIGHT */
+.copyright {
+  margin-top: 19px;
+  color: #929da8;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* TABLET */
+@media (max-width: 600px) {
+  body {
+    padding: 22px 14px;
+  }
+
+  .login-wrapper {
+    max-width: 440px;
+  }
+
+  .login-content {
+    padding: 27px 25px 24px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 380px) {
+  body {
+    padding: 15px 10px;
+  }
+
+  .login-header {
+    padding: 23px 15px;
+  }
+
+  .login-logo {
+    width: 61px;
+    height: 61px;
+  }
+
+  .header-text h1 {
+    font-size: 13px;
+  }
+
+  .header-text p {
+    font-size: 10px;
+  }
+
+  .login-content {
+    padding: 24px 18px 22px;
+  }
+
+  .login-content h2 {
+    font-size: 21px;
+  }
+
+  .login-footer {
+    gap: 8px;
+  }
+
+  .login-footer a {
+    font-size: 9px;
+  }
+}
