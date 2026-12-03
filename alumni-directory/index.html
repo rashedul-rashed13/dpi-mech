@@ -42,7 +42,7 @@
         <div class="filter-group">
           <label for="categoryFilter">Category</label>
           <select id="categoryFilter">
-            <option value="">All</option>
+            <option value="">All Categories</option>
             <option value="Students">Students</option>
             <option value="Teachers">Teachers</option>
           </select>
@@ -74,6 +74,50 @@
             <option value="O-">O-</option>
             <option value="AB+">AB+</option>
             <option value="AB-">AB-</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="tradeFilter">Trade / Technology</label>
+          <select id="tradeFilter">
+            <option value="">All Trades</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="">All Status</option>
+            <option value="Verified">Verified</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="divisionFilter">Division</label>
+          <select id="divisionFilter">
+            <option value="">All Divisions</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="districtFilter">District</label>
+          <select id="districtFilter">
+            <option value="">All Districts</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="upazilaFilter">Upazila</label>
+          <select id="upazilaFilter">
+            <option value="">All Upazilas</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="professionFilter">Profession</label>
+          <select id="professionFilter">
+            <option value="">All Professions</option>
           </select>
         </div>
       </div>
@@ -159,4 +203,39 @@
       <h2>Association Information</h2>
       <div id="associationRole" class="association-role" hidden></div>
       <div class="profile-grid">
-        <div class="profile-item"><small>Membership Status</small><strong
+        <div class="profile-item"><small>Membership Status</small><strong id="membershipStatus">-</strong></div>
+        <div class="profile-item"><small>Member Since</small><strong id="memberSince">-</strong></div>
+      </div>
+    </section>
+
+    <section class="profile-section">
+      <h2>Contact Information</h2>
+      <div class="contact-list">
+        <div>
+          <span>&#9742;</span>
+          <strong>Contact:</strong>
+          <a id="contactNumber" href="tel:01700000001">-</a>
+        </div>
+        <div>
+          <span>&#9993;</span>
+          <strong>Email:</strong>
+          <a id="contactEmail" href="mailto:alumni@example.com">-</a>
+        </div>
+        <div>
+          <span>&#8982;</span>
+          <strong>Address:</strong>
+          <span id="contactAddress">-</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="profile-footer">
+      Mechanical Alumni Association
+    </footer>
+  </main>
+
+  <div id="toastMsg" class="toast-msg hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
