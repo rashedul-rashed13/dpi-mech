@@ -41,6 +41,7 @@ body {
   flex-direction: column;
   align-items: center;
   padding: 35px 18px 22px;
+  overflow-x: hidden;
 }
 
 /* MAIN CONTAINER */
@@ -67,7 +68,12 @@ body {
   border-radius: 50%;
   border: 3px solid var(--gold);
   background: var(--white);
-  object-fit: contain;
+  color: var(--green);
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px;
 }
 
@@ -129,7 +135,7 @@ body {
   margin-top: 9px;
 }
 
-/* PORTAL OPTIONS */
+/* PORTAL OPTIONS - 3 COLUMNS ON ALL SCREENS */
 .portal-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -146,7 +152,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   text-align: center;
   text-decoration: none;
   color: var(--text);
@@ -198,25 +204,25 @@ body {
   background: var(--option-soft);
   color: var(--option-color);
   font-size: 27px;
-  margin-bottom: 17px;
+  margin-bottom: 14px;
 }
 
 .portal-option h3 {
   color: var(--option-color);
   font-size: 18px;
   font-weight: 800;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
 }
 
 .portal-option p {
   max-width: 245px;
   color: var(--muted);
   font-size: 12px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .portal-arrow {
-  margin-top: 18px;
+  margin-top: 16px;
   color: var(--option-color);
   font-size: 13px;
   font-weight: 700;
@@ -254,112 +260,31 @@ body {
   font-weight: 600;
 }
 
-/* TABLET */
+/* TABLET - KEEP 3 COLUMNS */
 @media (max-width: 800px) {
   body {
-    padding-top: 28px;
+    padding: 24px 12px 20px;
   }
 
   .portal-card {
-    padding: 32px 25px;
+    padding: 26px 18px;
   }
 
   .portal-options {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .portal-option {
-    min-height: 145px;
-    display: grid;
-    grid-template-columns: 65px 1fr 25px;
-    grid-template-rows: auto auto;
-    column-gap: 17px;
-    justify-content: initial;
-    text-align: left;
-    padding: 20px;
+    min-height: 195px;
+    padding: 18px 10px;
   }
 
   .portal-icon {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    margin: 0;
-  }
-
-  .portal-option h3 {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-    margin-bottom: 5px;
-  }
-
-  .portal-option p {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: start;
-  }
-
-  .portal-arrow {
-    grid-column: 3;
-    grid-row: 1 / 3;
-    align-self: center;
-    margin: 0;
-  }
-}
-
-/* MOBILE */
-@media (max-width: 520px) {
-  body {
-    padding: 22px 13px 18px;
-  }
-
-  .brand-header {
-    gap: 11px;
-    margin-bottom: 23px;
-  }
-
-  .brand-logo {
-    width: 57px;
-    height: 57px;
-  }
-
-  .brand-info h1 {
-    font-size: 16px;
-    letter-spacing: 0;
-  }
-
-  .brand-info p {
-    font-size: 11px;
-  }
-
-  .portal-card {
-    padding: 27px 17px;
-    border-radius: 15px;
-  }
-
-  .portal-heading {
-    margin-bottom: 23px;
-  }
-
-  .portal-heading h2 {
-    font-size: 23px;
-  }
-
-  .portal-heading p {
-    font-size: 12px;
-  }
-
-  .portal-option {
-    min-height: 125px;
-    grid-template-columns: 52px 1fr 18px;
-    column-gap: 12px;
-    padding: 15px 12px;
-  }
-
-  .portal-icon {
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
     font-size: 22px;
+    margin-bottom: 10px;
   }
 
   .portal-option h3 {
@@ -371,33 +296,124 @@ body {
   }
 
   .portal-arrow {
-    font-size: 11px;
-  }
-
-  .portal-footer {
-    margin-top: 22px;
-    font-size: 10px;
+    font-size: 12px;
+    margin-top: 12px;
   }
 }
 
-/* SMALL MOBILE */
-@media (max-width: 360px) {
+/* MOBILE - KEEP 3 COLUMNS SIDE BY SIDE */
+@media (max-width: 520px) {
+  body {
+    padding: 18px 8px 16px;
+  }
+
+  .brand-header {
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    font-size: 13px;
+    border-width: 2px;
+  }
+
   .brand-info h1 {
-    font-size: 14px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .brand-info p {
+    font-size: 9.5px;
+    margin-top: 2px;
   }
 
   .portal-card {
-    padding: 23px 12px;
+    padding: 18px 10px;
+    border-radius: 14px;
+  }
+
+  .portal-heading {
+    margin-bottom: 16px;
+  }
+
+  .eyebrow {
+    font-size: 9px;
+    padding: 4px 9px;
+    margin-bottom: 8px;
+  }
+
+  .portal-heading h2 {
+    font-size: 17px;
+  }
+
+  .portal-heading p {
+    font-size: 10.5px;
+    margin-top: 5px;
+  }
+
+  .portal-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
   }
 
   .portal-option {
-    grid-template-columns: 44px 1fr 15px;
-    column-gap: 9px;
+    min-height: 155px;
+    padding: 12px 5px;
+    border-radius: 10px;
+    border-top-width: 3px;
   }
 
   .portal-icon {
-    width: 43px;
-    height: 43px;
-    font-size: 19px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .portal-option h3 {
+    font-size: 11px;
+    line-height: 1.25;
+    margin-bottom: 5px;
+  }
+
+  .portal-option p {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  .portal-arrow {
+    font-size: 9.5px;
+    margin-top: 10px;
+  }
+
+  .back-home {
+    margin-top: 16px;
+    font-size: 11.5px;
+  }
+
+  .portal-footer {
+    margin-top: 16px;
+    font-size: 9.5px;
+  }
+}
+
+/* VERY SMALL MOBILE */
+@media (max-width: 360px) {
+  .portal-options {
+    gap: 5px;
+  }
+
+  .portal-option h3 {
+    font-size: 10px;
+  }
+
+  .portal-option p {
+    font-size: 8.5px;
+  }
+
+  .portal-arrow {
+    font-size: 8.5px;
   }
 }
