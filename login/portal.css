@@ -1,0 +1,403 @@
+/* =========================================
+   MECHANICAL ALUMNI ASSOCIATION
+   LOGIN PORTAL - MAIN CSS
+========================================= */
+
+/* GOOGLE FONT */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ROOT VARIABLES */
+:root {
+  --green: #103e35;
+  --green-dark: #092c26;
+  --green-light: #176052;
+  --gold: #c9a646;
+  --gold-light: #e5cf82;
+  --background: #f3f6f7;
+  --white: #ffffff;
+  --text: #24312e;
+  --muted: #75817e;
+  --border: #e5eae8;
+  --shadow: 0 12px 35px rgba(20, 45, 39, 0.09);
+}
+
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background: var(--background);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 35px 18px 22px;
+}
+
+/* MAIN CONTAINER */
+.portal-container {
+  width: 100%;
+  max-width: 1050px;
+  margin: auto;
+}
+
+/* BRAND HEADER */
+.brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  margin-bottom: 32px;
+  text-align: left;
+}
+
+.brand-logo {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  background: var(--white);
+  object-fit: contain;
+  padding: 4px;
+}
+
+.brand-info h1 {
+  color: var(--green);
+  font-size: clamp(19px, 3vw, 27px);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+
+.brand-info p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* PORTAL CARD */
+.portal-card {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid rgba(16, 62, 53, 0.06);
+  border-radius: 18px;
+  padding: 38px 35px;
+  box-shadow: var(--shadow);
+}
+
+/* HEADING */
+.portal-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: var(--green-light);
+  background: #eaf3f0;
+  padding: 7px 13px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 13px;
+}
+
+.portal-heading h2 {
+  color: #1e302b;
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.portal-heading p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 9px;
+}
+
+/* PORTAL OPTIONS */
+.portal-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* OPTION CARD */
+.portal-option {
+  --option-color: var(--green);
+  --option-soft: #eaf3f0;
+
+  position: relative;
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--option-color);
+  border-radius: 13px;
+  padding: 27px 18px;
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.portal-option:hover {
+  transform: translateY(-5px);
+  border-color: var(--option-color);
+  box-shadow: 0 12px 25px rgba(20, 45, 39, 0.10);
+}
+
+.portal-option:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+
+/* ROLE COLORS */
+.student-option {
+  --option-color: #17634f;
+  --option-soft: #e8f3ee;
+}
+
+.teacher-option {
+  --option-color: #245b85;
+  --option-soft: #eaf1f8;
+}
+
+.admin-option {
+  --option-color: #26384f;
+  --option-soft: #f3f0e5;
+}
+
+/* ICON */
+.portal-icon {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--option-soft);
+  color: var(--option-color);
+  font-size: 27px;
+  margin-bottom: 17px;
+}
+
+.portal-option h3 {
+  color: var(--option-color);
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 9px;
+}
+
+.portal-option p {
+  max-width: 245px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.portal-arrow {
+  margin-top: 18px;
+  color: var(--option-color);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* BACK HOME */
+.back-home {
+  display: block;
+  width: fit-content;
+  margin: 25px auto 0;
+  color: var(--green);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.back-home:hover {
+  color: var(--gold);
+}
+
+/* FOOTER */
+.portal-footer {
+  width: 100%;
+  margin-top: 28px;
+  text-align: center;
+  color: #87918e;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.portal-footer a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* TABLET */
+@media (max-width: 800px) {
+  body {
+    padding-top: 28px;
+  }
+
+  .portal-card {
+    padding: 32px 25px;
+  }
+
+  .portal-options {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .portal-option {
+    min-height: 145px;
+    display: grid;
+    grid-template-columns: 65px 1fr 25px;
+    grid-template-rows: auto auto;
+    column-gap: 17px;
+    justify-content: initial;
+    text-align: left;
+    padding: 20px;
+  }
+
+  .portal-icon {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  .portal-option h3 {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin-bottom: 5px;
+  }
+
+  .portal-option p {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .portal-arrow {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: center;
+    margin: 0;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 520px) {
+  body {
+    padding: 22px 13px 18px;
+  }
+
+  .brand-header {
+    gap: 11px;
+    margin-bottom: 23px;
+  }
+
+  .brand-logo {
+    width: 57px;
+    height: 57px;
+  }
+
+  .brand-info h1 {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+
+  .brand-info p {
+    font-size: 11px;
+  }
+
+  .portal-card {
+    padding: 27px 17px;
+    border-radius: 15px;
+  }
+
+  .portal-heading {
+    margin-bottom: 23px;
+  }
+
+  .portal-heading h2 {
+    font-size: 23px;
+  }
+
+  .portal-heading p {
+    font-size: 12px;
+  }
+
+  .portal-option {
+    min-height: 125px;
+    grid-template-columns: 52px 1fr 18px;
+    column-gap: 12px;
+    padding: 15px 12px;
+  }
+
+  .portal-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 22px;
+  }
+
+  .portal-option h3 {
+    font-size: 15px;
+  }
+
+  .portal-option p {
+    font-size: 11px;
+  }
+
+  .portal-arrow {
+    font-size: 11px;
+  }
+
+  .portal-footer {
+    margin-top: 22px;
+    font-size: 10px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 360px) {
+  .brand-info h1 {
+    font-size: 14px;
+  }
+
+  .portal-card {
+    padding: 23px 12px;
+  }
+
+  .portal-option {
+    grid-template-columns: 44px 1fr 15px;
+    column-gap: 9px;
+  }
+
+  .portal-icon {
+    width: 43px;
+    height: 43px;
+    font-size: 19px;
+  }
+}
