@@ -1,121 +1,298 @@
+/* ==========================================
+   MECHANICAL ALUMNI DIRECTORY
+   Demo Member Data + Search & Filter System
+========================================== */
 
-// লগইন চেক: লগইন না থাকলে ../login/ এ পাঠাবে
-(function checkAuth() {
-  const isLoggedIn =
-    localStorage.getItem("isLoggedIn") === "true" ||
-    localStorage.getItem("userLoggedIn") === "true" ||
-    sessionStorage.getItem("isLoggedIn") === "true" ||
-    Boolean(localStorage.getItem("loggedInUser"));
+document.addEventListener("DOMContentLoaded", () => {
+  const members = [
+    {
+      name: "Md. Rahim Uddin",
+      id: "ME-2020-001",
+      category: "Students",
+      blood: "O+",
+      status: "Verified",
+      upazila: "Dewanganj",
+      district: "Jamalpur",
+      division: "Mymensingh",
+      exam: "Diploma in Engineering",
+      trade: "70 - Mechanical Technology",
+      session: "2016-17",
+      year: "2020",
+      institute: "Department of Mechanical Engineering",
+      profession: "Service Holder",
+      designation: "Mechanical Technician",
+      organization: "ABC Engineering Ltd.",
+      workLocation: "Dhaka, Bangladesh",
+      role: "General Secretary",
+      memberSince: "2026",
+      contact: "01700000001",
+      email: "rahim@example.com",
+      address: "Dewanganj, Jamalpur, Bangladesh"
+    },
+    {
+      name: "Nusrat Jahan",
+      id: "ME-2018-014",
+      category: "Teachers",
+      blood: "A+",
+      status: "Verified",
+      upazila: "Jamalpur Sadar",
+      district: "Jamalpur",
+      division: "Mymensingh",
+      exam: "B.Sc. in Mechanical Engineering",
+      trade: "CAD / CAM & Robotics",
+      session: "2014-15",
+      year: "2018",
+      institute: "Department of Mechanical Engineering",
+      profession: "Teacher",
+      designation: "Senior Instructor",
+      organization: "Technical Institute",
+      workLocation: "Jamalpur, Bangladesh",
+      role: "",
+      memberSince: "2026",
+      contact: "01700000002",
+      email: "nusrat@example.com",
+      address: "Jamalpur Sadar, Jamalpur, Bangladesh"
+    },
+    {
+      name: "Sabbir Ahmed",
+      id: "ME-2022-027",
+      category: "Students",
+      blood: "B+",
+      status: "Pending",
+      upazila: "Islampur",
+      district: "Jamalpur",
+      division: "Mymensingh",
+      exam: "Diploma in Engineering",
+      trade: "30 - Machine Tools Operation and Maintenance",
+      session: "2018-19",
+      year: "2022",
+      institute: "Department of Mechanical Engineering",
+      profession: "Student",
+      designation: "Not Provided",
+      organization: "Not Provided",
+      workLocation: "Not Provided",
+      role: "Executive Member",
+      memberSince: "2026",
+      contact: "01700000003",
+      email: "sabbir@example.com",
+      address: "Islampur, Jamalpur, Bangladesh"
+    },
+    {
+      name: "Mst. Tania Akter",
+      id: "ME-2021-035",
+      category: "Students",
+      blood: "AB+",
+      status: "Verified",
+      upazila: "Melandaha",
+      district: "Jamalpur",
+      division: "Mymensingh",
+      exam: "Higher Secondary Certificate",
+      trade: "32 - Refrigeration and Air-conditioning",
+      session: "2019-20",
+      year: "2021",
+      institute: "Department of Mechanical Engineering",
+      profession: "HVAC Technician",
+      designation: "Junior Engineer",
+      organization: "CoolTech Solutions",
+      workLocation: "Chattogram, Bangladesh",
+      role: "",
+      memberSince: "2026",
+      contact: "01700000004",
+      email: "tania@example.com",
+      address: "Melandaha, Jamalpur, Bangladesh"
+    },
+    {
+      name: "Abdullah Al Mamun",
+      id: "ME-2019-042",
+      category: "Teachers",
+      blood: "O-",
+      status: "Verified",
+      upazila: "Sarishabari",
+      district: "Jamalpur",
+      division: "Mymensingh",
+      exam: "Diploma in Engineering",
+      trade: "21 - Agro Machinery",
+      session: "2015-16",
+      year: "2019",
+      institute: "Department of Mechanical Engineering",
+      profession: "Teacher",
+      designation: "Chief Instructor",
+      organization: "Technical Institute",
+      workLocation: "Jamalpur, Bangladesh",
+      role: "President",
+      memberSince: "2026",
+      contact: "01700000005",
+      email: "mamun@example.com",
+      address: "Sarishabari, Jamalpur, Bangladesh"
+    },
+    {
+      name: "Rasheed",
+      id: "ME-2023-052",
+      category: "Students",
+      blood: "B-",
+      status: "Verified",
+      upazila: "Dewanganj",
+      district: "Jamalpur",
+      division: "Mymensingh",
+      exam: "Diploma in Engineering",
+      trade: "70 - Mechanical Technology",
+      session: "2019-20",
+      year: "2023",
+      institute: "Department of Mechanical Engineering",
+      profession: "Mechanical Engineer",
+      designation: "Junior Engineer",
+      organization: "Delta Mechanical Works",
+      workLocation: "Dhaka, Bangladesh",
+      role: "",
+      memberSince: "2026",
+      contact: "01700000006",
+      email: "rasheed23@example.com",
+      address: "Dewanganj, Jamalpur, Bangladesh"
+    }
+  ];
 
-  if (!isLoggedIn) {
-    window.location.replace("../login/");
+  // Populate Session (Now - 1955) & Passing Year (Now - 1955)
+  const currentYear = new Date().getFullYear();
+  const sessionFilter = document.getElementById("sessionFilter");
+  const yearFilter = document.getElementById("yearFilter");
+
+  for (let y = currentYear; y >= 1955; y--) {
+    const nextShort = String((y + 1) % 100).padStart(2, "0");
+    const sessionVal = `${y}-${nextShort}`;
+    const sOpt = document.createElement("option");
+    sOpt.value = sessionVal;
+    sOpt.textContent = sessionVal;
+    sessionFilter.appendChild(sOpt);
+
+    const yOpt = document.createElement("option");
+    yOpt.value = String(y);
+    yOpt.textContent = String(y);
+    yearFilter.appendChild(yOpt);
   }
-})();
 
-// ডেমো সদস্য তালিকা (পরে আপনার রিয়েল/Supabase ডাটা দিয়ে বসাতে পারবেন)
-const alumniMembers = [
-  {
-    name: "Md. Rahat Islam",
-    id: "DPI-MECH-001",
-    category: "Student",
-    session: "2019-20",
-    blood: "O+",
-    role: "Senior Executive",
-    location: "Dhaka"
-  },
-  {
-    name: "Nusrat Jahan",
-    id: "DPI-MECH-002",
-    category: "Student",
-    session: "2018-19",
-    blood: "A+",
-    role: "Alumni Member",
-    location: "Gazipur"
-  },
-  {
-    name: "Engr. Tanvir Ahmed",
-    id: "DPI-MECH-T01",
-    category: "Teacher",
-    session: "2017-18",
-    blood: "B+",
-    role: "Instructor",
-    location: "Tejgaon, Dhaka"
+  const searchInput = document.getElementById("alumniSearch");
+  const searchBtn = document.getElementById("searchBtn");
+  const categoryFilter = document.getElementById("categoryFilter");
+  const bloodFilter = document.getElementById("bloodFilter");
+  const resetBtn = document.getElementById("resetBtn");
+  const memberList = document.getElementById("memberList");
+  const resultCount = document.getElementById("resultCount");
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
   }
-];
 
-const searchInput = document.getElementById("searchInput");
-const categoryFilter = document.getElementById("categoryFilter");
-const sessionFilter = document.getElementById("sessionFilter");
-const bloodFilter = document.getElementById("bloodFilter");
-const resetBtn = document.getElementById("resetBtn");
-const directoryList = document.getElementById("directoryList");
-const resultCount = document.getElementById("resultCount");
+  function getInitials(name) {
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join("");
+  }
 
-function getInitials(name) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
-}
+  function renderMembers() {
+    const searchText = searchInput.value.trim().toLowerCase();
+    const selectedCategory = categoryFilter.value;
+    const selectedSession = sessionFilter.value;
+    const selectedYear = yearFilter.value;
+    const selectedBlood = bloodFilter.value;
 
-function renderMembers() {
-  const query = searchInput.value.trim().toLowerCase();
-  const category = categoryFilter.value;
-  const session = sessionFilter.value;
-  const blood = bloodFilter.value;
+    const filteredMembers = members.filter((member) => {
+      const searchableText = [
+        member.name,
+        member.id,
+        member.category,
+        member.blood,
+        member.status,
+        member.upazila,
+        member.district,
+        member.division,
+        member.exam,
+        member.trade,
+        member.session,
+        member.year,
+        member.institute,
+        member.profession,
+        member.designation,
+        member.organization,
+        member.workLocation,
+        member.role,
+        member.memberSince,
+        member.contact,
+        member.email,
+        member.address
+      ].join(" ").toLowerCase();
 
-  const filtered = alumniMembers.filter((m) => {
-    const matchesQuery =
-      !query ||
-      m.name.toLowerCase().includes(query) ||
-      m.id.toLowerCase().includes(query) ||
-      m.location.toLowerCase().includes(query) ||
-      m.session.toLowerCase().includes(query);
+      return (
+        (!searchText || searchableText.includes(searchText)) &&
+        (!selectedCategory || member.category === selectedCategory) &&
+        (!selectedSession || member.session === selectedSession) &&
+        (!selectedYear || member.year === selectedYear) &&
+        (!selectedBlood || member.blood === selectedBlood)
+      );
+    });
 
-    const matchesCategory = category === "all" || m.category === category;
-    const matchesSession = session === "all" || m.session === session;
-    const matchesBlood = blood === "all" || m.blood === blood;
+    resultCount.textContent = filteredMembers.length;
 
-    return matchesQuery && matchesCategory && matchesSession && matchesBlood;
+    if (filteredMembers.length === 0) {
+      memberList.innerHTML = `
+        <div class="no-results">
+          No Alumni Found.<br />
+          Try changing your search or filters.
+        </div>
+      `;
+      return;
+    }
+
+    memberList.innerHTML = filteredMembers
+      .map((member) => {
+        const name = escapeHTML(member.name);
+        const id = escapeHTML(member.id);
+        const role = escapeHTML(member.role);
+        const categoryLabel = member.category === "Teachers" ? "Teacher" : "Student";
+        const initials = escapeHTML(getInitials(member.name));
+        const profileURL = "profile.html?id=" + encodeURIComponent(member.id);
+
+        return `
+          <article class="member-card">
+            <div class="member-avatar" aria-hidden="true">${initials}</div>
+            <div class="member-details">
+              <div class="member-name">${name}</div>
+              <div class="member-id">ID: ${id}</div>
+              ${role ? `<div class="member-role">${role}</div>` : ""}
+            </div>
+            <div class="member-right">
+              <span class="member-category ${member.category === "Teachers" ? "teacher" : ""}">
+                ${categoryLabel}
+              </span>
+              <a href="${profileURL}" class="view-profile">
+                View Profile &#8599;
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  searchBtn.addEventListener("click", renderMembers);
+  searchInput.addEventListener("input", renderMembers);
+
+  const filters = [categoryFilter, sessionFilter, yearFilter, bloodFilter];
+  filters.forEach((filter) => filter.addEventListener("change", renderMembers));
+
+  resetBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    filters.forEach((f) => (f.value = ""));
+    renderMembers();
   });
 
-  resultCount.textContent = `Showing ${filtered.length} of ${alumniMembers.length} members`;
-
-  if (filtered.length === 0) {
-    directoryList.innerHTML = `<p>No matching alumni found.</p>`;
-    return;
-  }
-
-  directoryList.innerHTML = filtered
-    .map(
-      (m) => `
-      <div class="member-card">
-        <div class="avatar">${getInitials(m.name)}</div>
-        <div class="member-info">
-          <h3>${m.name}</h3>
-          <p>ID: ${m.id} &bull; Session: ${m.session}</p>
-          <p>${m.role} &bull; ${m.location}</p>
-          <span class="badge">Blood: ${m.blood}</span>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-}
-
-[searchInput, categoryFilter, sessionFilter, bloodFilter].forEach((el) => {
-  el.addEventListener("input", renderMembers);
-  el.addEventListener("change", renderMembers);
-});
-
-resetBtn.addEventListener("click", () => {
-  searchInput.value = "";
-  categoryFilter.value = "all";
-  sessionFilter.value = "all";
-  bloodFilter.value = "all";
   renderMembers();
 });
-
-renderMembers();
