@@ -1,117 +1,356 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#101d39" />
-  <title>Alumni Directory | Mechanical Alumni Association</title>
+/* ==========================================
+   MECHANICAL ALUMNI DIRECTORY
+   Navy Blue (#101d39) + Gold (#c5a45d)
+   Responsive Design
+========================================== */
 
-  <link rel="stylesheet" href="../style.css" />
-  <link rel="stylesheet" href="style.css" />
+body {
+  margin: 0;
+  padding: 0;
+  background: #f5f7fb;
+}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+.directory-container {
+  width: 100%;
+  max-width: 1050px;
+  margin: 8px auto 25px;
+  padding: 0 15px;
+  font-family: 'Poppins', sans-serif;
+  color: #17233d;
+  box-sizing: border-box;
+}
 
-  <!-- Auth Guard: লগইন সিস্টেম চালু হলে নিচের কমেন্ট উঠিয়ে দিন -->
-  <script>
-    // if (!localStorage.getItem("authToken")) {
-    //   window.location.href = "../login/";
-    // }
-  </script>
-</head>
-<body>
+.directory-container * {
+  box-sizing: border-box;
+}
 
-  <main class="directory-container">
+/* DIRECTORY HEADER */
+.directory-header {
+  background: #101d39;
+  border: 1px solid #c7a65b;
+  border-radius: 10px;
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: #fff;
+}
 
-    <!-- DIRECTORY HEADER -->
-    <header class="directory-header">
-      <h1 class="directory-title">ALUMNI DIRECTORY</h1>
-      <a href="../index.html" class="back-home">&larr; Home</a>
-    </header>
+.directory-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
 
-    <!-- SEARCH AND FILTER SECTION -->
-    <section class="directory-search-section">
-      <h2 class="search-heading">
-        <span class="search-heading-icon">&#8981;</span>
-        Find an Alumni
-      </h2>
+.back-home {
+  text-decoration: none;
+  color: #f4d58a;
+  border: 1px solid #b99a57;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: 0.2s;
+}
 
-      <!-- SEARCH -->
-      <div class="search-row">
-        <input
-          type="search"
-          id="alumniSearch"
-          placeholder="Name, ID, Div, Dis, Upa, Contact, Email, Any Details..."
-          autocomplete="off"
-        />
-        <button type="button" id="searchBtn" class="search-button">Search</button>
-      </div>
+.back-home:hover {
+  background: #c5a45d;
+  color: #101d39;
+}
 
-      <!-- FILTERS -->
-      <div class="directory-filters">
-        <div class="filter-group">
-          <label for="categoryFilter">Category</label>
-          <select id="categoryFilter">
-            <option value="">All</option>
-            <option value="Students">Students</option>
-            <option value="Teachers">Teachers</option>
-          </select>
-        </div>
+/* SEARCH SECTION */
+.directory-search-section {
+  background: #fff;
+  border: 1px solid #e0e5ed;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 15px;
+  box-shadow: 0 2px 8px rgba(21, 33, 59, 0.04);
+}
 
-        <div class="filter-group">
-          <label for="sessionFilter">Session</label>
-          <select id="sessionFilter">
-            <option value="">All Sessions</option>
-          </select>
-        </div>
+.search-heading {
+  font-size: 17px;
+  font-weight: 800;
+  color: #142344;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
 
-        <div class="filter-group">
-          <label for="yearFilter">Passing Year</label>
-          <select id="yearFilter">
-            <option value="">All Years</option>
-          </select>
-        </div>
+.search-heading-icon {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
 
-        <div class="filter-group">
-          <label for="bloodFilter">Blood Group</label>
-          <select id="bloodFilter">
-            <option value="">All Groups</option>
-            <option value="A+">A+</option>
-            <option value="A-">A-</option>
-            <option value="B+">B+</option>
-            <option value="B-">B-</option>
-            <option value="O+">O+</option>
-            <option value="O-">O-</option>
-            <option value="AB+">AB+</option>
-            <option value="AB-">AB-</option>
-          </select>
-        </div>
-      </div>
+.search-row {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+}
 
-      <!-- RESET -->
-      <div class="filter-actions">
-        <button type="button" id="resetBtn" class="reset-button">&#8634; Reset Filters</button>
-      </div>
-    </section>
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid #d9dfeb;
+  border-radius: 6px;
+  padding: 0 11px;
+  font-size: 12px;
+  outline: none;
+  font-family: inherit;
+  color: #24314a;
+}
 
-    <!-- RESULT HEADER -->
-    <section class="result-header">
-      <h3>Alumni Found</h3>
-      <span class="result-count">
-        <strong id="resultCount">0</strong> Members
-      </span>
-    </section>
+.search-row input:focus {
+  border-color: #b7954d;
+}
 
-    <!-- ALUMNI RESULTS -->
-    <section id="memberList" class="member-list" aria-live="polite"></section>
+.search-button {
+  background: #142344;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+  font-family: inherit;
+}
 
-    <div class="directory-note">
-      Mechanical Alumni Association
-    </div>
+.search-button:hover {
+  background: #c5a45d;
+  color: #101d39;
+}
 
-  </main>
+/* FILTER GRID */
+.directory-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 13px;
+}
 
-  <script src="script.js"></script>
-</body>
-</html>
+.filter-group {
+  min-width: 0;
+}
+
+.filter-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #47536a;
+  margin-bottom: 5px;
+}
+
+.filter-group select {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #d9dfeb;
+  border-radius: 6px;
+  padding: 0 8px;
+  background: #fff;
+  color: #24314a;
+  font-size: 11px;
+  outline: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.filter-group select:focus {
+  border-color: #b7954d;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 11px;
+}
+
+.reset-button {
+  background: #f5f6f9;
+  border: 1px solid #dce1e9;
+  color: #4a5870;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.reset-button:hover {
+  background: #e9edf4;
+}
+
+/* RESULT HEADER & MEMBER CARDS */
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 17px 0 10px;
+}
+
+.result-header h3 {
+  font-size: 14px;
+  font-weight: 800;
+  color: #152442;
+  margin: 0;
+}
+
+.result-count {
+  font-size: 11px;
+  color: #65718a;
+}
+
+.result-count strong {
+  color: #142344;
+  font-size: 13px;
+}
+
+.member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.member-card {
+  border: 1px solid #e1e5ec;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 1px 4px rgba(20, 35, 68, 0.04);
+  transition: 0.2s;
+}
+
+.member-card:hover {
+  border-color: #c7a65b;
+  box-shadow: 0 3px 9px rgba(20, 35, 68, 0.07);
+}
+
+.member-avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 7px;
+  background: #142344;
+  color: #f4d58a;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #c7a65b;
+}
+
+.member-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #172746;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.member-id {
+  font-size: 10px;
+  color: #778198;
+  margin-top: 2px;
+}
+
+.member-role {
+  font-size: 10px;
+  color: #23815d;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.member-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.member-category {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #e9f1ff;
+  color: #28569a;
+  white-space: nowrap;
+}
+
+.member-category.teacher {
+  background: #f2eafa;
+  color: #7042a1;
+}
+
+.view-profile {
+  font-size: 11px;
+  color: #2878cf;
+  text-decoration: underline;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.view-profile:hover {
+  color: #c39b45;
+}
+
+.no-results {
+  text-align: center;
+  padding: 25px 10px;
+  color: #7a8497;
+  font-size: 12px;
+  border: 1px dashed #d6dce7;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.directory-note {
+  font-size: 10px;
+  color: #8992a3;
+  text-align: center;
+  padding: 15px 5px;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 600px) {
+  .directory-container { padding: 0 10px; }
+  .directory-header { padding: 11px 12px; gap: 8px; }
+  .directory-title { font-size: 15px; }
+  .back-home { font-size: 11px; padding: 7px 10px; }
+  .directory-search-section { padding: 12px; }
+  .search-heading { font-size: 15px; }
+  .search-row input { font-size: 11px; padding: 0 8px; }
+  .search-button { padding: 0 11px; font-size: 11px; }
+  .directory-filters { gap: 9px 8px; }
+  .filter-group label { font-size: 10px; }
+  .filter-group select { font-size: 10px; padding: 0 5px; }
+  .member-card { gap: 8px; padding: 8px; }
+  .member-avatar { width: 39px; height: 39px; flex-basis: 39px; font-size: 12px; }
+  .member-name { font-size: 11px; }
+  .member-id, .member-role { font-size: 9px; }
+  .member-category { font-size: 8px; padding: 4px 6px; }
+  .view-profile { font-size: 9px; }
+}
