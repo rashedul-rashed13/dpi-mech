@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Admin Management | Mechanical Alumni Association</title>
+
+    <link rel="stylesheet" href="../assets/css/admin-global.css">
+    <link rel="stylesheet" href="admin-management.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                <img src="../../assets/alumni.png"
+                     alt="Association Logo"
+                     onerror="this.style.display='none'">
+                <i class="fas fa-graduation-cap brand-fallback"></i>
+            </div>
+
+            <div class="brand-text">
+                <h3>MECHANICAL</h3>
+                <p>ALUMNI ASSOCIATION</p>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="../dashboard/" class="sidebar-link">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="sidebar-section-title">ADMINISTRATION</div>
+
+            <a href="index.html" class="sidebar-link active">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin Management</span>
+            </a>
+
+            <a href="../role-permissions/" class="sidebar-link">
+                <i class="fas fa-user-lock"></i>
+                <span>Roles & Permissions</span>
+            </a>
+
+            <a href="../finance/" class="sidebar-link">
+                <i class="fas fa-wallet"></i>
+                <span>Finance</span>
+            </a>
+
+            <a href="../reports/" class="sidebar-link">
+                <i class="fas fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <a href="../activity-logs/" class="sidebar-link">
+                <i class="fas fa-history"></i>
+                <span>Activity Logs</span>
+            </a>
+
+            <div class="sidebar-section-title">WEBSITE MANAGEMENT</div>
+
+            <a href="../registration/" class="sidebar-link">
+                <i class="fas fa-user-plus"></i>
+                <span>Registration</span>
+            </a>
+
+            <a href="../alumni-directory/" class="sidebar-link">
+                <i class="fas fa-user-graduate"></i>
+                <span>Alumni Directory</span>
+            </a>
+
+            <a href="../notices/" class="sidebar-link">
+                <i class="fas fa-bullhorn"></i>
+                <span>Notices</span>
+            </a>
+
+            <a href="../events/" class="sidebar-link">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Events</span>
+            </a>
+
+            <a href="../gallery/" class="sidebar-link">
+                <i class="fas fa-images"></i>
+                <span>Gallery</span>
+            </a>
+
+            <div class="sidebar-section-title">SYSTEM</div>
+
+            <a href="../maintenance/" class="sidebar-link">
+                <i class="fas fa-tools"></i>
+                <span>Maintenance Mode</span>
+            </a>
+
+            <a href="../settings/" class="sidebar-link">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div>
+                <strong>Secure Admin Panel</strong>
+                <small>Management System</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="admin-main">
+
+        <header class="admin-header">
+
+            <div class="header-left">
+
+                <button class="sidebar-toggle" id="sidebarToggle"
+                        aria-label="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="header-title">
+                    <h2>Admin Management</h2>
+                    <p>Manage administrator accounts and responsibilities</p>
+                </div>
+
+            </div>
+
+            <div class="header-right">
+
+                <div class="admin-profile" id="profileButton">
+
+                    <img src="../assets/images/default-profile.png"
+                         class="profile-image"
+                         alt="Admin">
+
+                    <div class="profile-info">
+                        <strong id="currentAdminName">Super Admin</strong>
+                        <small>System Administrator</small>
+                    </div>
+
+                    <i class="fas fa-chevron-down profile-arrow"></i>
+
+                    <div class="profile-dropdown" id="profileDropdown">
+
+                        <a href="../profile/">
+                            <i class="far fa-user"></i> My Profile
+                        </a>
+
+                        <a href="../settings/">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+
+                        <button type="button" id="logoutButton">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <div class="admin-container">
+
+            <!-- PAGE TITLE -->
+            <section class="page-heading">
+
+                <div>
+                    <h1 class="admin-page-title">Admin Accounts</h1>
+                    <p class="admin-page-subtitle">
+                        Manage all administrators of Mechanical Alumni Association.
+                    </p>
+                </div>
+
+                <button class="admin-btn admin-btn-primary"
+                        id="openAddAdmin">
+                    <i class="fas fa-plus"></i>
+                    Add New Admin
+                </button>
+
+            </section>
+
+
+            <!-- NOTICE -->
+            <div class="management-notice">
+                <i class="fas fa-info-circle"></i>
+                <span>
+                    Preview data only. Account creation and role changes will
+                    be enabled after secure Supabase integration.
+                </span>
+            </div>
+
+
+            <!-- SUMMARY -->
+            <section class="admin-summary-grid">
+
+                <div class="summary-card">
+                    <div class="summary-icon navy">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <span>Total Admins</span>
+                        <h2 id="totalAdmins">8</h2>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon green">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div>
+                        <span>Active Admins</span>
+                        <h2 id="activeAdmins">8</h2>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon gold">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div>
+                        <span>Central Admins</span>
+                        <h2>4</h2>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon purple">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <div>
+                        <span>Division Admins</span>
+                        <h2>4</h2>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ROLE BREAKDOWN -->
+            <section class="management-card">
+
+                <div class="section-heading">
+                    <div>
+                        <h3>Role Distribution</h3>
+                        <p>Current administrator structure</p>
+                    </div>
+                </div>
+
+                <div class="role-grid">
+
+                    <div class="role-item">
+                        <span class="role-mark super"></span>
+                        <div>
+                            <strong>Super Admin</strong>
+                            <small>Highest system authority</small>
+                        </div>
+                        <b>01</b>
+                    </div>
+
+                    <div class="role-item">
+                        <span class="role-mark general"></span>
+                        <div>
+                            <strong>General Admin</strong>
+                            <small>Central operational management</small>
+                        </div>
+                        <b>02</b>
+                    </div>
+
+                    <div class="role-item">
+                        <span class="role-mark division"></span>
+                        <div>
+                            <strong>Division Admin</strong>
+                            <small>Two assigned divisions each</small>
+                        </div>
+                        <b>04</b>
+                    </div>
+
+                    <div class="role-item">
+                        <span class="role-mark finance"></span>
+                        <div>
+                            <strong>Finance Admin</strong>
+                            <small>All-division finance management</small>
+                        </div>
+                        <b>01</b>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ADMIN TABLE -->
+            <section class="management-card">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h3>Administrator List</h3>
+                        <p>All registered administrator accounts</p>
+                    </div>
+
+                    <div class="table-tools">
+
+                        <input type="search"
+                               id="adminSearch"
+                               placeholder="Search admin...">
+
+                        <select id="roleFilter">
+                            <option value="">All Roles</option>
+                            <option value="super_admin">Super Admin</option>
+                            <option value="general_admin">General Admin</option>
+                            <option value="division_admin">Division Admin</option>
+                            <option value="finance_admin">Finance Admin</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="admin-table-wrapper">
+
+                    <table class="management-table">
+
+                        <thead>
+                            <tr>
+                                <th>Administrator</th>
+                                <th>Role</th>
+                                <th>Assigned Divisions</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="adminTableBody">
+
+                            <!-- Generated by JavaScript -->
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="table-footer">
+                    <span id="adminCountText">Showing 8 administrators</span>
+                    <span>Sample data</span>
+                </div>
+
+            </section>
+
+
+            <!-- ADMIN FORM MODAL -->
+            <div class="admin-modal" id="adminModal">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+
+                        <div>
+                            <h3 id="modalTitle">Add New Admin</h3>
+                            <p>Create an administrator account</p>
+                        </div>
+
+                        <button type="button" class="modal-close"
+                                id="closeAdminModal">
+                            <i class="fas fa-times"></i>
+                        </button>
+
+                    </div>
+
+
+                    <form id="adminForm">
+
+                        <div class="admin-form-group">
+                            <label for="adminFullName">Full Name</label>
+                            <input type="text"
+                                   id="adminFullName"
+                                   class="admin-form-control"
+                                   placeholder="Enter full name"
+                                   required>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="adminEmail">Email Address</label>
+                            <input type="email"
+                                   id="adminEmail"
+                                   class="admin-form-control"
+                                   placeholder="admin@example.com"
+                                   required>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="adminRoleSelect">Administrator Role</label>
+
+                            <select id="adminRoleSelect"
+                                    class="admin-form-control"
+                                    required>
+
+                                <option value="">Select Role</option>
+                                <option value="general_admin">General Admin</option>
+                                <option value="division_admin">Division Admin</option>
+                                <option value="finance_admin">Finance Admin</option>
+
+                            </select>
+                        </div>
+
+                        <div class="admin-form-group"
+                             id="divisionAssignmentGroup"
+                             hidden>
+
+                            <label>Assigned Divisions</label>
+
+                            <div class="division-checkbox-grid">
+
+                                <label><input type="checkbox" name="division" value="Dhaka"> Dhaka</label>
+                                <label><input type="checkbox" name="division" value="Mymensingh"> Mymensingh</label>
+
+                                <label><input type="checkbox" name="division" value="Chattogram"> Chattogram</label>
+                                <label><input type="checkbox" name="division" value="Sylhet"> Sylhet</label>
+
+                                <label><input type="checkbox" name="division" value="Rajshahi"> Rajshahi</label>
+                                <label><input type="checkbox" name="division" value="Rangpur"> Rangpur</label>
+
+                                <label><input type="checkbox" name="division" value="Khulna"> Khulna</label>
+                                <label><input type="checkbox" name="division" value="Barishal"> Barishal</label>
+
+                            </div>
+
+                            <small>Select exactly two divisions.</small>
+
+                        </div>
+
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="admin-btn admin-btn-secondary"
+                                    id="cancelAdminForm">
+                                Cancel
+                            </button>
+
+                            <button type="submit"
+                                    class="admin-btn admin-btn-primary">
+                                Save Admin
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <footer class="admin-footer">
+                <p>
+                    © <span id="currentYear"></span>
+                    Mechanical Alumni Association.
+                </p>
+                <span>Admin Management System</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="../assets/js/supabase-config.js"></script>
+<script src="../assets/js/admin-core.js"></script>
+<script src="../assets/js/auth-guard.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/permissions.js"></script>
+
+<script src="admin-management.js"></script>
+
+</body>
+</html>
