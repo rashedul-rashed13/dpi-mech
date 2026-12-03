@@ -1,3 +1,9 @@
 {
-  "cleanUrls": true
+  "redirects": [
+    {
+      "source": "/register/student/index.html",
+      "destination": "/register/student/",
+      "permanent": true
+    }
+  ]
 }
