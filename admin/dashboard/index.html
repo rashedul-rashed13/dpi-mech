@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Admin Dashboard | Mechanical Alumni Association</title>
+
+    <link rel="stylesheet" href="../assets/css/admin-global.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                <img src="../../assets/alumni.png" alt="Association Logo"
+                     onerror="this.style.display='none'">
+                <i class="fas fa-graduation-cap brand-fallback"></i>
+            </div>
+
+            <div class="brand-text">
+                <h3>MECHANICAL</h3>
+                <p>ALUMNI ASSOCIATION</p>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="index.html" class="sidebar-link active">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="sidebar-section-title">WEBSITE MANAGEMENT</div>
+
+            <a href="../about/overview/" class="sidebar-link">
+                <i class="fas fa-info-circle"></i>
+                <span>About Us</span>
+            </a>
+
+            <a href="../committee/executive/" class="sidebar-link">
+                <i class="fas fa-users"></i>
+                <span>Committee</span>
+            </a>
+
+            <a href="../alumni-directory/" class="sidebar-link">
+                <i class="fas fa-user-graduate"></i>
+                <span>Alumni Directory</span>
+            </a>
+
+            <a href="../registration/" class="sidebar-link">
+                <i class="fas fa-user-plus"></i>
+                <span>Registration</span>
+                <span class="menu-count">12</span>
+            </a>
+
+            <a href="../teacher-management/" class="sidebar-link">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>Teachers</span>
+            </a>
+
+            <a href="../events/" class="sidebar-link">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Events</span>
+            </a>
+
+            <a href="../notices/" class="sidebar-link">
+                <i class="fas fa-bullhorn"></i>
+                <span>Notices</span>
+            </a>
+
+            <a href="../gallery/" class="sidebar-link">
+                <i class="fas fa-images"></i>
+                <span>Photo Gallery</span>
+            </a>
+
+            <a href="../career/" class="sidebar-link">
+                <i class="fas fa-briefcase"></i>
+                <span>Jobs & Career</span>
+            </a>
+
+            <a href="../donation/" class="sidebar-link">
+                <i class="fas fa-hand-holding-heart"></i>
+                <span>Donation & Fund</span>
+            </a>
+
+            <div class="sidebar-section-title">ADMINISTRATION</div>
+
+            <a href="../admin-management/" class="sidebar-link">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin Management</span>
+            </a>
+
+            <a href="../role-permissions/" class="sidebar-link">
+                <i class="fas fa-user-lock"></i>
+                <span>Roles & Permissions</span>
+            </a>
+
+            <a href="../finance/" class="sidebar-link">
+                <i class="fas fa-wallet"></i>
+                <span>Finance</span>
+            </a>
+
+            <a href="../reports/" class="sidebar-link">
+                <i class="fas fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <a href="../activity-logs/" class="sidebar-link">
+                <i class="fas fa-history"></i>
+                <span>Activity Logs</span>
+            </a>
+
+            <div class="sidebar-section-title">SYSTEM</div>
+
+            <a href="../maintenance/" class="sidebar-link">
+                <i class="fas fa-tools"></i>
+                <span>Maintenance Mode</span>
+            </a>
+
+            <a href="../settings/" class="sidebar-link">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+
+            <div>
+                <strong>Secure Admin Panel</strong>
+                <small>Management System</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <!-- TOP HEADER -->
+        <header class="admin-header">
+
+            <div class="header-left">
+
+                <button class="sidebar-toggle" id="sidebarToggle"
+                        aria-label="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="header-title">
+                    <h2>Admin Dashboard</h2>
+                    <p>Mechanical Alumni Association</p>
+                </div>
+
+            </div>
+
+            <div class="header-right">
+
+                <button class="header-icon-btn" id="notificationButton"
+                        aria-label="Notifications">
+                    <i class="far fa-bell"></i>
+                    <span class="notification-dot"></span>
+                </button>
+
+                <div class="header-divider"></div>
+
+                <div class="admin-profile" id="profileButton">
+
+                    <img src="../assets/images/default-profile.png"
+                         alt="Admin Profile"
+                         class="profile-image"
+                         id="adminProfileImage">
+
+                    <div class="profile-info">
+                        <strong id="adminName">Super Admin</strong>
+                        <small id="adminRole">System Administrator</small>
+                    </div>
+
+                    <i class="fas fa-chevron-down profile-arrow"></i>
+
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <a href="../profile/">
+                            <i class="far fa-user"></i> My Profile
+                        </a>
+
+                        <a href="../settings/">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+
+                        <button type="button" id="logoutButton">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <div class="dashboard-content">
+
+            <!-- WELCOME -->
+            <section class="welcome-section">
+
+                <div>
+                    <h1>Welcome back, <span id="welcomeName">Super Admin</span></h1>
+
+                    <p>
+                        Here's what's happening with your association today.
+                    </p>
+                </div>
+
+                <div class="welcome-date">
+                    <i class="far fa-calendar-alt"></i>
+                    <span id="currentDate">Loading date...</span>
+                </div>
+
+            </section>
+
+
+            <!-- DEMO WARNING -->
+            <div class="demo-notice">
+                <i class="fas fa-info-circle"></i>
+                <span>
+                    Preview Mode: Statistics and activity below are sample data,
+                    not live website records.
+                </span>
+            </div>
+
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon icon-blue">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <span class="stat-label">Total Alumni</span>
+                    </div>
+
+                    <h2 id="totalAlumni">2,450</h2>
+                    <p><i class="fas fa-chart-line"></i> Sample statistic</p>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon icon-green">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <span class="stat-label">Approved Members</span>
+                    </div>
+
+                    <h2 id="approvedMembers">2,180</h2>
+                    <p><i class="fas fa-check-circle"></i> Sample statistic</p>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon icon-orange">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <span class="stat-label">Pending Applications</span>
+                    </div>
+
+                    <h2 id="pendingApplications">120</h2>
+                    <p><i class="fas fa-hourglass-half"></i> Sample statistic</p>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon icon-purple">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <span class="stat-label">Total Events</span>
+                    </div>
+
+                    <h2 id="totalEvents">18</h2>
+                    <p><i class="fas fa-calendar"></i> Sample statistic</p>
+                </div>
+
+            </section>
+
+
+            <!-- CHARTS -->
+            <section class="dashboard-grid">
+
+                <div class="dashboard-card membership-card">
+
+                    <div class="card-header">
+                        <div>
+                            <h3>Membership Overview</h3>
+                            <p>Sample membership trend</p>
+                        </div>
+
+                        <select id="membershipPeriod">
+                            <option value="6">Last 6 Months</option>
+                            <option value="12">Last 12 Months</option>
+                        </select>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="membershipChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-card">
+
+                    <div class="card-header">
+                        <div>
+                            <h3>Registration Status</h3>
+                            <p>Sample application distribution</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container doughnut-container">
+                        <canvas id="registrationChart"></canvas>
+                    </div>
+
+                    <div class="chart-legend">
+                        <span><i class="legend-dot approved"></i> Approved</span>
+                        <span><i class="legend-dot pending"></i> Pending</span>
+                        <span><i class="legend-dot rejected"></i> Rejected</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- DIVISION OVERVIEW -->
+            <section class="dashboard-card division-section">
+
+                <div class="card-header">
+                    <div>
+                        <h3>Division Overview</h3>
+                        <p>Eight divisions under the association</p>
+                    </div>
+
+                    <a href="../reports/" class="view-all-link">
+                        View Reports <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="division-grid" id="divisionGrid">
+
+                    <div class="division-card">
+                        <span>Dhaka</span>
+                        <strong>650</strong>
+                        <small>Sample Members</small>
+                    </div>
+
+                    <div class="division-card">
+                        <span>Chattogram</span>
+                        <strong>420</strong>
+                        <small>Sample Members</small>
+                    </div>
+
+                    <div class="division-card">
+                        <span>Rajshahi</span>
+                        <strong>310</strong>
+                        <small>Sample Members</small>
+                    </div>
+
+                    <div class="division-card">
+                        <span>Khulna</span>
+                        <strong>290</strong>
+                        <small>Sample Members</small>
+                    </div>
+
+                    <div class="division-card">
+                        <span>Barishal</span>
+                        <strong>180</strong>
+                        <small>Sample Members</small>
+                    </div>
+
+                    <div class="division-card">
+                        <span>Sylhet</span>
+                        <strong>210</strong>
+                        <small>Sample Members</small>
+                    </div>
+
+                    <div class="division-card">
+                        <span>Rangpur</span>
+                        <strong>190</strong>
+                        <small>Sample Members</small>
+                    </div>
+
+                    <div class="division-card">
+                        <span>Mymensingh</span>
+                        <strong>200</strong>
+                        <small>Sample Members</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- BOTTOM GRID -->
+            <section class="bottom-grid">
+
+                <!-- RECENT REGISTRATIONS -->
+                <div class="dashboard-card">
+
+                    <div class="card-header">
+                        <div>
+                            <h3>Recent Registrations</h3>
+                            <p>Sample applications</p>
+                        </div>
+
+                        <a href="../registration/" class="view-all-link">
+                            View All
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="admin-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recentRegistrations">
+
+                                <tr>
+                                    <td>Rashedul Islam</td>
+                                    <td>Mechanical</td>
+                                    <td><span class="table-status pending">Pending</span></td>
+                                </tr>
+
+                                <tr>
+                                    <td>Md. Hasan</td>
+                                    <td>Mechanical</td>
+                                    <td><span class="table-status approved">Approved</span></td>
+                                </tr>
+
+                                <tr>
+                                    <td>Tanvir Ahmed</td>
+                                    <td>Mechanical</td>
+                                    <td><span class="table-status approved">Approved</span></td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RECENT ACTIVITIES -->
+                <div class="dashboard-card">
+
+                    <div class="card-header">
+                        <div>
+                            <h3>Recent Activities</h3>
+                            <p>Sample activity records</p>
+                        </div>
+
+                        <a href="../activity-logs/" class="view-all-link">
+                            View All
+                        </a>
+                    </div>
+
+                    <div class="activity-list">
+
+                        <div class="activity-item">
+                            <div class="activity-icon activity-blue">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+
+                            <div>
+                                <strong>New registration received</strong>
+                                <small>Sample activity · 10 minutes ago</small>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon activity-green">
+                                <i class="fas fa-bullhorn"></i>
+                            </div>
+
+                            <div>
+                                <strong>Notice published</strong>
+                                <small>Sample activity · 1 hour ago</small>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon activity-orange">
+                                <i class="fas fa-images"></i>
+                            </div>
+
+                            <div>
+                                <strong>Gallery updated</strong>
+                                <small>Sample activity · 3 hours ago</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- QUICK ACTIONS -->
+            <section class="dashboard-card quick-actions">
+
+                <div class="card-header">
+                    <div>
+                        <h3>Quick Actions</h3>
+                        <p>Frequently used management tools</p>
+                    </div>
+                </div>
+
+                <div class="quick-action-grid">
+
+                    <a href="../registration/">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Review Registration</span>
+                    </a>
+
+                    <a href="../notices/">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Publish Notice</span>
+                    </a>
+
+                    <a href="../events/">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Create Event</span>
+                    </a>
+
+                    <a href="../gallery/">
+                        <i class="fas fa-images"></i>
+                        <span>Manage Gallery</span>
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="admin-footer">
+                <p>
+                    © <span id="currentYear"></span>
+                    Mechanical Alumni Association.
+                    All Rights Reserved.
+                </p>
+
+                <span>Admin Management System</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="../assets/js/supabase-config.js"></script>
+<script src="../assets/js/admin-core.js"></script>
+<script src="../assets/js/auth-guard.js"></script>
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/permissions.js"></script>
+
+<script src="dashboard.js"></script>
+
+</body>
+</html>
