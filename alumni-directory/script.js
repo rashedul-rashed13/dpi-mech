@@ -1,18 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
   /* ==========================================
-     0. PRODUCTION AUTH CHECK (Uncomment on live site)
-     if (!localStorage.getItem("authToken")) {
-       window.location.href = "../login/";
-       return;
-     }
-  ========================================== */
-
-  /* ==========================================
-     1. MEMBER DATABASE
+     1. DEMO MEMBER DATABASE (WITH PHOTO URLS)
   ========================================== */
   const members = [
     {
-      name: "Md. Rahim Uddin",
+      name: "Rashedul Islam",
+      photo: "",
       category: "Students",
       blood: "O+",
       status: "Verified",
@@ -21,8 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
       division: "Mymensingh",
       exam: "Diploma in Engineering",
       trade: "70 - Mechanical Technology",
-      session: "2016-17",
-      year: "2020",
+      session: "2019-20",
+      year: "2023",
       institute: "Department of Mechanical Engineering",
       profession: "Service Holder",
       designation: "Mechanical Technician",
@@ -36,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Nusrat Jahan",
+      photo: "",
       category: "Teachers",
       blood: "A+",
       status: "Verified",
@@ -59,6 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Sabbir Ahmed",
+      photo: "",
       category: "Students",
       blood: "B+",
       status: "Pending",
@@ -67,8 +62,8 @@ document.addEventListener("DOMContentLoaded", () => {
       division: "Mymensingh",
       exam: "Diploma in Engineering",
       trade: "30 - Machine Tools Operation and Maintenance",
-      session: "2018-19",
-      year: "2022",
+      session: "2019-20",
+      year: "2023",
       institute: "Department of Mechanical Engineering",
       profession: "Student",
       designation: "Not Provided",
@@ -82,15 +77,16 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Mst. Tania Akter",
+      photo: "",
       category: "Students",
       blood: "AB+",
       status: "Verified",
       upazila: "Melandaha",
       district: "Jamalpur",
       division: "Mymensingh",
-      exam: "Higher Secondary Certificate",
+      exam: "Diploma in Engineering",
       trade: "32 - Refrigeration and Air-conditioning",
-      session: "2019-20",
+      session: "2017-18",
       year: "2021",
       institute: "Department of Mechanical Engineering",
       profession: "HVAC Technician",
@@ -105,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Abdullah Al Mamun",
+      photo: "",
       category: "Teachers",
       blood: "O-",
       status: "Verified",
@@ -128,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       name: "Rasheed",
+      photo: "",
       category: "Students",
       blood: "B-",
       status: "Verified",
@@ -188,4 +186,344 @@ document.addEventListener("DOMContentLoaded", () => {
         id: generatedId
       };
     });
-  
+  }
+
+  const processedMembers = assignAutoAlumniIds(members);
+
+  /* ==========================================
+     2. POPULATE DYNAMIC FILTERS
+  ========================================== */
+  const currentYear = 2026;
+  const sessionFilter = document.getElementById("sessionFilter");
+  for (let y = currentYear; y >= 1955; y--) {
+    const nextShort = String((y + 1) % 100).padStart(2, "0");
+    const val = `${y}-${nextShort}`;
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = val;
+    sessionFilter.appendChild(opt);
+  }
+
+  const yearFilter = document.getElementById("yearFilter");
+  for (let y = currentYear; y >= 1955; y--) {
+    const opt = document.createElement("option");
+    opt.value = String(y);
+    opt.textContent = String(y);
+    yearFilter.appendChild(opt);
+  }
+
+  function populateUniqueSelect(selectEl, keyName) {
+    if (!selectEl) return;
+    const values = [...new Set(processedMembers.map((m) => (m[keyName] || "").trim()).filter(Boolean))].sort();
+    values.forEach((val) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = val;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  const tradeFilter = document.getElementById("tradeFilter");
+  const statusFilter = document.getElementById("statusFilter");
+  const divisionFilter = document.getElementById("divisionFilter");
+  const districtFilter = document.getElementById("districtFilter");
+  const upazilaFilter = document.getElementById("upazilaFilter");
+  const professionFilter = document.getElementById("professionFilter");
+
+  populateUniqueSelect(tradeFilter, "trade");
+  populateUniqueSelect(divisionFilter, "division");
+  populateUniqueSelect(districtFilter, "district");
+  populateUniqueSelect(upazilaFilter, "upazila");
+  populateUniqueSelect(professionFilter, "profession");
+
+  /* ==========================================
+     3. VIEW & HELPERS
+  ========================================== */
+  const directoryView = document.getElementById("directoryView");
+  const profileView = document.getElementById("profileView");
+  const toastMsg = document.getElementById("toastMsg");
+
+  function showToast(text) {
+    toastMsg.textContent = text;
+    toastMsg.classList.remove("hidden");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => toastMsg.classList.add("hidden"), 2500);
+  }
+
+  function getInitials(name) {
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join("");
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function renderAvatarContent(member) {
+    const initials = escapeHTML(getInitials(member.name));
+    if (member.photo && member.photo.trim()) {
+      const safePhoto = escapeHTML(member.photo.trim());
+      const safeName = escapeHTML(member.name);
+      return `<img src="${safePhoto}" alt="${safeName}" onerror="this.remove(); this.parentElement.textContent='${initials}';" />`;
+    }
+    return initials;
+  }
+
+  function updateView(activeProfileId = null) {
+    if (activeProfileId) {
+      directoryView.classList.add("hidden");
+      profileView.classList.remove("hidden");
+      renderProfile(activeProfileId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      profileView.classList.add("hidden");
+      directoryView.classList.remove("hidden");
+    }
+  }
+
+  /* ==========================================
+     4. DIRECTORY SEARCH & FILTER
+  ========================================== */
+  const searchInput = document.getElementById("alumniSearch");
+  const searchBtn = document.getElementById("searchBtn");
+  const categoryFilter = document.getElementById("categoryFilter");
+  const bloodFilter = document.getElementById("bloodFilter");
+  const resetBtn = document.getElementById("resetBtn");
+  const memberList = document.getElementById("memberList");
+  const resultCount = document.getElementById("resultCount");
+
+  function renderMembers() {
+    const searchText = searchInput.value.trim().toLowerCase();
+    const selectedCategory = categoryFilter.value;
+    const selectedSession = sessionFilter.value;
+    const selectedYear = yearFilter.value;
+    const selectedBlood = bloodFilter.value;
+    const selectedTrade = tradeFilter.value;
+    const selectedStatus = statusFilter.value;
+    const selectedDivision = divisionFilter.value;
+    const selectedDistrict = districtFilter.value;
+    const selectedUpazila = upazilaFilter.value;
+    const selectedProfession = professionFilter.value;
+
+    const filteredMembers = processedMembers.filter((member) => {
+      const searchableText = [
+        member.name,
+        member.id,
+        member.category,
+        member.blood,
+        member.status,
+        member.upazila,
+        member.district,
+        member.division,
+        member.exam,
+        member.trade,
+        member.session,
+        member.year,
+        member.institute,
+        member.profession,
+        member.designation,
+        member.organization,
+        member.workLocation,
+        member.role,
+        member.memberSince,
+        member.contact,
+        member.email,
+        member.address
+      ].join(" ").toLowerCase();
+
+      return (
+        (!searchText || searchableText.includes(searchText)) &&
+        (!selectedCategory || member.category === selectedCategory) &&
+        (!selectedSession || member.session === selectedSession) &&
+        (!selectedYear || member.year === selectedYear) &&
+        (!selectedBlood || member.blood === selectedBlood) &&
+        (!selectedTrade || member.trade === selectedTrade) &&
+        (!selectedStatus || member.status === selectedStatus) &&
+        (!selectedDivision || member.division === selectedDivision) &&
+        (!selectedDistrict || member.district === selectedDistrict) &&
+        (!selectedUpazila || member.upazila === selectedUpazila) &&
+        (!selectedProfession || member.profession === selectedProfession)
+      );
+    });
+
+    resultCount.textContent = filteredMembers.length;
+
+    if (filteredMembers.length === 0) {
+      memberList.innerHTML = `
+        <div class="no-results">
+          No Alumni Found.<br />
+          Try changing your search or filters.
+        </div>
+      `;
+      return;
+    }
+
+    memberList.innerHTML = filteredMembers
+      .map((member) => {
+        const name = escapeHTML(member.name);
+        const id = escapeHTML(member.id);
+        const role = escapeHTML(member.role);
+        const categoryLabel = member.category === "Teachers" ? "Teacher" : "Student";
+        const avatarContent = renderAvatarContent(member);
+
+        return `
+          <article class="member-card">
+            <div class="member-avatar" aria-hidden="true">${avatarContent}</div>
+            <div class="member-details">
+              <div class="member-name">${name}</div>
+              <div class="member-id">Alumni ID: ${id}</div>
+              ${role ? `<div class="member-role">${role}</div>` : ""}
+            </div>
+            <div class="member-right">
+              <span class="member-category ${member.category === "Teachers" ? "teacher" : ""}">
+                ${categoryLabel}
+              </span>
+              <button type="button" class="view-profile" data-profile-id="${id}">
+                View Profile &#8599;
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  /* ==========================================
+     5. PROFILE RENDERER
+  ========================================== */
+  function setText(elementID, value) {
+    const element = document.getElementById(elementID);
+    if (!element) return;
+    element.textContent = value && String(value).trim() ? value : "N/A";
+  }
+
+  function renderProfile(memberID) {
+    const member = processedMembers.find((item) => item.id === memberID);
+    if (!member) return;
+
+    const profilePhoto = document.getElementById("profilePhoto");
+    profilePhoto.innerHTML = renderAvatarContent(member);
+
+    setText("profileName", member.name);
+    setText("profileID", `Alumni ID: ${member.id}`);
+
+    const verificationStatus = document.getElementById("verificationStatus");
+    if (member.status === "Verified") {
+      verificationStatus.textContent = "✓ Verified Alumni";
+      verificationStatus.className = "verified-status";
+    } else {
+      verificationStatus.textContent = "● Pending Verification";
+      verificationStatus.className = "pending-status";
+    }
+
+    const categoryLabel = member.category === "Teachers" ? "Teacher" : "Student";
+    const tags = [categoryLabel, member.blood, member.upazila + ", " + member.district];
+    document.getElementById("profileTags").innerHTML = tags
+      .map((t) => `<span class="profile-tag">${escapeHTML(t)}</span>`)
+      .join("");
+
+    setText("personalName", member.name);
+    setText("personalID", member.id);
+    setText("personalCategory", categoryLabel);
+    setText("personalBlood", member.blood);
+    setText("personalUpazila", member.upazila);
+    setText("personalDistrict", member.district);
+    setText("personalDivision", member.division);
+
+    setText("educationExam", member.exam);
+    setText("educationTrade", member.trade);
+    setText("educationSession", member.session);
+    setText("educationYear", member.year);
+    setText("educationInstitute", member.institute);
+
+    setText("profession", member.profession);
+    setText("designation", member.designation);
+    setText("organization", member.organization);
+    setText("workLocation", member.workLocation);
+
+    const roleBox = document.getElementById("associationRole");
+    if (member.role && member.role.trim()) {
+      roleBox.textContent = member.role + " · Mechanical Alumni Association";
+      roleBox.hidden = false;
+    } else {
+      roleBox.hidden = true;
+    }
+    setText("membershipStatus", member.status);
+    setText("memberSince", member.memberSince);
+
+    const contactNumber = document.getElementById("contactNumber");
+    if (member.contact) {
+      contactNumber.textContent = member.contact;
+      contactNumber.href = "tel:" + member.contact.replace(/[^\d+]/g, "");
+    } else {
+      contactNumber.textContent = "N/A";
+      contactNumber.removeAttribute("href");
+    }
+
+    const contactEmail = document.getElementById("contactEmail");
+    if (member.email) {
+      contactEmail.textContent = member.email;
+      contactEmail.href = "mailto:" + member.email;
+    } else {
+      contactEmail.textContent = "N/A";
+      contactEmail.removeAttribute("href");
+    }
+
+    setText("contactAddress", member.address);
+  }
+
+  /* ==========================================
+     6. EVENT LISTENERS
+  ========================================== */
+  document.getElementById("backHomeBtn").addEventListener("click", () => {
+    showToast("In production, this navigates to ../index.html");
+  });
+
+  document.getElementById("backToDirectoryBtn").addEventListener("click", () => {
+    updateView(null);
+  });
+
+  memberList.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-profile-id]");
+    if (btn) {
+      updateView(btn.dataset.profileId);
+    }
+  });
+
+  searchBtn.addEventListener("click", renderMembers);
+  searchInput.addEventListener("input", renderMembers);
+
+  const filters = [
+    categoryFilter,
+    sessionFilter,
+    yearFilter,
+    bloodFilter,
+    tradeFilter,
+    statusFilter,
+    divisionFilter,
+    districtFilter,
+    upazilaFilter,
+    professionFilter
+  ];
+  filters.forEach((filter) => filter.addEventListener("change", renderMembers));
+
+  resetBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    filters.forEach((f) => (f.value = ""));
+    renderMembers();
+  });
+
+  /* Initial Load */
+  renderMembers();
+  updateView();
+});
