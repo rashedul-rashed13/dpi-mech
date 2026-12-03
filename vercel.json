@@ -1,8 +1,23 @@
 {
   "redirects": [
     {
-      "source": "/register/student/index.html",
-      "destination": "/register/student/",
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/index",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*/index.html",
+      "destination": "/:path*/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*/index",
+      "destination": "/:path*/",
       "permanent": true
     }
   ]
