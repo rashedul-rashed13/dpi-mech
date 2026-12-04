@@ -1,28 +1,28 @@
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
 
-  // =========================================
-  // 1. CONFIGURATION & HELPERS
-  // =========================================
-
   const db = window.supabaseClient;
+  const form = document.getElementById("registrationForm");
   const $ = id => document.getElementById(id);
-  const form = $("registrationForm");
 
   if (!form) {
-    console.error("registrationForm পাওয়া যায়নি।");
+    console.error("registrationForm not found.");
     return;
   }
 
   if (!db) {
-    showMessage("Supabase সংযোগ পাওয়া যায়নি। পেজের script load order পরীক্ষা করো।", "error");
+    alert("Supabase connection failed. Check script loading order.");
     return;
   }
 
   let currentUser = null;
-  let geoData = [];
+  let submitting = false;
 
-  function showMessage(message, type = "info") {
+  // -----------------------------------------
+  // MESSAGE
+  // -----------------------------------------
+
+  function message(text, type = "info") {
     let box = $("formMessage");
 
     if (!box) {
@@ -32,34 +32,46 @@ document.addEventListener("DOMContentLoaded", () => {
       form.prepend(box);
     }
 
-    box.textContent = message;
-    box.style.cssText = `
-      display:block;
-      padding:13px 15px;
-      margin:12px 0;
-      border-radius:8px;
-      font-size:14px;
-      line-height:1.6;
-      background:${type === "error" ? "#fde8e8" : type === "success" ? "#e5f6eb" : "#e8f1ff"};
-      color:${type === "error" ? "#a11" : type === "success" ? "#176b35" : "#174b83"};
-      border:1px solid ${type === "error" ? "#e9b5b5" : type === "success" ? "#a9d9b8" : "#b7cfee"};
-    `;
+    const colors = {
+      error: ["#fde8e8", "#a11"],
+      success: ["#e5f6eb", "#176b35"],
+      info: ["#e8f1ff", "#174b83"]
+    };
+
+    const color = colors[type] || colors.info;
+
+    box.textContent = text;
+    box.style.cssText =
+      `display:block;padding:13px;margin:12px 0;border-radius:8px;` +
+      `background:${color[0]};color:${color[1]};line-height:1.6;`;
 
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  function value(name) {
-    const el = form.elements.namedItem(name);
-    return el ? String(el.value || "").trim() : "";
+  function val(name) {
+    const element = form.elements.namedItem(name);
+    return element ? String(element.value || "").trim() : "";
+  }
+
+  function checked(name) {
+    const element = form.querySelector(
+      `[name="${name}"]:checked`
+    );
+    return element ? element.value : "";
   }
 
   function selectedText(id) {
-    const el = $(id);
-    if (!el || el.selectedIndex < 0) return "";
-    return el.options[el.selectedIndex].text.trim();
+    const element = $(id);
+    if (!element || element.selectedIndex < 0) return "";
+
+    return element.options[element.selectedIndex].text.trim();
   }
 
-  function setOptions(select, items, placeholder = "Select") {
+  // -----------------------------------------
+  // DATE DROPDOWNS
+  // -----------------------------------------
+
+  function setOptions(select, items, placeholder) {
     if (!select) return;
 
     const previous = select.value;
@@ -77,302 +89,152 @@ document.addEventListener("DOMContentLoaded", () => {
       select.appendChild(option);
     });
 
-    if (previous && [...select.options].some(o => o.value === previous)) {
+    if ([...select.options].some(o => o.value === previous)) {
       select.value = previous;
     }
   }
 
-  function toggle(id, visible) {
-    const el = $(id);
-    if (el) el.style.display = visible ? "" : "none";
-  }
-
-  function setRequired(container, required) {
-    const el = $(container);
-    if (!el) return;
-
-    el.querySelectorAll("input, select, textarea").forEach(input => {
-      input.required = required;
-      input.disabled = !required;
-    });
-  }
-
-  function getName(item) {
-    if (typeof item === "string") return item;
-
-    return item?.name ||
-      item?.en_name ||
-      item?.division ||
-      item?.district ||
-      item?.upazila ||
-      item?.union ||
-      item?.pourashava ||
-      item?.municipality ||
-      item?.city ||
-      item?.title ||
-      "";
-  }
-
-  function getArray(obj, keys) {
-    if (!obj || typeof obj !== "object") return [];
-
-    for (const key of keys) {
-      if (Array.isArray(obj[key])) return obj[key];
-    }
-
-    return [];
-  }
-
-  // =========================================
-  // 2. DATE DROPDOWNS
-  // =========================================
-
   function initializeDates() {
-    const day = $("dobDay");
-    const month = $("dobMonth");
-    const year = $("dobYear");
+    setOptions(
+      $("dobDay"),
+      Array.from({ length: 31 }, (_, i) => {
+        const n = String(i + 1).padStart(2, "0");
+        return { value: n, label: n };
+      }),
+      "Day"
+    );
 
-    if (day) {
-      setOptions(day, Array.from({ length: 31 }, (_, i) => ({
-        value: String(i + 1).padStart(2, "0"),
-        label: String(i + 1).padStart(2, "0")
-      })), "Day");
-    }
-
-    if (month) {
-      const months = [
-        "January", "February", "March", "April",
-        "May", "June", "July", "August",
-        "September", "October", "November", "December"
-      ];
-
-      setOptions(month, months.map((m, i) => ({
-        value: String(i + 1).padStart(2, "0"),
-        label: m
-      })), "Month");
-    }
-
-    if (year) {
-      const currentYear = new Date().getFullYear();
-
-      setOptions(year, Array.from(
-        { length: currentYear - 1929 },
-        (_, i) => ({
-          value: String(currentYear - i),
-          label: String(currentYear - i)
-        })
-      ), "Year");
-    }
-  }
-
-  // =========================================
-  // 3. BANGLADESH LOCATION DROPDOWNS
-  // =========================================
-
-  const geoUrl =
-    "https://iqbalhasandev.github.io/bangladesh-geo-json/bangladesh-geo.json";
-
-  function normalizeItems(items) {
-    return items
-      .map(item => ({
-        value: getName(item),
-        label: getName(item),
-        original: item
-      }))
-      .filter(item => item.value);
-  }
-
-  function initializeGeoDropdowns() {
-    const divisionSelects = [
-      $("presentDivision"),
-      $("permanentDivision")
+    const months = [
+      "January", "February", "March", "April",
+      "May", "June", "July", "August",
+      "September", "October", "November", "December"
     ];
 
-    const cityNames = [
-      "Dhaka North City Corporation",
-      "Dhaka South City Corporation",
-      "Chattogram City Corporation",
-      "Khulna City Corporation",
-      "Rajshahi City Corporation",
-      "Barishal City Corporation",
-      "Sylhet City Corporation",
-      "Rangpur City Corporation",
-      "Gazipur City Corporation",
-      "Narayanganj City Corporation",
-      "Cumilla City Corporation",
-      "Mymensingh City Corporation"
-    ];
+    setOptions(
+      $("dobMonth"),
+      months.map((name, i) => ({
+        value: String(i + 1).padStart(2, "0"),
+        label: name
+      })),
+      "Month"
+    );
 
-    ["presentCity", "permanentCity"].forEach(id => {
-      const select = $(id);
-      if (select) {
-        setOptions(select, cityNames.map(name => ({
-          value: name,
-          label: name
-        })), "Select City Corporation");
-      }
+    const year = new Date().getFullYear();
+
+    setOptions(
+      $("dobYear"),
+      Array.from({ length: year - 1929 }, (_, i) => ({
+        value: String(year - i),
+        label: String(year - i)
+      })),
+      "Year"
+    );
+  }
+
+  // -----------------------------------------
+  // CONDITIONAL SECTIONS
+  // -----------------------------------------
+
+  function showSection(id, visible) {
+    const element = $(id);
+    if (!element) return;
+
+    element.style.display = visible ? "" : "none";
+
+    element.querySelectorAll("input,select,textarea").forEach(input => {
+      input.disabled = !visible;
     });
-
-    ["presentCityWard", "permanentCityWard"].forEach(id => {
-      const select = $(id);
-      if (select) {
-        setOptions(select, Array.from({ length: 99 }, (_, i) => {
-          const ward = String(i + 1).padStart(2, "0");
-          return { value: ward, label: `Ward ${ward}` };
-        }).concat([{ value: "Others", label: "Others" }]), "Select Ward");
-      }
-    });
-
-    ["presentMunicipalityWard", "permanentMunicipalityWard"].forEach(id => {
-      const select = $(id);
-      if (select) {
-        setOptions(select, Array.from({ length: 15 }, (_, i) => {
-          const ward = String(i + 1).padStart(2, "0");
-          return { value: ward, label: `Ward ${ward}` };
-        }).concat([{ value: "Others", label: "Others" }]), "Select Ward");
-      }
-    });
-
-    fetch(geoUrl)
-      .then(response => {
-        if (!response.ok) throw new Error("Location data load failed");
-        return response.json();
-      })
-      .then(json => {
-        const root = json?.data || json;
-        geoData = Array.isArray(root)
-          ? root
-          : getArray(root, ["divisions", "division", "data"]);
-
-        if (!geoData.length && Array.isArray(json?.divisions)) {
-          geoData = json.divisions;
-        }
-
-        const divisions = normalizeItems(geoData);
-
-        divisionSelects.forEach(select => {
-          if (select) setOptions(select, divisions, "Select Division");
-        });
-
-        bindGeoEvents("present");
-        bindGeoEvents("permanent");
-      })
-      .catch(error => {
-        console.error("Geo data error:", error);
-        showMessage(
-          "জেলা-উপজেলার তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করো।",
-          "error"
-        );
-      });
   }
 
-  function findDivision(name) {
-    return geoData.find(item => getName(item) === name);
+  function bindSection(checkId, sectionId) {
+    const checkbox = $(checkId);
+    if (!checkbox) return;
+
+    const update = () => {
+      showSection(sectionId, checkbox.checked);
+    };
+
+    checkbox.addEventListener("change", update);
+    update();
   }
 
-  function findDistrict(division, name) {
-    const districts = getArray(division, ["districts", "zillas", "district"]);
-    return districts.find(item => getName(item) === name);
+  bindSection("diplomaCheck", "diplomaFields");
+  bindSection("alliedCheck", "alliedFields");
+  bindSection("higherStudiesCheck", "higherStudiesFields");
+  bindSection("jobCheck", "jobFields");
+  bindSection("businessCheck", "businessFields");
+  bindSection("otherStatusCheck", "otherStatusFields");
+
+  // -----------------------------------------
+  // CONTACT VISIBILITY
+  // -----------------------------------------
+
+  function updateSocialFields() {
+    const visible = checked("contactVisibility") === "yes";
+    showSection("socialFields", visible);
   }
 
-  function bindGeoEvents(prefix) {
-    const division = $(`${prefix}Division`);
-    const district = $(`${prefix}District`);
-    const upazila = $(`${prefix}Upazila`);
-    const union = $(`${prefix}UnionMunicipality`);
+  form.querySelectorAll('[name="contactVisibility"]').forEach(el => {
+    el.addEventListener("change", updateSocialFields);
+  });
 
-    if (division) {
-      division.addEventListener("change", () => {
-        const selected = findDivision(division.value);
-        const districts = normalizeItems(
-          getArray(selected, ["districts", "zillas", "district"])
-        );
+  updateSocialFields();
 
-        setOptions(district, districts, "Select District");
-        setOptions(upazila, [], "Select Upazila");
-        setOptions(union, [], "Select Union / Municipality");
-      });
-    }
+  // -----------------------------------------
+  // ADDRESS TYPE
+  // -----------------------------------------
 
-    if (district) {
-      district.addEventListener("change", () => {
-        const selectedDivision = findDivision(division?.value);
-        const selectedDistrict = findDistrict(selectedDivision, district.value);
+  function updateAddress(prefix) {
+    const type = val(`${prefix}AddressType`);
 
-        const upazilas = normalizeItems(
-          getArray(selectedDistrict, ["upazilas", "upazilla", "thanas"])
-        );
-
-        setOptions(upazila, upazilas, "Select Upazila");
-        setOptions(union, [], "Select Union / Municipality");
-      });
-    }
-
-    if (upazila) {
-      upazila.addEventListener("change", () => {
-        const selectedDivision = findDivision(division?.value);
-        const selectedDistrict = findDistrict(selectedDivision, district?.value);
-
-        const upazilaItems = getArray(
-          selectedDistrict,
-          ["upazilas", "upazilla", "thanas"]
-        );
-
-        const selectedUpazila = upazilaItems.find(
-          item => getName(item) === upazila.value
-        );
-
-        const unions = getArray(
-          selectedUpazila,
-          ["unions", "union", "pourashavas", "municipalities"]
-        );
-
-        setOptions(union, normalizeItems(unions), "Select Union / Municipality");
-      });
-    }
-  }
-
-  // =========================================
-  // 4. ADDRESS TYPE & SAME ADDRESS
-  // =========================================
-
-  function updateAddressType(prefix) {
-    const type = $(`${prefix}AddressType`)?.value;
-
-    toggle(`${prefix}CityFields`, type === "city");
-    toggle(`${prefix}DistrictFields`, type === "district");
-
-    // Support the class wrappers used in the supplied HTML.
-    const root = form.querySelector(
+    const section = form.querySelector(
       `[name="${prefix}AddressType"]`
-    )?.closest(".form-section") || form;
+    )?.closest(".form-section");
 
-    root.querySelectorAll(".city-field").forEach(el => {
+    if (!section) return;
+
+    section.querySelectorAll(".city-field").forEach(el => {
       el.style.display = type === "city" ? "" : "none";
     });
 
-    root.querySelectorAll(".district-field").forEach(el => {
+    section.querySelectorAll(".district-field").forEach(el => {
       el.style.display = type === "district" ? "" : "none";
     });
   }
 
   ["present", "permanent"].forEach(prefix => {
-    const type = $(`${prefix}AddressType`);
-    if (type) {
-      type.addEventListener("change", () => updateAddressType(prefix));
-      updateAddressType(prefix);
+    const select = $(`${prefix}AddressType`);
+
+    if (select) {
+      select.addEventListener("change", () => updateAddress(prefix));
+      updateAddress(prefix);
     }
   });
 
-  function copyPresentToPermanent() {
-    const names = [
-      "AddressType", "City", "CityWard", "CityWardOther",
-      "Division", "District", "Upazila", "UnionMunicipality",
-      "MunicipalityWard", "MunicipalityWardOther",
-      "PostOffice", "PostCode", "Address"
+  // -----------------------------------------
+  // SAME ADDRESS
+  // -----------------------------------------
+
+  const sameAddress = $("sameAddress");
+
+  function copyAddress() {
+    const fields = [
+      "AddressType",
+      "City",
+      "CityWard",
+      "CityWardOther",
+      "Division",
+      "District",
+      "Upazila",
+      "UnionMunicipality",
+      "MunicipalityWard",
+      "MunicipalityWardOther",
+      "PostOffice",
+      "PostCode",
+      "Address"
     ];
 
-    names.forEach(suffix => {
+    fields.forEach(suffix => {
       const source = $(`present${suffix}`);
       const target = $(`permanent${suffix}`);
 
@@ -382,58 +244,42 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    updateAddressType("permanent");
+    updateAddress("permanent");
   }
 
-  const sameAddress = $("sameAddress");
   if (sameAddress) {
     sameAddress.addEventListener("change", () => {
-      const checked = sameAddress.checked;
-      toggle("permanentAddressFields", !checked);
+      const wrapper = $("permanentAddressFields");
 
-      if (checked) copyPresentToPermanent();
+      if (wrapper) {
+        wrapper.style.display = sameAddress.checked ? "none" : "";
+      }
+
+      if (sameAddress.checked) copyAddress();
     });
+
+    if (sameAddress.checked) {
+      const wrapper = $("permanentAddressFields");
+      if (wrapper) wrapper.style.display = "none";
+    }
   }
 
-  // =========================================
-  // 5. CONDITIONAL FORM SECTIONS
-  // =========================================
-
-  function bindCheckbox(checkId, sectionId) {
-    const checkbox = $(checkId);
-    if (!checkbox) return;
-
-    const update = () => {
-      const visible = checkbox.checked;
-      toggle(sectionId, visible);
-      setRequired(sectionId, visible);
-    };
-
-    checkbox.addEventListener("change", update);
-    update();
-  }
-
-  bindCheckbox("diplomaCheck", "diplomaFields");
-  bindCheckbox("alliedCheck", "alliedFields");
-  bindCheckbox("higherStudiesCheck", "higherStudiesFields");
-  bindCheckbox("jobCheck", "jobFields");
-  bindCheckbox("businessCheck", "businessFields");
-  bindCheckbox("otherStatusCheck", "otherStatusFields");
-
-  const diplomaDepartment = $("diplomaDepartment");
-  if (diplomaDepartment) {
-    diplomaDepartment.addEventListener("change", () => {
-      const warning = $("departmentWarning");
-      const allowed = diplomaDepartment.value === "70";
-
-      if (warning) warning.style.display =
-        diplomaDepartment.value && !allowed ? "block" : "none";
+  // Keep copied address synchronized if the user edits present address.
+  [
+    "presentAddressType", "presentCity", "presentCityWard",
+    "presentCityWardOther", "presentDivision", "presentDistrict",
+    "presentUpazila", "presentUnionMunicipality",
+    "presentMunicipalityWard", "presentMunicipalityWardOther",
+    "presentPostOffice", "presentPostCode", "presentAddress"
+  ].forEach(id => {
+    $(id)?.addEventListener("change", () => {
+      if (sameAddress?.checked) copyAddress();
     });
-  }
+  });
 
-  // =========================================
-  // 6. OTHER / WARD FIELDS
-  // =========================================
+  // -----------------------------------------
+  // WARD OTHER FIELDS
+  // -----------------------------------------
 
   [
     ["presentCityWard", "presentCityWardOther"],
@@ -448,106 +294,99 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const update = () => {
       const visible = select.value === "Others";
-      toggle(otherId, visible);
-      other.required = visible;
+      other.style.display = visible ? "" : "none";
+      other.disabled = !visible;
     };
 
     select.addEventListener("change", update);
     update();
   });
 
-  // =========================================
-  // 7. CONTACT VISIBILITY
-  // =========================================
+  // -----------------------------------------
+  // DIPLOMA DEPARTMENT VALIDATION
+  // -----------------------------------------
 
-  function updateSocialFields() {
-    const selected = form.querySelector(
-      'input[name="contactVisibility"]:checked'
-    );
+  $("diplomaDepartment")?.addEventListener("change", event => {
+    const warning = $("departmentWarning");
+    const invalid = event.target.value && event.target.value !== "70";
 
-    const visible = selected?.value === "yes";
-    toggle("socialFields", visible);
-  }
-
-  form.querySelectorAll('input[name="contactVisibility"]').forEach(radio => {
-    radio.addEventListener("change", updateSocialFields);
+    if (warning) warning.style.display = invalid ? "block" : "none";
   });
 
-  updateSocialFields();
+  // -----------------------------------------
+  // ADDRESS TEXT
+  // -----------------------------------------
 
-  // =========================================
-  // 8. ADDRESS TEXT
-  // =========================================
-
-  function addressText(prefix) {
-    const type = value(`${prefix}AddressType`);
-    const parts = [];
+  function makeAddress(prefix) {
+    const type = val(`${prefix}AddressType`);
+    let parts = [];
 
     if (type === "city") {
-      parts.push(value(`${prefix}City`));
-      parts.push(value(`${prefix}CityWard`));
-      parts.push(value(`${prefix}CityWardOther`));
+      parts = [
+        val(`${prefix}City`),
+        val(`${prefix}CityWard`),
+        val(`${prefix}CityWardOther`)
+      ];
     } else {
-      parts.push(value(`${prefix}Division`));
-      parts.push(value(`${prefix}District`));
-      parts.push(value(`${prefix}Upazila`));
-      parts.push(value(`${prefix}UnionMunicipality`));
-      parts.push(value(`${prefix}MunicipalityWard`));
-      parts.push(value(`${prefix}MunicipalityWardOther`));
+      parts = [
+        val(`${prefix}Division`),
+        val(`${prefix}District`),
+        val(`${prefix}Upazila`),
+        val(`${prefix}UnionMunicipality`),
+        val(`${prefix}MunicipalityWard`),
+        val(`${prefix}MunicipalityWardOther`)
+      ];
     }
 
-    parts.push(value(`${prefix}PostOffice`));
-    parts.push(value(`${prefix}PostCode`));
-    parts.push(value(`${prefix}Address`));
+    parts.push(
+      val(`${prefix}PostOffice`),
+      val(`${prefix}PostCode`),
+      val(`${prefix}Address`)
+    );
 
     return parts.filter(Boolean).join(", ");
   }
 
-  // =========================================
-  // 9. COLLECT ALL FORM DATA
-  // =========================================
+  // -----------------------------------------
+  // COLLECT ALL PROFILE FIELDS
+  // -----------------------------------------
 
-  function collectProfileData() {
-    const data = {};
-    const fd = new FormData(form);
+  function collectProfile() {
+    const profile = {};
 
-    for (const [key, raw] of fd.entries()) {
+    for (const [key, raw] of new FormData(form).entries()) {
       if (raw instanceof File) continue;
-
-      // Never store passwords in the alumni table.
       if (/password/i.test(key)) continue;
 
-      if (Object.prototype.hasOwnProperty.call(data, key)) {
-        if (!Array.isArray(data[key])) data[key] = [data[key]];
-        data[key].push(String(raw).trim());
+      if (Object.prototype.hasOwnProperty.call(profile, key)) {
+        if (!Array.isArray(profile[key])) {
+          profile[key] = [profile[key]];
+        }
+        profile[key].push(String(raw).trim());
       } else {
-        data[key] = String(raw).trim();
+        profile[key] = String(raw).trim();
       }
     }
 
-    data.date_of_birth = [
-      value("dobYear"),
-      value("dobMonth"),
-      value("dobDay")
-    ].every(Boolean)
-      ? `${value("dobYear")}-${value("dobMonth")}-${value("dobDay")}`
-      : null;
+    profile.date_of_birth =
+      val("dobYear") && val("dobMonth") && val("dobDay")
+        ? `${val("dobYear")}-${val("dobMonth")}-${val("dobDay")}`
+        : null;
 
-    data.present_address_text = addressText("present");
+    profile.present_address_text = makeAddress("present");
 
-    data.permanent_address_text = sameAddress?.checked
-      ? addressText("present")
-      : addressText("permanent");
+    profile.permanent_address_text = sameAddress?.checked
+      ? makeAddress("present")
+      : makeAddress("permanent");
 
-    data.contact_visibility =
-      form.querySelector('input[name="contactVisibility"]:checked')?.value || "no";
+    profile.contact_visibility = checked("contactVisibility") || "no";
 
-    return data;
+    return profile;
   }
 
-  // =========================================
-  // 10. PHOTO UPLOAD THROUGH EDGE FUNCTION
-  // =========================================
+  // -----------------------------------------
+  // PHOTO UPLOAD
+  // -----------------------------------------
 
   async function uploadPhoto(file) {
     const body = new FormData();
@@ -561,125 +400,130 @@ document.addEventListener("DOMContentLoaded", () => {
     if (error) throw error;
 
     if (!data?.success || !data?.image_url) {
-      throw new Error(data?.message || "ছবি আপলোড করা যায়নি।");
+      throw new Error(data?.message || "Photo upload failed.");
     }
 
     return data.image_url;
   }
 
-  // =========================================
-  // 11. SUBMIT PROFILE TO SUPABASE
-  // =========================================
+  // -----------------------------------------
+  // AUTHENTICATION
+  // -----------------------------------------
 
-  async function saveProfile(event) {
+  async function getLoggedInUser() {
+    const { data, error } = await db.auth.getUser();
+
+    if (error) throw error;
+    if (!data?.user) {
+      throw new Error("Please login with your Alumni account first.");
+    }
+
+    return data.user;
+  }
+
+  // -----------------------------------------
+  // SUBMIT
+  // -----------------------------------------
+
+  async function submitForm(event) {
     event.preventDefault();
 
-    const submitButton = form.querySelector(
-      'button[type="submit"], input[type="submit"], .submit-btn'
-    );
+    if (submitting) return;
 
     if (!form.reportValidity()) return;
 
-    if (diplomaDepartment &&
-        $("diplomaCheck")?.checked &&
-        diplomaDepartment.value !== "70") {
-      showMessage("Diploma Department হিসেবে শুধু 70 - Mechanical Technology গ্রহণযোগ্য।", "error");
-      diplomaDepartment.focus();
-      return;
-    }
-
-    const photoInput = form.querySelector('input[name="photo"]');
-    const photo = photoInput?.files?.[0];
+    const photo = form.querySelector('[name="photo"]')?.files?.[0];
 
     if (!photo) {
-      showMessage("প্রোফাইল ছবি নির্বাচন করো।", "error");
-      photoInput?.focus();
+      message("Please select your profile photo.", "error");
       return;
     }
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
-      showMessage("শুধু JPG, PNG অথবা WEBP ছবি আপলোড করা যাবে।", "error");
+      message("Only JPG, PNG and WEBP images are allowed.", "error");
       return;
     }
 
     if (photo.size > 2 * 1024 * 1024) {
-      showMessage("ছবির সাইজ সর্বোচ্চ 2MB হতে পারবে।", "error");
+      message("Photo size must not exceed 2MB.", "error");
+      return;
+    }
+
+    if ($("diplomaCheck")?.checked &&
+        val("diplomaDepartment") !== "70") {
+      message("Only 70 - Mechanical Technology is allowed.", "error");
       return;
     }
 
     if (!$("diplomaCheck")?.checked && !$("alliedCheck")?.checked) {
-      showMessage("Diploma অথবা Allied Group-এর অন্তত একটি নির্বাচন করো।", "error");
+      message("Select Diploma or Allied Group.", "error");
       return;
     }
 
+    submitting = true;
+
+    const button = form.querySelector(
+      'button[type="submit"],input[type="submit"],.submit-btn'
+    );
+
+    const oldText = button
+      ? (button.tagName === "INPUT" ? button.value : button.textContent)
+      : "";
+
+    if (button) {
+      button.disabled = true;
+      if (button.tagName === "INPUT") button.value = "Submitting...";
+      else button.textContent = "Submitting...";
+    }
+
     try {
-      if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.dataset.oldText =
-          submitButton.textContent || submitButton.value || "";
-        if (submitButton.tagName === "INPUT") {
-          submitButton.value = "Submitting...";
-        } else {
-          submitButton.textContent = "Submitting...";
-        }
-      }
+      message("Checking your Alumni account...", "info");
 
-      showMessage("তোমার তথ্য Supabase-এ সংরক্ষণ করা হচ্ছে...", "info");
+      currentUser = await getLoggedInUser();
 
-      // Confirm active login.
-      const { data: authData, error: authError } = await db.auth.getUser();
-
-      if (authError || !authData?.user) {
-        throw new Error("প্রথমে তোমার Alumni Login দিয়ে লগইন করো।");
-      }
-
-      currentUser = authData.user;
-
-      // Find the alumni row created by the administrator.
-      const { data: alumniRow, error: rowError } = await db
+      const { data: alumni, error: findError } = await db
         .from("alumni")
         .select("id,user_id")
         .eq("user_id", currentUser.id)
         .maybeSingle();
 
-      if (rowError) throw rowError;
+      if (findError) throw findError;
 
-      if (!alumniRow) {
+      if (!alumni) {
         throw new Error(
-          "তোমার Alumni record পাওয়া যায়নি। Admin-কে তোমার Auth account-এর সঙ্গে Alumni record link করতে বলো।"
+          "Alumni record not found. Ask the administrator to link your account."
         );
       }
 
-      const profileData = collectProfileData();
+      const profile = collectProfile();
 
-      const updateData = {
-        full_name: value("fullName"),
-        email: currentUser.email || value("email"),
-        phone: value("phone"),
-        father_name: value("fatherName") || null,
-        mother_name: value("motherName") || null,
-        date_of_birth: profileData.date_of_birth,
-        blood_group: value("bloodGroup") || null,
-        present_address: profileData.present_address_text,
-        permanent_address: profileData.permanent_address_text,
-        profile_data: profileData
+      const update = {
+        full_name: val("fullName"),
+        email: currentUser.email || val("email"),
+        phone: val("phone"),
+        father_name: val("fatherName") || null,
+        mother_name: val("motherName") || null,
+        date_of_birth: profile.date_of_birth,
+        blood_group: val("bloodGroup") || null,
+        present_address: profile.present_address_text,
+        permanent_address: profile.permanent_address_text,
+        profile_data: profile
       };
 
-      // Save profile information first.
+      message("Saving profile information...", "info");
+
       const { error: saveError } = await db
         .from("alumni")
-        .update(updateData)
+        .update(update)
         .eq("user_id", currentUser.id);
 
       if (saveError) throw saveError;
 
-      showMessage("তথ্য সংরক্ষিত হয়েছে। এখন ছবি আপলোড হচ্ছে...", "info");
+      message("Uploading profile photo...", "info");
 
-      // Upload image securely through the deployed Edge Function.
       const imageUrl = await uploadPhoto(photo);
 
-      // Mark profile complete only after successful photo upload.
-      const { error: finishError } = await db
+      const { error: photoError } = await db
         .from("alumni")
         .update({
           profile_image_url: imageUrl,
@@ -687,61 +531,46 @@ document.addEventListener("DOMContentLoaded", () => {
         })
         .eq("user_id", currentUser.id);
 
-      if (finishError) throw finishError;
+      if (photoError) throw photoError;
 
-      showMessage(
-        "অভিনন্দন! তোমার Alumni Profile সফলভাবে Submit হয়েছে।",
+      message(
+        "Your Alumni profile has been submitted successfully!",
         "success"
       );
 
-      form.querySelectorAll("input, select, textarea, button").forEach(el => {
+      form.querySelectorAll("input,select,textarea,button").forEach(el => {
         el.disabled = true;
       });
 
     } catch (error) {
-      console.error("Profile submission error:", error);
+      console.error("Registration error:", error);
 
-      showMessage(
-        error.message ||
-        "Submit করা যায়নি। Supabase configuration ও database policy পরীক্ষা করো।",
+      message(
+        error.message || "Submission failed. Please try again.",
         "error"
       );
 
-      if (submitButton) submitButton.disabled = false;
-
-    } finally {
-      if (submitButton && !submitButton.disabled) {
-        const oldText = submitButton.dataset.oldText || "Submit";
-        if (submitButton.tagName === "INPUT") {
-          submitButton.value = oldText;
-        } else {
-          submitButton.textContent = oldText;
-        }
+      if (button) {
+        button.disabled = false;
+        if (button.tagName === "INPUT") button.value = oldText;
+        else button.textContent = oldText;
       }
+    } finally {
+      submitting = false;
     }
   }
 
-  // =========================================
-  // 12. INITIALIZE
-  // =========================================
+  // -----------------------------------------
+  // INITIALIZE
+  // -----------------------------------------
 
   initializeDates();
-  initializeGeoDropdowns();
 
-  form.addEventListener("submit", saveProfile);
+  form.addEventListener("submit", submitForm);
 
-  // Restore permanent address fields when page loads.
-  if (sameAddress?.checked) {
-    toggle("permanentAddressFields", false);
-  }
-
-  // Check whether the user is logged in.
   db.auth.getUser().then(({ data, error }) => {
     if (error || !data?.user) {
-      showMessage(
-        "প্রোফাইল Submit করার আগে Alumni Login করতে হবে।",
-        "error"
-      );
+      message("Please login before completing your Alumni profile.", "error");
       return;
     }
 
