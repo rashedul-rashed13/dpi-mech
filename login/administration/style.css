@@ -1,7 +1,8 @@
 
 /* =========================================
    MECHANICAL ALUMNI ASSOCIATION
-   ADMINISTRATION LOGIN PAGE - CSS
+   ADMINISTRATION LOGIN PAGE
+   SUPABASE CONNECTED VERSION
 ========================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -243,6 +244,14 @@ body {
   box-shadow: 0 0 0 3px rgba(41, 67, 99, 0.10);
 }
 
+/* INVALID INPUT - JAVASCRIPT */
+.form-group input.input-error,
+.form-group input.invalid {
+  border-color: var(--danger);
+  background: #fffafa;
+  box-shadow: 0 0 0 2px rgba(196, 61, 61, 0.07);
+}
+
 /* LABEL ROW */
 .label-row {
   display: flex;
@@ -287,6 +296,11 @@ body {
   cursor: pointer;
 }
 
+.toggle-password:hover,
+.toggle-password.active {
+  color: var(--gold);
+}
+
 /* FIELD ERROR */
 .field-error {
   display: block;
@@ -298,12 +312,6 @@ body {
 
 .field-error:not(:empty) {
   min-height: 13px;
-}
-
-/* INVALID INPUT */
-.form-group input.invalid {
-  border-color: var(--danger);
-  background: #fffafa;
 }
 
 /* REMEMBER OPTION */
