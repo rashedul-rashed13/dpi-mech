@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
 
     <title>Alumni Management | Mechanical Alumni Association</title>
 
@@ -16,136 +17,132 @@
 
 <body>
 
-    <main class="admin-container alumni-page">
+<div class="admin-container">
 
-        <header class="alumni-header">
-            <div>
-                <h1 class="admin-page-title">
-                    <i class="fas fa-user-graduate"></i>
-                    Alumni Management
-                </h1>
+    <!-- PAGE HEADER -->
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Alumni Management</h1>
+            <p class="admin-page-subtitle">
+                Manage, review and maintain alumni records
+            </p>
+        </div>
 
-                <p class="admin-page-subtitle">
-                    Manage alumni applications and registered members.
-                </p>
-            </div>
+        <div class="alumni-header-actions">
+            <button type="button" id="refreshAlumni" class="admin-btn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
 
-            <a href="../dashboard/" class="admin-btn">
-                <i class="fas fa-arrow-left"></i>
-                Dashboard
+            <a href="add.html" class="admin-btn admin-btn-primary">
+                <i class="fas fa-user-plus"></i> Add New Alumni
             </a>
-        </header>
+        </div>
+    </div>
 
-        <!-- STATISTICS -->
+    <!-- STATISTICS -->
+    <div class="alumni-stats-grid">
 
-        <section class="alumni-stats">
-
-            <div class="admin-card">
-                <span>Total Alumni</span>
-                <h2 id="totalAlumni">0</h2>
+        <div class="admin-card">
+            <div class="alumni-stat-icon">
+                <i class="fas fa-users"></i>
             </div>
+            <h3 id="totalAlumni">0</h3>
+            <p>Total Alumni</p>
+        </div>
 
-            <div class="admin-card">
-                <span>Approved</span>
-                <h2 id="approvedAlumni">0</h2>
+        <div class="admin-card">
+            <div class="alumni-stat-icon">
+                <i class="fas fa-user-check"></i>
             </div>
+            <h3 id="approvedAlumni">0</h3>
+            <p>Approved Alumni</p>
+        </div>
 
-            <div class="admin-card">
-                <span>Pending</span>
-                <h2 id="pendingAlumni">0</h2>
+        <div class="admin-card">
+            <div class="alumni-stat-icon">
+                <i class="fas fa-user-clock"></i>
             </div>
+            <h3 id="pendingAlumni">0</h3>
+            <p>Pending Alumni</p>
+        </div>
 
-            <div class="admin-card">
-                <span>Rejected</span>
-                <h2 id="rejectedAlumni">0</h2>
+        <div class="admin-card">
+            <div class="alumni-stat-icon">
+                <i class="fas fa-user-times"></i>
             </div>
+            <h3 id="rejectedAlumni">0</h3>
+            <p>Rejected Alumni</p>
+        </div>
 
-        </section>
+    </div>
 
-        <!-- TOOLBAR -->
+    <!-- ALUMNI TABLE -->
+    <section class="admin-card alumni-table-card">
 
-        <section class="admin-card alumni-toolbar">
+        <div class="alumni-toolbar">
 
             <div class="alumni-search">
                 <i class="fas fa-search"></i>
-
                 <input
                     type="search"
                     id="alumniSearch"
-                    placeholder="Search by name, email or phone..."
+                    placeholder="Search by name, email, phone..."
                 >
             </div>
 
             <select id="statusFilter" class="admin-form-control">
-                <option value="">All Status</option>
+                <option value="all">All Status</option>
                 <option value="approved">Approved</option>
                 <option value="pending">Pending</option>
                 <option value="rejected">Rejected</option>
             </select>
 
-            <button type="button" class="admin-btn" id="refreshAlumni">
-                <i class="fas fa-sync-alt"></i>
-                Refresh
-            </button>
+        </div>
 
-        </section>
+        <div class="admin-table-wrapper">
 
-        <!-- ALUMNI TABLE -->
+            <table class="admin-table">
 
-        <section class="admin-card">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Alumni Information</th>
+                        <th>Phone</th>
+                        <th>Department</th>
+                        <th>Passing Year</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-            <div class="alumni-table-header">
-                <h3>Alumni Records</h3>
-                <span id="alumniRecordCount">0 Records</span>
-            </div>
+                <tbody id="alumniTableBody">
+                    <tr>
+                        <td colspan="7" style="text-align:center;padding:30px;">
+                            Loading alumni records...
+                        </td>
+                    </tr>
+                </tbody>
 
-            <div class="admin-table-wrapper">
+            </table>
 
-                <table class="admin-table">
+        </div>
 
-                    <thead>
-                        <tr>
-                            <th>SL</th>
-                            <th>Alumni</th>
-                            <th>Contact</th>
-                            <th>Technology</th>
-                            <th>Passing Year</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+        <div class="alumni-table-footer">
+            <span id="recordCount">0 records</span>
+        </div>
 
-                    <tbody id="alumniTableBody">
+    </section>
 
-                        <tr>
-                            <td colspan="7" class="admin-empty">
-                                Loading alumni records...
-                            </td>
-                        </tr>
+</div>
 
-                    </tbody>
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-                </table>
+<script src="../assets/js/supabase-config.js"></script>
+<script src="../assets/js/auth-guard.js"></script>
 
-            </div>
-
-            <div id="alumniMessage" role="status"></div>
-
-        </section>
-
-    </main>
-
-    <!-- SUPABASE -->
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <script src="../assets/js/supabase-config.js"></script>
-    <script src="../assets/js/auth-guard.js"></script>
-
-    <!-- ALUMNI MODULE -->
-
-    <script src="alumni.js"></script>
+<script src="alumni.js"></script>
+<script src="alumni-actions.js"></script>
 
 </body>
 </html>
-<script src="alumni-actions.js"></script>
