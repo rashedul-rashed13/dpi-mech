@@ -1,360 +1,343 @@
 
 /* =========================================
    MECHANICAL ALUMNI ASSOCIATION
-   STUDENT LOGIN - JAVASCRIPT
+   STUDENT & ALUMNI LOGIN
+   SUPABASE AUTHENTICATION
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-  // =====================================
-  // 1. ELEMENT SELECTORS
-  // =====================================
+    const supabase = window.supabaseClient;
 
-  const loginForm = document.getElementById("studentLoginForm");
+    const loginForm = document.getElementById("studentLoginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
 
-  const emailInput = document.getElementById("email");
-  const passwordInput = document.getElementById("password");
+    const loginButton = document.getElementById("loginButton");
+    const buttonText = document.getElementById("buttonText");
+    const togglePassword = document.getElementById("togglePassword");
 
-  const loginButton = document.getElementById("loginButton");
-  const buttonText = document.getElementById("buttonText");
+    const loginError = document.getElementById("loginError");
+    const errorMessage = document.getElementById("errorMessage");
+    const loginSuccess = document.getElementById("loginSuccess");
 
-  const togglePassword = document.getElementById("togglePassword");
+    const emailError = document.getElementById("emailError");
+    const passwordError = document.getElementById("passwordError");
 
-  const loginError = document.getElementById("loginError");
-  const errorMessage = document.getElementById("errorMessage");
-  const loginSuccess = document.getElementById("loginSuccess");
+    const rememberMe = document.getElementById("rememberMe");
+    const forgotPassword = document.getElementById("forgotPassword");
+    const currentYear = document.getElementById("currentYear");
 
-  const emailError = document.getElementById("emailError");
-  const passwordError = document.getElementById("passwordError");
-
-  const rememberMe = document.getElementById("rememberMe");
-  const forgotPassword = document.getElementById("forgotPassword");
-
-  const currentYear = document.getElementById("currentYear");
-
-
-  // =====================================
-  // 2. CURRENT YEAR
-  // =====================================
-
-  if (currentYear) {
-    currentYear.textContent = new Date().getFullYear();
-  }
-
-
-  // =====================================
-  // 3. SHOW / HIDE PASSWORD
-  // =====================================
-
-  if (togglePassword && passwordInput) {
-
-    togglePassword.addEventListener("click", function () {
-
-      const isPassword = passwordInput.type === "password";
-
-      passwordInput.type = isPassword ? "text" : "password";
-
-      togglePassword.textContent = isPassword ? "Hide" : "Show";
-
-      togglePassword.setAttribute(
-        "aria-label",
-        isPassword ? "Hide password" : "Show password"
-      );
-
-    });
-
-  }
-
-
-  // =====================================
-  // 4. ALERT FUNCTIONS
-  // =====================================
-
-  function hideAlerts() {
-
-    if (loginError) {
-      loginError.hidden = true;
+    // Current year
+    if (currentYear) {
+        currentYear.textContent = new Date().getFullYear();
     }
 
-    if (loginSuccess) {
-      loginSuccess.hidden = true;
+    // Supabase connection check
+    if (!supabase) {
+        showError("Supabase connection not found. Please try again later.");
+        return;
     }
 
-  }
+    // Show / Hide Password
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener("click", function () {
+            const show = passwordInput.type === "password";
 
+            passwordInput.type = show ? "text" : "password";
+            togglePassword.textContent = show ? "Hide" : "Show";
 
-  function showError(message) {
-
-    hideAlerts();
-
-    if (errorMessage) {
-      errorMessage.textContent = message;
+            togglePassword.setAttribute(
+                "aria-label",
+                show ? "Hide password" : "Show password"
+            );
+        });
     }
 
-    if (loginError) {
-      loginError.hidden = false;
+    // Alert functions
+    function hideAlerts() {
+        if (loginError) loginError.hidden = true;
+        if (loginSuccess) loginSuccess.hidden = true;
     }
 
-  }
+    function showError(message) {
+        hideAlerts();
 
+        if (errorMessage) {
+            errorMessage.textContent = message;
+        }
 
-  function showSuccess(message) {
-
-    hideAlerts();
-
-    if (loginSuccess) {
-      loginSuccess.textContent = message;
-      loginSuccess.hidden = false;
+        if (loginError) {
+            loginError.hidden = false;
+        }
     }
 
-  }
+    function showSuccess(message) {
+        hideAlerts();
 
-
-  // =====================================
-  // 5. CLEAR FIELD ERRORS
-  // =====================================
-
-  function clearFieldErrors() {
-
-    if (emailError) {
-      emailError.textContent = "";
+        if (loginSuccess) {
+            loginSuccess.textContent = message;
+            loginSuccess.hidden = false;
+        }
     }
 
-    if (passwordError) {
-      passwordError.textContent = "";
+    // Clear field errors
+    function clearFieldErrors() {
+        if (emailError) emailError.textContent = "";
+        if (passwordError) passwordError.textContent = "";
+
+        if (emailInput) emailInput.classList.remove("invalid");
+        if (passwordInput) passwordInput.classList.remove("invalid");
     }
 
+    function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    }
+
+    // Form validation
+    function validateForm() {
+        clearFieldErrors();
+        hideAlerts();
+
+        let valid = true;
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email) {
+            emailError.textContent = "Please enter your email address.";
+            emailInput.classList.add("invalid");
+            valid = false;
+        } else if (!isValidEmail(email)) {
+            emailError.textContent = "Please enter a valid email address.";
+            emailInput.classList.add("invalid");
+            valid = false;
+        }
+
+        if (!password.trim()) {
+            passwordError.textContent = "Please enter your password.";
+            passwordInput.classList.add("invalid");
+            valid = false;
+        }
+
+        if (!valid) {
+            showError("Please complete the required fields correctly.");
+        }
+
+        return valid;
+    }
+
+    // Remember email only
+    const savedEmail = localStorage.getItem("maa_student_email");
+
+    if (savedEmail && emailInput) {
+        emailInput.value = savedEmail;
+        if (rememberMe) rememberMe.checked = true;
+    }
+
+    // Check whether user is an Alumni
+    async function findAlumni(user) {
+        const { data, error } = await supabase
+            .from("alumni")
+            .select("id, user_id, profile_completed")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            throw new Error(
+                "Could not verify Alumni profile. Check Alumni table permissions."
+            );
+        }
+
+        return data;
+    }
+
+    // Check whether user is a Student
+    async function findStudent(user, email) {
+        // First try linking through Auth user ID
+        const result = await supabase
+            .from("students")
+            .select("id")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (!result.error && result.data) {
+            return result.data;
+        }
+
+        // Compatibility fallback for older student records
+        const fallback = await supabase
+            .from("students")
+            .select("id")
+            .eq("email", email)
+            .maybeSingle();
+
+        if (fallback.error) {
+            throw new Error(
+                "Could not verify Student profile. Check the students table and its permissions."
+            );
+        }
+
+        return fallback.data;
+    }
+
+    // Login
+    if (loginForm) {
+        loginForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            if (!validateForm()) return;
+
+            const email = emailInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+
+            if (rememberMe && rememberMe.checked) {
+                localStorage.setItem("maa_student_email", email);
+            } else {
+                localStorage.removeItem("maa_student_email");
+            }
+
+            loginButton.disabled = true;
+
+            if (buttonText) {
+                buttonText.textContent = "Signing In...";
+            }
+
+            hideAlerts();
+
+            try {
+                // Authenticate through Supabase Auth
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) {
+                    throw new Error("Incorrect email or password.");
+                }
+
+                const user = data.user;
+
+                if (!user) {
+                    throw new Error("Unable to verify your account.");
+                }
+
+                // Identify account type
+                const alumni = await findAlumni(user);
+
+                let accountType = null;
+
+                if (alumni) {
+                    accountType = "alumni";
+                } else {
+                    const student = await findStudent(user, email);
+
+                    if (student) {
+                        accountType = "student";
+                    }
+                }
+
+                if (!accountType) {
+                    await supabase.auth.signOut();
+
+                    throw new Error(
+                        "Your account is not registered as a Student or Alumni."
+                    );
+                }
+
+                // Save non-sensitive portal information
+                sessionStorage.setItem(
+                    "maa_portal_role",
+                    accountType
+                );
+
+                sessionStorage.setItem(
+                    "maa_profile_completed",
+                    accountType === "alumni"
+                        ? String(alumni.profile_completed === true)
+                        : "true"
+                );
+
+                // Successful authentication
+                showSuccess(
+                    accountType === "alumni"
+                        ? "Alumni login successful!"
+                        : "Student login successful!"
+                );
+
+                if (buttonText) {
+                    buttonText.textContent = "Login Successful";
+                }
+
+                /*
+                 * Dashboard redirect will be connected
+                 * after the Student/Alumni dashboard paths
+                 * are finalized.
+                 */
+
+            } catch (error) {
+                console.error("Login error:", error);
+                showError(error.message || "Login failed. Please try again.");
+            } finally {
+                loginButton.disabled = false;
+
+                if (buttonText &&
+                    buttonText.textContent !== "Login Successful") {
+                    buttonText.textContent = "Sign In";
+                }
+            }
+        });
+    }
+
+    // Forgot Password
+    if (forgotPassword) {
+        forgotPassword.addEventListener("click", async function (event) {
+            event.preventDefault();
+
+            hideAlerts();
+            clearFieldErrors();
+
+            const email = emailInput.value.trim().toLowerCase();
+
+            if (!email || !isValidEmail(email)) {
+                emailError.textContent =
+                    "Please enter your registered email address.";
+
+                emailInput.classList.add("invalid");
+                emailInput.focus();
+                return;
+            }
+
+            try {
+                const { error } = await supabase.auth.resetPasswordForEmail(email);
+
+                if (error) throw error;
+
+                showSuccess(
+                    "If an account exists for this email, a password reset link will be sent."
+                );
+
+            } catch (error) {
+                showError(error.message || "Password reset request failed.");
+            }
+        });
+    }
+
+    // Clear errors while typing
     if (emailInput) {
-      emailInput.classList.remove("invalid");
+        emailInput.addEventListener("input", function () {
+            if (emailError) emailError.textContent = "";
+            emailInput.classList.remove("invalid");
+            hideAlerts();
+        });
     }
 
     if (passwordInput) {
-      passwordInput.classList.remove("invalid");
+        passwordInput.addEventListener("input", function () {
+            if (passwordError) passwordError.textContent = "";
+            passwordInput.classList.remove("invalid");
+            hideAlerts();
+        });
     }
-
-  }
-
-
-  // =====================================
-  // 6. EMAIL VALIDATION
-  // =====================================
-
-  function isValidEmail(email) {
-
-    const emailPattern =
-      /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-    return emailPattern.test(email);
-
-  }
-
-
-  // =====================================
-  // 7. FORM VALIDATION
-  // =====================================
-
-  function validateForm() {
-
-    clearFieldErrors();
-    hideAlerts();
-
-    let isValid = true;
-
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-
-    if (!email) {
-
-      emailError.textContent = "Please enter your email address.";
-
-      emailInput.classList.add("invalid");
-
-      isValid = false;
-
-    } else if (!isValidEmail(email)) {
-
-      emailError.textContent = "Please enter a valid email address.";
-
-      emailInput.classList.add("invalid");
-
-      isValid = false;
-
-    }
-
-    if (!password.trim()) {
-
-      passwordError.textContent = "Please enter your password.";
-
-      passwordInput.classList.add("invalid");
-
-      isValid = false;
-
-    }
-
-    if (!isValid) {
-
-      showError("Please complete the required fields correctly.");
-
-    }
-
-    return isValid;
-
-  }
-
-
-  // =====================================
-  // 8. REMEMBER ME
-  // =====================================
-
-  const savedEmail = localStorage.getItem("maa_student_email");
-
-  if (savedEmail) {
-
-    emailInput.value = savedEmail;
-
-    rememberMe.checked = true;
-
-  }
-
-
-  // =====================================
-  // 9. LOGIN FORM SUBMISSION
-  // =====================================
-
-  if (loginForm) {
-
-    loginForm.addEventListener("submit", function (event) {
-
-      event.preventDefault();
-
-      if (!validateForm()) {
-        return;
-      }
-
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-
-      // Remember email only.
-      // Never save the password in localStorage.
-
-      if (rememberMe.checked) {
-
-        localStorage.setItem("maa_student_email", email);
-
-      } else {
-
-        localStorage.removeItem("maa_student_email");
-
-      }
-
-
-      // FRONTEND DEMO ONLY
-      // Real authentication will be connected with Supabase later.
-
-      loginButton.disabled = true;
-
-      buttonText.textContent = "Signing In...";
-
-      hideAlerts();
-
-      setTimeout(function () {
-
-        loginButton.disabled = false;
-
-        buttonText.textContent = "Sign In";
-
-        showError(
-          "Incorrect email or password. Please check your credentials and try again."
-        );
-
-      }, 800);
-
-    });
-
-  }
-
-
-  // =====================================
-  // 10. FORGOT PASSWORD
-  // =====================================
-
-  if (forgotPassword) {
-
-    forgotPassword.addEventListener("click", function (event) {
-
-      event.preventDefault();
-
-      hideAlerts();
-      clearFieldErrors();
-
-      const email = emailInput.value.trim();
-
-      if (!email) {
-
-        emailError.textContent =
-          "Please enter your registered email first.";
-
-        emailInput.classList.add("invalid");
-
-        emailInput.focus();
-
-        return;
-
-      }
-
-      if (!isValidEmail(email)) {
-
-        emailError.textContent =
-          "Please enter a valid email address.";
-
-        emailInput.classList.add("invalid");
-
-        emailInput.focus();
-
-        return;
-
-      }
-
-      showSuccess(
-        "Password reset will be available after account authentication is connected."
-      );
-
-    });
-
-  }
-
-
-  // =====================================
-  // 11. CLEAR ERRORS WHILE TYPING
-  // =====================================
-
-  if (emailInput) {
-
-    emailInput.addEventListener("input", function () {
-
-      emailError.textContent = "";
-
-      emailInput.classList.remove("invalid");
-
-      hideAlerts();
-
-    });
-
-  }
-
-
-  if (passwordInput) {
-
-    passwordInput.addEventListener("input", function () {
-
-      passwordError.textContent = "";
-
-      passwordInput.classList.remove("invalid");
-
-      hideAlerts();
-
-    });
-
-  }
-
 });
