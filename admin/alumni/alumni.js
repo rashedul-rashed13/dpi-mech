@@ -1,7 +1,7 @@
 
 /* =========================================
    MECHANICAL ALUMNI ASSOCIATION
-   ALUMNI MANAGEMENT - SUPABASE
+   ALUMNI MANAGEMENT
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -22,32 +22,27 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     let alumniRecords = [];
 
-    // =====================================
-    // 1. MESSAGE
-    // =====================================
-
     function showMessage(text) {
         if (message) message.textContent = text;
     }
 
-    // =====================================
-    // 2. SAFE TEXT
-    // =====================================
-
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, function (char) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            }[char];
-        });
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value ?? "—";
     }
 
     // =====================================
-    // 3. LOAD ALUMNI STATISTICS
+    // LOAD STATISTICS
     // =====================================
 
     async function loadStatistics() {
@@ -55,7 +50,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const statuses = ["approved", "pending", "rejected"];
 
         const results = await Promise.all(
-            statuses.map(async function (status) {
+            statuses.map(async status => {
 
                 const { count, error } = await supabase
                     .from("alumni")
@@ -63,7 +58,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     .eq("status", status);
 
                 if (error) {
-                    console.error(status + " count error:", error.message);
+                    console.error(status, error.message);
                     return null;
                 }
 
@@ -73,31 +68,23 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const [approved, pending, rejected] = results;
 
-        const total = results.every(value => value !== null)
-            ? approved + pending + rejected
-            : null;
+        setText(
+            "totalAlumni",
+            results.every(value => value !== null)
+                ? approved + pending + rejected
+                : "—"
+        );
 
-        setText("totalAlumni", total);
         setText("approvedAlumni", approved);
         setText("pendingAlumni", pending);
         setText("rejectedAlumni", rejected);
     }
 
-    function setText(id, value) {
-        const element = document.getElementById(id);
-
-        if (element) {
-            element.textContent = value === null ? "—" : value;
-        }
-    }
-
     // =====================================
-    // 4. LOAD ALUMNI RECORDS
+    // LOAD ALUMNI
     // =====================================
 
     async function loadAlumni() {
-
-        if (!tableBody) return;
 
         tableBody.innerHTML = `
             <tr>
@@ -113,7 +100,19 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             const { data, error } = await supabase
                 .from("alumni")
-                .select("*")
+                .select(`
+                    id,
+                    full_name,
+                    email,
+                    phone,
+                    department,
+                    passing_year,
+                    profile_image_url,
+                    present_address,
+                    permanent_address,
+                    status,
+                    created_at
+                `)
                 .order("created_at", { ascending: false })
                 .limit(500);
 
@@ -136,19 +135,15 @@ document.addEventListener("DOMContentLoaded", async function () {
                 </tr>
             `;
 
-            showMessage(
-                "Database error: " + error.message
-            );
+            showMessage("Database error: " + error.message);
         }
     }
 
     // =====================================
-    // 5. RENDER ALUMNI
+    // RENDER ALUMNI
     // =====================================
 
     function renderAlumni() {
-
-        if (!tableBody) return;
 
         const search = searchInput
             ? searchInput.value.trim().toLowerCase()
@@ -158,36 +153,25 @@ document.addEventListener("DOMContentLoaded", async function () {
             ? statusFilter.value
             : "";
 
-        const filtered = alumniRecords.filter(function (alumni) {
-
-            const name = alumni.full_name || alumni.name || "";
-            const email = alumni.email || "";
-            const phone = alumni.phone || alumni.contact_number || "";
-            const status = alumni.status || "pending";
+        const filtered = alumniRecords.filter(alumni => {
 
             const searchable = [
-                name,
-                email,
-                phone,
-                alumni.technology,
-                alumni.department
+                alumni.full_name,
+                alumni.email,
+                alumni.phone,
+                alumni.department,
+                alumni.passing_year
             ].join(" ").toLowerCase();
 
-            const matchesSearch = searchable.includes(search);
+            const status = alumni.status || "pending";
 
-            const matchesStatus =
-                !selectedStatus || status === selectedStatus;
-
-            return matchesSearch && matchesStatus;
+            return searchable.includes(search) &&
+                (!selectedStatus || status === selectedStatus);
         });
 
-        setText(
-            "alumniRecordCount",
-            filtered.length + " Records"
-        );
+        setText("alumniRecordCount", filtered.length + " Records");
 
-        if (filtered.length === 0) {
-
+        if (!filtered.length) {
             tableBody.innerHTML = `
                 <tr>
                     <td colspan="7" class="admin-empty">
@@ -195,24 +179,35 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </td>
                 </tr>
             `;
-
             return;
         }
 
-        tableBody.innerHTML = filtered.map(function (alumni, index) {
+        tableBody.innerHTML = filtered.map((alumni, index) => {
 
-            const name = alumni.full_name || alumni.name || "Unnamed Alumni";
-            const email = alumni.email || "No email";
-            const phone = alumni.phone || alumni.contact_number || "No phone";
-            const technology = alumni.technology || alumni.department || "—";
-            const passingYear = alumni.passing_year || alumni.exam_year || "—";
+            const name = alumni.full_name || "Unnamed Alumni";
             const status = alumni.status || "pending";
-
             const initial = name.trim().charAt(0).toUpperCase() || "?";
+
+            const actionButtons = status === "pending"
+                ? `
+                    <button type="button"
+                        class="approve-alumni"
+                        data-id="${escapeHTML(alumni.id)}"
+                        title="Approve">
+                        <i class="fas fa-check"></i>
+                    </button>
+
+                    <button type="button"
+                        class="reject-alumni delete"
+                        data-id="${escapeHTML(alumni.id)}"
+                        title="Reject">
+                        <i class="fas fa-times"></i>
+                    </button>
+                  `
+                : "";
 
             return `
                 <tr>
-
                     <td>${index + 1}</td>
 
                     <td>
@@ -220,19 +215,18 @@ document.addEventListener("DOMContentLoaded", async function () {
                             <div class="alumni-avatar">
                                 ${escapeHTML(initial)}
                             </div>
-
                             <div>
                                 <strong>${escapeHTML(name)}</strong>
-                                <small>${escapeHTML(email)}</small>
+                                <small>${escapeHTML(alumni.email || "No email")}</small>
                             </div>
                         </div>
                     </td>
 
-                    <td>${escapeHTML(phone)}</td>
+                    <td>${escapeHTML(alumni.phone || "—")}</td>
 
-                    <td>${escapeHTML(technology)}</td>
+                    <td>${escapeHTML(alumni.department || "—")}</td>
 
-                    <td>${escapeHTML(passingYear)}</td>
+                    <td>${escapeHTML(alumni.passing_year || "—")}</td>
 
                     <td>
                         <span class="alumni-status ${escapeHTML(status)}">
@@ -243,81 +237,97 @@ document.addEventListener("DOMContentLoaded", async function () {
                     <td>
                         <div class="alumni-actions">
 
-                            <button
-                                type="button"
+                            <button type="button"
                                 class="view-alumni"
                                 data-id="${escapeHTML(alumni.id)}"
-                                title="View Details"
-                            >
+                                title="View">
                                 <i class="fas fa-eye"></i>
                             </button>
 
+                            ${actionButtons}
+
                         </div>
                     </td>
-
                 </tr>
             `;
 
         }).join("");
 
-        // View button
-        tableBody.querySelectorAll(".view-alumni").forEach(function (button) {
+        // APPROVE BUTTONS
+        tableBody.querySelectorAll(".approve-alumni").forEach(button => {
+
+            button.addEventListener("click", async function () {
+
+                if (typeof window.approveAlumni !== "function") {
+                    alert("Approval module is not loaded.");
+                    return;
+                }
+
+                this.disabled = true;
+
+                await window.approveAlumni(this.dataset.id);
+            });
+        });
+
+        // REJECT BUTTONS
+        tableBody.querySelectorAll(".reject-alumni").forEach(button => {
+
+            button.addEventListener("click", async function () {
+
+                if (typeof window.rejectAlumni !== "function") {
+                    alert("Rejection module is not loaded.");
+                    return;
+                }
+
+                this.disabled = true;
+
+                await window.rejectAlumni(this.dataset.id);
+            });
+        });
+
+        // VIEW BUTTON
+        tableBody.querySelectorAll(".view-alumni").forEach(button => {
 
             button.addEventListener("click", function () {
 
-                const id = this.dataset.id;
-
-                const selected = alumniRecords.find(
-                    item => String(item.id) === String(id)
+                const alumni = alumniRecords.find(
+                    item => String(item.id) === String(this.dataset.id)
                 );
 
-                if (selected) {
-                    showMessage(
-                        "Selected Alumni: " +
-                        (selected.full_name || selected.name || "Unnamed Alumni") +
-                        " | Record ID: " + id
-                    );
-                }
+                if (!alumni) return;
 
+                showMessage(
+                    "Name: " + alumni.full_name +
+                    " | Email: " + (alumni.email || "N/A") +
+                    " | Phone: " + (alumni.phone || "N/A") +
+                    " | Address: " + (alumni.present_address || "N/A")
+                );
             });
-
         });
     }
 
     // =====================================
-    // 6. SEARCH
+    // SEARCH & FILTER
     // =====================================
 
-    if (searchInput) {
-        searchInput.addEventListener("input", renderAlumni);
-    }
+    searchInput?.addEventListener("input", renderAlumni);
+    statusFilter?.addEventListener("change", renderAlumni);
 
     // =====================================
-    // 7. STATUS FILTER
+    // REFRESH
     // =====================================
 
-    if (statusFilter) {
-        statusFilter.addEventListener("change", renderAlumni);
-    }
+    refreshButton?.addEventListener("click", async function () {
+
+        this.disabled = true;
+
+        await loadAlumni();
+
+        this.disabled = false;
+    });
 
     // =====================================
-    // 8. REFRESH
-    // =====================================
-
-    if (refreshButton) {
-
-        refreshButton.addEventListener("click", async function () {
-
-            refreshButton.disabled = true;
-
-            await loadAlumni();
-
-            refreshButton.disabled = false;
-        });
-    }
-
-    // =====================================
-    // 9. INITIAL LOAD
+    // INITIAL LOAD
     // =====================================
 
     await loadAlumni();
