@@ -1,38 +1,28 @@
 
-/* ==========================================
+/* =========================================
    MECHANICAL ALUMNI ASSOCIATION
    SUPABASE CONFIGURATION
-========================================== */
+========================================= */
 
-const ADMIN_SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+(function () {
+    "use strict";
 
-const ADMIN_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_URL =
+        "https://cszefgpvuwkcbxgirwgc.supabase.co";
 
-let adminSupabase = null;
-
-function initializeAdminSupabase() {
+    const SUPABASE_PUBLISHABLE_KEY =
+        "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
 
     if (!window.supabase || !window.supabase.createClient) {
-        console.error("Supabase library is not loaded.");
-        return null;
+        console.error("Supabase library not loaded.");
+        return;
     }
 
-    if (
-        ADMIN_SUPABASE_URL === "YOUR_SUPABASE_PROJECT_URL" ||
-        ADMIN_SUPABASE_ANON_KEY === "YOUR_SUPABASE_ANON_KEY"
-    ) {
-        console.warn("Please configure your Supabase URL and Anon Key.");
-        return null;
-    }
+    window.supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+    );
 
-    if (!adminSupabase) {
-        adminSupabase = window.supabase.createClient(
-            ADMIN_SUPABASE_URL,
-            ADMIN_SUPABASE_ANON_KEY
-        );
-    }
+    console.log("Supabase connected successfully.");
 
-    return adminSupabase;
-}
-
-window.initializeAdminSupabase = initializeAdminSupabase;
+})();
