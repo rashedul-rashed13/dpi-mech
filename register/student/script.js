@@ -1,860 +1,755 @@
+document.addEventListener("DOMContentLoaded", () => {
+  "use strict";
 
-document.addEventListener("DOMContentLoaded", async () => {
-    "use strict";
+  // =========================================
+  // 1. CONFIGURATION & HELPERS
+  // =========================================
 
-    const SUPABASE_URL = "https://cszefgpvuwkcbxgirwgc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
+  const db = window.supabaseClient;
+  const $ = id => document.getElementById(id);
+  const form = $("registrationForm");
 
-    const $ = id => document.getElementById(id);
-    const form = $("registrationForm");
-    const submitButton = $("submitProfile");
+  if (!form) {
+    console.error("registrationForm পাওয়া যায়নি।");
+    return;
+  }
 
-    let db = window.supabaseClient || null;
-    let currentUser = null;
-    let alumni = null;
+  if (!db) {
+    showMessage("Supabase সংযোগ পাওয়া যায়নি। পেজের script load order পরীক্ষা করো।", "error");
+    return;
+  }
 
-    // ======================================
-    // SUPABASE INITIALIZATION + DIAGNOSTICS
-    // ======================================
-    if (!db && window.supabase?.createClient) {
-        try {
-            db = window.supabase.createClient(
-                SUPABASE_URL,
-                SUPABASE_KEY
-            );
-            window.supabaseClient = db;
-        } catch (error) {
-            console.error("Supabase initialization:", error);
-        }
+  let currentUser = null;
+  let geoData = [];
+
+  function showMessage(message, type = "info") {
+    let box = $("formMessage");
+
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "formMessage";
+      box.setAttribute("role", "alert");
+      form.prepend(box);
     }
 
-    function message(text, type = "info") {
-        const box = $("formMessage");
-        if (!box) {
-            alert(text);
-            return;
-        }
+    box.textContent = message;
+    box.style.cssText = `
+      display:block;
+      padding:13px 15px;
+      margin:12px 0;
+      border-radius:8px;
+      font-size:14px;
+      line-height:1.6;
+      background:${type === "error" ? "#fde8e8" : type === "success" ? "#e5f6eb" : "#e8f1ff"};
+      color:${type === "error" ? "#a11" : type === "success" ? "#176b35" : "#174b83"};
+      border:1px solid ${type === "error" ? "#e9b5b5" : type === "success" ? "#a9d9b8" : "#b7cfee"};
+    `;
 
-        box.hidden = false;
-        box.className = `form-message ${type}`;
-        box.textContent = text;
-        box.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
-    if (!db) {
-        console.error("Supabase client unavailable.", {
-            supabaseLibraryLoaded: Boolean(window.supabase),
-            configLoaded: Boolean(window.supabaseClient)
-        });
+  function value(name) {
+    const el = form.elements.namedItem(name);
+    return el ? String(el.value || "").trim() : "";
+  }
 
-        message(
-            "Supabase কানেকশন তৈরি হয়নি। ইন্টারনেট, Supabase CDN এবং config file-এর path পরীক্ষা করুন।",
-            "error"
-        );
-        return;
-    }
+  function selectedText(id) {
+    const el = $(id);
+    if (!el || el.selectedIndex < 0) return "";
+    return el.options[el.selectedIndex].text.trim();
+  }
 
-    // ======================================
-    // HELPERS
-    // ======================================
-    const val = id => $(id)?.value?.trim() || "";
-    const isChecked = id => Boolean($(id)?.checked);
+  function setOptions(select, items, placeholder = "Select") {
+    if (!select) return;
 
-    function setVal(id, value) {
-        const el = $(id);
-        if (!el || value === null || value === undefined) return;
+    const previous = select.value;
+    select.innerHTML = "";
 
-        const v = String(value);
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = placeholder;
+    select.appendChild(first);
 
-        if (el.tagName === "SELECT" && v &&
-            ![...el.options].some(o => o.value === v)) {
-            el.add(new Option(v, v));
-        }
-
-        el.value = v;
-    }
-
-    function setCheck(id, value) {
-        if ($(id)) $(id).checked = Boolean(value);
-    }
-
-    function setRadio(name, value) {
-        const radio = document.querySelector(
-            `input[name="${name}"][value="${value}"]`
-        );
-        if (radio) radio.checked = true;
-    }
-
-    function radioValue(name) {
-        return document.querySelector(
-            `input[name="${name}"]:checked`
-        )?.value || "";
-    }
-
-    function toggle(id, visible) {
-        if ($(id)) $(id).hidden = !visible;
-    }
-
-    function fillSelect(id, placeholder, items) {
-        const select = $(id);
-        if (!select) return;
-
-        const previous = select.value;
-        select.innerHTML = "";
-        select.add(new Option(placeholder, ""));
-
-        items.forEach(item => {
-            const value = typeof item === "string" ? item : item.value;
-            const label = typeof item === "string" ? item : item.label;
-            select.add(new Option(label, value));
-        });
-
-        if ([...select.options].some(o => o.value === previous)) {
-            select.value = previous;
-        }
-    }
-
-    // ======================================
-    // DATE AND YEAR SELECTS
-    // ======================================
-    function initializeSelects() {
-        fillSelect(
-            "dobDay",
-            "Day",
-            Array.from({ length: 31 }, (_, i) =>
-                String(i + 1).padStart(2, "0")
-            )
-        );
-
-        fillSelect("dobMonth", "Month", [
-            { value: "01", label: "January" },
-            { value: "02", label: "February" },
-            { value: "03", label: "March" },
-            { value: "04", label: "April" },
-            { value: "05", label: "May" },
-            { value: "06", label: "June" },
-            { value: "07", label: "July" },
-            { value: "08", label: "August" },
-            { value: "09", label: "September" },
-            { value: "10", label: "October" },
-            { value: "11", label: "November" },
-            { value: "12", label: "December" }
-        ]);
-
-        const year = new Date().getFullYear();
-
-        fillSelect(
-            "dobYear",
-            "Year",
-            Array.from({ length: year - 1929 }, (_, i) =>
-                String(year - i)
-            )
-        );
-
-        const passingYears = Array.from(
-            { length: year - 1979 },
-            (_, i) => String(year - i)
-        );
-
-        [
-            "diplomaPassingYear",
-            "alliedPassingYear",
-            "makeupPassingYear"
-        ].forEach(id => fillSelect(id, "Passing Year", passingYears));
-
-        const sessions = [];
-        for (let y = year; y >= 1980; y--) {
-            sessions.push(`${y}-${y + 1}`);
-        }
-        fillSelect("diplomaSession", "Select Session", sessions);
-
-        if ($("currentYear")) {
-            $("currentYear").textContent = year;
-        }
-
-        // City Corporation ward list: 01-99 and Others.
-        [
-            "presentCityWard",
-            "permanentCityWard",
-            "presentMunicipalityWard",
-            "permanentMunicipalityWard"
-        ].forEach(id => {
-            const options = Array.from({ length: 99 }, (_, i) =>
-                String(i + 1).padStart(2, "0")
-            );
-            options.push("Others");
-            fillSelect(id, "Select Ward", options);
-        });
-    }
-
-    // ======================================
-    // ADDRESS SECTION VISIBILITY
-    // ======================================
-    const addressParts = [
-        "AddressType", "City", "CityWard", "CityWardOther",
-        "Division", "District", "Upazila", "UnionMunicipality",
-        "MunicipalityWard", "MunicipalityWardOther",
-        "PostOffice", "PostCode", "Address"
-    ];
-
-    function updateAddress(prefix) {
-        const type = val(`${prefix}AddressType`).toLowerCase();
-        const city = type.includes("city");
-        const selectedCityWard = val(`${prefix}CityWard`).toLowerCase();
-        const selectedMunicipalityWard =
-            val(`${prefix}MunicipalityWard`).toLowerCase();
-
-        toggle(`${prefix}CityGroup`, city);
-        toggle(`${prefix}CityWardGroup`, city);
-        toggle(
-            `${prefix}CityWardOtherGroup`,
-            city && selectedCityWard === "others"
-        );
-
-        toggle(`${prefix}DivisionGroup`, !city);
-        toggle(`${prefix}DistrictGroup`, !city);
-        toggle(`${prefix}UpazilaGroup`, !city);
-        toggle(`${prefix}UnionMunicipalityGroup`, !city);
-        toggle(`${prefix}MunicipalityWardGroup`, !city);
-        toggle(
-            `${prefix}MunicipalityWardOtherGroup`,
-            !city && selectedMunicipalityWard === "others"
-        );
-    }
-
-    ["present", "permanent"].forEach(prefix => {
-        [
-            `${prefix}AddressType`,
-            `${prefix}CityWard`,
-            `${prefix}MunicipalityWard`
-        ].forEach(id => {
-            $(id)?.addEventListener("change", () => updateAddress(prefix));
-        });
+    items.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.value;
+      option.textContent = item.label;
+      select.appendChild(option);
     });
 
-    // ======================================
-    // BANGLADESH DIVISION / DISTRICT / UPAZILA
-    // ======================================
-    const divisions = [
-        "Barishal", "Chattogram", "Dhaka", "Khulna",
-        "Mymensingh", "Rajshahi", "Rangpur", "Sylhet"
+    if (previous && [...select.options].some(o => o.value === previous)) {
+      select.value = previous;
+    }
+  }
+
+  function toggle(id, visible) {
+    const el = $(id);
+    if (el) el.style.display = visible ? "" : "none";
+  }
+
+  function setRequired(container, required) {
+    const el = $(container);
+    if (!el) return;
+
+    el.querySelectorAll("input, select, textarea").forEach(input => {
+      input.required = required;
+      input.disabled = !required;
+    });
+  }
+
+  function getName(item) {
+    if (typeof item === "string") return item;
+
+    return item?.name ||
+      item?.en_name ||
+      item?.division ||
+      item?.district ||
+      item?.upazila ||
+      item?.union ||
+      item?.pourashava ||
+      item?.municipality ||
+      item?.city ||
+      item?.title ||
+      "";
+  }
+
+  function getArray(obj, keys) {
+    if (!obj || typeof obj !== "object") return [];
+
+    for (const key of keys) {
+      if (Array.isArray(obj[key])) return obj[key];
+    }
+
+    return [];
+  }
+
+  // =========================================
+  // 2. DATE DROPDOWNS
+  // =========================================
+
+  function initializeDates() {
+    const day = $("dobDay");
+    const month = $("dobMonth");
+    const year = $("dobYear");
+
+    if (day) {
+      setOptions(day, Array.from({ length: 31 }, (_, i) => ({
+        value: String(i + 1).padStart(2, "0"),
+        label: String(i + 1).padStart(2, "0")
+      })), "Day");
+    }
+
+    if (month) {
+      const months = [
+        "January", "February", "March", "April",
+        "May", "June", "July", "August",
+        "September", "October", "November", "December"
+      ];
+
+      setOptions(month, months.map((m, i) => ({
+        value: String(i + 1).padStart(2, "0"),
+        label: m
+      })), "Month");
+    }
+
+    if (year) {
+      const currentYear = new Date().getFullYear();
+
+      setOptions(year, Array.from(
+        { length: currentYear - 1929 },
+        (_, i) => ({
+          value: String(currentYear - i),
+          label: String(currentYear - i)
+        })
+      ), "Year");
+    }
+  }
+
+  // =========================================
+  // 3. BANGLADESH LOCATION DROPDOWNS
+  // =========================================
+
+  const geoUrl =
+    "https://iqbalhasandev.github.io/bangladesh-geo-json/bangladesh-geo.json";
+
+  function normalizeItems(items) {
+    return items
+      .map(item => ({
+        value: getName(item),
+        label: getName(item),
+        original: item
+      }))
+      .filter(item => item.value);
+  }
+
+  function initializeGeoDropdowns() {
+    const divisionSelects = [
+      $("presentDivision"),
+      $("permanentDivision")
     ];
 
-    const districtMap = {
-        Barishal: ["Barguna", "Barishal", "Bhola", "Jhalokati", "Patuakhali", "Pirojpur"],
-        Chattogram: ["Bandarban", "Brahmanbaria", "Chandpur", "Chattogram", "Cumilla", "Cox's Bazar", "Feni", "Khagrachhari", "Lakshmipur", "Noakhali", "Rangamati"],
-        Dhaka: ["Dhaka", "Faridpur", "Gazipur", "Gopalganj", "Kishoreganj", "Madaripur", "Manikganj", "Munshiganj", "Narayanganj", "Narsingdi", "Rajbari", "Shariatpur", "Tangail"],
-        Khulna: ["Bagerhat", "Chuadanga", "Jashore", "Jhenaidah", "Khulna", "Kushtia", "Magura", "Meherpur", "Narail", "Satkhira"],
-        Mymensingh: ["Jamalpur", "Mymensingh", "Netrokona", "Sherpur"],
-        Rajshahi: ["Bogura", "Chapainawabganj", "Joypurhat", "Naogaon", "Natore", "Pabna", "Rajshahi", "Sirajganj"],
-        Rangpur: ["Dinajpur", "Gaibandha", "Kurigram", "Lalmonirhat", "Nilphamari", "Panchagarh", "Rangpur", "Thakurgaon"],
-        Sylhet: ["Habiganj", "Moulvibazar", "Sunamganj", "Sylhet"]
+    const cityNames = [
+      "Dhaka North City Corporation",
+      "Dhaka South City Corporation",
+      "Chattogram City Corporation",
+      "Khulna City Corporation",
+      "Rajshahi City Corporation",
+      "Barishal City Corporation",
+      "Sylhet City Corporation",
+      "Rangpur City Corporation",
+      "Gazipur City Corporation",
+      "Narayanganj City Corporation",
+      "Cumilla City Corporation",
+      "Mymensingh City Corporation"
+    ];
+
+    ["presentCity", "permanentCity"].forEach(id => {
+      const select = $(id);
+      if (select) {
+        setOptions(select, cityNames.map(name => ({
+          value: name,
+          label: name
+        })), "Select City Corporation");
+      }
+    });
+
+    ["presentCityWard", "permanentCityWard"].forEach(id => {
+      const select = $(id);
+      if (select) {
+        setOptions(select, Array.from({ length: 99 }, (_, i) => {
+          const ward = String(i + 1).padStart(2, "0");
+          return { value: ward, label: `Ward ${ward}` };
+        }).concat([{ value: "Others", label: "Others" }]), "Select Ward");
+      }
+    });
+
+    ["presentMunicipalityWard", "permanentMunicipalityWard"].forEach(id => {
+      const select = $(id);
+      if (select) {
+        setOptions(select, Array.from({ length: 15 }, (_, i) => {
+          const ward = String(i + 1).padStart(2, "0");
+          return { value: ward, label: `Ward ${ward}` };
+        }).concat([{ value: "Others", label: "Others" }]), "Select Ward");
+      }
+    });
+
+    fetch(geoUrl)
+      .then(response => {
+        if (!response.ok) throw new Error("Location data load failed");
+        return response.json();
+      })
+      .then(json => {
+        const root = json?.data || json;
+        geoData = Array.isArray(root)
+          ? root
+          : getArray(root, ["divisions", "division", "data"]);
+
+        if (!geoData.length && Array.isArray(json?.divisions)) {
+          geoData = json.divisions;
+        }
+
+        const divisions = normalizeItems(geoData);
+
+        divisionSelects.forEach(select => {
+          if (select) setOptions(select, divisions, "Select Division");
+        });
+
+        bindGeoEvents("present");
+        bindGeoEvents("permanent");
+      })
+      .catch(error => {
+        console.error("Geo data error:", error);
+        showMessage(
+          "জেলা-উপজেলার তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করো।",
+          "error"
+        );
+      });
+  }
+
+  function findDivision(name) {
+    return geoData.find(item => getName(item) === name);
+  }
+
+  function findDistrict(division, name) {
+    const districts = getArray(division, ["districts", "zillas", "district"]);
+    return districts.find(item => getName(item) === name);
+  }
+
+  function bindGeoEvents(prefix) {
+    const division = $(`${prefix}Division`);
+    const district = $(`${prefix}District`);
+    const upazila = $(`${prefix}Upazila`);
+    const union = $(`${prefix}UnionMunicipality`);
+
+    if (division) {
+      division.addEventListener("change", () => {
+        const selected = findDivision(division.value);
+        const districts = normalizeItems(
+          getArray(selected, ["districts", "zillas", "district"])
+        );
+
+        setOptions(district, districts, "Select District");
+        setOptions(upazila, [], "Select Upazila");
+        setOptions(union, [], "Select Union / Municipality");
+      });
+    }
+
+    if (district) {
+      district.addEventListener("change", () => {
+        const selectedDivision = findDivision(division?.value);
+        const selectedDistrict = findDistrict(selectedDivision, district.value);
+
+        const upazilas = normalizeItems(
+          getArray(selectedDistrict, ["upazilas", "upazilla", "thanas"])
+        );
+
+        setOptions(upazila, upazilas, "Select Upazila");
+        setOptions(union, [], "Select Union / Municipality");
+      });
+    }
+
+    if (upazila) {
+      upazila.addEventListener("change", () => {
+        const selectedDivision = findDivision(division?.value);
+        const selectedDistrict = findDistrict(selectedDivision, district?.value);
+
+        const upazilaItems = getArray(
+          selectedDistrict,
+          ["upazilas", "upazilla", "thanas"]
+        );
+
+        const selectedUpazila = upazilaItems.find(
+          item => getName(item) === upazila.value
+        );
+
+        const unions = getArray(
+          selectedUpazila,
+          ["unions", "union", "pourashavas", "municipalities"]
+        );
+
+        setOptions(union, normalizeItems(unions), "Select Union / Municipality");
+      });
+    }
+  }
+
+  // =========================================
+  // 4. ADDRESS TYPE & SAME ADDRESS
+  // =========================================
+
+  function updateAddressType(prefix) {
+    const type = $(`${prefix}AddressType`)?.value;
+
+    toggle(`${prefix}CityFields`, type === "city");
+    toggle(`${prefix}DistrictFields`, type === "district");
+
+    // Support the class wrappers used in the supplied HTML.
+    const root = form.querySelector(
+      `[name="${prefix}AddressType"]`
+    )?.closest(".form-section") || form;
+
+    root.querySelectorAll(".city-field").forEach(el => {
+      el.style.display = type === "city" ? "" : "none";
+    });
+
+    root.querySelectorAll(".district-field").forEach(el => {
+      el.style.display = type === "district" ? "" : "none";
+    });
+  }
+
+  ["present", "permanent"].forEach(prefix => {
+    const type = $(`${prefix}AddressType`);
+    if (type) {
+      type.addEventListener("change", () => updateAddressType(prefix));
+      updateAddressType(prefix);
+    }
+  });
+
+  function copyPresentToPermanent() {
+    const names = [
+      "AddressType", "City", "CityWard", "CityWardOther",
+      "Division", "District", "Upazila", "UnionMunicipality",
+      "MunicipalityWard", "MunicipalityWardOther",
+      "PostOffice", "PostCode", "Address"
+    ];
+
+    names.forEach(suffix => {
+      const source = $(`present${suffix}`);
+      const target = $(`permanent${suffix}`);
+
+      if (source && target) {
+        target.value = source.value;
+        target.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+
+    updateAddressType("permanent");
+  }
+
+  const sameAddress = $("sameAddress");
+  if (sameAddress) {
+    sameAddress.addEventListener("change", () => {
+      const checked = sameAddress.checked;
+      toggle("permanentAddressFields", !checked);
+
+      if (checked) copyPresentToPermanent();
+    });
+  }
+
+  // =========================================
+  // 5. CONDITIONAL FORM SECTIONS
+  // =========================================
+
+  function bindCheckbox(checkId, sectionId) {
+    const checkbox = $(checkId);
+    if (!checkbox) return;
+
+    const update = () => {
+      const visible = checkbox.checked;
+      toggle(sectionId, visible);
+      setRequired(sectionId, visible);
     };
 
-    const upazilaCache = {};
+    checkbox.addEventListener("change", update);
+    update();
+  }
 
-    divisions.forEach(division => {
-        ["presentDivision", "permanentDivision"].forEach(id => {
-            if ($(id) && ![...$(id).options].some(o => o.value === division)) {
-                $(id).add(new Option(division, division));
-            }
-        });
+  bindCheckbox("diplomaCheck", "diplomaFields");
+  bindCheckbox("alliedCheck", "alliedFields");
+  bindCheckbox("higherStudiesCheck", "higherStudiesFields");
+  bindCheckbox("jobCheck", "jobFields");
+  bindCheckbox("businessCheck", "businessFields");
+  bindCheckbox("otherStatusCheck", "otherStatusFields");
+
+  const diplomaDepartment = $("diplomaDepartment");
+  if (diplomaDepartment) {
+    diplomaDepartment.addEventListener("change", () => {
+      const warning = $("departmentWarning");
+      const allowed = diplomaDepartment.value === "70";
+
+      if (warning) warning.style.display =
+        diplomaDepartment.value && !allowed ? "block" : "none";
     });
+  }
 
-    async function loadUpazilas(prefix, district) {
-        const target = $(`${prefix}Upazila`);
-        if (!target) return;
+  // =========================================
+  // 6. OTHER / WARD FIELDS
+  // =========================================
 
-        fillSelect(`${prefix}Upazila`, "Loading Upazilas...", []);
+  [
+    ["presentCityWard", "presentCityWardOther"],
+    ["permanentCityWard", "permanentCityWardOther"],
+    ["presentMunicipalityWard", "presentMunicipalityWardOther"],
+    ["permanentMunicipalityWard", "permanentMunicipalityWardOther"]
+  ].forEach(([selectId, otherId]) => {
+    const select = $(selectId);
+    const other = $(otherId);
 
-        if (!district) {
-            fillSelect(`${prefix}Upazila`, "Select Upazila", []);
-            return;
-        }
+    if (!select || !other) return;
 
-        try {
-            if (!upazilaCache[district]) {
-                const url = `https://bdapis.com/api/v1.2/district/${encodeURIComponent(district.toLowerCase())}`;
-                const response = await fetch(url);
+    const update = () => {
+      const visible = select.value === "Others";
+      toggle(otherId, visible);
+      other.required = visible;
+    };
 
-                if (!response.ok) throw new Error("Location service unavailable");
+    select.addEventListener("change", update);
+    update();
+  });
 
-                const json = await response.json();
-                const data = Array.isArray(json.data) ? json.data : [];
-                const first = data[0] || {};
+  // =========================================
+  // 7. CONTACT VISIBILITY
+  // =========================================
 
-                let list = first.upazilla || first.upazila || [];
+  function updateSocialFields() {
+    const selected = form.querySelector(
+      'input[name="contactVisibility"]:checked'
+    );
 
-                if (!Array.isArray(list)) list = [];
+    const visible = selected?.value === "yes";
+    toggle("socialFields", visible);
+  }
 
-                upazilaCache[district] = list.map(item =>
-                    typeof item === "string" ? item :
-                    item.upazilla || item.upazila || item.name
-                ).filter(Boolean);
-            }
+  form.querySelectorAll('input[name="contactVisibility"]').forEach(radio => {
+    radio.addEventListener("change", updateSocialFields);
+  });
 
-            fillSelect(
-                `${prefix}Upazila`,
-                "Select Upazila",
-                upazilaCache[district]
-            );
-        } catch (error) {
-            console.warn("Upazila API:", error);
-            fillSelect(`${prefix}Upazila`, "Enter Upazila below if needed", []);
-        }
+  updateSocialFields();
+
+  // =========================================
+  // 8. ADDRESS TEXT
+  // =========================================
+
+  function addressText(prefix) {
+    const type = value(`${prefix}AddressType`);
+    const parts = [];
+
+    if (type === "city") {
+      parts.push(value(`${prefix}City`));
+      parts.push(value(`${prefix}CityWard`));
+      parts.push(value(`${prefix}CityWardOther`));
+    } else {
+      parts.push(value(`${prefix}Division`));
+      parts.push(value(`${prefix}District`));
+      parts.push(value(`${prefix}Upazila`));
+      parts.push(value(`${prefix}UnionMunicipality`));
+      parts.push(value(`${prefix}MunicipalityWard`));
+      parts.push(value(`${prefix}MunicipalityWardOther`));
     }
 
-    ["present", "permanent"].forEach(prefix => {
-        $(`${prefix}Division`)?.addEventListener("change", () => {
-            const division = val(`${prefix}Division`);
-            const districts = districtMap[division] || [];
+    parts.push(value(`${prefix}PostOffice`));
+    parts.push(value(`${prefix}PostCode`));
+    parts.push(value(`${prefix}Address`));
 
-            fillSelect(`${prefix}District`, "Select District", districts);
-            fillSelect(`${prefix}Upazila`, "Select Upazila", []);
-        });
+    return parts.filter(Boolean).join(", ");
+  }
 
-        $(`${prefix}District`)?.addEventListener("change", () => {
-            loadUpazilas(prefix, val(`${prefix}District`));
-        });
-    });
+  // =========================================
+  // 9. COLLECT ALL FORM DATA
+  // =========================================
 
-    // ======================================
-    // CONDITIONAL FORM SECTIONS
-    // ======================================
-    function updateConditionalSections() {
-        toggle("diplomaFields", isChecked("diplomaCheck"));
-        toggle("alliedFields", isChecked("alliedCheck"));
+  function collectProfileData() {
+    const data = {};
+    const fd = new FormData(form);
 
-        toggle(
-            "alliedPolytechnicOtherGroup",
-            val("alliedPolytechnic").toLowerCase() === "other"
-        );
+    for (const [key, raw] of fd.entries()) {
+      if (raw instanceof File) continue;
 
-        const higher = isChecked("higherStudiesCheck");
-        const job = isChecked("jobCheck");
-        const business = isChecked("businessCheck");
-        const other = isChecked("otherStatusCheck");
+      // Never store passwords in the alumni table.
+      if (/password/i.test(key)) continue;
 
-        toggle("higherStudiesFields", higher);
-        toggle("higherStudiesDepartmentGroup", higher);
-
-        toggle("jobFields", job);
-        toggle("organizationNameGroup", job);
-        toggle("designationGroup", job);
-        toggle("jobDepartmentGroup", job);
-        toggle("jobLocationGroup", job);
-
-        toggle("businessFields", business);
-        toggle("businessTypeGroup", business);
-        toggle("otherStatusFields", other);
-
-        toggle("contactFields", radioValue("contactVisibility") === "yes");
+      if (Object.prototype.hasOwnProperty.call(data, key)) {
+        if (!Array.isArray(data[key])) data[key] = [data[key]];
+        data[key].push(String(raw).trim());
+      } else {
+        data[key] = String(raw).trim();
+      }
     }
 
-    [
-        "diplomaCheck", "alliedCheck", "alliedPolytechnic",
-        "higherStudiesCheck", "jobCheck", "businessCheck",
-        "otherStatusCheck"
-    ].forEach(id => {
-        $(id)?.addEventListener("change", updateConditionalSections);
-    });
+    data.date_of_birth = [
+      value("dobYear"),
+      value("dobMonth"),
+      value("dobDay")
+    ].every(Boolean)
+      ? `${value("dobYear")}-${value("dobMonth")}-${value("dobDay")}`
+      : null;
 
-    document.querySelectorAll('input[name="contactVisibility"]').forEach(el => {
-        el.addEventListener("change", updateConditionalSections);
-    });
+    data.present_address_text = addressText("present");
 
-    // ======================================
-    // SAME ADDRESS
-    // ======================================
-    function copyPresentToPermanent() {
-        addressParts.forEach(part => {
-            const from = $(`present${part}`);
-            const to = $(`permanent${part}`);
-            if (!from || !to) return;
+    data.permanent_address_text = sameAddress?.checked
+      ? addressText("present")
+      : addressText("permanent");
 
-            if (to.tagName === "SELECT" && from.value &&
-                ![...to.options].some(o => o.value === from.value)) {
-                to.add(new Option(from.value, from.value));
-            }
+    data.contact_visibility =
+      form.querySelector('input[name="contactVisibility"]:checked')?.value || "no";
 
-            to.value = from.value;
-        });
+    return data;
+  }
 
-        updateAddress("permanent");
+  // =========================================
+  // 10. PHOTO UPLOAD THROUGH EDGE FUNCTION
+  // =========================================
+
+  async function uploadPhoto(file) {
+    const body = new FormData();
+    body.append("file", file);
+
+    const { data, error } = await db.functions.invoke(
+      "upload-alumni-photo",
+      { body }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success || !data?.image_url) {
+      throw new Error(data?.message || "ছবি আপলোড করা যায়নি।");
     }
 
-    $("sameAddress")?.addEventListener("change", () => {
-        if (isChecked("sameAddress")) copyPresentToPermanent();
-    });
+    return data.image_url;
+  }
 
-    addressParts.forEach(part => {
-        [`present${part}`].forEach(id => {
-            $(id)?.addEventListener("input", () => {
-                if (isChecked("sameAddress")) copyPresentToPermanent();
-            });
-            $(id)?.addEventListener("change", () => {
-                if (isChecked("sameAddress")) copyPresentToPermanent();
-            });
-        });
-    });
+  // =========================================
+  // 11. SUBMIT PROFILE TO SUPABASE
+  // =========================================
 
-    // ======================================
-    // PHOTO PREVIEW
-    // ======================================
-    $("photo")?.addEventListener("change", event => {
-        const file = event.target.files?.[0];
-        if (!file) return;
+  async function saveProfile(event) {
+    event.preventDefault();
 
-        const allowed = ["image/jpeg", "image/png", "image/webp"];
+    const submitButton = form.querySelector(
+      'button[type="submit"], input[type="submit"], .submit-btn'
+    );
 
-        if (!allowed.includes(file.type)) {
-            message("শুধু JPG, PNG অথবা WebP ছবি ব্যবহার করুন।", "error");
-            event.target.value = "";
-            return;
-        }
+    if (!form.reportValidity()) return;
 
-        if (file.size > 2 * 1024 * 1024) {
-            message("ছবির সাইজ 2 MB-এর বেশি হতে পারবে না।", "error");
-            event.target.value = "";
-            return;
-        }
-
-        const preview = $("photoPreview");
-        if (preview) {
-            preview.src = URL.createObjectURL(file);
-        }
-    });
-
-    // ======================================
-    // DATE OF BIRTH
-    // ======================================
-    function dateOfBirth() {
-        const day = val("dobDay");
-        const month = val("dobMonth");
-        const year = val("dobYear");
-
-        if (!day || !month || !year) return "";
-
-        const date = new Date(+year, +month - 1, +day);
-
-        if (
-            date.getFullYear() !== +year ||
-            date.getMonth() !== +month - 1 ||
-            date.getDate() !== +day
-        ) return null;
-
-        return `${year}-${month}-${day}`;
+    if (diplomaDepartment &&
+        $("diplomaCheck")?.checked &&
+        diplomaDepartment.value !== "70") {
+      showMessage("Diploma Department হিসেবে শুধু 70 - Mechanical Technology গ্রহণযোগ্য।", "error");
+      diplomaDepartment.focus();
+      return;
     }
 
-    // ======================================
-    // LOAD USER + ALUMNI RECORD
-    // ======================================
-    async function loadProfile() {
-        const { data: sessionResult, error: sessionError } =
-            await db.auth.getSession();
+    const photoInput = form.querySelector('input[name="photo"]');
+    const photo = photoInput?.files?.[0];
 
-        if (sessionError) throw sessionError;
-
-        const session = sessionResult?.session;
-
-        if (!session) {
-            message("আগে Student Login করুন।", "error");
-            setTimeout(() => {
-                window.location.href = "/login/student/";
-            }, 1600);
-            return;
-        }
-
-        currentUser = session.user;
-
-        const { data, error } = await db
-            .from("alumni")
-            .select("*")
-            .eq("user_id", currentUser.id)
-            .maybeSingle();
-
-        if (error) throw error;
-
-        if (!data) {
-            message(
-                "এই Login Account-এর সঙ্গে Alumni Profile যুক্ত নেই। Admin-এর সঙ্গে যোগাযোগ করুন।",
-                "error"
-            );
-            if (submitButton) submitButton.disabled = true;
-            return;
-        }
-
-        alumni = data;
-
-        // Restore saved data.
-        const columns = {
-            full_name: "fullName",
-            father_name: "fatherName",
-            mother_name: "motherName",
-            blood_group: "bloodGroup",
-            phone: "phone",
-            email: "email",
-
-            present_address_type: "presentAddressType",
-            present_city: "presentCity",
-            present_city_ward: "presentCityWard",
-            present_city_ward_other: "presentCityWardOther",
-            present_division: "presentDivision",
-            present_district: "presentDistrict",
-            present_upazila: "presentUpazila",
-            present_union_municipality: "presentUnionMunicipality",
-            present_municipality_ward: "presentMunicipalityWard",
-            present_municipality_ward_other: "presentMunicipalityWardOther",
-            present_post_office: "presentPostOffice",
-            present_post_code: "presentPostCode",
-            present_address: "presentAddress",
-
-            permanent_address_type: "permanentAddressType",
-            permanent_city: "permanentCity",
-            permanent_city_ward: "permanentCityWard",
-            permanent_city_ward_other: "permanentCityWardOther",
-            permanent_division: "permanentDivision",
-            permanent_district: "permanentDistrict",
-            permanent_upazila: "permanentUpazila",
-            permanent_union_municipality: "permanentUnionMunicipality",
-            permanent_municipality_ward: "permanentMunicipalityWard",
-            permanent_municipality_ward_other: "permanentMunicipalityWardOther",
-            permanent_post_office: "permanentPostOffice",
-            permanent_post_code: "permanentPostCode",
-            permanent_address: "permanentAddress",
-
-            diploma_department: "diplomaDepartment",
-            diploma_session: "diplomaSession",
-            diploma_roll: "diplomaRoll",
-            diploma_registration: "diplomaReg",
-            diploma_cgpa: "diplomaCGPA",
-            diploma_passing_year: "diplomaPassingYear",
-
-            allied_polytechnic: "alliedPolytechnic",
-            allied_polytechnic_other: "alliedPolytechnicOther",
-            allied_department: "alliedDepartment",
-            allied_board_roll: "boardRoll",
-            allied_board_registration: "boardReg",
-            allied_cgpa: "alliedCGPA",
-            allied_passing_year: "alliedPassingYear",
-            makeup_roll: "makeupRoll",
-            makeup_registration: "makeupReg",
-            makeup_passing_year: "makeupPassingYear",
-
-            institute_name: "instituteName",
-            higher_studies_department: "higherStudiesDepartment",
-            service_type: "serviceType",
-            organization_name: "organizationName",
-            designation: "designation",
-            job_department: "jobDepartment",
-            job_location: "jobLocation",
-            business_name: "businessName",
-            business_type: "businessType",
-            other_status: "otherStatus",
-            suggestions: "suggestions",
-
-            whatsapp: "whatsapp",
-            public_email: "publicEmail",
-            facebook: "facebook",
-            linkedin: "linkedin",
-            instagram: "instagram"
-        };
-
-        Object.entries(columns).forEach(([column, id]) => {
-            setVal(id, data[column]);
-        });
-
-        setCheck("sameAddress", data.same_address);
-        setCheck("diplomaCheck", data.diploma_completed);
-        setCheck("alliedCheck", data.allied_completed);
-        setCheck("higherStudiesCheck", data.status_higher_studies);
-        setCheck("jobCheck", data.status_job);
-        setCheck("businessCheck", data.status_business);
-        setCheck("otherStatusCheck", data.status_other);
-
-        setRadio(
-            "contactVisibility",
-            data.contact_visibility ? "yes" : "no"
-        );
-
-        if (data.date_of_birth) {
-            const [year, month, day] = data.date_of_birth.split("-");
-            setVal("dobDay", day);
-            setVal("dobMonth", month);
-            setVal("dobYear", year);
-        }
-
-        if (data.profile_image_url && $("photoPreview")) {
-            $("photoPreview").src = data.profile_image_url;
-        }
-
-        updateAddress("present");
-        updateAddress("permanent");
-        updateConditionalSections();
-
-        if (isChecked("sameAddress")) copyPresentToPermanent();
-
-        message(
-            data.profile_completed
-                ? "আগের Profile লোড হয়েছে। তথ্য আপডেট করতে পারবেন।"
-                : "আপনার Account পাওয়া গেছে। Profile সম্পূর্ণ করুন।",
-            "success"
-        );
+    if (!photo) {
+      showMessage("প্রোফাইল ছবি নির্বাচন করো।", "error");
+      photoInput?.focus();
+      return;
     }
 
-    // ======================================
-    // ADDRESS DATA COLLECTION
-    // ======================================
-    function addressData(prefix) {
-        return {
-            [`${prefix}_address_type`]: val(`${prefix}AddressType`),
-            [`${prefix}_city`]: val(`${prefix}City`),
-            [`${prefix}_city_ward`]: val(`${prefix}CityWard`),
-            [`${prefix}_city_ward_other`]: val(`${prefix}CityWardOther`),
-            [`${prefix}_division`]: val(`${prefix}Division`),
-            [`${prefix}_district`]: val(`${prefix}District`),
-            [`${prefix}_upazila`]: val(`${prefix}Upazila`),
-            [`${prefix}_union_municipality`]: val(`${prefix}UnionMunicipality`),
-            [`${prefix}_municipality_ward`]: val(`${prefix}MunicipalityWard`),
-            [`${prefix}_municipality_ward_other`]: val(`${prefix}MunicipalityWardOther`),
-            [`${prefix}_post_office`]: val(`${prefix}PostOffice`),
-            [`${prefix}_post_code`]: val(`${prefix}PostCode`),
-            [`${prefix}_address`]: val(`${prefix}Address`)
-        };
+    if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+      showMessage("শুধু JPG, PNG অথবা WEBP ছবি আপলোড করা যাবে।", "error");
+      return;
     }
 
-    // ======================================
-    // CLOUDINARY PHOTO UPLOAD
-    // ======================================
-    async function uploadPhoto() {
-        const file = $("photo")?.files?.[0];
-
-        if (!file) return alumni?.profile_image_url || null;
-
-        const body = new FormData();
-        body.append("photo", file);
-
-        const { data, error } = await db.functions.invoke(
-            "upload-alumni-photo",
-            { body }
-        );
-
-        if (error) throw new Error(error.message);
-        if (!data?.success || !data?.image_url) {
-            throw new Error("Photo upload response is invalid.");
-        }
-
-        return data.image_url;
+    if (photo.size > 2 * 1024 * 1024) {
+      showMessage("ছবির সাইজ সর্বোচ্চ 2MB হতে পারবে।", "error");
+      return;
     }
 
-    // ======================================
-    // BUILD DATABASE UPDATE
-    // ======================================
-    function collectData(imageUrl) {
-        const dob = dateOfBirth();
-
-        const data = {
-            full_name: val("fullName"),
-            father_name: val("fatherName"),
-            mother_name: val("motherName"),
-            date_of_birth: dob,
-            blood_group: val("bloodGroup"),
-            phone: val("phone"),
-            email: val("email"),
-
-            ...addressData("present"),
-            ...addressData("permanent"),
-
-            same_address: isChecked("sameAddress"),
-
-            diploma_completed: isChecked("diplomaCheck"),
-            diploma_department: val("diplomaDepartment") || null,
-            diploma_session: val("diplomaSession") || null,
-            diploma_roll: val("diplomaRoll"),
-            diploma_registration: val("diplomaReg"),
-            diploma_cgpa: val("diplomaCGPA") ? Number(val("diplomaCGPA")) : null,
-            diploma_passing_year: val("diplomaPassingYear") ? Number(val("diplomaPassingYear")) : null,
-
-            allied_completed: isChecked("alliedCheck"),
-            allied_polytechnic: val("alliedPolytechnic"),
-            allied_polytechnic_other: val("alliedPolytechnicOther"),
-            allied_department: val("alliedDepartment") || null,
-            allied_board_roll: val("boardRoll"),
-            allied_board_registration: val("boardReg"),
-            allied_cgpa: val("alliedCGPA") ? Number(val("alliedCGPA")) : null,
-            allied_passing_year: val("alliedPassingYear") ? Number(val("alliedPassingYear")) : null,
-            makeup_roll: val("makeupRoll"),
-            makeup_registration: val("makeupReg"),
-            makeup_passing_year: val("makeupPassingYear") ? Number(val("makeupPassingYear")) : null,
-
-            status_higher_studies: isChecked("higherStudiesCheck"),
-            status_job: isChecked("jobCheck"),
-            status_business: isChecked("businessCheck"),
-            status_other: isChecked("otherStatusCheck"),
-
-            institute_name: val("instituteName"),
-            higher_studies_department: val("higherStudiesDepartment"),
-            service_type: val("serviceType"),
-            organization_name: val("organizationName"),
-            designation: val("designation"),
-            job_department: val("jobDepartment"),
-            job_location: val("jobLocation"),
-            business_name: val("businessName"),
-            business_type: val("businessType"),
-            other_status: val("otherStatus"),
-
-            suggestions: val("suggestions"),
-
-            contact_visibility: radioValue("contactVisibility") === "yes",
-            whatsapp: val("whatsapp"),
-            public_email: val("publicEmail"),
-            facebook: val("facebook"),
-            linkedin: val("linkedin"),
-            instagram: val("instagram"),
-
-            profile_completed: true
-        };
-
-        if (imageUrl) data.profile_image_url = imageUrl;
-
-        return data;
+    if (!$("diplomaCheck")?.checked && !$("alliedCheck")?.checked) {
+      showMessage("Diploma অথবা Allied Group-এর অন্তত একটি নির্বাচন করো।", "error");
+      return;
     }
-
-    // ======================================
-    // VALIDATION
-    // ======================================
-    function validate(data) {
-        if (!data.full_name) return "আপনার পূর্ণ নাম লিখুন।";
-        if (!data.phone) return "Contact Number লিখুন।";
-        if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-            return "সঠিক Email Address লিখুন।";
-        }
-        if (!data.date_of_birth) return "সঠিক Date of Birth নির্বাচন করুন।";
-        if (!data.blood_group) return "Blood Group নির্বাচন করুন।";
-
-        if (!data.present_address_type || !data.present_address) {
-            return "Present Address-এর প্রয়োজনীয় তথ্য পূরণ করুন।";
-        }
-        if (!data.permanent_address_type || !data.permanent_address) {
-            return "Permanent Address-এর প্রয়োজনীয় তথ্য পূরণ করুন।";
-        }
-
-        if (!data.diploma_completed && !data.allied_completed) {
-            return "Diploma অথবা Allied Group-এর অন্তত একটি নির্বাচন করুন।";
-        }
-
-        if (data.diploma_completed) {
-            if (data.diploma_department !== "70") {
-                return "Diploma Department হিসেবে Mechanical Technology নির্বাচন করুন।";
-            }
-            if (!data.diploma_passing_year) return "Diploma Passing Year নির্বাচন করুন।";
-            if (data.diploma_cgpa !== null &&
-                (data.diploma_cgpa < 0 || data.diploma_cgpa > 4)) {
-                return "Diploma CGPA 0 থেকে 4-এর মধ্যে দিন।";
-            }
-        }
-
-        if (data.allied_completed) {
-            if (!data.allied_department) return "Allied Department নির্বাচন করুন।";
-            if (!data.allied_passing_year) return "Allied Passing Year নির্বাচন করুন。";
-            if (data.allied_cgpa !== null &&
-                (data.allied_cgpa < 0 || data.allied_cgpa > 4)) {
-                return "Allied CGPA 0 থেকে 4-এর মধ্যে দিন।";
-            }
-        }
-
-        if (data.status_higher_studies && !data.institute_name) {
-            return "Higher Studies-এর Institute Name লিখুন।";
-        }
-        if (data.status_job && !data.organization_name) {
-            return "Organization Name লিখুন।";
-        }
-        if (data.status_business && !data.business_name) {
-            return "Business Name লিখুন।";
-        }
-        if (data.status_other && !data.other_status) {
-            return "Other Status-এর বিবরণ লিখুন।";
-        }
-
-        return "";
-    }
-
-    // ======================================
-    // SUBMIT PROFILE
-    // ======================================
-    form?.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        if (!currentUser || !alumni) {
-            message("আপনার Alumni Account পাওয়া যায়নি।", "error");
-            return;
-        }
-
-        if (isChecked("sameAddress")) copyPresentToPermanent();
-
-        const dob = dateOfBirth();
-        if (dob === null) {
-            message("সঠিক Date of Birth নির্বাচন করুন।", "error");
-            return;
-        }
-
-        submitButton.disabled = true;
-        submitButton.textContent = "Saving Profile...";
-
-        try {
-            const imageUrl = await uploadPhoto();
-            const data = collectData(imageUrl);
-            const errorText = validate(data);
-
-            if (errorText) {
-                message(errorText, "error");
-                return;
-            }
-
-            const { error } = await db
-                .from("alumni")
-                .update(data)
-                .eq("user_id", currentUser.id);
-
-            if (error) throw error;
-
-            alumni = { ...alumni, ...data };
-            sessionStorage.setItem("maa_profile_completed", "true");
-
-            message("আপনার Profile সফলভাবে সংরক্ষণ হয়েছে।", "success");
-
-        } catch (error) {
-            console.error("Profile save failed:", error);
-            message(
-                error.message || "Profile সংরক্ষণ করা যায়নি।",
-                "error"
-            );
-        } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Save Profile";
-        }
-    });
-
-    // ======================================
-    // START PAGE
-    // ======================================
-    initializeSelects();
-
-    ["present", "permanent"].forEach(prefix => {
-        updateAddress(prefix);
-    });
-
-    updateConditionalSections();
 
     try {
-        await loadProfile();
-    } catch (error) {
-        console.error("Registration page initialization:", error);
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.dataset.oldText =
+          submitButton.textContent || submitButton.value || "";
+        if (submitButton.tagName === "INPUT") {
+          submitButton.value = "Submitting...";
+        } else {
+          submitButton.textContent = "Submitting...";
+        }
+      }
 
-        message(
-            "Supabase সংযোগ হয়েছে, কিন্তু Profile লোড করা যায়নি: " +
-            (error.message || "Unknown error"),
-            "error"
+      showMessage("তোমার তথ্য Supabase-এ সংরক্ষণ করা হচ্ছে...", "info");
+
+      // Confirm active login.
+      const { data: authData, error: authError } = await db.auth.getUser();
+
+      if (authError || !authData?.user) {
+        throw new Error("প্রথমে তোমার Alumni Login দিয়ে লগইন করো।");
+      }
+
+      currentUser = authData.user;
+
+      // Find the alumni row created by the administrator.
+      const { data: alumniRow, error: rowError } = await db
+        .from("alumni")
+        .select("id,user_id")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (rowError) throw rowError;
+
+      if (!alumniRow) {
+        throw new Error(
+          "তোমার Alumni record পাওয়া যায়নি। Admin-কে তোমার Auth account-এর সঙ্গে Alumni record link করতে বলো।"
         );
+      }
+
+      const profileData = collectProfileData();
+
+      const updateData = {
+        full_name: value("fullName"),
+        email: currentUser.email || value("email"),
+        phone: value("phone"),
+        father_name: value("fatherName") || null,
+        mother_name: value("motherName") || null,
+        date_of_birth: profileData.date_of_birth,
+        blood_group: value("bloodGroup") || null,
+        present_address: profileData.present_address_text,
+        permanent_address: profileData.permanent_address_text,
+        profile_data: profileData
+      };
+
+      // Save profile information first.
+      const { error: saveError } = await db
+        .from("alumni")
+        .update(updateData)
+        .eq("user_id", currentUser.id);
+
+      if (saveError) throw saveError;
+
+      showMessage("তথ্য সংরক্ষিত হয়েছে। এখন ছবি আপলোড হচ্ছে...", "info");
+
+      // Upload image securely through the deployed Edge Function.
+      const imageUrl = await uploadPhoto(photo);
+
+      // Mark profile complete only after successful photo upload.
+      const { error: finishError } = await db
+        .from("alumni")
+        .update({
+          profile_image_url: imageUrl,
+          profile_completed: true
+        })
+        .eq("user_id", currentUser.id);
+
+      if (finishError) throw finishError;
+
+      showMessage(
+        "অভিনন্দন! তোমার Alumni Profile সফলভাবে Submit হয়েছে।",
+        "success"
+      );
+
+      form.querySelectorAll("input, select, textarea, button").forEach(el => {
+        el.disabled = true;
+      });
+
+    } catch (error) {
+      console.error("Profile submission error:", error);
+
+      showMessage(
+        error.message ||
+        "Submit করা যায়নি। Supabase configuration ও database policy পরীক্ষা করো।",
+        "error"
+      );
+
+      if (submitButton) submitButton.disabled = false;
+
+    } finally {
+      if (submitButton && !submitButton.disabled) {
+        const oldText = submitButton.dataset.oldText || "Submit";
+        if (submitButton.tagName === "INPUT") {
+          submitButton.value = oldText;
+        } else {
+          submitButton.textContent = oldText;
+        }
+      }
     }
+  }
+
+  // =========================================
+  // 12. INITIALIZE
+  // =========================================
+
+  initializeDates();
+  initializeGeoDropdowns();
+
+  form.addEventListener("submit", saveProfile);
+
+  // Restore permanent address fields when page loads.
+  if (sameAddress?.checked) {
+    toggle("permanentAddressFields", false);
+  }
+
+  // Check whether the user is logged in.
+  db.auth.getUser().then(({ data, error }) => {
+    if (error || !data?.user) {
+      showMessage(
+        "প্রোফাইল Submit করার আগে Alumni Login করতে হবে।",
+        "error"
+      );
+      return;
+    }
+
+    currentUser = data.user;
+
+    const emailInput = $("email");
+    if (emailInput && !emailInput.value) {
+      emailInput.value = currentUser.email || "";
+    }
+  });
 });
