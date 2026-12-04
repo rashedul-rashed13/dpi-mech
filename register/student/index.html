@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -152,78 +151,83 @@
 
         <div class="form-grid">
 
-          <div class="form-group">
-            <label>Address Type *</label>
+          <div class="form-group full-width">
+            <label>Address Type (City Corporation / District) *</label>
             <select name="presentAddressType" class="address-type" required>
-              <option value="">Select Address Type</option>
+              <option value="">Select City Corporation / District</option>
               <option value="city">City Corporation</option>
               <option value="district">District</option>
             </select>
           </div>
 
-          <div class="form-group city-field">
-            <label>City Corporation</label>
+          <!-- CITY CORPORATION FIELDS -->
+          <div class="form-group city-field" style="display: none;">
+            <label>City Corporation *</label>
             <select name="presentCity">
               <option value="">Select City Corporation</option>
             </select>
           </div>
 
-          <div class="form-group district-field">
-            <label>Division</label>
+          <div class="form-group city-field" style="display: none;">
+            <label>Ward *</label>
+            <select name="presentCityWard">
+              <option value="">Select Ward</option>
+            </select>
+            <input type="text" name="presentCityWardOther" class="other-input" placeholder="Enter Ward Name / No" style="display:none;">
+          </div>
+
+          <!-- DISTRICT FIELDS -->
+          <div class="form-group district-field" style="display: none;">
+            <label>Division *</label>
             <select name="presentDivision">
               <option value="">Select Division</option>
             </select>
           </div>
 
-          <div class="form-group district-field">
-            <label>District</label>
+          <div class="form-group district-field" style="display: none;">
+            <label>District *</label>
             <select name="presentDistrict">
               <option value="">Select District</option>
             </select>
           </div>
 
-          <div class="form-group district-field">
-            <label>Area Type</label>
-            <select name="presentAreaType">
-              <option value="">Select Area Type</option>
-              <option value="upazila">Upazila</option>
-              <option value="municipality">Municipality</option>
+          <div class="form-group district-field" style="display: none;">
+            <label>Upazila *</label>
+            <select name="presentUpazila">
+              <option value="">Select Upazila</option>
             </select>
           </div>
 
-          <div class="form-group district-field">
-            <label>Upazila / Municipality</label>
-            <select name="presentArea">
-              <option value="">Select Area</option>
+          <div class="form-group district-field" style="display: none;">
+            <label>Union / Municipality *</label>
+            <select name="presentUnionMunicipality">
+              <option value="">Select Union / Municipality</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label>Ward</label>
-            <select name="presentWard">
+          <div class="form-group municipality-ward-field full-width" style="display: none;">
+            <label>Municipality Ward (Word - 01 to Word 15) *</label>
+            <select name="presentMunicipalityWard">
               <option value="">Select Ward</option>
             </select>
+            <input type="text" name="presentMunicipalityWardOther" class="other-input" placeholder="Enter Ward Name / No" style="display:none;">
           </div>
 
-          <div class="form-group">
-            <label>Union</label>
-            <input type="text" name="presentUnion">
-          </div>
-
+          <!-- COMMON ADDRESS FIELDS -->
           <div class="form-group">
             <label>Post Office</label>
-            <input type="text" name="presentPostOffice">
+            <input type="text" name="presentPostOffice" placeholder="Enter Post Office">
           </div>
 
           <div class="form-group">
             <label>Post Code</label>
-            <input type="text" name="presentPostCode">
+            <input type="text" name="presentPostCode" placeholder="e.g. 1208">
           </div>
 
           <div class="form-group full-width">
             <label>Address (House, Area, City) *</label>
             <textarea name="presentAddress"
-                      placeholder="Enter your full present address"
+                      placeholder="Enter your full present address (House, Road, Area, City)"
                       required></textarea>
           </div>
 
@@ -238,83 +242,88 @@
 
         <label class="checkbox-card">
           <input type="checkbox" id="sameAddress">
-          Present Address and Permanent Address are the same
+          Present Address &amp; Permanent Address একই হলে টিক দিন
         </label>
 
         <div class="form-grid" id="permanentAddressFields">
 
-          <div class="form-group">
-            <label>Address Type *</label>
-            <select name="permanentAddressType">
-              <option value="">Select Address Type</option>
+          <div class="form-group full-width">
+            <label>Address Type (City Corporation / District) *</label>
+            <select name="permanentAddressType" class="address-type">
+              <option value="">Select City Corporation / District</option>
               <option value="city">City Corporation</option>
               <option value="district">District</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label>City Corporation</label>
+          <!-- CITY CORPORATION FIELDS -->
+          <div class="form-group city-field" style="display: none;">
+            <label>City Corporation *</label>
             <select name="permanentCity">
               <option value="">Select City Corporation</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label>Division</label>
+          <div class="form-group city-field" style="display: none;">
+            <label>Ward *</label>
+            <select name="permanentCityWard">
+              <option value="">Select Ward</option>
+            </select>
+            <input type="text" name="permanentCityWardOther" class="other-input" placeholder="Enter Ward Name / No" style="display:none;">
+          </div>
+
+          <!-- DISTRICT FIELDS -->
+          <div class="form-group district-field" style="display: none;">
+            <label>Division *</label>
             <select name="permanentDivision">
               <option value="">Select Division</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label>District</label>
+          <div class="form-group district-field" style="display: none;">
+            <label>District *</label>
             <select name="permanentDistrict">
               <option value="">Select District</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label>Area Type</label>
-            <select name="permanentAreaType">
-              <option value="">Select Area Type</option>
-              <option value="upazila">Upazila</option>
-              <option value="municipality">Municipality</option>
+          <div class="form-group district-field" style="display: none;">
+            <label>Upazila *</label>
+            <select name="permanentUpazila">
+              <option value="">Select Upazila</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label>Upazila / Municipality</label>
-            <select name="permanentArea">
-              <option value="">Select Area</option>
+          <div class="form-group district-field" style="display: none;">
+            <label>Union / Municipality *</label>
+            <select name="permanentUnionMunicipality">
+              <option value="">Select Union / Municipality</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label>Ward</label>
-            <select name="permanentWard">
+          <div class="form-group municipality-ward-field full-width" style="display: none;">
+            <label>Municipality Ward (Word - 01 to Word 15) *</label>
+            <select name="permanentMunicipalityWard">
               <option value="">Select Ward</option>
             </select>
+            <input type="text" name="permanentMunicipalityWardOther" class="other-input" placeholder="Enter Ward Name / No" style="display:none;">
           </div>
 
-          <div class="form-group">
-            <label>Union</label>
-            <input type="text" name="permanentUnion">
-          </div>
-
+          <!-- COMMON ADDRESS FIELDS -->
           <div class="form-group">
             <label>Post Office</label>
-            <input type="text" name="permanentPostOffice">
+            <input type="text" name="permanentPostOffice" placeholder="Enter Post Office">
           </div>
 
           <div class="form-group">
             <label>Post Code</label>
-            <input type="text" name="permanentPostCode">
+            <input type="text" name="permanentPostCode" placeholder="e.g. 1208">
           </div>
 
           <div class="form-group full-width">
             <label>Address (House, Area, City) *</label>
             <textarea name="permanentAddress"
-                      placeholder="Enter your full permanent address"></textarea>
+                      placeholder="Enter your full permanent address (House, Road, Area, City)"></textarea>
           </div>
 
         </div>
@@ -433,6 +442,7 @@
                      name="alliedPolytechnicOther"
                      id="alliedPolytechnicOther"
                      placeholder="Enter Polytechnic Name"
+                     class="other-input"
                      style="display:none;">
             </div>
 
@@ -546,7 +556,7 @@
         <div class="conditional-section" id="jobFields">
           <h4>Employment Information</h4>
 
-          <div class="form-group">
+          <div class="form-group" style="margin-bottom: 15px;">
             <label>Service Type</label>
             <select name="serviceType" id="serviceType">
               <option value="">Select Service Type</option>
