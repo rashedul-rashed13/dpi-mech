@@ -1,4 +1,3 @@
-
 /* =========================================
    MECHANICAL ALUMNI ASSOCIATION
    REGISTRATION FORM - UPDATED FULL CSS
@@ -365,6 +364,10 @@ a {
 .form-group textarea {
   min-height: 95px;
   resize: vertical;
+}
+
+.other-input {
+  margin-top: 8px;
 }
 
 
