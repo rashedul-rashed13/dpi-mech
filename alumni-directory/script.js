@@ -1,529 +1,486 @@
-document.addEventListener("DOMContentLoaded", () => {
-  /* ==========================================
-     1. DEMO MEMBER DATABASE (WITH PHOTO URLS)
-  ========================================== */
-  const members = [
-    {
-      name: "Rashedul Islam",
-      photo: "",
-      category: "Students",
-      blood: "O+",
-      status: "Verified",
-      upazila: "Dewanganj",
-      district: "Jamalpur",
-      division: "Mymensingh",
-      exam: "Diploma in Engineering",
-      trade: "70 - Mechanical Technology",
-      session: "2019-20",
-      year: "2023",
-      institute: "Department of Mechanical Engineering",
-      profession: "Service Holder",
-      designation: "Mechanical Technician",
-      organization: "ABC Engineering Ltd.",
-      workLocation: "Dhaka, Bangladesh",
-      role: "General Secretary",
-      memberSince: "2026",
-      contact: "01700000001",
-      email: "rahim@example.com",
-      address: "Dewanganj, Jamalpur, Bangladesh"
-    },
-    {
-      name: "Nusrat Jahan",
-      photo: "",
-      category: "Teachers",
-      blood: "A+",
-      status: "Verified",
-      upazila: "Jamalpur Sadar",
-      district: "Jamalpur",
-      division: "Mymensingh",
-      exam: "B.Sc. in Mechanical Engineering",
-      trade: "CAD / CAM & Robotics",
-      session: "2014-15",
-      year: "2018",
-      institute: "Department of Mechanical Engineering",
-      profession: "Teacher",
-      designation: "Senior Instructor",
-      organization: "Technical Institute",
-      workLocation: "Jamalpur, Bangladesh",
-      role: "",
-      memberSince: "2026",
-      contact: "01700000002",
-      email: "nusrat@example.com",
-      address: "Jamalpur Sadar, Jamalpur, Bangladesh"
-    },
-    {
-      name: "Sabbir Ahmed",
-      photo: "",
-      category: "Students",
-      blood: "B+",
-      status: "Pending",
-      upazila: "Islampur",
-      district: "Jamalpur",
-      division: "Mymensingh",
-      exam: "Diploma in Engineering",
-      trade: "30 - Machine Tools Operation and Maintenance",
-      session: "2019-20",
-      year: "2023",
-      institute: "Department of Mechanical Engineering",
-      profession: "Student",
-      designation: "Not Provided",
-      organization: "Not Provided",
-      workLocation: "Not Provided",
-      role: "Executive Member",
-      memberSince: "2026",
-      contact: "01700000003",
-      email: "sabbir@example.com",
-      address: "Islampur, Jamalpur, Bangladesh"
-    },
-    {
-      name: "Mst. Tania Akter",
-      photo: "",
-      category: "Students",
-      blood: "AB+",
-      status: "Verified",
-      upazila: "Melandaha",
-      district: "Jamalpur",
-      division: "Mymensingh",
-      exam: "Diploma in Engineering",
-      trade: "32 - Refrigeration and Air-conditioning",
-      session: "2017-18",
-      year: "2021",
-      institute: "Department of Mechanical Engineering",
-      profession: "HVAC Technician",
-      designation: "Junior Engineer",
-      organization: "CoolTech Solutions",
-      workLocation: "Chattogram, Bangladesh",
-      role: "",
-      memberSince: "2026",
-      contact: "01700000004",
-      email: "tania@example.com",
-      address: "Melandaha, Jamalpur, Bangladesh"
-    },
-    {
-      name: "Abdullah Al Mamun",
-      photo: "",
-      category: "Teachers",
-      blood: "O-",
-      status: "Verified",
-      upazila: "Sarishabari",
-      district: "Jamalpur",
-      division: "Mymensingh",
-      exam: "Diploma in Engineering",
-      trade: "21 - Agro Machinery",
-      session: "2015-16",
-      year: "2019",
-      institute: "Department of Mechanical Engineering",
-      profession: "Teacher",
-      designation: "Chief Instructor",
-      organization: "Technical Institute",
-      workLocation: "Jamalpur, Bangladesh",
-      role: "President",
-      memberSince: "2026",
-      contact: "01700000005",
-      email: "mamun@example.com",
-      address: "Sarishabari, Jamalpur, Bangladesh"
-    },
-    {
-      name: "Rasheed",
-      photo: "",
-      category: "Students",
-      blood: "B-",
-      status: "Verified",
-      upazila: "Dewanganj",
-      district: "Jamalpur",
-      division: "Mymensingh",
-      exam: "Diploma in Engineering",
-      trade: "70 - Mechanical Technology",
-      session: "2019-20",
-      year: "2023",
-      institute: "Department of Mechanical Engineering",
-      profession: "Mechanical Engineer",
-      designation: "Junior Engineer",
-      organization: "Delta Mechanical Works",
-      workLocation: "Dhaka, Bangladesh",
-      role: "",
-      memberSince: "2026",
-      contact: "01700000006",
-      email: "rasheed23@example.com",
-      address: "Dewanganj, Jamalpur, Bangladesh"
-    }
-  ];
-
-  /* ==========================================
-     1B. AUTO ALUMNI ID GENERATOR
-     Format: DPIANS-ME00001/2023-001
-  ========================================== */
-  function getDeptCode(member) {
-    const raw = `${member.deptCode || ""} ${member.trade || ""} ${member.institute || ""}`.toLowerCase();
-    if (raw.includes("computer")) return "CT";
-    if (raw.includes("electrical")) return "EE";
-    if (raw.includes("electronics")) return "ET";
-    if (raw.includes("civil")) return "CV";
-    return "ME";
+// ==========================================
+// 1. SAMPLE / DEFAULT ALUMNI DATA
+// ==========================================
+const alumniData = [
+  {
+    id: "DPIANS-ME00001/2023-001",
+    name: "Rashedul Islam",
+    category: "Students",
+    session: "2019-20",
+    passingYear: "2023",
+    bloodGroup: "O+",
+    status: "Verified",
+    district: "Jamalpur",
+    upazila: "Dewanganj",
+    division: "Mymensingh",
+    trade: "Mechanical Technology",
+    lastExam: "Diploma in Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Engineer",
+    designation: "Sub-Assistant Engineer",
+    organization: "Banga Building Materials Ltd",
+    workLocation: "Dhaka",
+    role: "General Secretary",
+    memberSince: "2023",
+    contact: "01700000001",
+    email: "rashedul@example.com",
+    address: "Dewanganj, Jamalpur",
+    photo: ""
+  },
+  {
+    id: "DPIANS-ME00002/2018-001",
+    name: "Nusrat Jahan",
+    category: "Students",
+    session: "2014-15",
+    passingYear: "2018",
+    bloodGroup: "A+",
+    status: "Verified",
+    district: "Dhaka",
+    upazila: "Tejgaon",
+    division: "Dhaka",
+    trade: "Mechanical Technology",
+    lastExam: "Diploma in Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Mechanical Engineer",
+    designation: "Assistant Manager",
+    organization: "Walton Hi-Tech Industries",
+    workLocation: "Gazipur",
+    role: "Organizing Secretary",
+    memberSince: "2019",
+    contact: "01700000002",
+    email: "nusrat@example.com",
+    address: "Tejgaon, Dhaka",
+    photo: ""
+  },
+  {
+    id: "DPIANS-ME00003/2020-001",
+    name: "Engr. Mahabubur Rahman",
+    category: "Teachers",
+    session: "2005-06",
+    passingYear: "2009",
+    bloodGroup: "B+",
+    status: "Verified",
+    district: "Cumilla",
+    upazila: "Sadar",
+    division: "Chattogram",
+    trade: "Mechanical Technology",
+    lastExam: "B.Sc in Mechanical Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Teaching",
+    designation: "Instructor (Mechanical)",
+    organization: "Dhaka Polytechnic Institute",
+    workLocation: "Tejgaon, Dhaka",
+    role: "Chief Advisor",
+    memberSince: "2015",
+    contact: "01700000003",
+    email: "mahabub@example.com",
+    address: "Tejgaon, Dhaka",
+    photo: ""
+  },
+  {
+    id: "DPIANS-ME00004/2024-001",
+    name: "Tanvir Ahmed",
+    category: "Students",
+    session: "2020-21",
+    passingYear: "2024",
+    bloodGroup: "AB+",
+    status: "Pending",
+    district: "Rajshahi",
+    upazila: "Paba",
+    division: "Rajshahi",
+    trade: "Mechanical Technology",
+    lastExam: "Diploma in Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Trainee Engineer",
+    designation: "Junior Engineer",
+    organization: "ACI Motors",
+    workLocation: "Dhaka",
+    role: "",
+    memberSince: "2024",
+    contact: "01700000004",
+    email: "tanvir@example.com",
+    address: "Rajshahi",
+    photo: ""
+  },
+  {
+    id: "DPIANS-ME00005/1955-001",
+    name: "Engr. Abdul Karim",
+    category: "Students",
+    session: "1954-55",
+    passingYear: "1955",
+    bloodGroup: "O-",
+    status: "Verified",
+    district: "Bogura",
+    upazila: "Sadar",
+    division: "Rajshahi",
+    trade: "Mechanical Technology",
+    lastExam: "Diploma in Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Retired Chief Engineer",
+    designation: "Chief Engineer (Retd.)",
+    organization: "Bangladesh Power Development Board",
+    workLocation: "Dhaka",
+    role: "Founding Batch Patron",
+    memberSince: "1990",
+    contact: "01700000005",
+    email: "karim1955@example.com",
+    address: "Bogura",
+    photo: ""
   }
+];
 
-  function assignAutoAlumniIds(list) {
-    const yearCounts = {};
-    let overallCount = 0;
+// ==========================================
+// 2. ALL 64 DISTRICTS OF BANGLADESH
+// ==========================================
+const bdDistricts = [
+  "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura",
+  "Brahmanbaria", "Chandpur", "Chapainawabganj", "Chattogram", "Chuadanga",
+  "Cox's Bazar", "Cumilla", "Dhaka", "Dinajpur", "Faridpur", "Feni",
+  "Gaibandha", "Gazipur", "Gopalganj", "Habiganj", "Jamalpur", "Jashore",
+  "Jhalokati", "Jhenaidah", "Joypurhat", "Khagrachhari", "Khulna",
+  "Kishoreganj", "Kurigram", "Kushtia", "Lakshmipur", "Lalmonirhat",
+  "Madaripur", "Magura", "Manikganj", "Meherpur", "Moulvibazar",
+  "Munshiganj", "Mymensingh", "Naogaon", "Narail", "Narayanganj",
+  "Narsingdi", "Natore", "Netrokona", "Nilphamari", "Noakhali", "Pabna",
+  "Panchagarh", "Patuakhali", "Pirojpur", "Rajbari", "Rajshahi",
+  "Rangamati", "Rangpur", "Satkhira", "Shariatpur", "Sherpur",
+  "Sirajganj", "Sunamganj", "Sylhet", "Tangail", "Thakurgaon"
+];
 
-    return list.map((member) => {
-      if (member.alumniId && member.alumniId.trim()) {
-        return { ...member, id: member.alumniId.trim() };
-      }
+// ==========================================
+// 3. DOM REFERENCES
+// ==========================================
+const directoryView = document.getElementById("directoryView");
+const profileView = document.getElementById("profileView");
 
-      overallCount += 1;
-      const dept = getDeptCode(member);
-      const overallSerial = String(overallCount).padStart(5, "0");
+const alumniSearch = document.getElementById("alumniSearch");
+const searchBtn = document.getElementById("searchBtn");
+const resetBtn = document.getElementById("resetBtn");
 
-      const passYear = String(member.year || "0000").trim();
-      yearCounts[passYear] = (yearCounts[passYear] || 0) + 1;
-      const yearSerial = String(yearCounts[passYear]).padStart(3, "0");
+const sessionFilter = document.getElementById("sessionFilter");
+const yearFilter = document.getElementById("yearFilter");
+const categoryFilter = document.getElementById("categoryFilter");
+const statusFilter = document.getElementById("statusFilter");
+const bloodFilter = document.getElementById("bloodFilter");
 
-      const generatedId = `DPIANS-${dept}${overallSerial}/${passYear}-${yearSerial}`;
-      return {
-        ...member,
-        alumniId: generatedId,
-        id: generatedId
-      };
-    });
-  }
+// Searchable District elements
+const districtSelectBox = document.getElementById("districtSelectBox");
+const districtDisplay = document.getElementById("districtDisplay");
+const districtSelectedText = document.getElementById("districtSelectedText");
+const districtFilter = document.getElementById("districtFilter");
+const districtDropdown = document.getElementById("districtDropdown");
+const districtSearchInput = document.getElementById("districtSearchInput");
+const districtOptionsList = document.getElementById("districtOptionsList");
 
-  const processedMembers = assignAutoAlumniIds(members);
+const memberList = document.getElementById("memberList");
+const resultCount = document.getElementById("resultCount");
+const backToDirectoryBtn = document.getElementById("backToDirectoryBtn");
 
-  /* ==========================================
-     2. POPULATE DYNAMIC FILTERS
-  ========================================== */
-  const currentYear = 2026;
-  const sessionFilter = document.getElementById("sessionFilter");
-  for (let y = currentYear; y >= 1955; y--) {
-    const nextShort = String((y + 1) % 100).padStart(2, "0");
-    const val = `${y}-${nextShort}`;
+// ==========================================
+// 4. POPULATE SESSION & PASSING YEAR
+// ==========================================
+function populateSessionsAndYears() {
+  const currentYear = new Date().getFullYear();
+
+  // Session: Current (e.g., 2026-27) down to 1954-55
+  for (let y = currentYear; y >= 1954; y--) {
+    const nextShort = String(y + 1).slice(-2);
+    const sessionStr = `${y}-${nextShort}`;
     const opt = document.createElement("option");
-    opt.value = val;
-    opt.textContent = val;
+    opt.value = sessionStr;
+    opt.textContent = sessionStr;
     sessionFilter.appendChild(opt);
   }
 
-  const yearFilter = document.getElementById("yearFilter");
+  // Passing Year: Current (e.g., 2026) down to 1955
   for (let y = currentYear; y >= 1955; y--) {
     const opt = document.createElement("option");
     opt.value = String(y);
     opt.textContent = String(y);
     yearFilter.appendChild(opt);
   }
+}
 
-  function populateUniqueSelect(selectEl, keyName) {
-    if (!selectEl) return;
-    const values = [...new Set(processedMembers.map((m) => (m[keyName] || "").trim()).filter(Boolean))].sort();
-    values.forEach((val) => {
-      const opt = document.createElement("option");
-      opt.value = val;
-      opt.textContent = val;
-      selectEl.appendChild(opt);
-    });
+// ==========================================
+// 5. SEARCHABLE DISTRICT DROPDOWN LOGIC
+// ==========================================
+function renderDistrictOptions(searchTerm = "") {
+  const query = searchTerm.trim().toLowerCase();
+  const currentVal = districtFilter.value;
+  districtOptionsList.innerHTML = "";
+
+  // "All Districts" default option
+  if (!query || "all districts".includes(query)) {
+    const allLi = document.createElement("li");
+    allLi.textContent = "All Districts";
+    if (currentVal === "") allLi.classList.add("active");
+    allLi.addEventListener("click", () => selectDistrict(""));
+    districtOptionsList.appendChild(allLi);
   }
 
-  const tradeFilter = document.getElementById("tradeFilter");
-  const statusFilter = document.getElementById("statusFilter");
-  const divisionFilter = document.getElementById("divisionFilter");
-  const districtFilter = document.getElementById("districtFilter");
-  const upazilaFilter = document.getElementById("upazilaFilter");
-  const professionFilter = document.getElementById("professionFilter");
+  const matched = bdDistricts.filter(d => d.toLowerCase().includes(query));
 
-  populateUniqueSelect(tradeFilter, "trade");
-  populateUniqueSelect(divisionFilter, "division");
-  populateUniqueSelect(districtFilter, "district");
-  populateUniqueSelect(upazilaFilter, "upazila");
-  populateUniqueSelect(professionFilter, "profession");
-
-  /* ==========================================
-     3. VIEW & HELPERS
-  ========================================== */
-  const directoryView = document.getElementById("directoryView");
-  const profileView = document.getElementById("profileView");
-  const toastMsg = document.getElementById("toastMsg");
-
-  function showToast(text) {
-    toastMsg.textContent = text;
-    toastMsg.classList.remove("hidden");
-    clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => toastMsg.classList.add("hidden"), 2500);
+  if (matched.length === 0) {
+    const emptyLi = document.createElement("li");
+    emptyLi.textContent = "No district found";
+    emptyLi.className = "no-district";
+    districtOptionsList.appendChild(emptyLi);
+    return;
   }
 
-  function getInitials(name) {
-    return name
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0].toUpperCase())
-      .join("");
-  }
-
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
-  }
-
-  function renderAvatarContent(member) {
-    const initials = escapeHTML(getInitials(member.name));
-    if (member.photo && member.photo.trim()) {
-      const safePhoto = escapeHTML(member.photo.trim());
-      const safeName = escapeHTML(member.name);
-      return `<img src="${safePhoto}" alt="${safeName}" onerror="this.remove(); this.parentElement.textContent='${initials}';" />`;
-    }
-    return initials;
-  }
-
-  function updateView(activeProfileId = null) {
-    if (activeProfileId) {
-      directoryView.classList.add("hidden");
-      profileView.classList.remove("hidden");
-      renderProfile(activeProfileId);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      profileView.classList.add("hidden");
-      directoryView.classList.remove("hidden");
-    }
-  }
-
-  /* ==========================================
-     4. DIRECTORY SEARCH & FILTER
-  ========================================== */
-  const searchInput = document.getElementById("alumniSearch");
-  const searchBtn = document.getElementById("searchBtn");
-  const categoryFilter = document.getElementById("categoryFilter");
-  const bloodFilter = document.getElementById("bloodFilter");
-  const resetBtn = document.getElementById("resetBtn");
-  const memberList = document.getElementById("memberList");
-  const resultCount = document.getElementById("resultCount");
-
-  function renderMembers() {
-    const searchText = searchInput.value.trim().toLowerCase();
-    const selectedCategory = categoryFilter.value;
-    const selectedSession = sessionFilter.value;
-    const selectedYear = yearFilter.value;
-    const selectedBlood = bloodFilter.value;
-    const selectedTrade = tradeFilter.value;
-    const selectedStatus = statusFilter.value;
-    const selectedDivision = divisionFilter.value;
-    const selectedDistrict = districtFilter.value;
-    const selectedUpazila = upazilaFilter.value;
-    const selectedProfession = professionFilter.value;
-
-    const filteredMembers = processedMembers.filter((member) => {
-      const searchableText = [
-        member.name,
-        member.id,
-        member.category,
-        member.blood,
-        member.status,
-        member.upazila,
-        member.district,
-        member.division,
-        member.exam,
-        member.trade,
-        member.session,
-        member.year,
-        member.institute,
-        member.profession,
-        member.designation,
-        member.organization,
-        member.workLocation,
-        member.role,
-        member.memberSince,
-        member.contact,
-        member.email,
-        member.address
-      ].join(" ").toLowerCase();
-
-      return (
-        (!searchText || searchableText.includes(searchText)) &&
-        (!selectedCategory || member.category === selectedCategory) &&
-        (!selectedSession || member.session === selectedSession) &&
-        (!selectedYear || member.year === selectedYear) &&
-        (!selectedBlood || member.blood === selectedBlood) &&
-        (!selectedTrade || member.trade === selectedTrade) &&
-        (!selectedStatus || member.status === selectedStatus) &&
-        (!selectedDivision || member.division === selectedDivision) &&
-        (!selectedDistrict || member.district === selectedDistrict) &&
-        (!selectedUpazila || member.upazila === selectedUpazila) &&
-        (!selectedProfession || member.profession === selectedProfession)
-      );
-    });
-
-    resultCount.textContent = filteredMembers.length;
-
-    if (filteredMembers.length === 0) {
-      memberList.innerHTML = `
-        <div class="no-results">
-          No Alumni Found.<br />
-          Try changing your search or filters.
-        </div>
-      `;
-      return;
-    }
-
-    memberList.innerHTML = filteredMembers
-      .map((member) => {
-        const name = escapeHTML(member.name);
-        const id = escapeHTML(member.id);
-        const role = escapeHTML(member.role);
-        const categoryLabel = member.category === "Teachers" ? "Teacher" : "Student";
-        const avatarContent = renderAvatarContent(member);
-
-        return `
-          <article class="member-card">
-            <div class="member-avatar" aria-hidden="true">${avatarContent}</div>
-            <div class="member-details">
-              <div class="member-name">${name}</div>
-              <div class="member-id">Alumni ID: ${id}</div>
-              ${role ? `<div class="member-role">${role}</div>` : ""}
-            </div>
-            <div class="member-right">
-              <span class="member-category ${member.category === "Teachers" ? "teacher" : ""}">
-                ${categoryLabel}
-              </span>
-              <button type="button" class="view-profile" data-profile-id="${id}">
-                View Profile &#8599;
-              </button>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-  }
-
-  /* ==========================================
-     5. PROFILE RENDERER
-  ========================================== */
-  function setText(elementID, value) {
-    const element = document.getElementById(elementID);
-    if (!element) return;
-    element.textContent = value && String(value).trim() ? value : "N/A";
-  }
-
-  function renderProfile(memberID) {
-    const member = processedMembers.find((item) => item.id === memberID);
-    if (!member) return;
-
-    const profilePhoto = document.getElementById("profilePhoto");
-    profilePhoto.innerHTML = renderAvatarContent(member);
-
-    setText("profileName", member.name);
-    setText("profileID", `Alumni ID: ${member.id}`);
-
-    const verificationStatus = document.getElementById("verificationStatus");
-    if (member.status === "Verified") {
-      verificationStatus.textContent = "✓ Verified Alumni";
-      verificationStatus.className = "verified-status";
-    } else {
-      verificationStatus.textContent = "● Pending Verification";
-      verificationStatus.className = "pending-status";
-    }
-
-    const categoryLabel = member.category === "Teachers" ? "Teacher" : "Student";
-    const tags = [categoryLabel, member.blood, member.upazila + ", " + member.district];
-    document.getElementById("profileTags").innerHTML = tags
-      .map((t) => `<span class="profile-tag">${escapeHTML(t)}</span>`)
-      .join("");
-
-    setText("personalName", member.name);
-    setText("personalID", member.id);
-    setText("personalCategory", categoryLabel);
-    setText("personalBlood", member.blood);
-    setText("personalUpazila", member.upazila);
-    setText("personalDistrict", member.district);
-    setText("personalDivision", member.division);
-
-    setText("educationExam", member.exam);
-    setText("educationTrade", member.trade);
-    setText("educationSession", member.session);
-    setText("educationYear", member.year);
-    setText("educationInstitute", member.institute);
-
-    setText("profession", member.profession);
-    setText("designation", member.designation);
-    setText("organization", member.organization);
-    setText("workLocation", member.workLocation);
-
-    const roleBox = document.getElementById("associationRole");
-    if (member.role && member.role.trim()) {
-      roleBox.textContent = member.role + " · Mechanical Alumni Association";
-      roleBox.hidden = false;
-    } else {
-      roleBox.hidden = true;
-    }
-    setText("membershipStatus", member.status);
-    setText("memberSince", member.memberSince);
-
-    const contactNumber = document.getElementById("contactNumber");
-    if (member.contact) {
-      contactNumber.textContent = member.contact;
-      contactNumber.href = "tel:" + member.contact.replace(/[^\d+]/g, "");
-    } else {
-      contactNumber.textContent = "N/A";
-      contactNumber.removeAttribute("href");
-    }
-
-    const contactEmail = document.getElementById("contactEmail");
-    if (member.email) {
-      contactEmail.textContent = member.email;
-      contactEmail.href = "mailto:" + member.email;
-    } else {
-      contactEmail.textContent = "N/A";
-      contactEmail.removeAttribute("href");
-    }
-
-    setText("contactAddress", member.address);
-  }
-
-  /* ==========================================
-     6. EVENT LISTENERS
-  ========================================== */
-  document.getElementById("backHomeBtn").addEventListener("click", () => {
-    showToast("In production, this navigates to ../index.html");
+  matched.forEach(district => {
+    const li = document.createElement("li");
+    li.textContent = district;
+    if (currentVal === district) li.classList.add("active");
+    li.addEventListener("click", () => selectDistrict(district));
+    districtOptionsList.appendChild(li);
   });
+}
 
-  document.getElementById("backToDirectoryBtn").addEventListener("click", () => {
-    updateView(null);
-  });
+function selectDistrict(value) {
+  districtFilter.value = value;
+  districtSelectedText.textContent = value || "All Districts";
+  closeDistrictDropdown();
+  filterMembers();
+}
 
-  memberList.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-profile-id]");
-    if (btn) {
-      updateView(btn.dataset.profileId);
-    }
-  });
+function openDistrictDropdown() {
+  districtSelectBox.classList.add("open");
+  districtDropdown.classList.remove("hidden");
+  districtSearchInput.value = "";
+  renderDistrictOptions("");
+  setTimeout(() => districtSearchInput.focus(), 10);
+}
 
-  searchBtn.addEventListener("click", renderMembers);
-  searchInput.addEventListener("input", renderMembers);
+function closeDistrictDropdown() {
+  districtSelectBox.classList.remove("open");
+  districtDropdown.classList.add("hidden");
+}
 
-  const filters = [
-    categoryFilter,
-    sessionFilter,
-    yearFilter,
-    bloodFilter,
-    tradeFilter,
-    statusFilter,
-    divisionFilter,
-    districtFilter,
-    upazilaFilter,
-    professionFilter
-  ];
-  filters.forEach((filter) => filter.addEventListener("change", renderMembers));
-
-  resetBtn.addEventListener("click", () => {
-    searchInput.value = "";
-    filters.forEach((f) => (f.value = ""));
-    renderMembers();
-  });
-
-  /* Initial Load */
-  renderMembers();
-  updateView();
+districtDisplay.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (districtDropdown.classList.contains("hidden")) {
+    openDistrictDropdown();
+  } else {
+    closeDistrictDropdown();
+  }
 });
+
+districtSearchInput.addEventListener("input", (e) => {
+  renderDistrictOptions(e.target.value);
+});
+
+districtDropdown.addEventListener("click", (e) => {
+  e.stopPropagation();
+});
+
+document.addEventListener("click", () => {
+  closeDistrictDropdown();
+});
+
+// ==========================================
+// 6. FILTER & RENDER MEMBERS
+// ==========================================
+function getInitials(name) {
+  if (!name) return "MA";
+  const parts = name.replace(/^Engr\.\s*/i, "").trim().split(/\s+/);
+  return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
+}
+
+function filterMembers() {
+  const keyword = alumniSearch.value.trim().toLowerCase();
+  const selectedSession = sessionFilter.value;
+  const selectedYear = yearFilter.value;
+  const selectedCategory = categoryFilter.value;
+  const selectedStatus = statusFilter.value;
+  const selectedBlood = bloodFilter.value;
+  const selectedDistrict = districtFilter.value;
+
+  const filtered = alumniData.filter(member => {
+    const matchSession = !selectedSession || member.session === selectedSession;
+    const matchYear = !selectedYear || member.passingYear === selectedYear;
+    const matchCategory = !selectedCategory || member.category === selectedCategory;
+    const matchStatus = !selectedStatus || member.status === selectedStatus;
+    const matchBlood = !selectedBlood || member.bloodGroup === selectedBlood;
+    const matchDistrict = !selectedDistrict || member.district.toLowerCase() === selectedDistrict.toLowerCase();
+
+    const searchableText = [
+      member.name,
+      member.id,
+      member.district,
+      member.upazila,
+      member.division,
+      member.session,
+      member.passingYear,
+      member.bloodGroup,
+      member.contact,
+      member.email,
+      member.role,
+      member.organization
+    ].join(" ").toLowerCase();
+
+    const matchKeyword = !keyword || searchableText.includes(keyword);
+
+    return (
+      matchSession &&
+      matchYear &&
+      matchCategory &&
+      matchStatus &&
+      matchBlood &&
+      matchDistrict &&
+      matchKeyword
+    );
+  });
+
+  renderMembers(filtered);
+}
+
+function renderMembers(list) {
+  resultCount.textContent = list.length;
+  memberList.innerHTML = "";
+
+  if (list.length === 0) {
+    memberList.innerHTML = `
+      <div class="no-results">
+        No Alumni Found.<br />
+        Try changing your search or filters.
+      </div>
+    `;
+    return;
+  }
+
+  list.forEach(member => {
+    const card = document.createElement("article");
+    card.className = "member-card";
+
+    const avatarHTML = member.photo
+      ? `<img src="${member.photo}" alt="${member.name}" />`
+      : getInitials(member.name);
+
+    const isTeacher = member.category === "Teachers";
+
+    card.innerHTML = `
+      <div class="member-avatar">${avatarHTML}</div>
+      <div class="member-details">
+        <div class="member-name">${member.name}</div>
+        <div class="member-id">Alumni ID: ${member.id}</div>
+        ${member.role ? `<div class="member-role">${member.role}</div>` : ""}
+      </div>
+      <div class="member-right">
+        <span class="member-category ${isTeacher ? "teacher" : ""}">${member.category}</span>
+        <button type="button" class="view-profile">View Profile &rsaquo;</button>
+      </div>
+    `;
+
+    card.querySelector(".view-profile").addEventListener("click", () => openProfile(member));
+    memberList.appendChild(card);
+  });
+}
+
+// ==========================================
+// 7. PROFILE VIEW LOGIC
+// ==========================================
+function openProfile(member) {
+  directoryView.classList.add("hidden");
+  profileView.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const photoBox = document.getElementById("profilePhoto");
+  photoBox.innerHTML = member.photo
+    ? `<img src="${member.photo}" alt="${member.name}" />`
+    : getInitials(member.name);
+
+  document.getElementById("profileName").textContent = member.name || "-";
+  document.getElementById("profileID").textContent = `Alumni ID: ${member.id || "-"}`;
+
+  const statusEl = document.getElementById("verificationStatus");
+  if (member.status === "Verified") {
+    statusEl.innerHTML = `<span class="verified-status">&#10004; Verified Member</span>`;
+  } else {
+    statusEl.innerHTML = `<span class="pending-status">&#9203; Pending Verification</span>`;
+  }
+
+  const tagsEl = document.getElementById("profileTags");
+  tagsEl.innerHTML = `
+    <span class="profile-tag">${member.category || "-"}</span>
+    <span class="profile-tag">Session: ${member.session || "-"}</span>
+    <span class="profile-tag">Passing: ${member.passingYear || "-"}</span>
+    <span class="profile-tag">Blood: ${member.bloodGroup || "-"}</span>
+    <span class="profile-tag">${member.district || "-"}</span>
+  `;
+
+  document.getElementById("personalName").textContent = member.name || "-";
+  document.getElementById("personalID").textContent = member.id || "-";
+  document.getElementById("personalCategory").textContent = member.category || "-";
+  document.getElementById("personalBlood").textContent = member.bloodGroup || "-";
+  document.getElementById("personalUpazila").textContent = member.upazila || "-";
+  document.getElementById("personalDistrict").textContent = member.district || "-";
+  document.getElementById("personalDivision").textContent = member.division || "-";
+
+  document.getElementById("educationExam").textContent = member.lastExam || "-";
+  document.getElementById("educationTrade").textContent = member.trade || "-";
+  document.getElementById("educationSession").textContent = member.session || "-";
+  document.getElementById("educationYear").textContent = member.passingYear || "-";
+  document.getElementById("educationInstitute").textContent = member.institute || "-";
+
+  document.getElementById("profession").textContent = member.profession || "-";
+  document.getElementById("designation").textContent = member.designation || "-";
+  document.getElementById("organization").textContent = member.organization || "-";
+  document.getElementById("workLocation").textContent = member.workLocation || "-";
+
+  const assocRoleEl = document.getElementById("associationRole");
+  if (member.role) {
+    assocRoleEl.textContent = `Designation in Association: ${member.role}`;
+    assocRoleEl.hidden = false;
+  } else {
+    assocRoleEl.hidden = true;
+  }
+
+  document.getElementById("membershipStatus").textContent = member.status || "-";
+  document.getElementById("memberSince").textContent = member.memberSince || "-";
+
+  const contactEl = document.getElementById("contactNumber");
+  contactEl.textContent = member.contact || "-";
+  contactEl.href = member.contact ? `tel:${member.contact}` : "#";
+
+  const emailEl = document.getElementById("contactEmail");
+  emailEl.textContent = member.email || "-";
+  emailEl.href = member.email ? `mailto:${member.email}` : "#";
+
+  document.getElementById("contactAddress").textContent = member.address || "-";
+}
+
+backToDirectoryBtn.addEventListener("click", () => {
+  profileView.classList.add("hidden");
+  directoryView.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// ==========================================
+// 8. EVENT LISTENERS & INITIALIZATION
+// ==========================================
+alumniSearch.addEventListener("input", filterMembers);
+searchBtn.addEventListener("click", filterMembers);
+sessionFilter.addEventListener("change", filterMembers);
+yearFilter.addEventListener("change", filterMembers);
+categoryFilter.addEventListener("change", filterMembers);
+statusFilter.addEventListener("change", filterMembers);
+bloodFilter.addEventListener("change", filterMembers);
+
+resetBtn.addEventListener("click", () => {
+  alumniSearch.value = "";
+  sessionFilter.value = "";
+  yearFilter.value = "";
+  categoryFilter.value = "";
+  statusFilter.value = "";
+  bloodFilter.value = "";
+  districtFilter.value = "";
+  districtSelectedText.textContent = "All Districts";
+  closeDistrictDropdown();
+  filterMembers();
+});
+
+// Initialize on load
+populateSessionsAndYears();
+renderDistrictOptions("");
+filterMembers();
