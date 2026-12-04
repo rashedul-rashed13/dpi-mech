@@ -1,13 +1,8 @@
 
-/* ============================================
+/* ==========================================
    MECHANICAL ALUMNI ASSOCIATION
-   ALUMNI REGISTRATION PAGE
-   GREEN & GOLD RESPONSIVE THEME
-============================================ */
-
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
-
-/* ROOT */
+   STUDENT / ALUMNI REGISTRATION
+========================================== */
 
 :root {
     --green: #103e35;
@@ -15,26 +10,20 @@
     --green-light: #176052;
     --gold: #c9a646;
     --gold-light: #e5cf82;
-
     --light: #f5f7f6;
     --white: #ffffff;
     --gray: #666666;
-    --gray-light: #e7ece9;
     --dark: #222222;
-
-    --danger: #dc3545;
-    --success: #198754;
-
-    --shadow: 0 5px 20px rgba(0,0,0,.10);
-    --radius: 12px;
+    --border: #dce4e0;
+    --danger: #c62828;
+    --success: #237a43;
+    --shadow: 0 5px 20px rgba(0, 0, 0, .10);
 }
 
-/* RESET */
-
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 html {
@@ -42,7 +31,7 @@ html {
 }
 
 body {
-    font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+    font-family: "Poppins", "Hind Siliguri", Arial, sans-serif;
     background: var(--light);
     color: var(--dark);
     line-height: 1.6;
@@ -53,80 +42,50 @@ button,
 input,
 select,
 textarea {
-    font-family: inherit;
-    font-size: inherit;
+    font: inherit;
 }
 
-a {
-    text-decoration: none;
+button {
+    cursor: pointer;
 }
 
-/* ============================================
-   TOP BAR
-============================================ */
-
-.top-bar {
-    min-height: 42px;
-    padding: 7px 5%;
-    background: var(--green-dark);
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-}
-
-.top-bar a {
-    color: var(--white);
-    font-size: 12px;
-    font-weight: 500;
-    transition: .25s;
-}
-
-.top-bar a:hover {
-    color: var(--gold-light);
-}
-
-/* ============================================
+/* ==========================================
    HEADER
-============================================ */
+========================================== */
 
 .site-header {
+    width: 100%;
     background: var(--green);
     color: var(--white);
-    padding: 18px 5%;
     border-bottom: 4px solid var(--gold);
+    padding: 15px 20px;
 }
 
-.header-inner {
-    max-width: 1200px;
+.header {
+    width: min(1200px, 100%);
     margin: auto;
-
     display: grid;
-    grid-template-columns: 95px minmax(0, 1fr) 95px;
+    grid-template-columns: 90px minmax(0, 1fr) 90px;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
 }
 
 .header-logo {
-    width: 90px;
-    height: 90px;
+    width: 86px;
+    height: 86px;
     border: 3px solid var(--gold);
     border-radius: 50%;
-    background: var(--white);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
     overflow: hidden;
-    margin: auto;
+    background: var(--white);
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .header-logo img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    padding: 5px;
 }
 
 .header-title {
@@ -134,457 +93,377 @@ a {
 }
 
 .header-title h1 {
-    font-size: clamp(19px, 2.6vw, 30px);
-    line-height: 1.3;
-    font-weight: 800;
+    color: var(--white);
+    font-size: clamp(17px, 2.5vw, 27px);
+    font-weight: 700;
     letter-spacing: .5px;
-    color: var(--gold-light);
+    line-height: 1.3;
 }
 
 .header-title p {
-    margin-top: 5px;
-    font-size: 16px;
-    font-weight: 600;
+    color: var(--gold-light);
+    font-size: 14px;
+    margin-top: 4px;
 }
 
 .header-title span {
     display: block;
-    margin-top: 5px;
-    font-size: 11px;
-    color: #e0e8e4;
+    color: #e7eeeb;
+    font-size: 12px;
+    margin-top: 4px;
 }
 
-/* ============================================
-   MAIN WRAPPER
-============================================ */
+/* ==========================================
+   PAGE LAYOUT
+========================================== */
 
-.registration-wrapper {
-    width: 100%;
-    padding: 35px 15px 55px;
+.registration-wrapper,
+.registration-container {
+    width: min(1050px, calc(100% - 30px));
+    margin: 35px auto;
 }
 
-.registration-card {
-    max-width: 1000px;
-    margin: auto;
+.registration-card,
+.form-container,
+.registration-form {
     background: var(--white);
-    border-radius: 16px;
+    border-radius: 12px;
+}
+
+.registration-card,
+.form-container {
+    padding: 28px;
     box-shadow: var(--shadow);
-    overflow: hidden;
 }
 
-/* ============================================
-   FORM HEADING
-============================================ */
-
-.form-heading {
+.page-title,
+.registration-title {
+    color: var(--green);
     text-align: center;
-    padding: 35px 20px;
-    background: linear-gradient(
-        135deg,
-        var(--green-dark),
-        var(--green-light)
-    );
-    color: var(--white);
-    border-bottom: 4px solid var(--gold);
-}
-
-.heading-tag {
-    display: inline-block;
-    padding: 5px 14px;
-    border: 1px solid var(--gold);
-    border-radius: 30px;
-    color: var(--gold-light);
-    font-size: 10px;
+    font-size: 25px;
     font-weight: 700;
-    letter-spacing: 2px;
+    margin-bottom: 8px;
 }
 
-.form-heading h2 {
-    margin-top: 12px;
-    font-size: clamp(22px, 3vw, 30px);
-    font-weight: 700;
+.page-description {
+    text-align: center;
+    color: var(--gray);
+    font-size: 14px;
+    margin-bottom: 25px;
 }
 
-.form-heading p {
-    margin-top: 7px;
-    color: #dce9e3;
-    font-size: 13px;
-}
-
-/* ============================================
-   FORM
-============================================ */
-
-#registrationForm {
-    padding: 25px 30px 35px;
-}
-
-/* ============================================
+/* ==========================================
    FORM SECTIONS
-============================================ */
+========================================== */
 
 .form-section {
-    margin-bottom: 28px;
-    padding: 25px;
-    border: 1px solid var(--gray-light);
-    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 22px;
     background: var(--white);
 }
 
-.section-heading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 22px;
-    padding-bottom: 13px;
-    border-bottom: 1px solid var(--gray-light);
-}
-
-.section-heading > span {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    border-radius: 8px;
-    background: var(--green);
-    color: var(--gold-light);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.section-heading h3 {
+.form-section h2,
+.section-title {
+    font-size: 18px;
     color: var(--green);
-    font-size: 17px;
-    font-weight: 700;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 9px;
+    margin-bottom: 18px;
 }
 
-.section-description {
-    margin: -8px 0 18px;
-    color: var(--gray);
-    font-size: 12px;
+.form-section h3 {
+    font-size: 15px;
+    color: var(--green);
+    margin: 18px 0 12px;
 }
 
-/* ============================================
-   FORM GRID
-============================================ */
-
+.form-row,
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 19px 22px;
+    gap: 16px;
+    margin-bottom: 15px;
 }
 
 .form-group {
     min-width: 0;
-    display: flex;
-    flex-direction: column;
+    margin-bottom: 15px;
 }
 
+.form-group.full-width,
 .full-width {
     grid-column: 1 / -1;
+    width: 100%;
 }
 
-.form-group label {
-    margin-bottom: 7px;
+.form-group label,
+.form-label {
+    display: block;
     color: #333;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
+    margin-bottom: 7px;
 }
 
-.form-group label span {
+.required {
     color: var(--danger);
 }
 
-.form-group input,
-.form-group select,
-.form-group textarea {
+/* ==========================================
+   INPUTS
+========================================== */
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="password"],
+input[type="url"],
+select,
+textarea {
     width: 100%;
-    min-height: 43px;
+    min-height: 45px;
     padding: 10px 12px;
-
-    border: 1px solid #d8dfda;
-    border-radius: 7px;
+    border: 1px solid #cfd9d4;
+    border-radius: 6px;
     outline: none;
-
-    background: #fff;
     color: var(--dark);
-    font-size: 12px;
-
-    transition: border .2s, box-shadow .2s;
+    background: #fff;
+    font-size: 14px;
+    transition: border-color .2s, box-shadow .2s;
 }
 
-.form-group textarea {
+textarea {
+    min-height: 100px;
     resize: vertical;
-    min-height: 90px;
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
+input:focus,
+select:focus,
+textarea:focus {
     border-color: var(--green-light);
-    box-shadow: 0 0 0 3px rgba(23,96,82,.10);
+    box-shadow: 0 0 0 3px rgba(23, 96, 82, .12);
 }
 
-.form-group input::placeholder,
-.form-group textarea::placeholder {
-    color: #a1aaa4;
-    font-size: 11px;
+input::placeholder,
+textarea::placeholder {
+    color: #9a9a9a;
 }
 
-.form-group input[readonly] {
-    background: #f0f3f1;
-    color: #666;
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background: #f0f2f1;
     cursor: not-allowed;
 }
 
-.form-group small,
-.field-note {
-    margin-top: 5px;
-    color: var(--gray);
-    font-size: 10px;
-}
+/* ==========================================
+   CHECKBOX / RADIO
+========================================== */
 
-/* ============================================
-   DATE GRID
-============================================ */
-
-.date-grid {
-    display: grid;
-    grid-template-columns: .8fr 1.3fr 1fr;
-    gap: 7px;
-}
-
-.date-grid select {
-    min-width: 0;
-    width: 100%;
-    min-height: 43px;
-    padding: 8px 5px;
-    border: 1px solid #d8dfda;
-    border-radius: 7px;
-    background: white;
-    outline: none;
-    font-size: 11px;
-}
-
-/* ============================================
-   PHOTO UPLOAD
-============================================ */
-
-.photo-upload-box {
+.checkbox-group,
+.radio-group {
     display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
     align-items: center;
-    gap: 20px;
-    padding: 17px;
-    border: 1px dashed #b9c9bf;
-    border-radius: 10px;
-    background: #f8faf8;
+    margin: 12px 0 18px;
 }
 
-.photo-preview {
-    width: 100px;
-    height: 100px;
-    object-fit: cover;
-    border: 3px solid var(--gold);
-    border-radius: 50%;
-    background: white;
-}
-
-.photo-upload-content {
-    flex: 1;
-}
-
-.photo-upload-content input {
-    border: none;
-    padding: 5px 0;
-    min-height: auto;
-    background: transparent;
-}
-
-/* ============================================
-   CHECKBOX & RADIO
-============================================ */
-
-.same-address-option,
-.checkbox-heading,
-.status-checkboxes label,
-.visibility-options label {
-    display: flex;
+.checkbox-item,
+.radio-item {
+    display: inline-flex;
     align-items: center;
-    gap: 9px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 500;
-}
-
-.same-address-option {
-    margin-bottom: 20px;
-    color: var(--green);
-    font-weight: 600;
+    gap: 8px;
+    font-size: 13px;
+    color: #333;
 }
 
 input[type="checkbox"],
 input[type="radio"] {
-    width: 16px;
-    height: 16px;
-    min-width: 16px;
+    width: 17px;
+    height: 17px;
     accent-color: var(--green);
     cursor: pointer;
 }
 
-.checkbox-heading {
-    color: var(--green);
-    font-weight: 700;
-    padding: 12px;
-    border-radius: 7px;
-    background: #f1f6f2;
-}
+/* ==========================================
+   PHOTO UPLOAD
+========================================== */
 
-.status-checkboxes,
-.visibility-options {
+.photo-upload {
     display: flex;
+    align-items: center;
+    gap: 20px;
     flex-wrap: wrap;
-    gap: 12px 22px;
-    margin: 15px 0 22px;
 }
 
-.status-checkboxes label,
-.visibility-options label {
-    padding: 9px 13px;
-    border: 1px solid var(--gray-light);
-    border-radius: 7px;
-    background: #fff;
+.photo-preview,
+#photoPreview {
+    width: 115px;
+    height: 125px;
+    object-fit: cover;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    background: #f3f3f3;
 }
 
-.status-checkboxes label:has(input:checked),
-.visibility-options label:has(input:checked) {
-    border-color: var(--green-light);
-    background: #f0f7f3;
+input[type="file"] {
+    max-width: 100%;
+    padding: 9px;
+    border: 1px dashed var(--green-light);
+    border-radius: 6px;
+    background: #f8faf9;
+    font-size: 13px;
 }
 
-/* ============================================
-   ACADEMIC OPTIONS
-============================================ */
+/* ==========================================
+   CONDITIONAL AREAS
+========================================== */
 
-.academic-option {
-    margin-bottom: 17px;
-    border: 1px solid var(--gray-light);
-    border-radius: 9px;
-    overflow: hidden;
+[hidden] {
+    display: none !important;
 }
 
 .conditional-fields {
-    padding: 20px;
-    border-top: 1px solid var(--gray-light);
+    border-left: 3px solid var(--gold);
+    padding: 12px 15px;
+    margin: 12px 0 18px;
+    background: #fbfaf5;
+    border-radius: 0 7px 7px 0;
 }
 
-.conditional-fields .form-grid {
-    gap: 17px 20px;
-}
+/* ==========================================
+   INFO / WARNING
+========================================== */
 
-/* ============================================
-   SUBMIT AREA
-============================================ */
-
-.form-submit-area {
-    text-align: center;
-    padding: 15px 10px 5px;
-}
-
-.form-submit-area p {
-    margin-bottom: 17px;
+.info-text,
+.help-text {
     color: var(--gray);
-    font-size: 11px;
+    font-size: 12px;
+    margin-top: 6px;
 }
 
+.warning-text {
+    color: #9b5b00;
+    background: #fff8e8;
+    border-left: 3px solid var(--gold);
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin: 12px 0;
+}
+
+.form-message {
+    padding: 13px 15px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.form-message.success {
+    color: #155d31;
+    background: #eaf7ee;
+    border: 1px solid #b9e3c6;
+}
+
+.form-message.error {
+    color: #9d2020;
+    background: #fff0f0;
+    border: 1px solid #efc3c3;
+}
+
+.form-message.warning {
+    color: #825000;
+    background: #fff8e8;
+    border: 1px solid #f0dcae;
+}
+
+.form-message.info {
+    color: #174f70;
+    background: #edf7fc;
+    border: 1px solid #c6e2f0;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.submit-btn,
+button[type="submit"],
 #submitProfile {
-    min-width: 220px;
-    padding: 13px 28px;
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    min-height: 48px;
+    margin: 25px auto 5px;
+    padding: 12px 20px;
     border: none;
     border-radius: 7px;
-
     background: var(--green);
     color: var(--white);
-
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-
-    transition: .25s;
+    font-weight: 600;
+    font-size: 15px;
+    transition: background .2s, transform .2s;
 }
 
+.submit-btn:hover,
+button[type="submit"]:hover,
 #submitProfile:hover {
-    background: var(--green-dark);
-    box-shadow: 0 5px 15px rgba(16,62,53,.2);
-    transform: translateY(-2px);
+    background: var(--green-light);
+    transform: translateY(-1px);
 }
 
+button:disabled,
 #submitProfile:disabled {
     opacity: .6;
     cursor: not-allowed;
     transform: none;
 }
 
-/* ============================================
-   FOOTER
-============================================ */
+/* ==========================================
+   LINKS / FOOTER
+========================================== */
+
+a {
+    color: var(--green-light);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
 
 .site-footer {
-    background: var(--green-dark);
-    color: var(--white);
+    margin-top: 35px;
+    padding: 20px;
     text-align: center;
+    color: var(--white);
+    background: var(--green-dark);
+    font-size: 12px;
 }
 
-.footer-content {
-    padding: 30px 15px 22px;
-}
-
-.footer-content h3 {
+.site-footer a {
     color: var(--gold-light);
-    font-size: 16px;
-    font-weight: 700;
+    margin: 0 8px;
 }
 
-.footer-content p {
-    margin-top: 5px;
-    font-size: 11px;
-    color: #d4e0d9;
-}
-
-.footer-bottom {
-    padding: 13px 10px;
-    border-top: 1px solid rgba(255,255,255,.12);
-}
-
-.footer-bottom p {
-    font-size: 10px;
-    color: #c7d5cd;
-}
-
-/* ============================================
-   HIDDEN ELEMENTS
-============================================ */
-
-[hidden] {
-    display: none !important;
-}
-
-/* ============================================
-   RESPONSIVE - TABLET
-============================================ */
+/* ==========================================
+   TABLET
+========================================== */
 
 @media (max-width: 768px) {
-
     .site-header {
-        padding: 15px 3%;
+        padding: 12px;
     }
 
-    .header-inner {
+    .header {
         grid-template-columns: 65px minmax(0, 1fr) 65px;
-        gap: 10px;
+        gap: 9px;
     }
 
     .header-logo {
@@ -594,7 +473,7 @@ input[type="radio"] {
     }
 
     .header-title h1 {
-        font-size: 17px;
+        font-size: 16px;
     }
 
     .header-title p {
@@ -602,41 +481,31 @@ input[type="radio"] {
     }
 
     .header-title span {
-        font-size: 9px;
-    }
-
-    .registration-wrapper {
-        padding: 22px 12px 35px;
-    }
-
-    #registrationForm {
-        padding: 20px;
-    }
-
-    .form-section {
-        padding: 20px;
-    }
-}
-
-/* ============================================
-   RESPONSIVE - MOBILE
-============================================ */
-
-@media (max-width: 600px) {
-
-    .top-bar {
-        padding: 8px 13px;
-    }
-
-    .top-bar a {
         font-size: 10px;
     }
 
-    .site-header {
-        padding: 13px 10px;
+    .registration-wrapper,
+    .registration-container {
+        width: calc(100% - 22px);
+        margin: 20px auto;
     }
 
-    .header-inner {
+    .registration-card,
+    .form-container {
+        padding: 18px;
+    }
+
+    .form-section {
+        padding: 16px;
+    }
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 520px) {
+    .header {
         grid-template-columns: 48px minmax(0, 1fr) 48px;
         gap: 7px;
     }
@@ -644,189 +513,73 @@ input[type="radio"] {
     .header-logo {
         width: 46px;
         height: 46px;
-        border-width: 2px;
-    }
-
-    .header-logo img {
-        padding: 3px;
     }
 
     .header-title h1 {
-        font-size: clamp(11px, 3.3vw, 16px);
-        line-height: 1.35;
+        font-size: 13px;
         letter-spacing: 0;
     }
 
     .header-title p {
         font-size: 10px;
-        margin-top: 3px;
+        line-height: 1.3;
     }
 
     .header-title span {
-        font-size: 7px;
-        line-height: 1.4;
-        margin-top: 3px;
+        font-size: 8px;
+        line-height: 1.3;
     }
 
-    .registration-wrapper {
-        padding: 14px 8px 25px;
-    }
-
-    .registration-card {
-        border-radius: 10px;
-    }
-
-    .form-heading {
-        padding: 25px 13px;
-    }
-
-    .form-heading h2 {
-        font-size: 21px;
-    }
-
-    .form-heading p {
-        font-size: 10px;
-    }
-
-    #registrationForm {
-        padding: 12px;
+    .page-title,
+    .registration-title {
+        font-size: 20px;
     }
 
     .form-section {
-        padding: 15px 12px;
-        margin-bottom: 17px;
-        border-radius: 8px;
+        padding: 13px;
+        margin-bottom: 16px;
     }
 
-    .section-heading {
-        gap: 9px;
-        margin-bottom: 17px;
+    .form-section h2,
+    .section-title {
+        font-size: 16px;
     }
 
-    .section-heading > span {
-        width: 29px;
-        height: 29px;
-        min-width: 29px;
-        font-size: 11px;
-    }
-
-    .section-heading h3 {
-        font-size: 14px;
-    }
-
+    .form-row,
     .form-grid {
         grid-template-columns: 1fr;
-        gap: 14px;
+        gap: 0;
     }
 
-    .full-width {
-        grid-column: auto;
+    .form-group {
+        margin-bottom: 13px;
     }
 
-    .form-group label {
-        font-size: 11px;
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    input[type="url"],
+    select,
+    textarea {
+        font-size: 14px;
+        min-height: 44px;
     }
 
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-        min-height: 42px;
-        font-size: 12px;
+    .checkbox-group,
+    .radio-group {
+        gap: 10px 14px;
     }
 
-    .date-grid {
-        grid-template-columns: .8fr 1.3fr 1fr;
+    .photo-upload {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    .date-grid select {
-        font-size: 10px;
-    }
-
-    .photo-upload-box {
-        gap: 12px;
-        padding: 12px;
-    }
-
-    .photo-preview {
-        width: 75px;
-        height: 75px;
-    }
-
-    .photo-upload-content input {
-        font-size: 10px;
-    }
-
-    .status-checkboxes,
-    .visibility-options {
-        gap: 8px;
-    }
-
-    .status-checkboxes label,
-    .visibility-options label {
-        padding: 8px 9px;
-        font-size: 10px;
-    }
-
-    .conditional-fields {
-        padding: 13px;
-    }
-
-    .form-submit-area {
-        padding-top: 8px;
-    }
-
-    #submitProfile {
-        width: 100%;
-        min-width: 0;
-        padding: 13px;
-    }
-
-    .footer-content h3 {
-        font-size: 13px;
-    }
-
-    .footer-content p {
-        font-size: 10px;
-    }
-
-    .footer-bottom p {
-        font-size: 9px;
-    }
-}
-
-/* ============================================
-   SMALL MOBILE
-============================================ */
-
-@media (max-width: 360px) {
-
-    .header-inner {
-        grid-template-columns: 39px minmax(0, 1fr) 39px;
-        gap: 5px;
-    }
-
-    .header-logo {
-        width: 38px;
-        height: 38px;
-    }
-
-    .header-title h1 {
-        font-size: 10px;
-    }
-
-    .header-title p {
-        font-size: 9px;
-    }
-
-    .header-title span {
-        font-size: 6px;
-    }
-
-    #registrationForm {
-        padding: 9px;
-    }
-
-    .form-section {
-        padding: 12px 9px;
+    #submitProfile,
+    button[type="submit"] {
+        max-width: 100%;
     }
 }
