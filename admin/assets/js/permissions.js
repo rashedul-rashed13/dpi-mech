@@ -1,29 +1,39 @@
 
 /* =========================================
    MECHANICAL ALUMNI ASSOCIATION
-   ADMIN ROLE PERMISSIONS
+   ADMIN ROLE PERMISSION SYSTEM
 ========================================= */
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
     "use strict";
 
-    const admin = window.currentAdmin;
+    const supabase = window.supabaseClient;
+    const LOGIN_URL = "../../login/administration/";
 
-    if (!admin) {
-        console.warn("Admin role not loaded yet.");
+    // =====================================
+    // 1. CHECK SUPABASE
+    // =====================================
+
+    if (!supabase) {
+        console.error("Supabase connection not found.");
         return;
     }
 
-    const role = admin.role;
+    // =====================================
+    // 2. ROLE PERMISSIONS
+    // =====================================
 
-    const menuPermissions = {
+    const permissions = {
+
         super_admin: ["*"],
 
         general_admin: [
             "about",
             "committee",
+            "alumni",
             "alumni-directory",
             "registration",
+            "teachers",
             "teacher-management",
             "events",
             "notices",
@@ -33,6 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ],
 
         division_admin: [
+            "alumni",
             "alumni-directory",
             "registration",
             "events",
@@ -42,37 +53,188 @@ document.addEventListener("DOMContentLoaded", function () {
         ],
 
         finance_admin: [
-            "donation",
             "finance",
+            "donation",
             "reports"
         ]
     };
 
-    const allowedMenus = menuPermissions[role] || [];
+    // =====================================
+    // 3. GET AUTHENTICATED ADMIN
+    // =====================================
 
-    document.querySelectorAll(".sidebar-nav a.sidebar-link").forEach(link => {
-        if (allowedMenus.includes("*")) return;
+    let admin;
 
-        const href = link.getAttribute("href") || "";
+    try {
 
-        const menuKey = href
-            .replace(/^(\.\.\/)+/, "")
-            .replace(/\/$/, "")
+        const { data: { user }, error: userError } =
+            await supabase.auth.getUser();
+
+        if (userError || !user) {
+            window.location.replace(LOGIN_URL);
+            return;
+        }
+
+        const { data, error } = await supabase
+            .from("admin_users")
+            .select("user_id, full_name, email, role, is_active")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Admin permission error:", error.message);
+            alert("Unable to verify admin permissions. Please try again.");
+            return;
+        }
+
+        if (!data || data.is_active !== true) {
+            await supabase.auth.signOut();
+            window.location.replace(LOGIN_URL);
+            return;
+        }
+
+        admin = data;
+
+    } catch (error) {
+
+        console.error("Permission verification failed:", error);
+        return;
+    }
+
+    // =====================================
+    // 4. CHECK ADMIN ROLE
+    // =====================================
+
+    const role = admin.role;
+    const allowedMenus = permissions[role];
+
+    if (!allowedMenus) {
+        console.error("Invalid admin role:", role);
+        await supabase.auth.signOut();
+        window.location.replace(LOGIN_URL);
+        return;
+    }
+
+    // =====================================
+    // 5. MENU NAME DETECTION
+    // =====================================
+
+    const menuAliases = {
+        "overview": "about",
+        "leader-message": "about",
+        "mentors": "about",
+        "teachers": "teachers",
+        "executive": "committee",
+        "advisory": "committee",
+        "former-leaders": "committee",
+        "alumni-directory": "alumni-directory",
+        "students": "alumni",
+        "student-management": "alumni",
+        "teacher-management": "teachers",
+        "registration": "registration",
+        "events": "events",
+        "notices": "notices",
+        "gallery": "gallery",
+        "career": "career",
+        "jobs": "career",
+        "donation": "donation",
+        "finance": "finance",
+        "reports": "reports"
+    };
+
+    function getMenuKey(link) {
+
+        const customPermission = link.dataset.permission;
+
+        if (customPermission) {
+            return customPermission.toLowerCase();
+        }
+
+        const path = new URL(link.href, window.location.origin).pathname;
+
+        const segments = path
             .split("/")
-            .pop();
+            .filter(Boolean);
 
-        const alwaysAllowed = [
-            "index.html",
-            "dashboard"
+        const ignored = [
+            "admin",
+            "dashboard",
+            "index.html"
         ];
 
-        if (
-            !alwaysAllowed.includes(menuKey) &&
-            !allowedMenus.includes(menuKey)
-        ) {
+        const menuSegment = segments.find(segment =>
+            !ignored.includes(segment.toLowerCase())
+        );
+
+        if (!menuSegment) return "dashboard";
+
+        const key = menuSegment.toLowerCase();
+
+        return menuAliases[key] || key;
+    }
+
+    // =====================================
+    // 6. APPLY SIDEBAR PERMISSIONS
+    // =====================================
+
+    const sidebarLinks = document.querySelectorAll(
+        ".sidebar-nav a.sidebar-link"
+    );
+
+    sidebarLinks.forEach(function (link) {
+
+        const menuKey = getMenuKey(link);
+
+        const isAllowed =
+            allowedMenus.includes("*") ||
+            allowedMenus.includes(menuKey) ||
+            menuKey === "dashboard";
+
+        if (!isAllowed) {
             link.style.display = "none";
+            link.setAttribute("aria-hidden", "true");
+        } else {
+            link.style.display = "";
+            link.removeAttribute("aria-hidden");
         }
+
     });
 
-    console.log("Admin menu permissions applied:", role);
+    // =====================================
+    // 7. HIDE EMPTY MENU GROUPS
+    // =====================================
+
+    document.querySelectorAll(
+        ".sidebar-nav li, .sidebar-nav .sidebar-dropdown"
+    ).forEach(function (group) {
+
+        const visibleLinks = group.querySelectorAll(
+            "a.sidebar-link:not([style*='display: none'])"
+        );
+
+        const allLinks = group.querySelectorAll("a.sidebar-link");
+
+        if (allLinks.length > 0 && visibleLinks.length === 0) {
+            group.style.display = "none";
+        }
+
+    });
+
+    // =====================================
+    // 8. SAVE VERIFIED ADMIN PROFILE
+    // =====================================
+
+    window.currentAdmin = admin;
+
+    document.dispatchEvent(
+        new CustomEvent("admin:permissions-ready", {
+            detail: {
+                role: admin.role,
+                admin: admin
+            }
+        })
+    );
+
+    console.log("Admin permissions applied:", role);
+
 });
