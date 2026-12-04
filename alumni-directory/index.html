@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#101d39" />
-  <title>Alumni Directory | Mechanical Alumni Association</title>
+  <title>Alumni Members | Mechanical Alumni Association</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -18,8 +18,17 @@
   <main id="directoryView" class="directory-container">
 
     <header class="directory-header">
-      <h1 class="directory-title">ALUMNI DIRECTORY</h1>
-      <button type="button" id="backHomeBtn" class="back-home">&larr; Home</button>
+      <a href="../index.html" id="backHomeBtn" class="back-home">&larr; Back to Home</a>
+      <h1 class="directory-title">ALUMNI MEMBERS</h1>
+      <div class="header-logo-wrap">
+        <img
+          src="alumni.png"
+          alt="Alumni Logo"
+          class="header-logo"
+          onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
+        />
+        <div id="logoFallback" class="logo-fallback" style="display:none;">ME</div>
+      </div>
     </header>
 
     <section class="directory-search-section">
@@ -32,13 +41,30 @@
         <input
           type="search"
           id="alumniSearch"
-          placeholder="Name, ID, Div, Dis, Upa, Contact, Email, Any Details..."
+          placeholder="Name, ID, District, Contact, Email, Session, Year..."
           autocomplete="off"
         />
         <button type="button" id="searchBtn" class="search-button">Search</button>
       </div>
 
       <div class="directory-filters">
+        <!-- 1. Session -->
+        <div class="filter-group">
+          <label for="sessionFilter">Session</label>
+          <select id="sessionFilter">
+            <option value="">All Sessions</option>
+          </select>
+        </div>
+
+        <!-- 2. Passing Year -->
+        <div class="filter-group">
+          <label for="yearFilter">Passing Year</label>
+          <select id="yearFilter">
+            <option value="">All Years</option>
+          </select>
+        </div>
+
+        <!-- 3. Category -->
         <div class="filter-group">
           <label for="categoryFilter">Category</label>
           <select id="categoryFilter">
@@ -48,20 +74,17 @@
           </select>
         </div>
 
+        <!-- 4. Status -->
         <div class="filter-group">
-          <label for="sessionFilter">Session</label>
-          <select id="sessionFilter">
-            <option value="">All Sessions</option>
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="">All Status</option>
+            <option value="Verified">Verified</option>
+            <option value="Pending">Pending</option>
           </select>
         </div>
 
-        <div class="filter-group">
-          <label for="yearFilter">Passing Year</label>
-          <select id="yearFilter">
-            <option value="">All Years</option>
-          </select>
-        </div>
-
+        <!-- 5. Blood Group -->
         <div class="filter-group">
           <label for="bloodFilter">Blood Group</label>
           <select id="bloodFilter">
@@ -77,48 +100,26 @@
           </select>
         </div>
 
+        <!-- 6. District (Click & Searchable) -->
         <div class="filter-group">
-          <label for="tradeFilter">Trade / Technology</label>
-          <select id="tradeFilter">
-            <option value="">All Trades</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="statusFilter">Status</label>
-          <select id="statusFilter">
-            <option value="">All Status</option>
-            <option value="Verified">Verified</option>
-            <option value="Pending">Pending</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="divisionFilter">Division</label>
-          <select id="divisionFilter">
-            <option value="">All Divisions</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="districtFilter">District</label>
-          <select id="districtFilter">
-            <option value="">All Districts</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="upazilaFilter">Upazila</label>
-          <select id="upazilaFilter">
-            <option value="">All Upazilas</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="professionFilter">Profession</label>
-          <select id="professionFilter">
-            <option value="">All Professions</option>
-          </select>
+          <label for="districtDisplay">District</label>
+          <div class="searchable-select" id="districtSelectBox">
+            <button type="button" id="districtDisplay" class="select-trigger">
+              <span id="districtSelectedText">All Districts</span>
+              <span class="select-arrow">&#9662;</span>
+            </button>
+            <input type="hidden" id="districtFilter" value="" />
+            <div id="districtDropdown" class="select-dropdown hidden">
+              <input
+                type="text"
+                id="districtSearchInput"
+                class="dropdown-search"
+                placeholder="Search district..."
+                autocomplete="off"
+              />
+              <ul id="districtOptionsList" class="dropdown-options"></ul>
+            </div>
+          </div>
         </div>
       </div>
 
