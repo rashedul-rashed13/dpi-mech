@@ -1,0 +1,243 @@
+
+/* ==========================================
+   MECHANICAL ALUMNI ASSOCIATION
+   ALUMNI DETAILS PAGE CSS
+========================================== */
+
+.alumni-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.alumni-profile-photo {
+    width: 105px;
+    height: 105px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid var(--admin-accent);
+    background: #eef1f5;
+}
+
+.alumni-profile-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.alumni-profile-info {
+    flex: 1;
+    min-width: 180px;
+}
+
+.alumni-profile-info h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--admin-primary);
+    margin-bottom: 6px;
+}
+
+.alumni-profile-info p {
+    color: var(--admin-muted);
+    font-size: 14px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.alumni-profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.admin-btn-primary {
+    background: var(--admin-primary);
+    color: #fff;
+    border: 1px solid var(--admin-primary);
+}
+
+.admin-btn-primary:hover {
+    background: var(--admin-primary-dark);
+}
+
+.details-section {
+    margin-bottom: 22px;
+    padding: 25px;
+}
+
+.details-section h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--admin-primary);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.details-section h3 i {
+    color: var(--admin-accent);
+    margin-right: 8px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.details-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.details-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--admin-text);
+}
+
+.details-field input,
+.details-field textarea,
+.details-field select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    background: #f8f9fb;
+    color: var(--admin-text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: .2s ease;
+}
+
+.details-field input:disabled,
+.details-field textarea:disabled,
+.details-field select:disabled {
+    background: #f3f5f8;
+    color: #586477;
+    cursor: not-allowed;
+}
+
+.details-field input:not(:disabled),
+.details-field textarea:not(:disabled),
+.details-field select:not(:disabled) {
+    background: #fff;
+    border-color: var(--admin-primary-light);
+}
+
+.details-field input:focus,
+.details-field textarea:focus,
+.details-field select:focus {
+    border-color: var(--admin-accent);
+    box-shadow: 0 0 0 3px rgba(201, 166, 70, .13);
+}
+
+.details-field textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.details-full {
+    grid-column: 1 / -1;
+}
+
+.details-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px 22px;
+    margin-bottom: 25px;
+    background: #fff;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+}
+
+.details-footer p {
+    color: var(--admin-muted);
+    font-size: 13px;
+}
+
+#detailsError {
+    border-left: 4px solid var(--admin-danger);
+}
+
+#detailsError h3 {
+    color: var(--admin-danger);
+    margin-bottom: 8px;
+}
+
+#detailsError p {
+    margin-bottom: 15px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .alumni-profile-header {
+        padding: 20px;
+        gap: 15px;
+    }
+
+    .alumni-profile-photo {
+        width: 82px;
+        height: 82px;
+    }
+
+    .alumni-profile-info h2 {
+        font-size: 18px;
+    }
+
+    .alumni-profile-actions {
+        width: 100%;
+    }
+
+    .alumni-profile-actions button {
+        flex: 1;
+    }
+
+    .details-section {
+        padding: 18px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .details-full {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .alumni-profile-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .alumni-profile-actions {
+        flex-direction: column;
+    }
+
+    .alumni-profile-actions button {
+        width: 100%;
+    }
+
+    .details-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .details-footer button {
+        width: 100%;
+    }
+}
