@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,7 +16,6 @@
 
   <main class="login-wrapper">
 
-    <!-- LOGIN CARD -->
     <section class="login-card">
 
       <!-- HEADER -->
@@ -52,7 +52,12 @@
         </p>
 
         <!-- ERROR MESSAGE -->
-        <div class="alert alert-error" id="loginError" role="alert" hidden>
+        <div
+          class="alert alert-error"
+          id="loginError"
+          role="alert"
+          hidden
+        >
           <strong>Login Failed!</strong>
           <span id="errorMessage">
             Incorrect email or password. Please check your credentials and try again.
@@ -60,7 +65,12 @@
         </div>
 
         <!-- SUCCESS MESSAGE -->
-        <div class="alert alert-success" id="loginSuccess" role="status" hidden>
+        <div
+          class="alert alert-success"
+          id="loginSuccess"
+          role="status"
+          hidden
+        >
           Login successful!
         </div>
 
@@ -68,6 +78,7 @@
         <form id="studentLoginForm" novalidate>
 
           <div class="form-group">
+
             <label for="email">Email Address</label>
 
             <input
@@ -80,19 +91,23 @@
             >
 
             <small class="field-error" id="emailError"></small>
+
           </div>
 
           <div class="form-group">
 
             <div class="label-row">
+
               <label for="password">Password</label>
 
               <a href="#" id="forgotPassword">
                 Forgot Password?
               </a>
+
             </div>
 
             <div class="password-wrapper">
+
               <input
                 type="password"
                 id="password"
@@ -110,6 +125,7 @@
               >
                 Show
               </button>
+
             </div>
 
             <small class="field-error" id="passwordError"></small>
@@ -117,25 +133,43 @@
           </div>
 
           <div class="form-options">
+
             <label class="remember-option">
-              <input type="checkbox" id="rememberMe">
+
+              <input
+                type="checkbox"
+                id="rememberMe"
+              >
+
               <span>Remember me</span>
+
             </label>
+
           </div>
 
-          <button type="submit" class="login-button" id="loginButton">
+          <button
+            type="submit"
+            class="login-button"
+            id="loginButton"
+          >
+
             <span id="buttonText">Sign In</span>
+
             <span class="button-arrow">→</span>
+
           </button>
 
         </form>
 
         <!-- REGISTRATION LINK -->
         <div class="register-link">
+
           Don't have an account?
+
           <a href="../../registration/index.html">
             Register Now
           </a>
+
         </div>
 
       </div>
@@ -143,24 +177,39 @@
       <!-- FOOTER -->
       <div class="login-footer">
 
-        <a href="../../index.html">← Back to Home</a>
+        <a href="../../index.html">
+          ← Back to Home
+        </a>
 
         <span class="footer-divider">|</span>
 
-        <a href="../index.html">Other Login Portals</a>
+        <a href="../index.html">
+          Other Login Portals
+        </a>
 
       </div>
 
     </section>
 
     <p class="copyright">
+
       © <span id="currentYear"></span>
+
       Mechanical Alumni Association.
+
       All Rights Reserved.
+
     </p>
 
   </main>
 
+  <!-- SUPABASE LIBRARY -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- SUPABASE CONFIG -->
+  <script src="../../admin/assets/js/supabase-config.js"></script>
+
+  <!-- STUDENT LOGIN SCRIPT -->
   <script src="script.js"></script>
 
 </body>
