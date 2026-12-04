@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Alumni Details | Mechanical Alumni Association</title>
+
+    <link rel="stylesheet" href="../assets/css/admin-global.css">
+    <link rel="stylesheet" href="alumni.css">
+    <link rel="stylesheet" href="details.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="admin-container">
+
+    <!-- PAGE HEADER -->
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Alumni Details</h1>
+            <p class="admin-page-subtitle">
+                View and manage alumni information
+            </p>
+        </div>
+
+        <a href="index.html" class="admin-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Alumni
+        </a>
+    </div>
+
+    <!-- LOADING -->
+    <div id="detailsLoading" class="admin-card">
+        <p><i class="fas fa-spinner fa-spin"></i> Loading alumni information...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div id="detailsError" class="admin-card" hidden>
+        <h3>Unable to load alumni information</h3>
+        <p id="errorMessage">Please try again.</p>
+        <a href="index.html" class="admin-btn">
+            Back to Alumni List
+        </a>
+    </div>
+
+    <!-- DETAILS CONTENT -->
+    <main id="detailsContent" hidden>
+
+        <!-- PROFILE HEADER -->
+        <section class="admin-card alumni-profile-header">
+
+            <div class="alumni-profile-photo">
+                <img id="profileImage"
+                     src="../assets/images/default-avatar.png"
+                     alt="Alumni Profile">
+            </div>
+
+            <div class="alumni-profile-info">
+                <h2 id="alumniName">Alumni Name</h2>
+                <p id="alumniEmail">Email address</p>
+
+                <span id="alumniStatus" class="admin-status">
+                    Pending
+                </span>
+            </div>
+
+            <div class="alumni-profile-actions">
+                <button type="button" id="editButton" class="admin-btn">
+                    <i class="fas fa-edit"></i> Edit Information
+                </button>
+
+                <button type="button" id="cancelEditButton"
+                        class="admin-btn" hidden>
+                    Cancel
+                </button>
+
+                <button type="button" id="saveButton"
+                        class="admin-btn admin-btn-primary" hidden>
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+
+        </section>
+
+        <!-- PERSONAL INFORMATION -->
+        <section class="admin-card details-section">
+            <h3><i class="fas fa-user"></i> Personal Information</h3>
+
+            <div class="details-grid">
+
+                <div class="details-field">
+                    <label>Full Name</label>
+                    <input type="text" id="full_name" disabled>
+                </div>
+
+                <div class="details-field">
+                    <label>Email Address</label>
+                    <input type="email" id="email" disabled>
+                </div>
+
+                <div class="details-field">
+                    <label>Contact Number</label>
+                    <input type="text" id="phone" disabled>
+                </div>
+
+                <div class="details-field">
+                    <label>Department</label>
+                    <input type="text" id="department" disabled>
+                </div>
+
+                <div class="details-field">
+                    <label>Passing Year</label>
+                    <input type="number" id="passing_year" disabled>
+                </div>
+
+                <div class="details-field">
+                    <label>Registration Date</label>
+                    <input type="text" id="created_at" disabled>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ADDRESS INFORMATION -->
+        <section class="admin-card details-section">
+            <h3><i class="fas fa-map-marker-alt"></i> Address Information</h3>
+
+            <div class="details-grid">
+
+                <div class="details-field details-full">
+                    <label>Present Address</label>
+                    <textarea id="present_address" rows="3" disabled></textarea>
+                </div>
+
+                <div class="details-field details-full">
+                    <label>Permanent Address</label>
+                    <textarea id="permanent_address" rows="3" disabled></textarea>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ACCOUNT INFORMATION -->
+        <section class="admin-card details-section">
+            <h3><i class="fas fa-id-card"></i> Account Information</h3>
+
+            <div class="details-grid">
+
+                <div class="details-field">
+                    <label>Alumni ID</label>
+                    <input type="text" id="alumni_id" disabled>
+                </div>
+
+                <div class="details-field">
+                    <label>Application Status</label>
+                    <select id="status" disabled>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SAVE FOOTER -->
+        <div class="details-footer" id="saveFooter" hidden>
+            <p>Review your changes before saving.</p>
+
+            <button type="button" id="footerSaveButton"
+                    class="admin-btn admin-btn-primary">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+        </div>
+
+    </main>
+
+</div>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="../assets/js/supabase-config.js"></script>
+<script src="../assets/js/auth-guard.js"></script>
+
+<!-- ALUMNI DETAILS SCRIPT -->
+<script src="details.js"></script>
+
+</body>
+</html>
