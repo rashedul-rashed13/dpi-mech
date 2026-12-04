@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+
     <title>Add New Alumni | Mechanical Alumni Association</title>
 
     <link rel="stylesheet"
@@ -200,6 +201,7 @@
             align-items: center;
             justify-content: center;
             gap: 9px;
+            transition: .2s;
         }
 
         .btn-primary {
@@ -211,10 +213,19 @@
             background: #203e65;
         }
 
+        .btn-primary:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
         .btn-cancel {
             background: white;
             border: 1px solid #dce2ea;
             color: #526174;
+        }
+
+        .btn-cancel:hover {
+            background: #f4f6fa;
         }
 
         .footer {
@@ -256,6 +267,7 @@
             <i class="fas fa-graduation-cap"></i>
             <span>MECHANICAL ALUMNI</span>
         </div>
+
         <span class="admin-label">ADMIN PANEL</span>
     </div>
 </header>
@@ -274,30 +286,38 @@
     <section class="form-card">
 
         <h2 class="form-title">Alumni Basic Information</h2>
+
         <div class="divider"></div>
 
         <form id="addAlumniForm">
 
+            <!-- Full Name -->
             <div class="form-group">
                 <label for="fullName">
                     Full Name <span class="required">*</span>
                 </label>
+
                 <input
                     type="text"
                     id="fullName"
+                    name="full_name"
                     class="form-control"
                     placeholder="Enter alumni full name"
+                    autocomplete="name"
                     required
                 >
             </div>
 
+            <!-- Passing Year -->
             <div class="form-group">
                 <label for="passingYear">
                     Passing Year <span class="required">*</span>
                 </label>
+
                 <input
                     type="number"
                     id="passingYear"
+                    name="passing_year"
                     class="form-control"
                     placeholder="e.g. 2020"
                     min="1950"
@@ -306,43 +326,58 @@
                 >
             </div>
 
+            <!-- Email or Phone -->
             <div class="form-group">
                 <label for="contact">
-                    Email or Phone Number <span class="required">*</span>
+                    Email or Phone Number
+                    <span class="required">*</span>
                 </label>
+
                 <input
                     type="text"
                     id="contact"
+                    name="contact"
                     class="form-control"
                     placeholder="Enter email address or mobile number"
+                    autocomplete="username"
                     required
                 >
             </div>
 
+            <!-- Temporary Password -->
             <div class="form-group">
                 <label for="temporaryPassword">
-                    Temporary Password <span class="required">*</span>
+                    Temporary Password
+                    <span class="required">*</span>
                 </label>
 
                 <div class="password-wrap">
                     <input
                         type="password"
                         id="temporaryPassword"
+                        name="password"
                         class="form-control"
                         placeholder="Create temporary password"
                         minlength="8"
+                        autocomplete="new-password"
                         required
                     >
-                    <i class="fas fa-eye toggle-password"
-                       id="togglePassword"></i>
+
+                    <i
+                        class="fas fa-eye toggle-password"
+                        id="togglePassword"
+                        title="Show password"
+                    ></i>
                 </div>
             </div>
 
+            <!-- Information -->
             <div class="info-box">
                 <div class="info-title">
                     <i class="fas fa-info-circle"></i>
                     Important Information
                 </div>
+
                 <p>
                     Alumni will log in using this temporary password
                     and then complete their full profile. They should
@@ -350,8 +385,13 @@
                 </p>
             </div>
 
+            <!-- Actions -->
             <div class="actions">
-                <button type="submit" class="btn btn-primary">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
                     <i class="fas fa-user-plus"></i>
                     Create Alumni Account
                 </button>
@@ -359,9 +399,11 @@
                 <a href="index.html" class="btn btn-cancel">
                     Cancel
                 </a>
+
             </div>
 
         </form>
+
     </section>
 
     <footer class="footer">
@@ -370,29 +412,17 @@
 
 </main>
 
-<script>
-    const passwordInput =
-        document.getElementById("temporaryPassword");
+<!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    document.getElementById("togglePassword")
-        .addEventListener("click", function () {
-            const isPassword =
-                passwordInput.type === "password";
+<!-- Supabase Configuration -->
+<script src="../assets/js/supabase-config.js"></script>
 
-            passwordInput.type =
-                isPassword ? "text" : "password";
+<!-- Admin Authentication -->
+<script src="../assets/js/auth-guard.js"></script>
 
-            this.classList.toggle("fa-eye");
-            this.classList.toggle("fa-eye-slash");
-        });
-
-    document.getElementById("addAlumniForm")
-        .addEventListener("submit", function (event) {
-            event.preventDefault();
-            alert("Account creation will be connected to Supabase in the next step.");
-        });
-</script>
+<!-- Add Alumni Functionality -->
+<script src="add.js"></script>
 
 </body>
 </html>
-
