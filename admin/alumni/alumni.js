@@ -1,10 +1,10 @@
 
-/* =========================================
+/* ==========================================
    MECHANICAL ALUMNI ASSOCIATION
-   ALUMNI MANAGEMENT
-========================================= */
+   ALUMNI MANAGEMENT SYSTEM
+========================================== */
 
-document.addEventListener("DOMContentLoaded", async function () {
+(function () {
     "use strict";
 
     const supabase = window.supabaseClient;
@@ -13,198 +13,93 @@ document.addEventListener("DOMContentLoaded", async function () {
     const searchInput = document.getElementById("alumniSearch");
     const statusFilter = document.getElementById("statusFilter");
     const refreshButton = document.getElementById("refreshAlumni");
-    const message = document.getElementById("alumniMessage");
 
-    if (!supabase) {
-        showMessage("Supabase connection not found.");
-        return;
-    }
+    const totalElement = document.getElementById("totalAlumni");
+    const approvedElement = document.getElementById("approvedAlumni");
+    const pendingElement = document.getElementById("pendingAlumni");
+    const rejectedElement = document.getElementById("rejectedAlumni");
+    const recordCount = document.getElementById("recordCount");
 
     let alumniRecords = [];
 
-    function showMessage(text) {
-        if (message) message.textContent = text;
-    }
-
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[char]);
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
     }
 
-    function setText(id, value) {
-        const element = document.getElementById(id);
-        if (element) element.textContent = value ?? "—";
-    }
+    function showMessage(message, type = "info") {
+        if (!tableBody) return;
 
-    // =====================================
-    // LOAD STATISTICS
-    // =====================================
-
-    async function loadStatistics() {
-
-        const statuses = ["approved", "pending", "rejected"];
-
-        const results = await Promise.all(
-            statuses.map(async status => {
-
-                const { count, error } = await supabase
-                    .from("alumni")
-                    .select("*", { count: "exact", head: true })
-                    .eq("status", status);
-
-                if (error) {
-                    console.error(status, error.message);
-                    return null;
-                }
-
-                return count ?? 0;
-            })
-        );
-
-        const [approved, pending, rejected] = results;
-
-        setText(
-            "totalAlumni",
-            results.every(value => value !== null)
-                ? approved + pending + rejected
-                : "—"
-        );
-
-        setText("approvedAlumni", approved);
-        setText("pendingAlumni", pending);
-        setText("rejectedAlumni", rejected);
-    }
-
-    // =====================================
-    // LOAD ALUMNI
-    // =====================================
-
-    async function loadAlumni() {
+        const colors = {
+            info: "#718096",
+            error: "#dc3545"
+        };
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="7" class="admin-empty">
-                    Loading alumni records...
+                <td colspan="7" style="text-align:center;padding:30px;color:${colors[type] || colors.info}">
+                    ${escapeHTML(message)}
                 </td>
             </tr>
         `;
+    }
 
-        showMessage("");
+    function getStatusClass(status) {
+        const value = String(status || "pending").toLowerCase();
 
-        try {
+        if (value === "approved") return "status-approved";
+        if (value === "rejected") return "status-rejected";
 
-            const { data, error } = await supabase
-                .from("alumni")
-                .select(`
-                    id,
-                    full_name,
-                    email,
-                    phone,
-                    department,
-                    passing_year,
-                    profile_image_url,
-                    present_address,
-                    permanent_address,
-                    status,
-                    created_at
-                `)
-                .order("created_at", { ascending: false })
-                .limit(500);
+        return "status-pending";
+    }
 
-            if (error) throw error;
+    function updateStatistics(records) {
+        if (totalElement) totalElement.textContent = records.length;
 
-            alumniRecords = data || [];
+        if (approvedElement) {
+            approvedElement.textContent = records.filter(
+                item => item.status === "approved"
+            ).length;
+        }
 
-            renderAlumni();
-            await loadStatistics();
+        if (pendingElement) {
+            pendingElement.textContent = records.filter(
+                item => item.status === "pending"
+            ).length;
+        }
 
-        } catch (error) {
-
-            console.error("Alumni loading error:", error);
-
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="7" class="admin-empty">
-                        Unable to load alumni records.
-                    </td>
-                </tr>
-            `;
-
-            showMessage("Database error: " + error.message);
+        if (rejectedElement) {
+            rejectedElement.textContent = records.filter(
+                item => item.status === "rejected"
+            ).length;
         }
     }
 
-    // =====================================
-    // RENDER ALUMNI
-    // =====================================
+    function renderAlumni(records) {
+        if (!tableBody) return;
 
-    function renderAlumni() {
-
-        const search = searchInput
-            ? searchInput.value.trim().toLowerCase()
-            : "";
-
-        const selectedStatus = statusFilter
-            ? statusFilter.value
-            : "";
-
-        const filtered = alumniRecords.filter(alumni => {
-
-            const searchable = [
-                alumni.full_name,
-                alumni.email,
-                alumni.phone,
-                alumni.department,
-                alumni.passing_year
-            ].join(" ").toLowerCase();
-
-            const status = alumni.status || "pending";
-
-            return searchable.includes(search) &&
-                (!selectedStatus || status === selectedStatus);
-        });
-
-        setText("alumniRecordCount", filtered.length + " Records");
-
-        if (!filtered.length) {
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="7" class="admin-empty">
-                        No alumni records found.
-                    </td>
-                </tr>
-            `;
+        if (!records.length) {
+            showMessage("No alumni records found.");
+            if (recordCount) recordCount.textContent = "0 records";
             return;
         }
 
-        tableBody.innerHTML = filtered.map((alumni, index) => {
+        tableBody.innerHTML = records.map((alumni, index) => {
+            const status = String(alumni.status || "pending").toLowerCase();
 
-            const name = alumni.full_name || "Unnamed Alumni";
-            const status = alumni.status || "pending";
-            const initial = name.trim().charAt(0).toUpperCase() || "?";
-
-            const actionButtons = status === "pending"
-                ? `
-                    <button type="button"
-                        class="approve-alumni"
-                        data-id="${escapeHTML(alumni.id)}"
-                        title="Approve">
-                        <i class="fas fa-check"></i>
-                    </button>
-
-                    <button type="button"
-                        class="reject-alumni delete"
-                        data-id="${escapeHTML(alumni.id)}"
-                        title="Reject">
-                        <i class="fas fa-times"></i>
-                    </button>
-                  `
-                : "";
+            const name = escapeHTML(alumni.full_name || "Unnamed Alumni");
+            const email = escapeHTML(alumni.email || "No email");
+            const phone = escapeHTML(alumni.phone || "—");
+            const department = escapeHTML(alumni.department || "—");
+            const year = escapeHTML(alumni.passing_year || "—");
+            const id = encodeURIComponent(alumni.id);
 
             return `
                 <tr>
@@ -213,125 +108,182 @@ document.addEventListener("DOMContentLoaded", async function () {
                     <td>
                         <div class="alumni-person">
                             <div class="alumni-avatar">
-                                ${escapeHTML(initial)}
+                                ${name.charAt(0).toUpperCase()}
                             </div>
+
                             <div>
-                                <strong>${escapeHTML(name)}</strong>
-                                <small>${escapeHTML(alumni.email || "No email")}</small>
+                                <strong>${name}</strong>
+                                <small>${email}</small>
                             </div>
                         </div>
                     </td>
 
-                    <td>${escapeHTML(alumni.phone || "—")}</td>
-
-                    <td>${escapeHTML(alumni.department || "—")}</td>
-
-                    <td>${escapeHTML(alumni.passing_year || "—")}</td>
+                    <td>${phone}</td>
+                    <td>${department}</td>
+                    <td>${year}</td>
 
                     <td>
-                        <span class="alumni-status ${escapeHTML(status)}">
+                        <span class="admin-status ${getStatusClass(status)}">
                             ${escapeHTML(status)}
                         </span>
                     </td>
 
                     <td>
                         <div class="alumni-actions">
-
-                            <button type="button"
-                                class="view-alumni"
-                                data-id="${escapeHTML(alumni.id)}"
-                                title="View">
+                            <button class="action-btn view-btn"
+                                data-action="view"
+                                data-id="${id}"
+                                title="View Details">
                                 <i class="fas fa-eye"></i>
                             </button>
 
-                            ${actionButtons}
+                            ${status === "pending" ? `
+                                <button class="action-btn approve-btn"
+                                    data-action="approve"
+                                    data-id="${id}"
+                                    title="Approve">
+                                    <i class="fas fa-check"></i>
+                                </button>
 
+                                <button class="action-btn reject-btn"
+                                    data-action="reject"
+                                    data-id="${id}"
+                                    title="Reject">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            ` : ""}
                         </div>
                     </td>
                 </tr>
             `;
-
         }).join("");
 
-        // APPROVE BUTTONS
-        tableBody.querySelectorAll(".approve-alumni").forEach(button => {
+        if (recordCount) {
+            recordCount.textContent = `${records.length} records`;
+        }
+    }
 
-            button.addEventListener("click", async function () {
+    function applyFilters() {
+        const search = (searchInput?.value || "").toLowerCase().trim();
+        const selectedStatus = statusFilter?.value || "all";
 
-                if (typeof window.approveAlumni !== "function") {
-                    alert("Approval module is not loaded.");
-                    return;
-                }
+        const filtered = alumniRecords.filter(item => {
+            const matchesSearch = [
+                item.full_name,
+                item.email,
+                item.phone,
+                item.department,
+                item.passing_year
+            ].some(value =>
+                String(value || "").toLowerCase().includes(search)
+            );
 
-                this.disabled = true;
+            const status = String(item.status || "pending").toLowerCase();
 
-                await window.approveAlumni(this.dataset.id);
-            });
+            const matchesStatus =
+                selectedStatus === "all" || status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
         });
 
-        // REJECT BUTTONS
-        tableBody.querySelectorAll(".reject-alumni").forEach(button => {
+        renderAlumni(filtered);
+    }
 
-            button.addEventListener("click", async function () {
+    async function loadAlumniRecords() {
+        try {
+            if (!supabase) {
+                throw new Error("Supabase connection is unavailable.");
+            }
 
-                if (typeof window.rejectAlumni !== "function") {
-                    alert("Rejection module is not loaded.");
-                    return;
-                }
+            showMessage("Loading alumni records...");
 
-                this.disabled = true;
+            const { data, error } = await supabase
+                .from("alumni")
+                .select("*")
+                .order("created_at", { ascending: false });
 
-                await window.rejectAlumni(this.dataset.id);
-            });
-        });
+            if (error) throw error;
 
-        // VIEW BUTTON
-        tableBody.querySelectorAll(".view-alumni").forEach(button => {
+            alumniRecords = (data || []).map(item => ({
+                ...item,
+                status: String(item.status || "pending").toLowerCase()
+            }));
 
-            button.addEventListener("click", function () {
+            updateStatistics(alumniRecords);
+            applyFilters();
 
-                const alumni = alumniRecords.find(
-                    item => String(item.id) === String(this.dataset.id)
-                );
+        } catch (error) {
+            console.error("Alumni loading error:", error);
+            showMessage(error.message || "Unable to load alumni records.", "error");
+        }
+    }
 
-                if (!alumni) return;
+    async function updateAlumniStatus(id, status) {
+        const actionName = status === "approved" ? "approve" : "reject";
 
-                showMessage(
-                    "Name: " + alumni.full_name +
-                    " | Email: " + (alumni.email || "N/A") +
-                    " | Phone: " + (alumni.phone || "N/A") +
-                    " | Address: " + (alumni.present_address || "N/A")
-                );
-            });
+        if (!confirm(`Are you sure you want to ${actionName} this alumni?`)) {
+            return;
+        }
+
+        try {
+            const { error } = await supabase
+                .from("alumni")
+                .update({ status })
+                .eq("id", id)
+                .eq("status", "pending");
+
+            if (error) throw error;
+
+            alert(`Alumni ${actionName}d successfully.`);
+
+            await loadAlumniRecords();
+
+        } catch (error) {
+            console.error("Status update error:", error);
+            alert("Unable to update status: " + error.message);
+        }
+    }
+
+    /* TABLE ACTIONS */
+
+    if (tableBody) {
+        tableBody.addEventListener("click", function (event) {
+            const button = event.target.closest("button[data-action]");
+
+            if (!button) return;
+
+            const id = decodeURIComponent(button.dataset.id);
+            const action = button.dataset.action;
+
+            if (action === "view") {
+                window.location.href =
+                    `details.html?id=${encodeURIComponent(id)}`;
+            }
+
+            if (action === "approve") {
+                updateAlumniStatus(id, "approved");
+            }
+
+            if (action === "reject") {
+                updateAlumniStatus(id, "rejected");
+            }
         });
     }
 
-    // =====================================
-    // SEARCH & FILTER
-    // =====================================
+    if (searchInput) {
+        searchInput.addEventListener("input", applyFilters);
+    }
 
-    searchInput?.addEventListener("input", renderAlumni);
-    statusFilter?.addEventListener("change", renderAlumni);
+    if (statusFilter) {
+        statusFilter.addEventListener("change", applyFilters);
+    }
 
-    // =====================================
-    // REFRESH
-    // =====================================
+    if (refreshButton) {
+        refreshButton.addEventListener("click", loadAlumniRecords);
+    }
 
-    refreshButton?.addEventListener("click", async function () {
+    window.loadAlumniRecords = loadAlumniRecords;
 
-        this.disabled = true;
+    document.addEventListener("DOMContentLoaded", loadAlumniRecords);
 
-        await loadAlumni();
-
-        this.disabled = false;
-    });
-
-    // =====================================
-    // INITIAL LOAD
-    // =====================================
-
-    await loadAlumni();
-
-    console.log("Alumni Management initialized.");
-
-});
+})();
