@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Alumni Management | Mechanical Alumni Association</title>
+
+    <link rel="stylesheet" href="../assets/css/admin-global.css">
+    <link rel="stylesheet" href="alumni.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <main class="admin-container alumni-page">
+
+        <header class="alumni-header">
+            <div>
+                <h1 class="admin-page-title">
+                    <i class="fas fa-user-graduate"></i>
+                    Alumni Management
+                </h1>
+
+                <p class="admin-page-subtitle">
+                    Manage alumni applications and registered members.
+                </p>
+            </div>
+
+            <a href="../dashboard/" class="admin-btn">
+                <i class="fas fa-arrow-left"></i>
+                Dashboard
+            </a>
+        </header>
+
+        <!-- STATISTICS -->
+
+        <section class="alumni-stats">
+
+            <div class="admin-card">
+                <span>Total Alumni</span>
+                <h2 id="totalAlumni">0</h2>
+            </div>
+
+            <div class="admin-card">
+                <span>Approved</span>
+                <h2 id="approvedAlumni">0</h2>
+            </div>
+
+            <div class="admin-card">
+                <span>Pending</span>
+                <h2 id="pendingAlumni">0</h2>
+            </div>
+
+            <div class="admin-card">
+                <span>Rejected</span>
+                <h2 id="rejectedAlumni">0</h2>
+            </div>
+
+        </section>
+
+        <!-- TOOLBAR -->
+
+        <section class="admin-card alumni-toolbar">
+
+            <div class="alumni-search">
+                <i class="fas fa-search"></i>
+
+                <input
+                    type="search"
+                    id="alumniSearch"
+                    placeholder="Search by name, email or phone..."
+                >
+            </div>
+
+            <select id="statusFilter" class="admin-form-control">
+                <option value="">All Status</option>
+                <option value="approved">Approved</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+            </select>
+
+            <button type="button" class="admin-btn" id="refreshAlumni">
+                <i class="fas fa-sync-alt"></i>
+                Refresh
+            </button>
+
+        </section>
+
+        <!-- ALUMNI TABLE -->
+
+        <section class="admin-card">
+
+            <div class="alumni-table-header">
+                <h3>Alumni Records</h3>
+                <span id="alumniRecordCount">0 Records</span>
+            </div>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Alumni</th>
+                            <th>Contact</th>
+                            <th>Technology</th>
+                            <th>Passing Year</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alumniTableBody">
+
+                        <tr>
+                            <td colspan="7" class="admin-empty">
+                                Loading alumni records...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="alumniMessage" role="status"></div>
+
+        </section>
+
+    </main>
+
+    <!-- SUPABASE -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="../assets/js/supabase-config.js"></script>
+    <script src="../assets/js/auth-guard.js"></script>
+
+    <!-- ALUMNI MODULE -->
+
+    <script src="alumni.js"></script>
+
+</body>
+</html>
