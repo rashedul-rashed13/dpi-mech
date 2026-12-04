@@ -327,18 +327,18 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       const opt = document.createElement("option");
       opt.value = "municipality:" + upazilaName + " Pourashava";
-      opt.textContent = upazilaName + " Municipality (পৌরসভা)";
+      opt.textContent = upazilaName + " Municipality";
       muniGroup.appendChild(opt);
     }
 
     const otherMuniOpt = document.createElement("option");
     otherMuniOpt.value = "municipality:other";
-    otherMuniOpt.textContent = "Other Municipality (অন্যান্য পৌরসভা)";
+    otherMuniOpt.textContent = "Other Municipality";
     muniGroup.appendChild(otherMuniOpt);
     select.appendChild(muniGroup);
 
     const unionGroup = document.createElement("optgroup");
-    unionGroup.label = "Union (ইউনিয়ন)";
+    unionGroup.label = "Union";
 
     unions.forEach(u => {
       const opt = document.createElement("option");
@@ -349,7 +349,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const otherUnionOpt = document.createElement("option");
     otherUnionOpt.value = "union:other";
-    otherUnionOpt.textContent = "Other Union (অন্যান্য ইউনিয়ন)";
+    otherUnionOpt.textContent = "Other Union";
     unionGroup.appendChild(otherUnionOpt);
     select.appendChild(unionGroup);
   }
