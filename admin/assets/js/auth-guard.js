@@ -1,62 +1,62 @@
 
-/* ==========================================
+/* =========================================
    MECHANICAL ALUMNI ASSOCIATION
    ADMIN AUTH GUARD
-========================================== */
+========================================= */
 
-const AdminAuthGuard = {
+document.addEventListener("DOMContentLoaded", async function () {
+    "use strict";
 
-    async check() {
+    const supabase = window.supabaseClient;
 
-        const client = window.initializeAdminSupabase
-            ? window.initializeAdminSupabase()
-            : null;
+    const LOGIN_URL = "../../login/administration/";
 
-        if (!client) {
-            console.error("Supabase is not configured.");
-            return {
-                authenticated: false,
-                reason: "configuration_missing"
-            };
-        }
-
-        const { data, error } = await client.auth.getUser();
-
-        if (error || !data.user) {
-            return {
-                authenticated: false,
-                reason: "not_authenticated"
-            };
-        }
-
-        return {
-            authenticated: true,
-            user: data.user
-        };
-    },
-
-    async requireLogin() {
-
-        const result = await this.check();
-
-        if (!result.authenticated) {
-
-            if (result.reason === "configuration_missing") {
-                document.body.innerHTML = `
-                    <div style="padding:40px;text-align:center">
-                        <h2>Admin System Not Configured</h2>
-                        <p>Supabase configuration is required.</p>
-                    </div>
-                `;
-                return null;
-            }
-
-            window.location.replace("../../login/administration/");
-            return null;
-        }
-
-        return result.user;
+    if (!supabase) {
+        document.body.innerHTML =
+            "<h2>Admin System Not Configured</h2><p>Supabase configuration is required.</p>";
+        return;
     }
-};
 
-window.AdminAuthGuard = AdminAuthGuard;
+    try {
+        const { data: { session }, error } =
+            await supabase.auth.getSession();
+
+        if (error || !session) {
+            window.location.replace(LOGIN_URL);
+            return;
+        }
+
+        const { data: admin, error: adminError } = await supabase
+            .from("admin_users")
+            .select("user_id, role, is_active")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
+
+        if (adminError || !admin || admin.is_active !== true) {
+            await supabase.auth.signOut();
+            window.location.replace(LOGIN_URL);
+            return;
+        }
+
+        const allowedRoles = [
+            "super_admin",
+            "general_admin",
+            "division_admin",
+            "finance_admin"
+        ];
+
+        if (!allowedRoles.includes(admin.role)) {
+            await supabase.auth.signOut();
+            window.location.replace(LOGIN_URL);
+            return;
+        }
+
+        window.currentAdmin = admin;
+
+        console.log("Admin authentication verified.");
+
+    } catch (error) {
+        console.error("Authentication error:", error);
+        window.location.replace(LOGIN_URL);
+    }
+});
