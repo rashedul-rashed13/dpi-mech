@@ -1,103 +1,78 @@
 
-/* ==========================================
+/* =========================================
    MECHANICAL ALUMNI ASSOCIATION
-   ROLE PERMISSIONS
-========================================== */
+   ADMIN ROLE PERMISSIONS
+========================================= */
 
-const AdminPermissions = {
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-    roles: {
-        SUPER_ADMIN: "super_admin",
-        GENERAL_ADMIN: "general_admin",
-        DIVISION_ADMIN: "division_admin",
-        FINANCE_ADMIN: "finance_admin"
-    },
+    const admin = window.currentAdmin;
 
-    currentRole: null,
+    if (!admin) {
+        console.warn("Admin role not loaded yet.");
+        return;
+    }
 
-    permissions: {
+    const role = admin.role;
 
+    const menuPermissions = {
         super_admin: ["*"],
 
         general_admin: [
-            "dashboard.view",
-            "about.manage",
-            "committee.manage",
-            "alumni.view",
-            "alumni.manage",
-            "registration.manage",
-            "teachers.manage",
-            "events.manage",
-            "notices.manage",
-            "gallery.manage",
-            "career.manage",
-            "contact.manage",
-            "reports.view"
+            "about",
+            "committee",
+            "alumni-directory",
+            "registration",
+            "teacher-management",
+            "events",
+            "notices",
+            "gallery",
+            "career",
+            "reports"
         ],
 
         division_admin: [
-            "dashboard.view",
-            "division.assigned.view",
-            "division.assigned.manage",
-            "division.other.view",
-            "alumni.assigned.view",
-            "registration.assigned.manage",
-            "events.assigned.manage",
-            "notices.assigned.manage",
-            "gallery.assigned.manage",
-            "finance.view"
+            "alumni-directory",
+            "registration",
+            "events",
+            "notices",
+            "gallery",
+            "reports"
         ],
 
         finance_admin: [
-            "dashboard.view",
-            "finance.view",
-            "finance.manage",
-            "donation.view",
-            "donation.manage",
-            "reports.finance"
+            "donation",
+            "finance",
+            "reports"
         ]
-    },
+    };
 
-    setRole(role) {
+    const allowedMenus = menuPermissions[role] || [];
 
-        if (!Object.values(this.roles).includes(role)) {
-            console.error("Invalid admin role.");
-            this.currentRole = null;
-            return false;
+    document.querySelectorAll(".sidebar-nav a.sidebar-link").forEach(link => {
+        if (allowedMenus.includes("*")) return;
+
+        const href = link.getAttribute("href") || "";
+
+        const menuKey = href
+            .replace(/^(\.\.\/)+/, "")
+            .replace(/\/$/, "")
+            .split("/")
+            .pop();
+
+        const alwaysAllowed = [
+            "index.html",
+            "dashboard"
+        ];
+
+        if (
+            !alwaysAllowed.includes(menuKey) &&
+            !allowedMenus.includes(menuKey)
+        ) {
+            link.style.display = "none";
         }
+    });
 
-        this.currentRole = role;
-        this.applyUI();
-        return true;
-    },
-
-    can(permission) {
-
-        if (!this.currentRole) return false;
-
-        const allowed = this.permissions[this.currentRole] || [];
-
-        return allowed.includes("*") || allowed.includes(permission);
-    },
-
-    applyUI() {
-
-        document.querySelectorAll("[data-permission]").forEach(element => {
-
-            const permission = element.dataset.permission;
-
-            element.hidden = !this.can(permission);
-        });
-
-        document.querySelectorAll("[data-role]").forEach(element => {
-
-            const allowedRoles = element.dataset.role
-                .split(",")
-                .map(role => role.trim());
-
-            element.hidden = !allowedRoles.includes(this.currentRole);
-        });
-    }
-};
-
-window.AdminPermissions = AdminPermissions;
+    console.log("Admin menu permissions applied:", role);
+});
