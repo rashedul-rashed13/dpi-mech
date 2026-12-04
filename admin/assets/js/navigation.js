@@ -1,99 +1,77 @@
 
-/* ==========================================
+/* =========================================
    MECHANICAL ALUMNI ASSOCIATION
    ADMIN NAVIGATION
-========================================== */
+========================================= */
 
-const AdminNavigation = {
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-    init() {
-        this.bindSidebar();
-        this.setActiveMenu();
-        this.bindDropdowns();
-    },
+    const sidebar = document.getElementById("adminSidebar");
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const overlay = document.getElementById("sidebarOverlay");
 
-    bindSidebar() {
+    const profileButton = document.getElementById("profileButton");
+    const profileDropdown = document.getElementById("profileDropdown");
 
-        const toggle = document.getElementById("sidebarToggle");
-        const sidebar = document.getElementById("adminSidebar");
-        const overlay = document.getElementById("sidebarOverlay");
+    const logoutButton = document.getElementById("logoutButton");
 
-        if (!sidebar) return;
+    // Sidebar Toggle
+    function toggleSidebar() {
+        if (sidebar) sidebar.classList.toggle("active");
+        if (overlay) overlay.classList.toggle("active");
+    }
 
-        if (toggle) {
-            toggle.addEventListener("click", () => {
-                sidebar.classList.toggle("active");
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener("click", toggleSidebar);
+    }
 
-                if (overlay) {
-                    overlay.classList.toggle("active");
-                }
-            });
-        }
-
-        if (overlay) {
-            overlay.addEventListener("click", () => {
-                sidebar.classList.remove("active");
-                overlay.classList.remove("active");
-            });
-        }
-
-        document.querySelectorAll(".sidebar-link").forEach(link => {
-            link.addEventListener("click", () => {
-
-                if (window.innerWidth <= 768) {
-                    sidebar.classList.remove("active");
-
-                    if (overlay) {
-                        overlay.classList.remove("active");
-                    }
-                }
-            });
-        });
-    },
-
-    setActiveMenu() {
-
-        const currentPath = window.location.pathname.replace(/\/+$/, "");
-
-        document.querySelectorAll(".sidebar-link").forEach(link => {
-
-            const href = link.getAttribute("href");
-
-            if (!href) return;
-
-            const linkUrl = new URL(href, window.location.href);
-            const linkPath = linkUrl.pathname.replace(/\/+$/, "");
-
-            if (currentPath === linkPath) {
-                link.classList.add("active");
-
-                const parent = link.closest(".sidebar-dropdown");
-
-                if (parent) {
-                    parent.classList.add("open");
-                }
-            }
-        });
-    },
-
-    bindDropdowns() {
-
-        document.querySelectorAll("[data-sidebar-dropdown]").forEach(button => {
-
-            button.addEventListener("click", () => {
-
-                const parent = button.closest(".sidebar-dropdown");
-
-                if (!parent) return;
-
-                parent.classList.toggle("open");
-            });
+    if (overlay) {
+        overlay.addEventListener("click", function () {
+            sidebar?.classList.remove("active");
+            overlay.classList.remove("active");
         });
     }
-};
 
-document.addEventListener("DOMContentLoaded", () => {
-    AdminNavigation.init();
+    // Profile Dropdown
+    if (profileButton && profileDropdown) {
+        profileButton.addEventListener("click", function (event) {
+            if (event.target.closest("#profileDropdown")) return;
+
+            profileDropdown.classList.toggle("active");
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!profileButton.contains(event.target)) {
+                profileDropdown.classList.remove("active");
+            }
+        });
+    }
+
+    // Logout
+    if (logoutButton) {
+        logoutButton.addEventListener("click", async function () {
+            const confirmed = confirm("Are you sure you want to logout?");
+
+            if (!confirmed) return;
+
+            const supabase = window.supabaseClient;
+
+            if (!supabase) {
+                window.location.replace("../../login/administration/");
+                return;
+            }
+
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+                alert("Logout failed. Please try again.");
+                console.error(error);
+                return;
+            }
+
+            window.location.replace("../../login/administration/");
+        });
+    }
+
 });
-
-window.AdminNavigation = AdminNavigation;
