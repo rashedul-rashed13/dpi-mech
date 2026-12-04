@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
 
   // =========================================
@@ -353,244 +352,113 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
 
-  function getMunicipalities(districtName) {
+  function getUpazilaObject(districtName, upazilaName) {
+    const district = findDistrict(districtName);
+    if (!district) return null;
+    return (district.upazilas || []).find(item => getName(item) === upazilaName) || null;
+  }
+
+
+  // Populate Union / Municipality combined dropdown
+  function populateUnionMunicipality(select, districtName, upazilaName) {
+    if (!select) return;
+    select.innerHTML = "";
+
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = "Select Union / Municipality";
+    select.appendChild(first);
+
+    if (!districtName || !upazilaName) return;
 
     const district = findDistrict(districtName);
-
-    if (!district) return [];
+    const upazila = getUpazilaObject(districtName, upazilaName);
 
     const municipalities = [];
+    const unions = [];
 
-    const upazilas = district.upazilas || [];
+    if (upazila) {
+      (upazila.pourashavas || []).forEach(p => {
+        const n = getName(p);
+        if (n && !municipalities.includes(n)) municipalities.push(n);
+      });
+      (upazila.unions || []).forEach(u => {
+        const n = getName(u);
+        if (n && !unions.includes(n)) unions.push(n);
+      });
+    }
 
-    upazilas.forEach(upazila => {
-
-      (upazila.pourashavas || []).forEach(item => {
-
-        const name = getName(item);
-
-        if (name && !municipalities.includes(name)) {
-          municipalities.push(name);
+    if (district && Array.isArray(district.pourashavas)) {
+      district.pourashavas.forEach(p => {
+        const n = getName(p);
+        if (n && n.toLowerCase().includes(upazilaName.toLowerCase()) && !municipalities.includes(n)) {
+          municipalities.push(n);
         }
-
       });
+    }
 
-    });
+    // Municipality Optgroup
+    const muniGroup = document.createElement("optgroup");
+    muniGroup.label = "Municipality (পৌরসভা)";
 
+    if (municipalities.length > 0) {
+      municipalities.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = "municipality:" + m;
+        opt.textContent = m + " Municipality";
+        muniGroup.appendChild(opt);
+      });
+    } else {
+      const opt = document.createElement("option");
+      opt.value = "municipality:" + upazilaName + " Pourashava";
+      opt.textContent = upazilaName + " Municipality (পৌরসভা)";
+      muniGroup.appendChild(opt);
+    }
 
-    // Some datasets store Pourashavas
-    // directly inside the district.
+    const otherMuniOpt = document.createElement("option");
+    otherMuniOpt.value = "municipality:other";
+    otherMuniOpt.textContent = "Other Municipality (অন্যান্য পৌরসভা)";
+    muniGroup.appendChild(otherMuniOpt);
 
-    (district.pourashavas || []).forEach(item => {
+    select.appendChild(muniGroup);
 
-      const name = getName(item);
+    // Union Optgroup
+    const unionGroup = document.createElement("optgroup");
+    unionGroup.label = "Union (ইউনিয়ন)";
 
-      if (name && !municipalities.includes(name)) {
-        municipalities.push(name);
-      }
+    if (unions.length > 0) {
+      unions.forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = "union:" + u;
+        opt.textContent = u + " Union";
+        unionGroup.appendChild(opt);
+      });
+    }
 
-    });
+    const otherUnionOpt = document.createElement("option");
+    otherUnionOpt.value = "union:other";
+    otherUnionOpt.textContent = "Other Union (অন্যান্য ইউনিয়ন)";
+    unionGroup.appendChild(otherUnionOpt);
 
-    return municipalities;
+    select.appendChild(unionGroup);
   }
 
 
   // =========================================
-  // 7. ADDRESS DROPDOWNS
-  // =========================================
-
-  function setupAddress(prefix) {
-
-    const addressType = field(prefix + "AddressType");
-
-    const city = field(prefix + "City");
-
-    const division = field(prefix + "Division");
-
-    const district = field(prefix + "District");
-
-    const areaType = field(prefix + "AreaType");
-
-    const area = field(prefix + "Area");
-
-    if (!addressType) return;
-
-
-    // City Corporation options.
-
-    populateSelect(
-      city,
-      "Select City Corporation",
-      cityCorporations
-    );
-
-
-    populateSelect(
-      division,
-      "Select Division",
-      locationDataLoaded ? getDivisionNames() : []
-    );
-
-    populateSelect(district, "Select District", []);
-
-    populateSelect(area, "Select Area", []);
-
-
-    // Update Upazila / Municipality options.
-
-    function updateAreaOptions() {
-
-      if (!area || !district || !areaType) return;
-
-      const selectedDistrict = district.value;
-
-      const selectedType = areaType.value;
-
-      if (!selectedDistrict || !selectedType) {
-
-        populateSelect(area, "Select Area", []);
-
-        return;
-      }
-
-
-      if (selectedType === "upazila") {
-
-        populateSelect(
-          area,
-          "Select Upazila",
-          getUpazilas(selectedDistrict)
-        );
-
-      } else if (selectedType === "municipality") {
-
-        populateSelect(
-          area,
-          "Select Municipality",
-          getMunicipalities(selectedDistrict)
-        );
-
-      } else {
-
-        populateSelect(area, "Select Area", []);
-
-      }
-
-    }
-
-
-    // Division → District
-
-    division?.addEventListener("change", function () {
-
-      populateSelect(
-        district,
-        "Select District",
-        getDistrictNames(this.value)
-      );
-
-      populateSelect(area, "Select Area", []);
-
-    });
-
-
-    // District → Area
-
-    district?.addEventListener("change", function () {
-
-      updateAreaOptions();
-
-    });
-
-
-    // Area Type → Area
-
-    areaType?.addEventListener("change", function () {
-
-      updateAreaOptions();
-
-    });
-
-
-    // Address Type visibility.
-
-    function updateAddressFields() {
-
-      const selected = addressType.value;
-
-      const cityGroup = city?.closest(".form-group");
-
-      const districtGroups = [
-        division,
-        district,
-        areaType,
-        area
-      ]
-        .map(element => element?.closest(".form-group"))
-        .filter(Boolean);
-
-
-      const showCity = selected === "city";
-
-      const showDistrict = selected === "district";
-
-
-      if (cityGroup) {
-
-        cityGroup.style.display = showCity ? "" : "none";
-
-        setRequired(cityGroup, showCity);
-
-      }
-
-
-      districtGroups.forEach(group => {
-
-        group.style.display = showDistrict ? "" : "none";
-
-        setRequired(group, showDistrict);
-
-      });
-
-    }
-
-
-    addressType.addEventListener(
-      "change",
-      updateAddressFields
-    );
-
-    updateAddressFields();
-
-  }
-
-
-  // Initialize address forms once.
-
-  setupAddress("present");
-
-  setupAddress("permanent");
-
-
-  // =========================================
-  // 8. WARD DROPDOWNS
+  // 7. WARD DROPDOWN HELPER
   // =========================================
 
   function fillWard(select, max = 99) {
-
     if (!select) return;
 
     const values = [];
 
     for (let i = 1; i <= max; i++) {
-
       const number = String(i).padStart(2, "0");
-
       values.push({
         value: number,
-        label: "Ward " + number
+        label: "Ward - " + number
       });
-
     }
 
     values.push({
@@ -599,13 +467,143 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     populateSelect(select, "Select Ward", values);
-
   }
 
 
-  fillWard(field("presentWard"));
+  // =========================================
+  // 8. ADDRESS DROPDOWNS
+  // =========================================
 
-  fillWard(field("permanentWard"));
+  function setupAddress(prefix) {
+
+    const addressType = field(prefix + "AddressType");
+    const city = field(prefix + "City");
+    const cityWard = field(prefix + "CityWard");
+    const cityWardOther = field(prefix + "CityWardOther");
+
+    const division = field(prefix + "Division");
+    const district = field(prefix + "District");
+    const upazila = field(prefix + "Upazila");
+    const unionMunicipality = field(prefix + "UnionMunicipality");
+
+    const municipalityWardField = field(prefix + "MunicipalityWard")?.closest(".municipality-ward-field");
+    const municipalityWard = field(prefix + "MunicipalityWard");
+    const municipalityWardOther = field(prefix + "MunicipalityWardOther");
+
+    if (!addressType) return;
+
+    // Populate City Corporations & Wards
+    populateSelect(city, "Select City Corporation", cityCorporations);
+    fillWard(cityWard, 99);
+    fillWard(municipalityWard, 15);
+
+    populateSelect(
+      division,
+      "Select Division",
+      locationDataLoaded ? getDivisionNames() : []
+    );
+    populateSelect(district, "Select District", []);
+    populateSelect(upazila, "Select Upazila", []);
+    populateSelect(unionMunicipality, "Select Union / Municipality", []);
+
+    // City Ward "Others" input toggle
+    function updateCityWardOther() {
+      if (!cityWard || !cityWardOther) return;
+      const isOther = cityWard.value === "other" && addressType.value === "city";
+      cityWardOther.style.display = isOther ? "block" : "none";
+      cityWardOther.required = isOther;
+      if (!isOther) cityWardOther.value = "";
+    }
+    cityWard?.addEventListener("change", updateCityWardOther);
+
+    // Municipality Ward "Others" input toggle
+    function updateMunicipalityWardOther() {
+      if (!municipalityWard || !municipalityWardOther) return;
+      const isMuni = unionMunicipality?.value.startsWith("municipality:") && addressType.value === "district";
+      const isOther = municipalityWard.value === "other" && isMuni;
+      municipalityWardOther.style.display = isOther ? "block" : "none";
+      municipalityWardOther.required = isOther;
+      if (!isOther) municipalityWardOther.value = "";
+    }
+    municipalityWard?.addEventListener("change", updateMunicipalityWardOther);
+
+    // Division -> District
+    division?.addEventListener("change", function () {
+      populateSelect(district, "Select District", getDistrictNames(this.value));
+      populateSelect(upazila, "Select Upazila", []);
+      populateSelect(unionMunicipality, "Select Union / Municipality", []);
+      updateMunicipalityVisibility();
+    });
+
+    // District -> Upazila
+    district?.addEventListener("change", function () {
+      populateSelect(upazila, "Select Upazila", getUpazilas(this.value));
+      populateSelect(unionMunicipality, "Select Union / Municipality", []);
+      updateMunicipalityVisibility();
+    });
+
+    // Upazila -> Union / Municipality
+    upazila?.addEventListener("change", function () {
+      populateUnionMunicipality(unionMunicipality, district.value, this.value);
+      updateMunicipalityVisibility();
+    });
+
+    // Union / Municipality -> Show Ward-01 to 15 if Municipality
+    function updateMunicipalityVisibility() {
+      if (!municipalityWardField || !unionMunicipality) return;
+      const isDistrict = addressType.value === "district";
+      const isMunicipality = unionMunicipality.value.startsWith("municipality:");
+      const showMuniWard = isDistrict && isMunicipality;
+
+      municipalityWardField.style.display = showMuniWard ? "" : "none";
+      if (municipalityWard) {
+        municipalityWard.required = showMuniWard;
+        if (!showMuniWard) municipalityWard.value = "";
+      }
+      updateMunicipalityWardOther();
+    }
+    unionMunicipality?.addEventListener("change", updateMunicipalityVisibility);
+
+    // Address Type visibility (City Corporation vs District)
+    function updateAddressFields() {
+      const selected = addressType.value;
+      const showCity = selected === "city";
+      const showDistrict = selected === "district";
+
+      const cityGroups = [city, cityWard]
+        .map(el => el?.closest(".form-group"))
+        .filter(Boolean);
+
+      const districtGroups = [division, district, upazila, unionMunicipality]
+        .map(el => el?.closest(".form-group"))
+        .filter(Boolean);
+
+      cityGroups.forEach(group => {
+        group.style.display = showCity ? "" : "none";
+      });
+      if (city) city.required = showCity;
+      if (cityWard) cityWard.required = showCity;
+
+      districtGroups.forEach(group => {
+        group.style.display = showDistrict ? "" : "none";
+      });
+      if (division) division.required = showDistrict;
+      if (district) district.required = showDistrict;
+      if (upazila) upazila.required = showDistrict;
+      if (unionMunicipality) unionMunicipality.required = showDistrict;
+
+      updateCityWardOther();
+      updateMunicipalityVisibility();
+    }
+
+    addressType.addEventListener("change", updateAddressFields);
+    updateAddressFields();
+  }
+
+
+  // Initialize address forms once.
+  setupAddress("present");
+  setupAddress("permanent");
 
 
   // =========================================
@@ -613,20 +611,19 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   const sameAddress = $("sameAddress");
-
-  const permanentAddressFields =
-    $("permanentAddressFields");
-
+  const permanentAddressFields = $("permanentAddressFields");
 
   const addressSuffixes = [
     "AddressType",
     "City",
+    "CityWard",
+    "CityWardOther",
     "Division",
     "District",
-    "AreaType",
-    "Area",
-    "Ward",
-    "Union",
+    "Upazila",
+    "UnionMunicipality",
+    "MunicipalityWard",
+    "MunicipalityWardOther",
     "PostOffice",
     "PostCode",
     "Address"
@@ -635,34 +632,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function copyPresentToPermanent() {
 
-    if (!locationDataLoaded) return;
-
-
     addressSuffixes.forEach(suffix => {
 
       const present = field("present" + suffix);
-
       const permanent = field("permanent" + suffix);
 
       if (!present || !permanent) return;
 
-
       if (permanent.tagName === "SELECT") {
-
         setSelectValue(permanent, present.value);
-
         permanent.dispatchEvent(
           new Event("change", { bubbles: true })
         );
-
       } else {
-
         permanent.value = present.value;
-
         permanent.dispatchEvent(
           new Event("input", { bubbles: true })
         );
-
       }
 
     });
@@ -678,43 +664,44 @@ document.addEventListener("DOMContentLoaded", function () {
 
         permanentAddressFields.classList.add("hidden");
 
-        setRequired(permanentAddressFields, false);
+        // Disable required validation on hidden permanent fields
+        permanentAddressFields.querySelectorAll("input, select, textarea").forEach(el => {
+          el.required = false;
+        });
 
-        if (locationDataLoaded) {
-          copyPresentToPermanent();
-        }
+        copyPresentToPermanent();
 
       } else {
 
         permanentAddressFields.classList.remove("hidden");
 
-        setRequired(permanentAddressFields, true);
+        const permType = field("permanentAddressType");
+        const permAddr = field("permanentAddress");
+        if (permType) {
+          permType.required = true;
+          permType.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        if (permAddr) permAddr.required = true;
 
       }
 
     });
 
 
-    // Keep permanent address synchronized
-    // whenever present address changes.
-
+    // Keep permanent address synchronized whenever present address changes.
     document.querySelectorAll('[name^="present"]')
       .forEach(input => {
 
         input.addEventListener("change", function () {
-
           if (sameAddress.checked) {
             copyPresentToPermanent();
           }
-
         });
 
         input.addEventListener("input", function () {
-
           if (sameAddress.checked) {
             copyPresentToPermanent();
           }
-
         });
 
       });
@@ -727,9 +714,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   $("diplomaCheck")?.addEventListener("change", function () {
-
     toggleSection("diplomaFields", this.checked);
-
   });
 
 
@@ -738,11 +723,8 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   $("alliedCheck")?.addEventListener("change", function () {
-
     toggleSection("alliedFields", this.checked);
-
     updateAlliedPolytechnic();
-
   });
 
 
@@ -751,9 +733,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   const alliedPolytechnic = $("alliedPolytechnic");
-
-  const alliedPolytechnicOther =
-    $("alliedPolytechnicOther");
+  const alliedPolytechnicOther = $("alliedPolytechnicOther");
 
 
   function updateAlliedPolytechnic() {
@@ -762,22 +742,12 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    const alliedEnabled =
-      $("alliedCheck")?.checked === true;
+    const alliedEnabled = $("alliedCheck")?.checked === true;
+    const isOther = alliedPolytechnic.value === "other";
+    const showOther = alliedEnabled && isOther;
 
-    const isOther =
-      alliedPolytechnic.value === "other";
-
-    const showOther =
-      alliedEnabled && isOther;
-
-
-    alliedPolytechnicOther.style.display =
-      showOther ? "block" : "none";
-
-
+    alliedPolytechnicOther.style.display = showOther ? "block" : "none";
     alliedPolytechnicOther.required = showOther;
-
 
     if (!showOther) {
       alliedPolytechnicOther.value = "";
@@ -786,10 +756,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
 
-  alliedPolytechnic?.addEventListener(
-    "change",
-    updateAlliedPolytechnic
-  );
+  alliedPolytechnic?.addEventListener("change", updateAlliedPolytechnic);
 
 
   // =========================================
@@ -797,9 +764,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   const diplomaDepartment = $("diplomaDepartment");
-
   const departmentWarning = $("departmentWarning");
-
 
   const diplomaRestrictedFields = [
     "diplomaSession",
@@ -815,45 +780,27 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!diplomaDepartment) return;
 
     const selected = diplomaDepartment.value;
-
-    const shouldDisable =
-      selected !== "" && selected !== "70";
-
+    const shouldDisable = selected !== "" && selected !== "70";
 
     diplomaRestrictedFields.forEach(name => {
-
       const input = field(name);
-
       if (!input) return;
-
       input.disabled = shouldDisable;
-
       if (shouldDisable) {
         input.value = "";
       }
-
     });
 
-
     if (departmentWarning) {
-
-      departmentWarning.classList.toggle(
-        "show",
-        shouldDisable
-      );
-
+      departmentWarning.classList.toggle("show", shouldDisable);
       departmentWarning.textContent =
         "Only Mechanical Technology is allowed for Diploma registration.";
-
     }
 
   }
 
 
-  diplomaDepartment?.addEventListener(
-    "change",
-    checkDiplomaDepartment
-  );
+  diplomaDepartment?.addEventListener("change", checkDiplomaDepartment);
 
 
   // =========================================
@@ -869,13 +816,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
   statusControls.forEach(([checkboxId, sectionId]) => {
-
     $(checkboxId)?.addEventListener("change", function () {
-
       toggleSection(sectionId, this.checked);
-
     });
-
   });
 
 
@@ -884,29 +827,16 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   const visibilityYes = $("visibilityYes");
-
   const visibilityNo = $("visibilityNo");
 
 
   function updateContactVisibility() {
-
-    toggleSection(
-      "socialFields",
-      Boolean(visibilityYes?.checked)
-    );
-
+    toggleSection("socialFields", Boolean(visibilityYes?.checked));
   }
 
 
-  visibilityYes?.addEventListener(
-    "change",
-    updateContactVisibility
-  );
-
-  visibilityNo?.addEventListener(
-    "change",
-    updateContactVisibility
-  );
+  visibilityYes?.addEventListener("change", updateContactVisibility);
+  visibilityNo?.addEventListener("change", updateContactVisibility);
 
 
   // =========================================
@@ -914,26 +844,18 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   const registrationType = $("registrationType");
-
   const accountFields = $("accountFields");
-
   const googleInfo = $("googleInfo");
 
 
   function updateRegistrationType() {
 
     const selected = registrationType?.value;
-
     const emailSelected = selected === "email";
 
     toggleSection("accountFields", emailSelected);
 
-
-    googleInfo?.classList.toggle(
-      "show",
-      selected === "google"
-    );
-
+    googleInfo?.classList.toggle("show", selected === "google");
 
     if (accountFields) {
       setRequired(accountFields, emailSelected);
@@ -942,10 +864,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
 
-  registrationType?.addEventListener(
-    "change",
-    updateRegistrationType
-  );
+  registrationType?.addEventListener("change", updateRegistrationType);
 
 
   // =========================================
@@ -953,9 +872,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   const password = $("password");
-
   const confirmPassword = $("confirmPassword");
-
   const passwordWarning = $("passwordWarning");
 
 
@@ -967,38 +884,21 @@ document.addEventListener("DOMContentLoaded", function () {
       password.value !== "" &&
       confirmPassword.value !== "";
 
+    const matched = password.value === confirmPassword.value;
 
-    const matched =
-      password.value === confirmPassword.value;
-
-
-    passwordWarning?.classList.toggle(
-      "show",
-      hasValues && !matched
-    );
-
+    passwordWarning?.classList.toggle("show", hasValues && !matched);
 
     confirmPassword.setCustomValidity(
-      hasValues && !matched
-        ? "Passwords do not match."
-        : ""
+      hasValues && !matched ? "Passwords do not match." : ""
     );
-
 
     return !hasValues || matched;
 
   }
 
 
-  password?.addEventListener(
-    "input",
-    checkPasswordMatch
-  );
-
-  confirmPassword?.addEventListener(
-    "input",
-    checkPasswordMatch
-  );
+  password?.addEventListener("input", checkPasswordMatch);
+  confirmPassword?.addEventListener("input", checkPasswordMatch);
 
 
   // =========================================
@@ -1012,86 +912,55 @@ document.addEventListener("DOMContentLoaded", function () {
 
     event.preventDefault();
 
-
     checkPasswordMatch();
 
-
     if (!registrationForm.checkValidity()) {
-
       registrationForm.reportValidity();
-
       return;
     }
 
-
     // Diploma Department validation.
-
     if (
       $("diplomaCheck")?.checked &&
       diplomaDepartment?.value !== "70"
     ) {
-
-      alert(
-        "Only Mechanical Technology is allowed for Diploma registration."
-      );
-
+      alert("Only Mechanical Technology is allowed for Diploma registration.");
       diplomaDepartment?.focus();
-
       return;
     }
 
-
     // Allied Polytechnic validation.
-
     if (
       $("alliedCheck")?.checked &&
       alliedPolytechnic?.value === "other" &&
       !alliedPolytechnicOther?.value.trim()
     ) {
-
       alert("Please enter your Polytechnic Name.");
-
       alliedPolytechnicOther?.focus();
-
       return;
     }
 
-
     // Permanent address validation.
-
     if (
       !sameAddress?.checked &&
       !field("permanentAddressType")?.value
     ) {
-
       alert("Please select your permanent address type.");
-
       field("permanentAddressType")?.focus();
-
       return;
     }
 
-
     // Password validation.
-
     if (
       registrationType?.value === "email" &&
       password?.value !== confirmPassword?.value
     ) {
-
       alert("Passwords do not match.");
-
       confirmPassword?.focus();
-
       return;
     }
 
-
-    // Backend is not connected yet.
-
-    alert(
-      "Your form is validated. Registration backend is not connected yet."
-    );
+    alert("Your form is validated. Registration backend is not connected yet.");
 
   });
 
@@ -1113,35 +982,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
   initialSections.forEach(id => {
-
     toggleSection(id, false);
-
   });
-
 
   googleInfo?.classList.remove("show");
 
-
   // Same address starts unchecked.
-
   if (sameAddress) {
     sameAddress.checked = false;
   }
 
-
   permanentAddressFields?.classList.remove("hidden");
 
-  setRequired(permanentAddressFields, true);
-
+  const permType = field("permanentAddressType");
+  const permAddr = field("permanentAddress");
+  if (permType) permType.required = true;
+  if (permAddr) permAddr.required = true;
 
   // Initial state updates.
-
   updateContactVisibility();
-
   updateRegistrationType();
-
   updateAlliedPolytechnic();
-
   checkDiplomaDepartment();
 
 
@@ -1150,14 +1011,5 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================================
 
   loadBangladeshData();
-
-
-  // =========================================
-  // 21. CONSOLE MESSAGE
-  // =========================================
-
-  console.log(
-    "Mechanical Alumni Association Registration JS Loaded Successfully."
-  );
 
 });
