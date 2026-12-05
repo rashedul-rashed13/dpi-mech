@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,6 +10,91 @@
   <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
 
   <link rel="stylesheet" href="./style.css">
+
+  <style>
+    .auth-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-modal.active {
+      display: flex;
+    }
+    .auth-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+    }
+    .auth-modal-content {
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
+      color: #111827;
+      width: 92%;
+      max-width: 420px;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .auth-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .auth-form input {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .auth-submit-btn {
+      padding: 11px;
+      background: #062e24;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-divider {
+      text-align: center;
+      margin: 14px 0 10px;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .oauth-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .oauth-btn {
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .auth-status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #b91c1c;
+      min-height: 18px;
+    }
+  </style>
 </head>
 
 <body>
@@ -344,7 +428,7 @@
           <a href="#" class="register-trigger">Join Our Community</a>
         </li>
         <li>
-          <a href="./alumni.directory/index.html">Alumni Directory</a>
+          <a href="./alumni-directory/index.html">Alumni Directory</a>
         </li>
         <li>
           <a href="#" class="login-trigger">Member Login</a>
@@ -383,6 +467,54 @@
   </div>
 
 </footer>
+
+
+<!-- AUTH / SIGN-UP MODAL (Email/Password + Google, Apple, Facebook) -->
+<div class="auth-modal"
+     id="authModal"
+     aria-hidden="true">
+
+  <div class="auth-modal-overlay"></div>
+
+  <div class="auth-modal-content"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="authTitle">
+
+    <button type="button"
+      class="auth-close"
+      id="closeAuthModal"
+      aria-label="Close">
+      &times;
+    </button>
+
+    <h2 id="authTitle">Sign Up / Log In</h2>
+    <p>Create an account or log in to continue.</p>
+
+    <form id="emailAuthForm" class="auth-form">
+      <input type="email" id="authEmail" placeholder="Enter your email" required>
+      <input type="password" id="authPassword" placeholder="Create or enter password (min 6 chars)" minlength="6" required>
+      <button type="submit" id="emailSignUpBtn" class="auth-submit-btn">
+        Sign Up with Email
+      </button>
+      <button type="button" id="emailLoginBtn" class="oauth-btn">
+        Log In with Email
+      </button>
+    </form>
+
+    <div class="auth-divider">or continue with</div>
+
+    <div class="oauth-buttons">
+      <button type="button" class="oauth-btn" data-provider="google">Continue with Google</button>
+      <button type="button" class="oauth-btn" data-provider="apple">Continue with Apple</button>
+      <button type="button" class="oauth-btn" data-provider="facebook">Continue with Facebook</button>
+    </div>
+
+    <div id="authStatusMsg" class="auth-status" role="status"></div>
+
+  </div>
+
+</div>
 
 
 <!-- REGISTER POPUP -->
@@ -529,7 +661,114 @@
 </div>
 
 
-<!-- JAVASCRIPT -->
+<!-- SUPABASE SDK & CLIENT INITIALIZATION -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://cszefgpvuwkcbxgirwgc.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
+
+  window.supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const closeAuthBtn = document.getElementById("closeAuthModal");
+    const authModal = document.getElementById("authModal");
+    const emailAuthForm = document.getElementById("emailAuthForm");
+    const emailLoginBtn = document.getElementById("emailLoginBtn");
+    const statusEl = document.getElementById("authStatusMsg");
+
+    function setStatus(msg) {
+      if (statusEl) statusEl.textContent = msg || "";
+    }
+
+    if (closeAuthBtn && authModal) {
+      closeAuthBtn.addEventListener("click", function () {
+        authModal.classList.remove("active");
+        authModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+      });
+    }
+
+    // Email Sign Up
+    if (emailAuthForm) {
+      emailAuthForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        setStatus("Creating account...");
+
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+
+        const { data, error } = await window.supabaseClient.auth.signUp({
+          email,
+          password,
+        });
+
+        if (error) {
+          setStatus(error.message);
+          return;
+        }
+
+        if (data.session && typeof window.onSupabaseAuthSuccess === "function") {
+          window.onSupabaseAuthSuccess();
+        } else {
+          setStatus("Account created! If email confirmation is off, try logging in.");
+        }
+      });
+    }
+
+    // Email Log In
+    if (emailLoginBtn) {
+      emailLoginBtn.addEventListener("click", async function () {
+        setStatus("Logging in...");
+
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+
+        if (!email || !password) {
+          setStatus("Please enter email and password.");
+          return;
+        }
+
+        const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) {
+          setStatus(error.message);
+          return;
+        }
+
+        if (data.session && typeof window.onSupabaseAuthSuccess === "function") {
+          window.onSupabaseAuthSuccess();
+        }
+      });
+    }
+
+    // Social OAuth (Google, Apple, Facebook)
+    document.querySelectorAll(".oauth-btn[data-provider]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        const provider = btn.getAttribute("data-provider");
+        setStatus("Redirecting to " + provider + "...");
+
+        const { error } = await window.supabaseClient.auth.signInWithOAuth({
+          provider: provider,
+          options: {
+            redirectTo: window.location.origin,
+          },
+        });
+
+        if (error) {
+          setStatus(error.message);
+        }
+      });
+    });
+  });
+</script>
+
+<!-- MAIN JAVASCRIPT -->
 <script src="/script.js"></script>
 
 </body>
