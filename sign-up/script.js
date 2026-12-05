@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://cszefgpvuwkcbxgirwgc.supabase.co';
+const SUPABASE_ANON_KEY = 'Sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA';
 const supabaseClient = (SUPABASE_URL !== 'YOUR_SUPABASE_URL' && window.supabase)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
@@ -227,7 +227,7 @@ signupForm.addEventListener('submit', async (e) => {
   if (error) {
     showStatus(error.message, 'error');
   } else {
-    showStatus('Account created successfully! Proceeding to Login...', 'success');
+    showStatus('Account created successfully! Please log in to continue.', 'success');
     setTimeout(() => {
       window.location.href = '../login/index.html';
     }, 1200);
