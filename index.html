@@ -10,91 +10,6 @@
   <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
 
   <link rel="stylesheet" href="./style.css">
-
-  <style>
-    .auth-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      align-items: center;
-      justify-content: center;
-    }
-    .auth-modal.active {
-      display: flex;
-    }
-    .auth-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-    }
-    .auth-modal-content {
-      position: relative;
-      z-index: 2;
-      background: #ffffff;
-      color: #111827;
-      width: 92%;
-      max-width: 420px;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-    }
-    .auth-close {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      background: transparent;
-      border: none;
-      font-size: 24px;
-      cursor: pointer;
-    }
-    .auth-form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .auth-form input {
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-    .auth-submit-btn {
-      padding: 11px;
-      background: #062e24;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .auth-divider {
-      text-align: center;
-      margin: 14px 0 10px;
-      font-size: 13px;
-      color: #64748b;
-    }
-    .oauth-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .oauth-btn {
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 8px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .auth-status {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #b91c1c;
-      min-height: 18px;
-    }
-  </style>
 </head>
 
 <body>
@@ -230,7 +145,7 @@
 
     <div class="hero-buttons">
 
-      <a href="#" class="hero-btn register-trigger">
+      <a href="#signupSection" class="hero-btn register-trigger">
         Join Our Community →
       </a>
 
@@ -288,6 +203,314 @@
 
     </div>
 
+  </div>
+
+</section>
+
+
+<!-- SIGN UP SECTION (STUDENT & TEACHER) -->
+<section class="signup-section" id="signupSection">
+
+  <div class="section-title">
+    <h2>Create Your Alumni Account</h2>
+    <p>Register as a Student or Honorable Teacher to access the directory & community.</p>
+  </div>
+
+  <div class="signup-card">
+    <div class="role-tabs" role="tablist">
+      <button type="button" class="role-tab active" data-role="student" role="tab" aria-selected="true">
+        Sign Up (Student)
+      </button>
+      <button type="button" class="role-tab" data-role="teacher" role="tab" aria-selected="false">
+        Sign Up (Teacher)
+      </button>
+    </div>
+
+    <form id="alumniSignupForm" novalidate>
+      <!-- Full Name: 1 Full Line -->
+      <div class="form-row single-col">
+        <div class="field-group">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+        </div>
+      </div>
+
+      <!-- STUDENT FIELDS (2-Column Grid) -->
+      <div id="studentFieldsSection" class="role-section active">
+        <div class="form-row two-col">
+          <div class="field-group">
+            <label for="studentDepartment">Department *</label>
+            <select id="studentDepartment" name="studentDepartment" required>
+              <option value="">-- Select Department --</option>
+            </select>
+            <div id="studentDeptAlert" class="alert-box">
+              Other Departments are not allowed this portal
+            </div>
+          </div>
+
+          <div class="field-group" id="studentOtherDeptGroup" style="display: none;">
+            <label for="studentOtherDept">Other Department *</label>
+            <input type="text" id="studentOtherDept" name="studentOtherDept" placeholder="Write department name">
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field-group">
+            <label for="studentSession">Session *</label>
+            <select id="studentSession" name="studentSession" required>
+              <option value="">-- Select Session --</option>
+            </select>
+          </div>
+
+          <div class="field-group" id="studentOtherSessionGroup" style="display: none;">
+            <label for="studentOtherSession">Other Session *</label>
+            <input type="text" id="studentOtherSession" name="studentOtherSession" placeholder="e.g., 2018-19">
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field-group">
+            <label for="diplomaRoll">Diploma Roll *</label>
+            <input type="text" id="diplomaRoll" name="diplomaRoll" placeholder="Enter Diploma Roll" required>
+          </div>
+
+          <div class="field-group">
+            <label for="diplomaReg">Diploma Reg *</label>
+            <input type="text" id="diplomaReg" name="diplomaReg" placeholder="Enter Diploma Registration No." required>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field-group">
+            <label for="cgpa">CGPA *</label>
+            <input type="number" id="cgpa" name="cgpa" step="0.01" min="0.00" max="4.00" placeholder="e.g., 3.65" required>
+          </div>
+
+          <div class="field-group">
+            <label for="passingYear">Passing Year *</label>
+            <select id="passingYear" name="passingYear" required>
+              <option value="">-- Select Passing Year --</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEACHER FIELDS (Conditional + 2-Column Grid) -->
+      <div id="teacherFieldsSection" class="role-section" style="display: none;">
+        <div class="form-row single-col">
+          <div class="field-group">
+            <label>Current Status at DTSC / DPI *</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="teacherStatus" value="Currently Working" checked>
+                <span>Currently Working</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="teacherStatus" value="Retired">
+                <span>Retired</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="teacherStatus" value="Transferred / Ex-Teacher">
+                <span>Transferred / Ex-Teacher</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- (a) Currently Working -->
+        <div id="statusCurrentlyWorking" class="teacher-status-panel">
+          <div class="form-row two-col">
+            <div class="field-group">
+              <label for="cwDesignation">Designation (বর্তমান পদবি) *</label>
+              <select id="cwDesignation" name="cwDesignation">
+                <option value="">-- Select Designation --</option>
+                <option value="Principal">Principal</option>
+                <option value="Vice-Principal">Vice-Principal</option>
+                <option value="Chief Instructor">Chief Instructor</option>
+                <option value="Instructor">Instructor</option>
+                <option value="Junior Instructor">Junior Instructor</option>
+                <option value="Workshop Super">Workshop Super</option>
+                <option value="Others">Others (লিখুন)</option>
+              </select>
+            </div>
+
+            <div class="field-group" id="cwOtherDesigGroup" style="display: none;">
+              <label for="cwOtherDesignation">Write Designation *</label>
+              <input type="text" id="cwOtherDesignation" name="cwOtherDesignation" placeholder="Enter designation">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field-group" id="cwTechGroup">
+              <label for="cwTechnology">Technology *</label>
+              <select id="cwTechnology" name="cwTechnology">
+                <option value="">-- Select Technology --</option>
+              </select>
+              <div id="cwTechAlert" class="alert-box">
+                Other Departments are not allowed
+              </div>
+            </div>
+
+            <div class="field-group" id="cwOtherTechGroup" style="display: none;">
+              <label for="cwOtherTechnology">Other Technology *</label>
+              <input type="text" id="cwOtherTechnology" name="cwOtherTechnology" placeholder="Write technology name">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field-group">
+              <label for="cwJoiningMonthYear">Joining Date at DPI (Month & Year) *</label>
+              <input type="month" id="cwJoiningMonthYear" name="cwJoiningMonthYear">
+            </div>
+          </div>
+        </div>
+
+        <!-- (b) Retired -->
+        <div id="statusRetired" class="teacher-status-panel" style="display: none;">
+          <div class="form-row two-col">
+            <div class="field-group">
+              <label for="retDesignation">Last Designation at DPI *</label>
+              <select id="retDesignation" name="retDesignation">
+                <option value="">-- Select Last Designation --</option>
+                <option value="Principal">Principal</option>
+                <option value="Vice-Principal">Vice-Principal</option>
+                <option value="Chief Instructor">Chief Instructor</option>
+                <option value="Instructor">Instructor</option>
+                <option value="Junior Instructor">Junior Instructor</option>
+                <option value="Workshop Super">Workshop Super</option>
+                <option value="Others">Others (লিখুন)</option>
+              </select>
+            </div>
+
+            <div class="field-group" id="retOtherDesigGroup" style="display: none;">
+              <label for="retOtherDesignation">Write Last Designation *</label>
+              <input type="text" id="retOtherDesignation" name="retOtherDesignation" placeholder="Enter last designation">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field-group" id="retTechGroup">
+              <label for="retTechnology">Technology *</label>
+              <select id="retTechnology" name="retTechnology">
+                <option value="">-- Select Technology --</option>
+              </select>
+              <div id="retTechAlert" class="alert-box">
+                Other Departments are not allowed
+              </div>
+            </div>
+
+            <div class="field-group" id="retOtherTechGroup" style="display: none;">
+              <label for="retOtherTechnology">Other Technology *</label>
+              <input type="text" id="retOtherTechnology" name="retOtherTechnology" placeholder="Write technology name">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field-group">
+              <label for="retJoiningYear">Joining Year at DPI *</label>
+              <select id="retJoiningYear" name="retJoiningYear">
+                <option value="">-- Select Joining Year --</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="retRetirementYear">Retirement Year *</label>
+              <select id="retRetirementYear" name="retRetirementYear">
+                <option value="">-- Select Retirement Year --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- (c) Transferred / Ex-Teacher -->
+        <div id="statusTransferred" class="teacher-status-panel" style="display: none;">
+          <div class="form-row two-col">
+            <div class="field-group">
+              <label for="trDesignation">Last Designation at DPI *</label>
+              <select id="trDesignation" name="trDesignation">
+                <option value="">-- Select Last Designation --</option>
+                <option value="Principal">Principal</option>
+                <option value="Vice-Principal">Vice-Principal</option>
+                <option value="Chief Instructor">Chief Instructor</option>
+                <option value="Instructor">Instructor</option>
+                <option value="Junior Instructor">Junior Instructor</option>
+                <option value="Workshop Super">Workshop Super</option>
+                <option value="Others">Others (লিখুন)</option>
+              </select>
+            </div>
+
+            <div class="field-group" id="trOtherDesigGroup" style="display: none;">
+              <label for="trOtherDesignation">Write Last Designation *</label>
+              <input type="text" id="trOtherDesignation" name="trOtherDesignation" placeholder="Enter last designation">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field-group" id="trTechGroup">
+              <label for="trTechnology">Technology *</label>
+              <select id="trTechnology" name="trTechnology">
+                <option value="">-- Select Technology --</option>
+              </select>
+              <div id="trTechAlert" class="alert-box">
+                Other Departments are not allowed
+              </div>
+            </div>
+
+            <div class="field-group" id="trOtherTechGroup" style="display: none;">
+              <label for="trOtherTechnology">Other Technology *</label>
+              <input type="text" id="trOtherTechnology" name="trOtherTechnology" placeholder="Write technology name">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field-group">
+              <label for="trFromYear">Service Period: From Year *</label>
+              <select id="trFromYear" name="trFromYear">
+                <option value="">-- From Year --</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="trToYear">Service Period: To Year *</label>
+              <select id="trToYear" name="trToYear">
+                <option value="">-- To Year --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMAIL & PASSWORD BELOW (2-Column Grid) -->
+      <div class="form-row two-col credentials-row">
+        <div class="field-group">
+          <label for="signupEmail">Email *</label>
+          <input type="email" id="signupEmail" name="signupEmail" placeholder="Enter your email" required>
+        </div>
+
+        <div class="field-group">
+          <label for="signupPassword">Password *</label>
+          <input type="password" id="signupPassword" name="signupPassword" minlength="6" placeholder="Create password (min 6 chars)" required>
+        </div>
+      </div>
+
+      <button type="submit" id="signupSubmitBtn" class="submit-btn">
+        Sign Up
+      </button>
+
+      <div id="formFeedback" class="form-feedback" role="status"></div>
+    </form>
+
+    <!-- SOCIAL SIGN-IN BUTTONS AT THE BOTTOM -->
+    <div class="social-divider">
+      <span>Or sign in with</span>
+    </div>
+
+    <div class="social-grid">
+      <button type="button" class="social-btn" data-provider="google">Sign in Google</button>
+      <button type="button" class="social-btn" data-provider="facebook">Sign in Facebook</button>
+      <button type="button" class="social-btn" data-provider="azure">Sign in Microsoft</button>
+      <button type="button" class="social-btn" data-provider="apple">Sign in Apple</button>
+    </div>
   </div>
 
 </section>
@@ -356,7 +579,7 @@
     <p>Reconnect with your institution and alumni family.</p>
   </div>
 
-  <a href="#" class="membership-btn register-trigger">
+  <a href="#signupSection" class="membership-btn register-trigger">
     Register Now
   </a>
 
@@ -425,7 +648,7 @@
 
       <ul>
         <li>
-          <a href="#" class="register-trigger">Join Our Community</a>
+          <a href="#signupSection" class="register-trigger">Join Our Community</a>
         </li>
         <li>
           <a href="./alumni-directory/index.html">Alumni Directory</a>
@@ -467,54 +690,6 @@
   </div>
 
 </footer>
-
-
-<!-- AUTH / SIGN-UP MODAL (Email/Password + Google, Apple, Facebook) -->
-<div class="auth-modal"
-     id="authModal"
-     aria-hidden="true">
-
-  <div class="auth-modal-overlay"></div>
-
-  <div class="auth-modal-content"
-       role="dialog"
-       aria-modal="true"
-       aria-labelledby="authTitle">
-
-    <button type="button"
-      class="auth-close"
-      id="closeAuthModal"
-      aria-label="Close">
-      &times;
-    </button>
-
-    <h2 id="authTitle">Sign Up / Log In</h2>
-    <p>Create an account or log in to continue.</p>
-
-    <form id="emailAuthForm" class="auth-form">
-      <input type="email" id="authEmail" placeholder="Enter your email" required>
-      <input type="password" id="authPassword" placeholder="Create or enter password (min 6 chars)" minlength="6" required>
-      <button type="submit" id="emailSignUpBtn" class="auth-submit-btn">
-        Sign Up with Email
-      </button>
-      <button type="button" id="emailLoginBtn" class="oauth-btn">
-        Log In with Email
-      </button>
-    </form>
-
-    <div class="auth-divider">or continue with</div>
-
-    <div class="oauth-buttons">
-      <button type="button" class="oauth-btn" data-provider="google">Continue with Google</button>
-      <button type="button" class="oauth-btn" data-provider="apple">Continue with Apple</button>
-      <button type="button" class="oauth-btn" data-provider="facebook">Continue with Facebook</button>
-    </div>
-
-    <div id="authStatusMsg" class="auth-status" role="status"></div>
-
-  </div>
-
-</div>
 
 
 <!-- REGISTER POPUP -->
@@ -661,114 +836,9 @@
 </div>
 
 
-<!-- SUPABASE SDK & CLIENT INITIALIZATION -->
+<!-- SUPABASE SDK & SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = "https://cszefgpvuwkcbxgirwgc.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
-
-  window.supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-  );
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const closeAuthBtn = document.getElementById("closeAuthModal");
-    const authModal = document.getElementById("authModal");
-    const emailAuthForm = document.getElementById("emailAuthForm");
-    const emailLoginBtn = document.getElementById("emailLoginBtn");
-    const statusEl = document.getElementById("authStatusMsg");
-
-    function setStatus(msg) {
-      if (statusEl) statusEl.textContent = msg || "";
-    }
-
-    if (closeAuthBtn && authModal) {
-      closeAuthBtn.addEventListener("click", function () {
-        authModal.classList.remove("active");
-        authModal.setAttribute("aria-hidden", "true");
-        document.body.classList.remove("modal-open");
-      });
-    }
-
-    // Email Sign Up
-    if (emailAuthForm) {
-      emailAuthForm.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        setStatus("Creating account...");
-
-        const email = document.getElementById("authEmail").value.trim();
-        const password = document.getElementById("authPassword").value;
-
-        const { data, error } = await window.supabaseClient.auth.signUp({
-          email,
-          password,
-        });
-
-        if (error) {
-          setStatus(error.message);
-          return;
-        }
-
-        if (data.session && typeof window.onSupabaseAuthSuccess === "function") {
-          window.onSupabaseAuthSuccess();
-        } else {
-          setStatus("Account created! If email confirmation is off, try logging in.");
-        }
-      });
-    }
-
-    // Email Log In
-    if (emailLoginBtn) {
-      emailLoginBtn.addEventListener("click", async function () {
-        setStatus("Logging in...");
-
-        const email = document.getElementById("authEmail").value.trim();
-        const password = document.getElementById("authPassword").value;
-
-        if (!email || !password) {
-          setStatus("Please enter email and password.");
-          return;
-        }
-
-        const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          setStatus(error.message);
-          return;
-        }
-
-        if (data.session && typeof window.onSupabaseAuthSuccess === "function") {
-          window.onSupabaseAuthSuccess();
-        }
-      });
-    }
-
-    // Social OAuth (Google, Apple, Facebook)
-    document.querySelectorAll(".oauth-btn[data-provider]").forEach(function (btn) {
-      btn.addEventListener("click", async function () {
-        const provider = btn.getAttribute("data-provider");
-        setStatus("Redirecting to " + provider + "...");
-
-        const { error } = await window.supabaseClient.auth.signInWithOAuth({
-          provider: provider,
-          options: {
-            redirectTo: window.location.origin,
-          },
-        });
-
-        if (error) {
-          setStatus(error.message);
-        }
-      });
-    });
-  });
-</script>
-
-<!-- MAIN JAVASCRIPT -->
+<script src="./signup.js"></script>
 <script src="/script.js"></script>
 
 </body>
