@@ -1,7 +1,7 @@
 
 /* =========================================
    MECHANICAL ALUMNI ASSOCIATION
-   STUDENT & ALUMNI LOGIN
+   STUDENT LOGIN
    SUPABASE AUTHENTICATION
 ========================================= */
 
@@ -10,52 +10,35 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const supabase = window.supabaseClient;
 
-    const loginForm = document.getElementById("studentLoginForm");
-    const emailInput = document.getElementById("email");
-    const passwordInput = document.getElementById("password");
+    const $ = id => document.getElementById(id);
 
-    const loginButton = document.getElementById("loginButton");
-    const buttonText = document.getElementById("buttonText");
-    const togglePassword = document.getElementById("togglePassword");
+    const loginForm = $("studentLoginForm");
+    const emailInput = $("email");
+    const passwordInput = $("password");
 
-    const loginError = document.getElementById("loginError");
-    const errorMessage = document.getElementById("errorMessage");
-    const loginSuccess = document.getElementById("loginSuccess");
+    const loginButton = $("loginButton");
+    const buttonText = $("buttonText");
+    const togglePassword = $("togglePassword");
 
-    const emailError = document.getElementById("emailError");
-    const passwordError = document.getElementById("passwordError");
+    const loginError = $("loginError");
+    const errorMessage = $("errorMessage");
+    const loginSuccess = $("loginSuccess");
 
-    const rememberMe = document.getElementById("rememberMe");
-    const forgotPassword = document.getElementById("forgotPassword");
-    const currentYear = document.getElementById("currentYear");
+    const emailError = $("emailError");
+    const passwordError = $("passwordError");
 
-    // Current year
-    if (currentYear) {
-        currentYear.textContent = new Date().getFullYear();
+    const rememberMe = $("rememberMe");
+    const forgotPassword = $("forgotPassword");
+
+    // =========================================
+    // 1. INITIALIZATION
+    // =========================================
+
+    if ($("currentYear")) {
+        $("currentYear").textContent =
+            new Date().getFullYear();
     }
 
-    // Supabase connection check
-    if (!supabase) {
-        showError("Supabase connection not found. Check supabase-config.js.");
-        return;
-    }
-
-    // Show / Hide Password
-    if (togglePassword && passwordInput) {
-        togglePassword.addEventListener("click", function () {
-            const show = passwordInput.type === "password";
-
-            passwordInput.type = show ? "text" : "password";
-            togglePassword.textContent = show ? "Hide" : "Show";
-
-            togglePassword.setAttribute(
-                "aria-label",
-                show ? "Hide password" : "Show password"
-            );
-        });
-    }
-
-    // Alert functions
     function hideAlerts() {
         if (loginError) loginError.hidden = true;
         if (loginSuccess) loginSuccess.hidden = true;
@@ -82,65 +65,28 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Clear field errors
-    function clearFieldErrors() {
+    function clearErrors() {
         if (emailError) emailError.textContent = "";
         if (passwordError) passwordError.textContent = "";
 
-        if (emailInput) emailInput.classList.remove("invalid");
-        if (passwordInput) passwordInput.classList.remove("invalid");
+        emailInput?.classList.remove("invalid");
+        passwordInput?.classList.remove("invalid");
     }
 
-    function isValidEmail(email) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    if (!supabase || !supabase.auth) {
+        showError(
+            "Supabase connection failed. Please check supabase-config.js."
+        );
+        return;
     }
 
-    // Form validation
-    function validateForm() {
-        clearFieldErrors();
-        hideAlerts();
+    // =========================================
+    // 2. REMEMBER EMAIL
+    // =========================================
 
-        let valid = true;
-
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
-
-        if (!email) {
-            if (emailError) {
-                emailError.textContent = "Please enter your email address.";
-            }
-
-            emailInput.classList.add("invalid");
-            valid = false;
-
-        } else if (!isValidEmail(email)) {
-            if (emailError) {
-                emailError.textContent = "Please enter a valid email address.";
-            }
-
-            emailInput.classList.add("invalid");
-            valid = false;
-        }
-
-        if (!password.trim()) {
-            if (passwordError) {
-                passwordError.textContent = "Please enter your password.";
-            }
-
-            passwordInput.classList.add("invalid");
-            valid = false;
-        }
-
-        if (!valid) {
-            showError("Please complete the required fields correctly.");
-        }
-
-        return valid;
-    }
-
-    // Remember email only
     try {
-        const savedEmail = localStorage.getItem("maa_student_email");
+        const savedEmail =
+            localStorage.getItem("maa_student_email");
 
         if (savedEmail && emailInput) {
             emailInput.value = savedEmail;
@@ -153,251 +99,319 @@ document.addEventListener("DOMContentLoaded", function () {
         console.warn("Remember email unavailable:", error);
     }
 
-    // Find Alumni profile
-    async function findAlumni(user) {
-        const { data, error } = await supabase
-            .from("alumni")
-            .select("id, profile_completed")
-            .eq("user_id", user.id)
-            .maybeSingle();
+    // =========================================
+    // 3. PASSWORD VISIBILITY
+    // =========================================
 
-        if (error) {
-            console.error("Alumni profile error:", error);
+    togglePassword?.addEventListener("click", function () {
 
-            throw new Error(
-                "Alumni profile verification failed. Please check the alumni table SELECT permission and RLS policy."
+        const visible =
+            passwordInput.type === "password";
+
+        passwordInput.type =
+            visible ? "text" : "password";
+
+        togglePassword.textContent =
+            visible ? "Hide" : "Show";
+
+        togglePassword.setAttribute(
+            "aria-label",
+            visible ? "Hide password" : "Show password"
+        );
+    });
+
+    // =========================================
+    // 4. VALIDATION
+    // =========================================
+
+    function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    }
+
+    function validateForm() {
+
+        clearErrors();
+        hideAlerts();
+
+        let valid = true;
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email) {
+            emailError.textContent =
+                "Please enter your email address.";
+
+            emailInput.classList.add("invalid");
+            valid = false;
+
+        } else if (!isValidEmail(email)) {
+
+            emailError.textContent =
+                "Please enter a valid email address.";
+
+            emailInput.classList.add("invalid");
+            valid = false;
+        }
+
+        if (!password.trim()) {
+
+            passwordError.textContent =
+                "Please enter your password.";
+
+            passwordInput.classList.add("invalid");
+            valid = false;
+        }
+
+        if (!valid) {
+            showError(
+                "Please complete the required fields correctly."
             );
         }
 
-        return data;
+        return valid;
     }
 
-    // Find Student profile
-    async function findStudent(user, email) {
+    // =========================================
+    // 5. LOGIN
+    // =========================================
 
-        // First try Auth user ID
-        const result = await supabase
-            .from("students")
-            .select("id")
-            .eq("user_id", user.id)
-            .maybeSingle();
+    loginForm?.addEventListener("submit", async function (event) {
 
-        if (!result.error && result.data) {
-            return result.data;
+        event.preventDefault();
+
+        if (!validateForm()) return;
+
+        const email =
+            emailInput.value.trim().toLowerCase();
+
+        const password =
+            passwordInput.value;
+
+        hideAlerts();
+        clearErrors();
+
+        loginButton.disabled = true;
+
+        if (buttonText) {
+            buttonText.textContent = "Signing In...";
         }
 
-        // Fallback for older records using email
-        const fallback = await supabase
-            .from("students")
-            .select("id")
-            .eq("email", email)
-            .maybeSingle();
-
-        if (fallback.error) {
-            console.error("Student profile error:", fallback.error);
-
-            throw new Error(
-                "Student profile verification failed. Please check the students table columns and SELECT permission."
-            );
-        }
-
-        return fallback.data;
-    }
-
-    // Login
-    if (loginForm) {
-        loginForm.addEventListener("submit", async function (event) {
-            event.preventDefault();
-
-            if (!validateForm()) return;
-
-            const email = emailInput.value.trim().toLowerCase();
-            const password = passwordInput.value;
-
-            if (rememberMe && rememberMe.checked) {
-                try {
-                    localStorage.setItem("maa_student_email", email);
-                } catch (error) {
-                    console.warn("Could not save email:", error);
-                }
+        // Remember email only
+        try {
+            if (rememberMe?.checked) {
+                localStorage.setItem(
+                    "maa_student_email",
+                    email
+                );
             } else {
-                try {
-                    localStorage.removeItem("maa_student_email");
-                } catch (error) {
-                    console.warn("Could not remove saved email:", error);
-                }
+                localStorage.removeItem(
+                    "maa_student_email"
+                );
             }
+        } catch (error) {
+            console.warn("Remember email unavailable:", error);
+        }
 
-            loginButton.disabled = true;
+        try {
 
-            if (buttonText) {
-                buttonText.textContent = "Signing In...";
-            }
+            // Supabase Email / Password Authentication
 
-            hideAlerts();
-
-            let authenticated = false;
-
-            try {
-                // Supabase Authentication
-                const { data, error } = await supabase.auth.signInWithPassword({
+            const { data, error } =
+                await supabase.auth.signInWithPassword({
                     email: email,
                     password: password
                 });
 
-                if (error) {
-                    throw new Error("Incorrect email or password.");
-                }
+            if (error) {
+                console.error("Supabase login error:", error);
 
-                const user = data.user;
-
-                if (!user) {
-                    throw new Error("Unable to verify your account.");
-                }
-
-                authenticated = true;
-
-                // Check Alumni profile first
-                const alumni = await findAlumni(user);
-
-                let accountType = null;
-                let profileCompleted = false;
-
-                if (alumni) {
-                    accountType = "alumni";
-                    profileCompleted = alumni.profile_completed === true;
-
-                } else {
-                    // Check Student profile
-                    const student = await findStudent(user, email);
-
-                    if (student) {
-                        accountType = "student";
-                        profileCompleted = true;
-                    }
-                }
-
-                if (!accountType) {
+                if (
+                    error.message.toLowerCase().includes("email not confirmed")
+                ) {
                     throw new Error(
-                        "Your login is valid, but no Student or Alumni profile is linked to this account. Please contact the administration."
+                        "Your email is not verified. Please check your inbox and confirm your email first."
                     );
                 }
 
-                // Store portal information
-                sessionStorage.setItem("maa_portal_role", accountType);
-
-                sessionStorage.setItem(
-                    "maa_profile_completed",
-                    String(profileCompleted)
-                );
-
-                // Success
-                showSuccess(
-                    accountType === "alumni"
-                        ? "Alumni login successful!"
-                        : "Student login successful!"
-                );
-
-                if (buttonText) {
-                    buttonText.textContent = "Login Successful";
-                }
-
-                /*
-                 * Dashboard redirect will be added
-                 * after the dashboard URL is finalized.
-                 */
-
-            } catch (error) {
-                console.error("Login error:", error);
-
-                // Sign out if authentication succeeded
-                // but profile verification failed
-                if (authenticated) {
-                    await supabase.auth.signOut();
-                    sessionStorage.removeItem("maa_portal_role");
-                    sessionStorage.removeItem("maa_profile_completed");
-                }
-
-                showError(
-                    error.message || "Login failed. Please try again."
-                );
-
-            } finally {
-                loginButton.disabled = false;
-
                 if (
-                    buttonText &&
-                    buttonText.textContent !== "Login Successful"
+                    error.message.toLowerCase().includes("invalid login credentials")
                 ) {
-                    buttonText.textContent = "Sign In";
-                }
-            }
-        });
-    }
-
-    // Forgot Password
-    if (forgotPassword) {
-        forgotPassword.addEventListener("click", async function (event) {
-            event.preventDefault();
-
-            hideAlerts();
-            clearFieldErrors();
-
-            const email = emailInput.value.trim().toLowerCase();
-
-            if (!email || !isValidEmail(email)) {
-                if (emailError) {
-                    emailError.textContent =
-                        "Please enter your registered email address.";
+                    throw new Error(
+                        "Incorrect email or password. Please check your credentials."
+                    );
                 }
 
-                emailInput.classList.add("invalid");
-                emailInput.focus();
-                return;
+                throw error;
             }
 
-            try {
-                const { error } = await supabase.auth.resetPasswordForEmail(
+            const user = data.user;
+
+            if (!user) {
+                throw new Error(
+                    "Authentication failed. Please try again."
+                );
+            }
+
+            // =================================
+            // 6. READ SIGNUP METADATA
+            // =================================
+
+            const metadata =
+                user.user_metadata || {};
+
+            const accountRole =
+                metadata.role || "student";
+
+            if (accountRole === "teacher") {
+
+                await supabase.auth.signOut();
+
+                throw new Error(
+                    "This account belongs to a teacher. Please use the Teacher Login Portal."
+                );
+            }
+
+            // =================================
+            // 7. STORE PORTAL INFORMATION
+            // =================================
+
+            sessionStorage.setItem(
+                "maa_portal_role",
+                accountRole
+            );
+
+            sessionStorage.setItem(
+                "maa_profile_completed",
+                "false"
+            );
+
+            sessionStorage.setItem(
+                "maa_user_name",
+                metadata.full_name || ""
+            );
+
+            sessionStorage.setItem(
+                "maa_user_email",
+                user.email || email
+            );
+
+            // =================================
+            // 8. LOGIN SUCCESS
+            // =================================
+
+            showSuccess(
+                "Login successful! Welcome to Mechanical Alumni Association."
+            );
+
+            if (buttonText) {
+                buttonText.textContent = "Login Successful";
+            }
+
+            console.log("Login successful:", {
+                userId: user.id,
+                email: user.email,
+                role: accountRole
+            });
+
+            /*
+             * Dashboard redirect will be added
+             * after the Student Dashboard URL is confirmed.
+             *
+             * Supabase session remains active.
+             */
+
+        } catch (error) {
+
+            console.error("Login failed:", error);
+
+            showError(
+                error.message || "Login failed. Please try again."
+            );
+
+        } finally {
+
+            loginButton.disabled = false;
+
+            if (buttonText &&
+                buttonText.textContent !== "Login Successful") {
+                buttonText.textContent = "Sign In";
+            }
+        }
+    });
+
+    // =========================================
+    // 9. FORGOT PASSWORD
+    // =========================================
+
+    forgotPassword?.addEventListener("click", async function (event) {
+
+        event.preventDefault();
+
+        hideAlerts();
+        clearErrors();
+
+        const email =
+            emailInput.value.trim().toLowerCase();
+
+        if (!email || !isValidEmail(email)) {
+
+            emailError.textContent =
+                "Please enter your registered email address.";
+
+            emailInput.classList.add("invalid");
+            emailInput.focus();
+
+            return;
+        }
+
+        try {
+
+            const { error } =
+                await supabase.auth.resetPasswordForEmail(
                     email,
                     {
-                        redirectTo: window.location.origin +
+                        redirectTo:
+                            window.location.origin +
                             "/login/student/reset-password.html"
                     }
                 );
 
-                if (error) throw error;
+            if (error) throw error;
 
-                showSuccess(
-                    "If an account exists for this email, a password reset link will be sent."
-                );
+            showSuccess(
+                "If an account exists for this email, a password reset link will be sent."
+            );
 
-            } catch (error) {
-                console.error("Password reset error:", error);
+        } catch (error) {
 
-                showError(
-                    error.message || "Password reset request failed."
-                );
-            }
-        });
-    }
+            console.error("Password reset error:", error);
 
-    // Clear errors while typing
-    if (emailInput) {
-        emailInput.addEventListener("input", function () {
-            if (emailError) emailError.textContent = "";
+            showError(
+                error.message ||
+                "Password reset request failed."
+            );
+        }
+    });
 
-            emailInput.classList.remove("invalid");
-            hideAlerts();
-        });
-    }
+    // =========================================
+    // 10. CLEAR ERRORS WHILE TYPING
+    // =========================================
 
-    if (passwordInput) {
-        passwordInput.addEventListener("input", function () {
-            if (passwordError) passwordError.textContent = "";
+    emailInput?.addEventListener("input", function () {
+        emailError.textContent = "";
+        emailInput.classList.remove("invalid");
+        hideAlerts();
+    });
 
-            passwordInput.classList.remove("invalid");
-            hideAlerts();
-        });
-    }
+    passwordInput?.addEventListener("input", function () {
+        passwordError.textContent = "";
+        passwordInput.classList.remove("invalid");
+        hideAlerts();
+    });
+
+    console.log(
+        "Mechanical Alumni Student Login initialized."
+    );
 
 });
