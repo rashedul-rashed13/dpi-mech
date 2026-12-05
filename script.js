@@ -1,5 +1,5 @@
-document.addEventListener("DOMContentLoaded", function () {
 
+document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
   /* =========================================
@@ -10,10 +10,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (!supabaseClient) {
     console.error(
-      "Supabase client not found. Check admin/assets/js/supabase-config.js"
+      "Supabase client not found. Check supabase-config.js loading."
     );
   }
-
 
   /* =========================================
      2. ELEMENTS
@@ -41,9 +40,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const changePasswordButton = document.getElementById("changePasswordButton");
 
   const logoutButton = document.getElementById("logoutButton");
-
   const authToast = document.getElementById("authToast");
-
 
   /* =========================================
      3. CURRENT USER STATE
@@ -52,23 +49,21 @@ document.addEventListener("DOMContentLoaded", function () {
   let currentUser = null;
   let toastTimeout = null;
 
-
   /* =========================================
      4. TOAST MESSAGE
   ========================================= */
 
   function showToast(message, type = "success") {
-
-    if (!authToast) return;
+    if (!authToast) {
+      console.log(message);
+      return;
+    }
 
     authToast.textContent = message;
     authToast.classList.add("show");
 
-    if (type === "error") {
-      authToast.style.background = "#a93226";
-    } else {
-      authToast.style.background = "#092c26";
-    }
+    authToast.style.background =
+      type === "error" ? "#a93226" : "#092c26";
 
     clearTimeout(toastTimeout);
 
@@ -77,13 +72,27 @@ document.addEventListener("DOMContentLoaded", function () {
     }, 3500);
   }
 
-
   /* =========================================
      5. MODAL FUNCTIONS
   ========================================= */
 
-  function openModal(modal) {
+  function getActiveModals() {
+    return document.querySelectorAll(
+      ".modal.active, .register-modal.active, .login-modal.active"
+    );
+  }
 
+  function closeAllModals() {
+    getActiveModals().forEach(function (modal) {
+      modal.classList.remove("active");
+      modal.setAttribute("aria-hidden", "true");
+    });
+
+    document.body.classList.remove("modal-open");
+    document.body.style.overflow = "";
+  }
+
+  function openModal(modal) {
     if (!modal) return;
 
     closeAllModals();
@@ -91,46 +100,31 @@ document.addEventListener("DOMContentLoaded", function () {
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
 
+    document.body.classList.add("modal-open");
     document.body.style.overflow = "hidden";
   }
 
-
   function closeModal(modal) {
-
     if (!modal) return;
 
     modal.classList.remove("active");
     modal.setAttribute("aria-hidden", "true");
 
-    if (!document.querySelector(".modal.active")) {
+    if (getActiveModals().length === 0) {
+      document.body.classList.remove("modal-open");
       document.body.style.overflow = "";
     }
   }
-
-
-  function closeAllModals() {
-
-    document.querySelectorAll(".modal.active").forEach(function (modal) {
-      modal.classList.remove("active");
-      modal.setAttribute("aria-hidden", "true");
-    });
-
-    document.body.style.overflow = "";
-  }
-
 
   function openLoginPopup() {
     openModal(loginModal);
   }
 
-
   function openRegisterPopup() {
     openModal(registerModal);
   }
 
-
   function openProfilePopup() {
-
     if (!currentUser) {
       openLoginPopup();
       return;
@@ -152,101 +146,64 @@ document.addEventListener("DOMContentLoaded", function () {
     openModal(profileModal);
   }
 
-
   /* =========================================
      6. MODAL CLOSE BUTTONS
   ========================================= */
 
   document.querySelectorAll("[data-close-modal]").forEach(function (button) {
-
     button.addEventListener("click", function () {
-
-      const modal = button.closest(".modal");
-
-      closeModal(modal);
-
+      closeModal(button.closest(".modal, .register-modal, .login-modal"));
     });
-
   });
 
-
-  document.querySelectorAll(".modal-overlay").forEach(function (overlay) {
-
+  document.querySelectorAll(
+    ".modal-overlay, .register-modal-overlay, .login-modal-overlay"
+  ).forEach(function (overlay) {
     overlay.addEventListener("click", function () {
-
-      const modal = overlay.closest(".modal");
-
-      closeModal(modal);
-
+      closeModal(overlay.closest(".modal, .register-modal, .login-modal"));
     });
-
   });
-
 
   document.addEventListener("keydown", function (event) {
-
     if (event.key === "Escape") {
       closeAllModals();
     }
-
   });
 
-
   /* =========================================
-     7. LOGIN / REGISTER POPUP TRIGGERS
+     7. LOGIN / REGISTER TRIGGERS
   ========================================= */
 
   document.querySelectorAll(".login-trigger").forEach(function (button) {
-
     button.addEventListener("click", function (event) {
-
       event.preventDefault();
-
-      closeAllModals();
-
       openLoginPopup();
-
     });
-
   });
-
 
   document.querySelectorAll(".register-trigger").forEach(function (button) {
-
     button.addEventListener("click", function (event) {
-
       event.preventDefault();
-
-      closeAllModals();
-
       openRegisterPopup();
-
     });
-
   });
-
 
   /* =========================================
      8. PROFILE BUTTON
   ========================================= */
 
   if (profileOpen) {
-
-    profileOpen.addEventListener("click", function () {
-
+    profileOpen.addEventListener("click", function (event) {
+      event.preventDefault();
       openProfilePopup();
-
     });
-
   }
-
 
   /* =========================================
      9. AUTH NAVIGATION UPDATE
   ========================================= */
 
   function updateNavigation(user) {
-
     currentUser = user || null;
 
     const loggedIn = Boolean(currentUser);
@@ -266,154 +223,134 @@ document.addEventListener("DOMContentLoaded", function () {
     if (profileEmail && loggedIn) {
       profileEmail.textContent = currentUser.email || "Logged-in User";
     }
-
   }
-
 
   /* =========================================
      10. GET CURRENT SESSION
   ========================================= */
 
   async function checkAuthSession() {
-
     if (!supabaseClient) {
       updateNavigation(null);
       return;
     }
 
     try {
-
       const { data, error } = await supabaseClient.auth.getSession();
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
-      const user = data?.session?.user || null;
-
-      updateNavigation(user);
+      updateNavigation(data?.session?.user || null);
 
     } catch (error) {
-
       console.error("Session check error:", error);
-
       updateNavigation(null);
-
     }
-
   }
-
 
   /* =========================================
      11. AUTH STATE LISTENER
   ========================================= */
 
   if (supabaseClient) {
-
     supabaseClient.auth.onAuthStateChange(function (event, session) {
-
       const user = session?.user || null;
 
       updateNavigation(user);
 
       if (event === "SIGNED_IN") {
-
         closeAllModals();
-
         showToast("Login successful!");
-
       }
 
       if (event === "SIGNED_OUT") {
-
         closeAllModals();
-
         showToast("You have been logged out.");
-
       }
 
       if (event === "PASSWORD_RECOVERY") {
-
         openProfilePopup();
-
       }
-
     });
-
   }
-
 
   /* =========================================
      12. CHANGE PASSWORD
   ========================================= */
 
+  function showPasswordMessage(message, type) {
+    if (!passwordMessage) return;
+
+    passwordMessage.textContent = message;
+    passwordMessage.className = type;
+  }
+
   if (changePasswordForm) {
-
     changePasswordForm.addEventListener("submit", async function (event) {
-
       event.preventDefault();
 
       if (!supabaseClient) {
-        showToast("Supabase connection is unavailable.", "error");
+        showPasswordMessage(
+          "Supabase connection is unavailable.",
+          "error"
+        );
         return;
       }
 
-      const newPassword = newPasswordInput?.value.trim() || "";
-      const confirmPassword = confirmPasswordInput?.value.trim() || "";
+      const newPassword = newPasswordInput?.value || "";
+      const confirmPassword = confirmPasswordInput?.value || "";
 
       if (!newPassword || !confirmPassword) {
-
-        showPasswordMessage("Please fill in both password fields.", "error");
-
+        showPasswordMessage(
+          "Please fill in both password fields.",
+          "error"
+        );
         return;
-
       }
 
       if (newPassword.length < 6) {
-
-        showPasswordMessage("Password must contain at least 6 characters.", "error");
-
+        showPasswordMessage(
+          "Password must contain at least 6 characters.",
+          "error"
+        );
         return;
-
       }
 
       if (newPassword !== confirmPassword) {
-
         showPasswordMessage("Passwords do not match.", "error");
-
         return;
-
       }
 
       if (!currentUser) {
-
-        showPasswordMessage("Please login again to change your password.", "error");
-
+        showPasswordMessage(
+          "Please login again to change your password.",
+          "error"
+        );
         return;
-
       }
 
       try {
-
-        changePasswordButton.disabled = true;
-        changePasswordButton.textContent = "Updating...";
+        if (changePasswordButton) {
+          changePasswordButton.disabled = true;
+          changePasswordButton.textContent = "Updating...";
+        }
 
         const { error } = await supabaseClient.auth.updateUser({
           password: newPassword
         });
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
         changePasswordForm.reset();
 
-        showPasswordMessage("Password updated successfully.", "success");
+        showPasswordMessage(
+          "Password updated successfully.",
+          "success"
+        );
 
         showToast("Your password has been changed.");
 
       } catch (error) {
-
         console.error("Password update error:", error);
 
         showPasswordMessage(
@@ -422,139 +359,98 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
       } finally {
-
-        changePasswordButton.disabled = false;
-        changePasswordButton.textContent = "Update Password";
-
+        if (changePasswordButton) {
+          changePasswordButton.disabled = false;
+          changePasswordButton.textContent = "Update Password";
+        }
       }
-
     });
-
   }
-
-
-  function showPasswordMessage(message, type) {
-
-    if (!passwordMessage) return;
-
-    passwordMessage.textContent = message;
-    passwordMessage.className = type;
-
-  }
-
 
   /* =========================================
      13. LOGOUT
   ========================================= */
 
   if (logoutButton) {
-
     logoutButton.addEventListener("click", async function () {
-
       if (!supabaseClient) {
         showToast("Supabase connection is unavailable.", "error");
         return;
       }
 
       try {
-
         logoutButton.disabled = true;
         logoutButton.textContent = "Logging out...";
 
         const { error } = await supabaseClient.auth.signOut();
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
         updateNavigation(null);
-
         closeAllModals();
-
         showToast("Logout successful.");
 
       } catch (error) {
-
         console.error("Logout error:", error);
 
-        showToast(error.message || "Logout failed.", "error");
+        showToast(
+          error.message || "Logout failed.",
+          "error"
+        );
 
       } finally {
-
         logoutButton.disabled = false;
         logoutButton.textContent = "Logout";
-
       }
-
     });
-
   }
-
 
   /* =========================================
      14. MOBILE MENU
   ========================================= */
 
   if (menuToggle && navMenu) {
-
     menuToggle.addEventListener("click", function () {
-
       navMenu.classList.toggle("active");
-
       menuToggle.classList.toggle("active");
 
+      const expanded = navMenu.classList.contains("active");
+      menuToggle.setAttribute("aria-expanded", String(expanded));
     });
-
   }
-
 
   /* =========================================
      15. MOBILE DROPDOWN
   ========================================= */
 
   document.querySelectorAll(".has-dropdown > a").forEach(function (link) {
-
     link.addEventListener("click", function (event) {
-
       if (window.innerWidth <= 950) {
-
         event.preventDefault();
 
         const parent = link.parentElement;
-
         parent.classList.toggle("open");
-
       }
-
     });
-
   });
-
 
   /* =========================================
      16. CLOSE MOBILE MENU AFTER NAVIGATION
   ========================================= */
 
   document.querySelectorAll(".nav-menu a").forEach(function (link) {
-
     link.addEventListener("click", function () {
-
-      if (window.innerWidth <= 950 && navMenu) {
-
-        if (!link.closest(".dropdown")) {
-
-          navMenu.classList.remove("active");
-
-          menuToggle?.classList.remove("active");
-
-        }
-
+      if (
+        window.innerWidth <= 950 &&
+        navMenu &&
+        !link.closest(".has-dropdown")
+      ) {
+        navMenu.classList.remove("active");
+        menuToggle?.classList.remove("active");
+        menuToggle?.setAttribute("aria-expanded", "false");
       }
-
     });
-
   });
-
 
   /* =========================================
      17. LANGUAGE BUTTON
@@ -563,15 +459,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const languageToggle = document.getElementById("languageToggle");
 
   if (languageToggle) {
-
     languageToggle.addEventListener("click", function () {
-
       showToast("Bangla / English language support will be added.");
-
     });
-
   }
-
 
   /* =========================================
      18. CURRENT YEAR
@@ -583,31 +474,32 @@ document.addEventListener("DOMContentLoaded", function () {
     currentYear.textContent = new Date().getFullYear();
   }
 
-
   /* =========================================
      19. OPEN LOGIN FROM URL
   ========================================= */
 
   const urlParams = new URLSearchParams(window.location.search);
 
-  if (urlParams.get("openLogin") === "true") {
-
+  if (
+    urlParams.get("openLogin") === "true" ||
+    urlParams.get("openLogin") === "1"
+  ) {
     openLoginPopup();
 
     const cleanUrl = new URL(window.location.href);
-
     cleanUrl.searchParams.delete("openLogin");
 
-    window.history.replaceState({}, document.title, cleanUrl.toString());
-
+    window.history.replaceState(
+      {},
+      document.title,
+      cleanUrl.toString()
+    );
   }
-
 
   /* =========================================
      20. INITIALIZE AUTH
   ========================================= */
 
   checkAuthSession();
-
 
 });
