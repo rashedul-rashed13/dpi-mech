@@ -138,13 +138,6 @@ function showStatus(msg, type) {
   formStatus.className = `status-box ${type}`;
 }
 
-function getRoleRegistrationPath(role) {
-  if (window.AlumniAuthRedirect && typeof window.AlumniAuthRedirect.getRegistrationUrl === 'function') {
-    return window.AlumniAuthRedirect.getRegistrationUrl(role);
-  }
-  return role === 'teacher' ? '/register/teacher/index.html' : '/register/student/index.html';
-}
-
 // Form Submit with Supabase Auth Sign Up
 const signupForm = document.getElementById('signupForm');
 const submitBtn = document.getElementById('submitBtn');
@@ -225,7 +218,7 @@ signupForm.addEventListener('submit', async (e) => {
   submitBtn.disabled = true;
   submitBtn.textContent = 'Creating Account...';
 
-  const { data, error } = await supabaseClient.auth.signUp({
+  const { error } = await supabaseClient.auth.signUp({
     email,
     password,
     options: {
@@ -242,17 +235,11 @@ signupForm.addEventListener('submit', async (e) => {
     return;
   }
 
-  // If email confirmation is off, session exists immediately -> go to role registration page
-  if (data?.session) {
-    showStatus('Account created! Redirecting to registration...', 'success');
-    setTimeout(() => {
-      window.location.href = getRoleRegistrationPath(role);
-    }, 900);
-  } else {
-    // User account is saved in Supabase; they can verify email and log in later via /login/
-    showStatus('Account created! You can now verify your email and log in anytime.', 'success');
-    signupForm.reset();
-  }
+  signupForm.reset();
+  showStatus(
+    'Account created successfully! Please check your email (if required) and log in to access the website.',
+    'success'
+  );
 });
 
 // Social Sign Up via Supabase OAuth
