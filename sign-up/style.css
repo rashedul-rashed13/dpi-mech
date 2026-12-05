@@ -30,6 +30,7 @@ body {
   flex-direction: column;
   align-items: center;
   padding-bottom: 40px;
+  overflow-x: hidden;
 }
 
 /* Hero Banner */
@@ -68,11 +69,11 @@ body {
 
 /* Overlapping Card */
 .signup-card {
-  width: 100%;
+  width: calc(100% - 32px);
   max-width: 520px;
   background: var(--card);
   border-radius: 16px;
-  margin: -56px 16px 0;
+  margin: -56px auto 0;
   padding: 26px 22px 24px;
   box-shadow: 0 16px 38px rgba(6, 46, 36, 0.16);
   border: 1px solid rgba(6, 46, 36, 0.08);
@@ -158,12 +159,13 @@ body {
 .field-group input,
 .field-group select {
   width: 100%;
+  min-height: 42px;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text);
-  background: #ffffff;
+  background-color: #ffffff;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -333,6 +335,10 @@ body {
 }
 
 @media (max-width: 480px) {
+  .signup-card {
+    width: calc(100% - 24px);
+    padding: 22px 16px 20px;
+  }
   .two-col {
     grid-template-columns: 1fr;
   }
