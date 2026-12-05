@@ -138,15 +138,11 @@ function showStatus(msg, type) {
   formStatus.className = `status-box ${type}`;
 }
 
-// If user already has an active Supabase session, route to their registration page
-if (supabaseClient) {
-  supabaseClient.auth.getSession().then(({ data }) => {
-    const user = data?.session?.user;
-    if (user && window.AlumniAuthRedirect) {
-      const role = user.user_metadata?.role || 'student';
-      window.location.href = window.AlumniAuthRedirect.getRegistrationUrl(role);
-    }
-  });
+function getRoleRegistrationPath(role) {
+  if (window.AlumniAuthRedirect && typeof window.AlumniAuthRedirect.getRegistrationUrl === 'function') {
+    return window.AlumniAuthRedirect.getRegistrationUrl(role);
+  }
+  return role === 'teacher' ? '/register/teacher/index.html' : '/register/student/index.html';
 }
 
 // Form Submit with Supabase Auth Sign Up
@@ -222,7 +218,7 @@ signupForm.addEventListener('submit', async (e) => {
   }
 
   if (!supabaseClient) {
-    showStatus('Supabase client initialized failed.', 'error');
+    showStatus('Supabase client initialization failed.', 'error');
     return;
   }
 
@@ -246,13 +242,15 @@ signupForm.addEventListener('submit', async (e) => {
     return;
   }
 
-  if (data?.session && window.AlumniAuthRedirect) {
+  // If email confirmation is off, session exists immediately -> go to role registration page
+  if (data?.session) {
     showStatus('Account created! Redirecting to registration...', 'success');
     setTimeout(() => {
-      window.location.href = window.AlumniAuthRedirect.getRegistrationUrl(role);
-    }, 1000);
+      window.location.href = getRoleRegistrationPath(role);
+    }, 900);
   } else {
-    showStatus('Sign up successful! Verify your email or proceed to Login.', 'success');
+    // User account is saved in Supabase; they can verify email and log in later via /login/
+    showStatus('Account created! You can now verify your email and log in anytime.', 'success');
     signupForm.reset();
   }
 });
@@ -261,7 +259,7 @@ signupForm.addEventListener('submit', async (e) => {
 document.querySelectorAll('.social-btn').forEach((btn) => {
   btn.addEventListener('click', async () => {
     if (!supabaseClient) {
-      showStatus('Supabase client initialized failed.', 'error');
+      showStatus('Supabase client initialization failed.', 'error');
       return;
     }
     const provider = btn.dataset.provider;
