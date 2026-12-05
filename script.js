@@ -1,16 +1,47 @@
 document.addEventListener("DOMContentLoaded", function () {
   // =====================================
-  // AUTH HELPER (UPDATE WITH YOUR AUTH CHECK)
+  // 0. SUPABASE AUTH HELPER & PENDING ACTION
   // =====================================
+  const sb = window.supabaseClient || window.supabase || null;
+
+  let currentSessionUser = null;
+  let pendingAction = null; // { type: "register" | "directory", destination: null | string }
+
   function isUserLoggedIn() {
-    // Replace this with your actual Supabase session or auth flag check
+    if (currentSessionUser) return true;
     return (
       localStorage.getItem("isLoggedIn") === "true" ||
       Boolean(window.currentUser)
     );
   }
 
-  let pendingDestination = null;
+  async function syncSupabaseSession() {
+    try {
+      if (sb && sb.auth && typeof sb.auth.getSession === "function") {
+        const { data } = await sb.auth.getSession();
+        const session = data && data.session ? data.session : null;
+        currentSessionUser = session ? session.user : null;
+        window.currentUser = currentSessionUser;
+        localStorage.setItem("isLoggedIn", session ? "true" : "false");
+      }
+    } catch (err) {
+      console.warn("Session sync skipped:", err);
+    }
+  }
+
+  if (sb && sb.auth && typeof sb.auth.onAuthStateChange === "function") {
+    sb.auth.onAuthStateChange(function (_event, session) {
+      currentSessionUser = session ? session.user : null;
+      window.currentUser = currentSessionUser;
+      localStorage.setItem("isLoggedIn", session ? "true" : "false");
+
+      if (session && pendingAction) {
+        window.onSupabaseAuthSuccess();
+      }
+    });
+  }
+
+  syncSupabaseSession();
 
   // =====================================
   // 1. MOBILE NAVIGATION
@@ -76,6 +107,8 @@ document.addEventListener("DOMContentLoaded", function () {
   // =====================================
   const registerModal = document.getElementById("registerModal");
   const loginModal = document.getElementById("loginModal");
+  const authModal = document.getElementById("authModal") || loginModal;
+
   const closeRegisterBtn = document.getElementById("closeRegisterModal");
   const closeLoginBtn = document.getElementById("closeLoginModal");
 
@@ -83,7 +116,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // 4. CLOSE ALL MODALS
   // =====================================
   function closeAllModals() {
-    [registerModal, loginModal].forEach(function (modal) {
+    [registerModal, loginModal, authModal].forEach(function (modal) {
       if (!modal) return;
       modal.classList.remove("active");
       modal.setAttribute("aria-hidden", "true");
@@ -104,90 +137,114 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.classList.add("modal-open");
   }
 
-  // Call this right after successful login/sign-up
-  window.completeAuthAndRedirect = function () {
+  window.onSupabaseAuthSuccess = function () {
+    localStorage.setItem("isLoggedIn", "true");
     closeAllModals();
-    if (pendingDestination) {
-      const target = pendingDestination;
-      pendingDestination = null;
-      window.location.href = target;
+
+    if (!pendingAction) return;
+
+    if (pendingAction.type === "register") {
+      openModal(registerModal);
+    } else if (
+      pendingAction.type === "directory" &&
+      pendingAction.destination
+    ) {
+      window.location.href = pendingAction.destination;
     }
+
+    pendingAction = null;
   };
 
+  window.completeAuthAndRedirect = window.onSupabaseAuthSuccess;
+
   // =====================================
-  // 6. GLOBAL LOGIN & REGISTER TRIGGERS
+  // 6. GLOBAL LOGIN, REGISTER & DIRECTORY TRIGGERS
   // =====================================
-  document.addEventListener("click", function (event) {
+  document.addEventListener("click", async function (event) {
     const registerTrigger = event.target.closest(".register-trigger");
     const loginTrigger = event.target.closest(".login-trigger");
+    const directoryLink = event.target.closest(
+      'a[href*="alumni-directory"], .alumni-directory-btn, .directory-trigger'
+    );
 
     if (registerTrigger) {
       event.preventDefault();
+      await syncSupabaseSession();
+
+      if (!isUserLoggedIn()) {
+        pendingAction = { type: "register", destination: null };
+        openModal(authModal);
+        return;
+      }
+
       openModal(registerModal);
       return;
     }
 
     if (loginTrigger) {
       event.preventDefault();
-      openModal(loginModal);
+      openModal(authModal);
       return;
+    }
+
+    if (directoryLink) {
+      event.preventDefault();
+      const destination = directoryLink.getAttribute("href");
+
+      if (!destination || destination === "#") {
+        alert("Alumni directory link is missing.");
+        return;
+      }
+
+      await syncSupabaseSession();
+
+      if (!isUserLoggedIn()) {
+        pendingAction = { type: "directory", destination: destination };
+        openModal(authModal);
+        return;
+      }
+
+      window.location.href = destination;
     }
   });
 
   // =====================================
-  // 7. PROTECTED ALUMNI DIRECTORY & REGISTRATION
+  // 7. STUDENT & TEACHER REGISTRATION
   // =====================================
-  function navigateProtected(link, fallbackMessage) {
+  async function navigateToForm(link) {
     if (!link) return;
 
     const destination = link.getAttribute("href");
     if (!destination || destination === "#") {
-      alert(fallbackMessage || "Page link is missing.");
+      alert("Registration page link is missing.");
+      return;
+    }
+
+    await syncSupabaseSession();
+
+    if (!isUserLoggedIn()) {
+      pendingAction = { type: "directory", destination: destination };
+      openModal(authModal);
       return;
     }
 
     closeAllModals();
-
-    if (!isUserLoggedIn()) {
-      pendingDestination = destination;
-      openModal(loginModal || registerModal);
-      return;
-    }
-
     window.location.href = destination;
   }
 
   document.addEventListener("click", function (event) {
-    const directoryLink = event.target.closest(
-      'a[href*="alumni-directory"], .alumni-directory-btn, .directory-trigger'
-    );
     const studentLink = event.target.closest("#registerModal .student-option");
     const teacherLink = event.target.closest("#registerModal .teacher-option");
 
-    if (directoryLink) {
-      event.preventDefault();
-      navigateProtected(
-        directoryLink,
-        "Alumni directory link is missing."
-      );
-      return;
-    }
-
     if (studentLink) {
       event.preventDefault();
-      navigateProtected(
-        studentLink,
-        "Registration page link is missing."
-      );
+      navigateToForm(studentLink);
       return;
     }
 
     if (teacherLink) {
       event.preventDefault();
-      navigateProtected(
-        teacherLink,
-        "Registration page link is missing."
-      );
+      navigateToForm(teacherLink);
       return;
     }
   });
@@ -209,7 +266,8 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("click", function (event) {
     if (
       event.target.classList.contains("register-modal-overlay") ||
-      event.target.classList.contains("login-modal-overlay")
+      event.target.classList.contains("login-modal-overlay") ||
+      event.target.classList.contains("auth-modal-overlay")
     ) {
       closeAllModals();
     }
@@ -236,10 +294,10 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    if (loginModal) {
-      openModal(loginModal);
+    if (authModal) {
+      openModal(authModal);
     } else {
-      console.warn("Login Modal not found.");
+      console.warn("Login/Auth Modal not found.");
     }
 
     window.history.replaceState(
@@ -254,7 +312,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // =====================================
   // 12. INITIAL MODAL STATE
   // =====================================
-  [registerModal, loginModal].forEach(function (modal) {
+  [registerModal, loginModal, authModal].forEach(function (modal) {
     if (!modal) return;
     if (!modal.classList.contains("active")) {
       modal.setAttribute("aria-hidden", "true");
