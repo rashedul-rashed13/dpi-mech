@@ -1,328 +1,613 @@
 document.addEventListener("DOMContentLoaded", function () {
-  // =====================================
-  // 0. SUPABASE AUTH HELPER & PENDING ACTION
-  // =====================================
-  const sb = window.supabaseClient || window.supabase || null;
 
-  let currentSessionUser = null;
-  let pendingAction = null; // { type: "register" | "directory", destination: null | string }
+  "use strict";
 
-  function isUserLoggedIn() {
-    if (currentSessionUser) return true;
-    return (
-      localStorage.getItem("isLoggedIn") === "true" ||
-      Boolean(window.currentUser)
+  /* =========================================
+     1. SUPABASE CLIENT
+  ========================================= */
+
+  const supabaseClient = window.supabaseClient || null;
+
+  if (!supabaseClient) {
+    console.error(
+      "Supabase client not found. Check admin/assets/js/supabase-config.js"
     );
   }
 
-  async function syncSupabaseSession() {
-    try {
-      if (sb && sb.auth && typeof sb.auth.getSession === "function") {
-        const { data } = await sb.auth.getSession();
-        const session = data && data.session ? data.session : null;
-        currentSessionUser = session ? session.user : null;
-        window.currentUser = currentSessionUser;
-        localStorage.setItem("isLoggedIn", session ? "true" : "false");
-      }
-    } catch (err) {
-      console.warn("Session sync skipped:", err);
-    }
-  }
 
-  if (sb && sb.auth && typeof sb.auth.onAuthStateChange === "function") {
-    sb.auth.onAuthStateChange(function (_event, session) {
-      currentSessionUser = session ? session.user : null;
-      window.currentUser = currentSessionUser;
-      localStorage.setItem("isLoggedIn", session ? "true" : "false");
+  /* =========================================
+     2. ELEMENTS
+  ========================================= */
 
-      if (session && pendingAction) {
-        window.onSupabaseAuthSuccess();
-      }
-    });
-  }
+  const menuToggle = document.getElementById("menuToggle");
+  const navMenu = document.getElementById("navMenu");
 
-  syncSupabaseSession();
+  const signupNavItem = document.getElementById("signupNavItem");
+  const loginNavItem = document.getElementById("loginNavItem");
+  const profileNavItem = document.getElementById("profileNavItem");
 
-  // =====================================
-  // 1. MOBILE NAVIGATION
-  // =====================================
-  function closeMobileMenu() {
-    const navMenu = document.getElementById("navMenu");
-    const menuToggle = document.getElementById("menuToggle");
+  const profileOpen = document.getElementById("profileOpen");
 
-    if (!navMenu || !menuToggle) return;
-
-    navMenu.classList.remove("active");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open Menu");
-    menuToggle.innerHTML = "☰";
-  }
-
-  document.addEventListener("click", function (event) {
-    const menuToggle = event.target.closest("#menuToggle");
-    const navMenu = document.getElementById("navMenu");
-
-    if (menuToggle && navMenu) {
-      const isOpen = navMenu.classList.toggle("active");
-
-      menuToggle.setAttribute("aria-expanded", isOpen);
-      menuToggle.setAttribute(
-        "aria-label",
-        isOpen ? "Close Menu" : "Open Menu"
-      );
-      menuToggle.innerHTML = isOpen ? "&times;" : "☰";
-      return;
-    }
-
-    if (navMenu && event.target.closest("#navMenu a")) {
-      closeMobileMenu();
-      return;
-    }
-
-    if (navMenu && !navMenu.contains(event.target)) {
-      closeMobileMenu();
-    }
-  });
-
-  // =====================================
-  // 2. LANGUAGE TOGGLE
-  // =====================================
-  document.addEventListener("click", function (event) {
-    const languageToggle = event.target.closest("#languageToggle");
-    if (!languageToggle) return;
-
-    const currentLanguage = document.documentElement.lang;
-
-    if (currentLanguage === "en") {
-      document.documentElement.lang = "bn";
-      languageToggle.textContent = "(EN)";
-    } else {
-      document.documentElement.lang = "en";
-      languageToggle.textContent = "(BN)";
-    }
-  });
-
-  // =====================================
-  // 3. MODAL ELEMENTS
-  // =====================================
   const registerModal = document.getElementById("registerModal");
   const loginModal = document.getElementById("loginModal");
-  const authModal = document.getElementById("authModal") || loginModal;
+  const profileModal = document.getElementById("profileModal");
 
-  const closeRegisterBtn = document.getElementById("closeRegisterModal");
-  const closeLoginBtn = document.getElementById("closeLoginModal");
+  const profileEmail = document.getElementById("profileEmail");
 
-  // =====================================
-  // 4. CLOSE ALL MODALS
-  // =====================================
+  const changePasswordForm = document.getElementById("changePasswordForm");
+  const newPasswordInput = document.getElementById("newPassword");
+  const confirmPasswordInput = document.getElementById("confirmPassword");
+  const passwordMessage = document.getElementById("passwordMessage");
+  const changePasswordButton = document.getElementById("changePasswordButton");
+
+  const logoutButton = document.getElementById("logoutButton");
+
+  const authToast = document.getElementById("authToast");
+
+
+  /* =========================================
+     3. CURRENT USER STATE
+  ========================================= */
+
+  let currentUser = null;
+  let toastTimeout = null;
+
+
+  /* =========================================
+     4. TOAST MESSAGE
+  ========================================= */
+
+  function showToast(message, type = "success") {
+
+    if (!authToast) return;
+
+    authToast.textContent = message;
+    authToast.classList.add("show");
+
+    if (type === "error") {
+      authToast.style.background = "#a93226";
+    } else {
+      authToast.style.background = "#092c26";
+    }
+
+    clearTimeout(toastTimeout);
+
+    toastTimeout = setTimeout(function () {
+      authToast.classList.remove("show");
+    }, 3500);
+  }
+
+
+  /* =========================================
+     5. MODAL FUNCTIONS
+  ========================================= */
+
+  function openModal(modal) {
+
+    if (!modal) return;
+
+    closeAllModals();
+
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+
+    document.body.style.overflow = "hidden";
+  }
+
+
+  function closeModal(modal) {
+
+    if (!modal) return;
+
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+
+    if (!document.querySelector(".modal.active")) {
+      document.body.style.overflow = "";
+    }
+  }
+
+
   function closeAllModals() {
-    [registerModal, loginModal, authModal].forEach(function (modal) {
-      if (!modal) return;
+
+    document.querySelectorAll(".modal.active").forEach(function (modal) {
       modal.classList.remove("active");
       modal.setAttribute("aria-hidden", "true");
     });
 
-    document.body.classList.remove("modal-open");
+    document.body.style.overflow = "";
   }
 
-  // =====================================
-  // 5. OPEN MODAL
-  // =====================================
-  function openModal(modal) {
-    if (!modal) return;
 
-    closeAllModals();
-    modal.classList.add("active");
-    modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("modal-open");
+  function openLoginPopup() {
+    openModal(loginModal);
   }
 
-  window.onSupabaseAuthSuccess = function () {
-    localStorage.setItem("isLoggedIn", "true");
-    closeAllModals();
 
-    if (!pendingAction) return;
+  function openRegisterPopup() {
+    openModal(registerModal);
+  }
 
-    if (pendingAction.type === "register") {
-      openModal(registerModal);
-    } else if (
-      pendingAction.type === "directory" &&
-      pendingAction.destination
-    ) {
-      window.location.href = pendingAction.destination;
-    }
 
-    pendingAction = null;
-  };
+  function openProfilePopup() {
 
-  window.completeAuthAndRedirect = window.onSupabaseAuthSuccess;
-
-  // =====================================
-  // 6. GLOBAL LOGIN, REGISTER & DIRECTORY TRIGGERS
-  // =====================================
-  document.addEventListener("click", async function (event) {
-    const registerTrigger = event.target.closest(".register-trigger");
-    const loginTrigger = event.target.closest(".login-trigger");
-    const directoryLink = event.target.closest(
-      'a[href*="alumni-directory"], .alumni-directory-btn, .directory-trigger'
-    );
-
-    if (registerTrigger) {
-      event.preventDefault();
-      await syncSupabaseSession();
-
-      if (!isUserLoggedIn()) {
-        pendingAction = { type: "register", destination: null };
-        openModal(authModal);
-        return;
-      }
-
-      openModal(registerModal);
+    if (!currentUser) {
+      openLoginPopup();
       return;
     }
 
-    if (loginTrigger) {
-      event.preventDefault();
-      openModal(authModal);
-      return;
+    if (profileEmail) {
+      profileEmail.textContent = currentUser.email || "Logged-in User";
     }
 
-    if (directoryLink) {
-      event.preventDefault();
-      const destination = directoryLink.getAttribute("href");
-
-      if (!destination || destination === "#") {
-        alert("Alumni directory link is missing.");
-        return;
-      }
-
-      await syncSupabaseSession();
-
-      if (!isUserLoggedIn()) {
-        pendingAction = { type: "directory", destination: destination };
-        openModal(authModal);
-        return;
-      }
-
-      window.location.href = destination;
+    if (passwordMessage) {
+      passwordMessage.textContent = "";
+      passwordMessage.className = "";
     }
+
+    if (changePasswordForm) {
+      changePasswordForm.reset();
+    }
+
+    openModal(profileModal);
+  }
+
+
+  /* =========================================
+     6. MODAL CLOSE BUTTONS
+  ========================================= */
+
+  document.querySelectorAll("[data-close-modal]").forEach(function (button) {
+
+    button.addEventListener("click", function () {
+
+      const modal = button.closest(".modal");
+
+      closeModal(modal);
+
+    });
+
   });
 
-  // =====================================
-  // 7. STUDENT & TEACHER REGISTRATION
-  // =====================================
-  async function navigateToForm(link) {
-    if (!link) return;
 
-    const destination = link.getAttribute("href");
-    if (!destination || destination === "#") {
-      alert("Registration page link is missing.");
-      return;
-    }
+  document.querySelectorAll(".modal-overlay").forEach(function (overlay) {
 
-    await syncSupabaseSession();
+    overlay.addEventListener("click", function () {
 
-    if (!isUserLoggedIn()) {
-      pendingAction = { type: "directory", destination: destination };
-      openModal(authModal);
-      return;
-    }
+      const modal = overlay.closest(".modal");
 
-    closeAllModals();
-    window.location.href = destination;
-  }
+      closeModal(modal);
 
-  document.addEventListener("click", function (event) {
-    const studentLink = event.target.closest("#registerModal .student-option");
-    const teacherLink = event.target.closest("#registerModal .teacher-option");
+    });
 
-    if (studentLink) {
-      event.preventDefault();
-      navigateToForm(studentLink);
-      return;
-    }
-
-    if (teacherLink) {
-      event.preventDefault();
-      navigateToForm(teacherLink);
-      return;
-    }
   });
 
-  // =====================================
-  // 8. CLOSE BUTTONS
-  // =====================================
-  if (closeRegisterBtn) {
-    closeRegisterBtn.addEventListener("click", closeAllModals);
-  }
 
-  if (closeLoginBtn) {
-    closeLoginBtn.addEventListener("click", closeAllModals);
-  }
-
-  // =====================================
-  // 9. CLICK OUTSIDE MODAL
-  // =====================================
-  document.addEventListener("click", function (event) {
-    if (
-      event.target.classList.contains("register-modal-overlay") ||
-      event.target.classList.contains("login-modal-overlay") ||
-      event.target.classList.contains("auth-modal-overlay")
-    ) {
-      closeAllModals();
-    }
-  });
-
-  // =====================================
-  // 10. ESC KEY
-  // =====================================
   document.addEventListener("keydown", function (event) {
+
     if (event.key === "Escape") {
       closeAllModals();
-      closeMobileMenu();
     }
+
   });
 
-  // =====================================
-  // 11. OPEN LOGIN FROM REGISTRATION PAGE
-  // =====================================
-  function openLoginPopupFromLink() {
-    const params = new URLSearchParams(window.location.search);
-    const openLogin = params.get("openLogin");
 
-    if (openLogin !== "1" && openLogin !== "true") {
+  /* =========================================
+     7. LOGIN / REGISTER POPUP TRIGGERS
+  ========================================= */
+
+  document.querySelectorAll(".login-trigger").forEach(function (button) {
+
+    button.addEventListener("click", function (event) {
+
+      event.preventDefault();
+
+      closeAllModals();
+
+      openLoginPopup();
+
+    });
+
+  });
+
+
+  document.querySelectorAll(".register-trigger").forEach(function (button) {
+
+    button.addEventListener("click", function (event) {
+
+      event.preventDefault();
+
+      closeAllModals();
+
+      openRegisterPopup();
+
+    });
+
+  });
+
+
+  /* =========================================
+     8. PROFILE BUTTON
+  ========================================= */
+
+  if (profileOpen) {
+
+    profileOpen.addEventListener("click", function () {
+
+      openProfilePopup();
+
+    });
+
+  }
+
+
+  /* =========================================
+     9. AUTH NAVIGATION UPDATE
+  ========================================= */
+
+  function updateNavigation(user) {
+
+    currentUser = user || null;
+
+    const loggedIn = Boolean(currentUser);
+
+    if (signupNavItem) {
+      signupNavItem.hidden = loggedIn;
+    }
+
+    if (loginNavItem) {
+      loginNavItem.hidden = loggedIn;
+    }
+
+    if (profileNavItem) {
+      profileNavItem.hidden = !loggedIn;
+    }
+
+    if (profileEmail && loggedIn) {
+      profileEmail.textContent = currentUser.email || "Logged-in User";
+    }
+
+  }
+
+
+  /* =========================================
+     10. GET CURRENT SESSION
+  ========================================= */
+
+  async function checkAuthSession() {
+
+    if (!supabaseClient) {
+      updateNavigation(null);
       return;
     }
 
-    if (authModal) {
-      openModal(authModal);
-    } else {
-      console.warn("Login/Auth Modal not found.");
+    try {
+
+      const { data, error } = await supabaseClient.auth.getSession();
+
+      if (error) {
+        throw error;
+      }
+
+      const user = data?.session?.user || null;
+
+      updateNavigation(user);
+
+    } catch (error) {
+
+      console.error("Session check error:", error);
+
+      updateNavigation(null);
+
     }
 
-    window.history.replaceState(
-      {},
-      document.title,
-      window.location.pathname + window.location.hash
-    );
   }
 
-  openLoginPopupFromLink();
 
-  // =====================================
-  // 12. INITIAL MODAL STATE
-  // =====================================
-  [registerModal, loginModal, authModal].forEach(function (modal) {
-    if (!modal) return;
-    if (!modal.classList.contains("active")) {
-      modal.setAttribute("aria-hidden", "true");
-    }
+  /* =========================================
+     11. AUTH STATE LISTENER
+  ========================================= */
+
+  if (supabaseClient) {
+
+    supabaseClient.auth.onAuthStateChange(function (event, session) {
+
+      const user = session?.user || null;
+
+      updateNavigation(user);
+
+      if (event === "SIGNED_IN") {
+
+        closeAllModals();
+
+        showToast("Login successful!");
+
+      }
+
+      if (event === "SIGNED_OUT") {
+
+        closeAllModals();
+
+        showToast("You have been logged out.");
+
+      }
+
+      if (event === "PASSWORD_RECOVERY") {
+
+        openProfilePopup();
+
+      }
+
+    });
+
+  }
+
+
+  /* =========================================
+     12. CHANGE PASSWORD
+  ========================================= */
+
+  if (changePasswordForm) {
+
+    changePasswordForm.addEventListener("submit", async function (event) {
+
+      event.preventDefault();
+
+      if (!supabaseClient) {
+        showToast("Supabase connection is unavailable.", "error");
+        return;
+      }
+
+      const newPassword = newPasswordInput?.value.trim() || "";
+      const confirmPassword = confirmPasswordInput?.value.trim() || "";
+
+      if (!newPassword || !confirmPassword) {
+
+        showPasswordMessage("Please fill in both password fields.", "error");
+
+        return;
+
+      }
+
+      if (newPassword.length < 6) {
+
+        showPasswordMessage("Password must contain at least 6 characters.", "error");
+
+        return;
+
+      }
+
+      if (newPassword !== confirmPassword) {
+
+        showPasswordMessage("Passwords do not match.", "error");
+
+        return;
+
+      }
+
+      if (!currentUser) {
+
+        showPasswordMessage("Please login again to change your password.", "error");
+
+        return;
+
+      }
+
+      try {
+
+        changePasswordButton.disabled = true;
+        changePasswordButton.textContent = "Updating...";
+
+        const { error } = await supabaseClient.auth.updateUser({
+          password: newPassword
+        });
+
+        if (error) {
+          throw error;
+        }
+
+        changePasswordForm.reset();
+
+        showPasswordMessage("Password updated successfully.", "success");
+
+        showToast("Your password has been changed.");
+
+      } catch (error) {
+
+        console.error("Password update error:", error);
+
+        showPasswordMessage(
+          error.message || "Unable to update password.",
+          "error"
+        );
+
+      } finally {
+
+        changePasswordButton.disabled = false;
+        changePasswordButton.textContent = "Update Password";
+
+      }
+
+    });
+
+  }
+
+
+  function showPasswordMessage(message, type) {
+
+    if (!passwordMessage) return;
+
+    passwordMessage.textContent = message;
+    passwordMessage.className = type;
+
+  }
+
+
+  /* =========================================
+     13. LOGOUT
+  ========================================= */
+
+  if (logoutButton) {
+
+    logoutButton.addEventListener("click", async function () {
+
+      if (!supabaseClient) {
+        showToast("Supabase connection is unavailable.", "error");
+        return;
+      }
+
+      try {
+
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Logging out...";
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+          throw error;
+        }
+
+        updateNavigation(null);
+
+        closeAllModals();
+
+        showToast("Logout successful.");
+
+      } catch (error) {
+
+        console.error("Logout error:", error);
+
+        showToast(error.message || "Logout failed.", "error");
+
+      } finally {
+
+        logoutButton.disabled = false;
+        logoutButton.textContent = "Logout";
+
+      }
+
+    });
+
+  }
+
+
+  /* =========================================
+     14. MOBILE MENU
+  ========================================= */
+
+  if (menuToggle && navMenu) {
+
+    menuToggle.addEventListener("click", function () {
+
+      navMenu.classList.toggle("active");
+
+      menuToggle.classList.toggle("active");
+
+    });
+
+  }
+
+
+  /* =========================================
+     15. MOBILE DROPDOWN
+  ========================================= */
+
+  document.querySelectorAll(".has-dropdown > a").forEach(function (link) {
+
+    link.addEventListener("click", function (event) {
+
+      if (window.innerWidth <= 950) {
+
+        event.preventDefault();
+
+        const parent = link.parentElement;
+
+        parent.classList.toggle("open");
+
+      }
+
+    });
+
   });
 
-  // =====================================
-  // 13. CONSOLE MESSAGE
-  // =====================================
-  console.log(
-    "Mechanical Alumni Association Main Script Loaded Successfully!"
-  );
+
+  /* =========================================
+     16. CLOSE MOBILE MENU AFTER NAVIGATION
+  ========================================= */
+
+  document.querySelectorAll(".nav-menu a").forEach(function (link) {
+
+    link.addEventListener("click", function () {
+
+      if (window.innerWidth <= 950 && navMenu) {
+
+        if (!link.closest(".dropdown")) {
+
+          navMenu.classList.remove("active");
+
+          menuToggle?.classList.remove("active");
+
+        }
+
+      }
+
+    });
+
+  });
+
+
+  /* =========================================
+     17. LANGUAGE BUTTON
+  ========================================= */
+
+  const languageToggle = document.getElementById("languageToggle");
+
+  if (languageToggle) {
+
+    languageToggle.addEventListener("click", function () {
+
+      showToast("Bangla / English language support will be added.");
+
+    });
+
+  }
+
+
+  /* =========================================
+     18. CURRENT YEAR
+  ========================================= */
+
+  const currentYear = document.getElementById("currentYear");
+
+  if (currentYear) {
+    currentYear.textContent = new Date().getFullYear();
+  }
+
+
+  /* =========================================
+     19. OPEN LOGIN FROM URL
+  ========================================= */
+
+  const urlParams = new URLSearchParams(window.location.search);
+
+  if (urlParams.get("openLogin") === "true") {
+
+    openLoginPopup();
+
+    const cleanUrl = new URL(window.location.href);
+
+    cleanUrl.searchParams.delete("openLogin");
+
+    window.history.replaceState({}, document.title, cleanUrl.toString());
+
+  }
+
+
+  /* =========================================
+     20. INITIALIZE AUTH
+  ========================================= */
+
+  checkAuthSession();
+
+
 });
