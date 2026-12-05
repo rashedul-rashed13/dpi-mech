@@ -1,10 +1,8 @@
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://cszefgpvuwkcbxgirwgc.supabase.co';
+const SUPABASE_ANON_KEY = 'Sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA';
 
 const supabaseClient =
-  SUPABASE_URL !== 'YOUR_SUPABASE_URL' &&
-  SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
-  window.supabase
+  SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
@@ -224,7 +222,7 @@ signupForm.addEventListener('submit', async (e) => {
   }
 
   if (!supabaseClient) {
-    showStatus('Supabase URL এবং Anon Key সেট করা হলে অ্যাকাউন্ট তৈরি হবে।', 'error');
+    showStatus('Supabase client initialized failed.', 'error');
     return;
   }
 
@@ -248,7 +246,6 @@ signupForm.addEventListener('submit', async (e) => {
     return;
   }
 
-  // If email confirmation is disabled in Supabase, session is returned immediately
   if (data?.session && window.AlumniAuthRedirect) {
     showStatus('Account created! Redirecting to registration...', 'success');
     setTimeout(() => {
@@ -264,7 +261,7 @@ signupForm.addEventListener('submit', async (e) => {
 document.querySelectorAll('.social-btn').forEach((btn) => {
   btn.addEventListener('click', async () => {
     if (!supabaseClient) {
-      showStatus('Supabase URL এবং Anon Key সেট করুন।', 'error');
+      showStatus('Supabase client initialized failed.', 'error');
       return;
     }
     const provider = btn.dataset.provider;
