@@ -1,592 +1,483 @@
 <!DOCTYPE html>  <html lang="en">  
 <head>  
   <meta charset="UTF-8">  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>Student Login | Mechanical Alumni Association</title>    <meta name="theme-color" content="#103e35">    <link rel="stylesheet" href="style.css">  
-</head>  <body>    <main class="login-wrapper">  <section class="login-card">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  <meta name="theme-color" content="#062e24">    <title>Mechanical Alumni Association</title>    <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">    <link rel="stylesheet" href="./style.css">  
+</head>  <body>  <!-- MAIN HEADER -->  <div class="site-header">    <header class="header">  <div class="header-logo">  
+  <img src="./assets/alumni.png" alt="Mechanical Alumni Logo">  
+</div>  
 
-  <!-- HEADER -->  
-  <div class="login-header">  
+<div class="header-title">  
+  <h1>Mechanical Alumni Association</h1>  
+  <p>Dhaka Govt. Polytechnic Institute</p>  
+  <span>94,Shaheed Tajuddin Ahammed Avenue, Tejgaon I/A, Dhaka-1208</span>  
+</div>  
 
-    <a href="../../index.html" class="logo-link">  
-      <img  
-        src="../../assets/alumni.png"  
-        alt="Mechanical Alumni Association Logo"  
-        class="login-logo"  
-      >  
+<div class="header-logo">  
+  <img src="./assets/dpi.png" alt="DPI Institute Logo">  
+</div>
+
+  </header>    <!-- NAVIGATION -->    <nav class="navbar">  <button class="menu-toggle"  
+  id="menuToggle"  
+  aria-label="Open Menu"  
+  aria-expanded="false">  
+  ☰  
+</button>  
+
+<ul class="nav-menu" id="navMenu">  
+
+  <li>  
+    <a href="./index.html">Home</a>  
+  </li>  
+
+  <!-- ABOUT DROPDOWN -->  
+  <li class="has-dropdown">  
+
+    <a href="./about/index.html">  
+      About Us <span>▾</span>  
     </a>  
 
-    <div class="header-text">  
-      <h1>MECHANICAL ALUMNI ASSOCIATION</h1>  
-      <p>Dhaka Govt. Polytechnic Institute</p>  
-    </div>  
+    <ul class="dropdown-menu">  
+      <li><a href="./about/index.html">Overview</a></li>  
+      <li><a href="./about/index.html#teachers">Teachers</a></li>  
+      <li><a href="./about/index.html#leader">Leader Message</a></li>  
+      <li><a href="./about/index.html#mentors">Mentors</a></li>  
+    </ul>  
 
-    <span class="role-badge">STUDENT PORTAL</span>  
+  </li>  
 
-  </div>  
+  <!-- COMMITTEE DROPDOWN -->  
+  <li class="has-dropdown">  
 
-  <!-- LOGIN CONTENT -->  
-  <div class="login-content">  
-
-    <div class="login-icon">  
-      <i class="user-icon">♙</i>  
-    </div>  
-
-    <h2>Student Login</h2>  
-
-    <p class="login-description">  
-      Welcome back! Please login to access your student account.  
-    </p>  
-
-    <!-- ERROR MESSAGE -->  
-    <div  
-      class="alert alert-error"  
-      id="loginError"  
-      role="alert"  
-      hidden  
-    >  
-      <strong>Login Failed!</strong>  
-      <span id="errorMessage">  
-        Incorrect email or password. Please check your credentials and try again.  
-      </span>  
-    </div>  
-
-    <!-- SUCCESS MESSAGE -->  
-    <div  
-      class="alert alert-success"  
-      id="loginSuccess"  
-      role="status"  
-      hidden  
-    >  
-      Login successful!  
-    </div>  
-
-    <!-- LOGIN FORM -->  
-    <form id="studentLoginForm" novalidate>  
-
-      <div class="form-group">  
-
-        <label for="email">Email Address</label>  
-
-        <input  
-          type="email"  
-          id="email"  
-          name="email"  
-          placeholder="Enter your registered email"  
-          autocomplete="username"  
-          required  
-        >  
-
-        <small class="field-error" id="emailError"></small>  
-
-      </div>  
-
-      <div class="form-group">  
-
-        <div class="label-row">  
-
-          <label for="password">Password</label>  
-
-          <a href="#" id="forgotPassword">  
-            Forgot Password?  
-          </a>  
-
-        </div>  
-
-        <div class="password-wrapper">  
-
-          <input  
-            type="password"  
-            id="password"  
-            name="password"  
-            placeholder="Enter your password"  
-            autocomplete="current-password"  
-            required  
-          >  
-
-          <button  
-            type="button"  
-            class="toggle-password"  
-            id="togglePassword"  
-            aria-label="Show password"  
-          >  
-            Show  
-          </button>  
-
-        </div>  
-
-        <small class="field-error" id="passwordError"></small>  
-
-      </div>  
-
-      <div class="form-options">  
-
-        <label class="remember-option">  
-
-          <input  
-            type="checkbox"  
-            id="rememberMe"  
-          >  
-
-          <span>Remember me</span>  
-
-        </label>  
-
-      </div>  
-
-      <button  
-        type="submit"  
-        class="login-button"  
-        id="loginButton"  
-      >  
-
-        <span id="buttonText">Sign In</span>  
-
-        <span class="button-arrow">→</span>  
-
-      </button>  
-
-    </form>  
-
-    <!-- REGISTRATION LINK -->  
-    <div class="register-link">  
-
-      Don't have an account?  
-
-      <a href="../../registration/index.html">  
-        Register Now  
-      </a>  
-
-    </div>  
-
-  </div>  
-
-  <!-- FOOTER -->  
-  <div class="login-footer">  
-
-    <a href="../../index.html">  
-      ← Back to Home  
+    <a href="./committee/index.html">  
+      Committee <span>▾</span>  
     </a>  
 
-    <span class="footer-divider">|</span>  
+    <ul class="dropdown-menu">  
+      <li><a href="./committee/index.html#executive">Executive Committee</a></li>  
+      <li><a href="./committee/index.html#advisory">Advisory Committee</a></li>  
+      <li><a href="./committee/index.html#former">Former Leaders</a></li>  
+    </ul>  
 
-    <a href="../index.html">  
-      Other Login Portals  
+  </li>  
+
+  <li>  
+    <a href="./alumni-directory/index.html">Alumni Directory</a>  
+  </li>  
+
+  <li>  
+    <a href="./events/index.html">Events</a>  
+  </li>  
+
+  <li>  
+    <a href="#notices">Notices</a>  
+  </li>  
+
+  <!-- MORE DROPDOWN -->  
+  <li class="has-dropdown">  
+
+    <a href="#">  
+      More <span>▾</span>  
     </a>  
 
-  </div>  
+    <ul class="dropdown-menu">  
+      <li><a href="./jobs/index.html">Jobs / Career</a></li>  
+      <li><a href="./donation/index.html">Donation / Fund</a></li>  
+    </ul>  
 
-</section>  
+  </li>  
 
-<p class="copyright">  
+  <li>  
+    <a href="./contact/index.html">Contact</a>  
+  </li>  
 
-  © <span id="currentYear"></span>  
+  <li>  
+    <button id="languageToggle" type="button">BN / EN</button>  
+  </li>  
 
-  Mechanical Alumni Association.  
+   
+<li>
 
-  All Rights Reserved.  
+<a href="/sign-up/">Signup</a>
+</li>
 
+<li>  
+    <a href="#" class="login-trigger">Login</a>  
+  </li>  
+
+</ul>
+
+  </nav>  </div>  <!-- HERO BANNER -->  <section class="hero">    <div class="hero-content">  <p class="hero-label">Welcome to</p>  
+
+<h2>Mechanical Alumni Association</h2>  
+
+<h3>Dhaka Govt. Polytechnic Institute</h3>  
+
+<p class="hero-message">  
+  Together again—Mechanical Alumni, friends, and teachers  
+  bound by shared memories.  
+</p>  
+
+<div class="hero-buttons">  
+
+  <a href="#" id="joinCommunityBtn" class="hero-btn">  
+    Join Our Community →  
+  </a>  
+
+  <a href="./alumni-directory/index.html" class="hero-btn secondary-btn">  
+    Alumni Directory  
+  </a>  
+
+</div>
+
+  </div>  </section>  <!-- ABOUT SECTION -->  <section class="about-section" id="overview">    <div class="section-title">  <h2>About Our Association</h2>  
+
+<p>Our History, Our Pride, Our Community</p>
+
+  </div>    <div class="about-content">  <div class="about-image">  
+
+  <!-- ABOUT IMAGE -->  
+  <img src="./assets/southgate.png"  
+       alt="Dhaka Govt. Polytechnic Institute">  
+
+</div>  
+
+<div class="about-text">  
+
+  <h3>Welcome to Our Alumni Community</h3>  
+
+  <p>  
+    Mechanical Alumni Association is a platform for former  
+    students and respected teachers of Dhaka Govt.  
+    Polytechnic Institute.  
+  </p>  
+
+  <p>  
+    Our goal is to maintain lifelong connections, promote  
+    mutual support, preserve memories and contribute to  
+    the development of our institution.  
+  </p>  
+
+  <a href="./about/index.html" class="read-more">  
+    Read More →  
+  </a>  
+
+</div>
+
+  </div>  </section>  <!-- NOTICE BOARD -->  <section class="notice-section" id="notices">    <div class="section-title">  
+    <h2>Notice Board</h2>  
+    <p>Latest announcements and updates</p>  
+  </div>    <div class="notice-box">  
+    <p>No notices available at the moment.</p>  
+  </div>  </section>  <!-- UPCOMING EVENTS -->  <section class="events-section" id="events">    <div class="section-title">  
+    <h2>Upcoming Events</h2>  
+    <p>Stay connected with our activities</p>  
+  </div>    <div class="event-box">  <p>Upcoming events will be published here.</p>  
+
+<a href="./events/index.html">  
+  View All Events →  
+</a>
+
+  </div>  </section>  <!-- PHOTO GALLERY -->  <section class="gallery-section" id="gallery">    <div class="section-title">  
+    <h2>Photo Gallery</h2>  
+    <p>Memories that bring us together</p>  
+  </div>    <div class="gallery-grid" id="galleryGrid"></div>    <div class="gallery-link">  
+    <a href="./gallery/index.html">  
+      Explore Gallery →  
+    </a>  
+  </div>  </section>  <!-- MEMBERSHIP -->  <section class="membership-section" id="membership">    <div class="section-title">  
+    <h2>Become a Member</h2>  
+    <p>Reconnect with your institution and alumni family.</p>  
+  </div>    <a href="#" class="membership-btn register-trigger">  
+    Register Now  
+  </a>    <a href="./membership/index.html" class="membership-btn">  
+    Alumni Directory  
+  </a>  </section>  <!-- CONTACT -->  <section class="contact-section" id="contact">    <div class="section-title">  
+    <h2>Contact Us</h2>  
+    <p>We would love to hear from you</p>  
+  </div>    <p>  
+    Dhaka Govt. Polytechnic Institute,  
+    Dhaka, Bangladesh  
+  </p>    <a href="./contact/index.html">  
+    Contact Details →  
+  </a>  </section>  <!-- FOOTER -->  <footer class="footer">    <div class="footer-container">  <div class="footer-column footer-about">  
+
+  <h3>Mechanical Alumni Association</h3>  
+
+  <p>  
+    Connecting former students and respected teachers  
+    of Dhaka Govt. Polytechnic Institute.  
+    Shared Roots, Lifelong Fellowship.  
+  </p>  
+
+</div>  
+
+<div class="footer-column">  
+
+  <h4>Quick Links</h4>  
+
+  <ul>  
+    <li><a href="./index.html">Home</a></li>  
+    <li><a href="./about/index.html">About Us</a></li>  
+    <li><a href="./committee/index.html">Committee</a></li>  
+    <li><a href="./events/index.html">Events</a></li>  
+    <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>  
+    <li><a href="./contact/index.html">Contact</a></li>  
+  </ul>  
+
+</div>  
+
+<div class="footer-column">  
+
+  <h4>Membership</h4>  
+
+  <ul>  
+    <li>  
+      <a href="#" class="register-trigger">Join Our Community</a>  
+    </li>  
+    <li>  
+      <a href="./alumni-directory/index.html">Alumni Directory</a>  
+    </li>  
+    <li>  
+      <a href="#" class="login-trigger">Member Login</a>  
+    </li>  
+  </ul>  
+
+</div>  
+
+<div class="footer-column">  
+
+  <h4>Contact Information</h4>  
+
+  <p>Dhaka Govt. Polytechnic Institute</p>  
+  <p>Dhaka, Bangladesh</p>  
+
+  <a href="./contact/index.html">Contact Us →</a>  
+
+</div>
+
+  </div>    <div class="footer-bottom">  <p>  
+  © 2026 Mechanical Alumni Association. All Rights Reserved.  
+</p>  
+
+<p>  
+  <a href="./privacy-policy/index.html">Privacy Policy</a>  
+  &nbsp; | &nbsp;  
+  <a href="./terms/index.html">Terms & Conditions</a>  
+</p>  
+
+<p>Shared Roots, Lifelong Fellowship</p>
+
+  </div>  </footer>  <!-- REGISTER POPUP -->  <div class="register-modal"  
+     id="registerModal"  
+     aria-hidden="true">    <div class="register-modal-overlay"></div>    <div class="register-modal-content"  
+       role="dialog"  
+       aria-modal="true"  
+       aria-labelledby="registerTitle">  <button type="button"  
+  class="register-close"  
+  id="closeRegisterModal"  
+  aria-label="Close">  
+  &times;  
+</button>  
+
+<div class="register-modal-icon">🎓</div>  
+
+<h2 id="registerTitle">Choose Registration Type</h2>  
+
+<p>Please select your membership category.</p>  
+
+<div class="register-options">  
+
+  <a href="./register/student/index.html"  
+     class="register-option student-option">  
+
+    <span class="option-icon">🎓</span>  
+
+    <span class="option-text">  
+      <strong>Student</strong>  
+      <small>Register as a former student</small>  
+    </span>  
+
+    <span class="option-arrow">→</span>  
+
+  </a>  
+
+  <a href="./register/teacher/index.html"  
+     class="register-option teacher-option">  
+
+    <span class="option-icon">👨‍🏫</span>  
+
+    <span class="option-text">  
+      <strong>Honorable Teacher</strong>  
+      <small>Register as a respected teacher</small>  
+    </span>  
+
+    <span class="option-arrow">→</span>  
+
+  </a>  
+
+</div>  
+
+<p class="register-modal-footer">  
+  Mechanical Alumni Association  
 </p>
 
-  </main>    <!-- SUPABASE LIBRARY -->    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>    <!-- SUPABASE CONFIG -->    <script src="../../admin/assets/js/supabase-config.js"></script>    <!-- STUDENT LOGIN SCRIPT -->    <script src="script.js"></script>  </body>  
-</html>  /* =========================================
-MECHANICAL ALUMNI ASSOCIATION
-STUDENT & ALUMNI LOGIN
-SUPABASE AUTHENTICATION
-========================================= */
+  </div>  </div>  <!-- LOGIN POPUP -->  <div class="login-modal"  
+     id="loginModal"  
+     aria-hidden="true">    <div class="login-modal-overlay"></div>    <div class="login-modal-content"  
+       role="dialog"  
+       aria-modal="true"  
+       aria-labelledby="loginTitle">  <button type="button"  
+  class="login-close"  
+  id="closeLoginModal"  
+  aria-label="Close">  
+  &times;  
+</button>  
 
-document.addEventListener("DOMContentLoaded", function () {
-"use strict";
+<div class="login-modal-icon">🔐</div>  
 
-const supabase = window.supabaseClient;  
+<h2 id="loginTitle">Choose Login Type</h2>  
 
-const loginForm = document.getElementById("studentLoginForm");  
-const emailInput = document.getElementById("email");  
-const passwordInput = document.getElementById("password");  
+<p>Select your account category to continue.</p>  
 
-const loginButton = document.getElementById("loginButton");  
-const buttonText = document.getElementById("buttonText");  
-const togglePassword = document.getElementById("togglePassword");  
+<div class="login-options">  
 
-const loginError = document.getElementById("loginError");  
-const errorMessage = document.getElementById("errorMessage");  
-const loginSuccess = document.getElementById("loginSuccess");  
+  <a href="/login/student/" class="login-option">  
 
-const emailError = document.getElementById("emailError");  
-const passwordError = document.getElementById("passwordError");  
+    <span class="option-icon">🎓</span>  
 
-const rememberMe = document.getElementById("rememberMe");  
-const forgotPassword = document.getElementById("forgotPassword");  
-const currentYear = document.getElementById("currentYear");  
+    <span class="option-text">  
+      <strong>Student</strong>  
+      <small>Student account login</small>  
+    </span>  
 
-// Current year  
-if (currentYear) {  
-    currentYear.textContent = new Date().getFullYear();  
-}  
+    <span class="option-arrow">→</span>  
 
-// Supabase connection check  
-if (!supabase) {  
-    showError("Supabase connection not found. Check supabase-config.js.");  
-    return;  
-}  
+  </a>  
 
-// Show / Hide Password  
-if (togglePassword && passwordInput) {  
-    togglePassword.addEventListener("click", function () {  
-        const show = passwordInput.type === "password";  
+  <a href="/login/teacher/" class="login-option">  
 
-        passwordInput.type = show ? "text" : "password";  
-        togglePassword.textContent = show ? "Hide" : "Show";  
+    <span class="option-icon">👨‍🏫</span>  
 
-        togglePassword.setAttribute(  
-            "aria-label",  
-            show ? "Hide password" : "Show password"  
-        );  
-    });  
-}  
+    <span class="option-text">  
+      <strong>Honorable Teacher</strong>  
+      <small>Teacher account login</small>  
+    </span>  
 
-// Alert functions  
-function hideAlerts() {  
-    if (loginError) loginError.hidden = true;  
-    if (loginSuccess) loginSuccess.hidden = true;  
-}  
+    <span class="option-arrow">→</span>  
 
-function showError(message) {  
-    hideAlerts();  
+  </a>  
 
-    if (errorMessage) {  
-        errorMessage.textContent = message;  
+  <a href="/login/administration/"  
+     class="login-option admin-option">  
+
+    <span class="option-icon">⚙️</span>  
+
+    <span class="option-text">  
+      <strong>Admin</strong>  
+      <small>Administration panel login</small>  
+    </span>  
+
+    <span class="option-arrow">→</span>  
+
+  </a>  
+
+</div>  
+
+<p class="login-modal-footer">  
+  Mechanical Alumni Association  
+</p>
+
+  </div>  </div>  <!-- SIGN-IN REQUIRED TOAST / NOTICE -->  <div id="authNoticeToast"  
+     role="status"  
+     aria-live="polite"  
+     style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#062e24;color:#ffffff;padding:12px 18px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.25);z-index:9999;font-size:14px;text-align:center;max-width:90%;">  
+  প্রথমে আপনি সাইন ইন করুন  
+</div>  <!-- SUPABASE SDK & SCRIPTS -->  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script>  
+  (function () {  
+    const joinBtn = document.getElementById('joinCommunityBtn');  
+    const registerModal = document.getElementById('registerModal');  
+    const loginModal = document.getElementById('loginModal');  
+    const toast = document.getElementById('authNoticeToast');  
+  
+    if (!joinBtn) return;  
+  
+    function showToast(message) {  
+      if (!toast) {  
+        alert(message);  
+        return;  
+      }  
+      toast.textContent = message;  
+      toast.style.display = 'block';  
+      clearTimeout(showToast._timer);  
+      showToast._timer = setTimeout(() => {  
+        toast.style.display = 'none';  
+      }, 3500);  
     }  
-
-    if (loginError) {  
-        loginError.hidden = false;  
+  
+    function openRegisterPopup() {  
+      if (registerModal) {  
+        registerModal.classList.add('active', 'open', 'show');  
+        registerModal.setAttribute('aria-hidden', 'false');  
+        registerModal.style.display = 'block';  
+      }  
     }  
-}  
-
-function showSuccess(message) {  
-    hideAlerts();  
-
-    if (loginSuccess) {  
-        loginSuccess.textContent = message;  
-        loginSuccess.hidden = false;  
+  
+    function openLoginPopup() {  
+      if (loginModal) {  
+        loginModal.classList.add('active', 'open', 'show');  
+        loginModal.setAttribute('aria-hidden', 'false');  
+        loginModal.style.display = 'block';  
+      }  
     }  
-}  
-
-// Clear field errors  
-function clearFieldErrors() {  
-    if (emailError) emailError.textContent = "";  
-    if (passwordError) passwordError.textContent = "";  
-
-    if (emailInput) emailInput.classList.remove("invalid");  
-    if (passwordInput) passwordInput.classList.remove("invalid");  
-}  
-
-function isValidEmail(email) {  
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);  
-}  
-
-// Form validation  
-function validateForm() {  
-    clearFieldErrors();  
-    hideAlerts();  
-
-    let valid = true;  
-
-    const email = emailInput.value.trim();  
-    const password = passwordInput.value;  
-
-    if (!email) {  
-        if (emailError) {  
-            emailError.textContent = "Please enter your email address.";  
-        }  
-
-        emailInput.classList.add("invalid");  
-        valid = false;  
-
-    } else if (!isValidEmail(email)) {  
-        if (emailError) {  
-            emailError.textContent = "Please enter a valid email address.";  
-        }  
-
-        emailInput.classList.add("invalid");  
-        valid = false;  
-    }  
-
-    if (!password.trim()) {  
-        if (passwordError) {  
-            passwordError.textContent = "Please enter your password.";  
-        }  
-
-        passwordInput.classList.add("invalid");  
-        valid = false;  
-    }  
-
-    if (!valid) {  
-        showError("Please complete the required fields correctly.");  
-    }  
-
-    return valid;  
-}  
-
-// Remember email only  
-try {  
-    const savedEmail = localStorage.getItem("maa_student_email");  
-
-    if (savedEmail && emailInput) {  
-        emailInput.value = savedEmail;  
-
-        if (rememberMe) {  
-            rememberMe.checked = true;  
-        }  
-    }  
-} catch (error) {  
-    console.warn("Remember email unavailable:", error);  
-}  
-
-// Find Alumni profile  
-async function findAlumni(user) {  
-    const { data, error } = await supabase  
-        .from("alumni")  
-        .select("id, profile_completed")  
-        .eq("user_id", user.id)  
-        .maybeSingle();  
-
-    if (error) {  
-        console.error("Alumni profile error:", error);  
-
-        throw new Error(  
-            "Alumni profile verification failed. Please check the alumni table SELECT permission and RLS policy."  
-        );  
-    }  
-
-    return data;  
-}  
-
-// Find Student profile  
-async function findStudent(user, email) {  
-
-    // First try Auth user ID  
-    const result = await supabase  
-        .from("students")  
-        .select("id")  
-        .eq("user_id", user.id)  
-        .maybeSingle();  
-
-    if (!result.error && result.data) {  
-        return result.data;  
-    }  
-
-    // Fallback for older records using email  
-    const fallback = await supabase  
-        .from("students")  
-        .select("id")  
-        .eq("email", email)  
-        .maybeSingle();  
-
-    if (fallback.error) {  
-        console.error("Student profile error:", fallback.error);  
-
-        throw new Error(  
-            "Student profile verification failed. Please check the students table columns and SELECT permission."  
-        );  
-    }  
-
-    return fallback.data;  
-}  
-
-// Login  
-if (loginForm) {  
-    loginForm.addEventListener("submit", async function (event) {  
-        event.preventDefault();  
-
-        if (!validateForm()) return;  
-
-        const email = emailInput.value.trim().toLowerCase();  
-        const password = passwordInput.value;  
-
-        if (rememberMe && rememberMe.checked) {  
-            try {  
-                localStorage.setItem("maa_student_email", email);  
-            } catch (error) {  
-                console.warn("Could not save email:", error);  
-            }  
-        } else {  
-            try {  
-                localStorage.removeItem("maa_student_email");  
-            } catch (error) {  
-                console.warn("Could not remove saved email:", error);  
-            }  
-        }  
-
-        loginButton.disabled = true;  
-
-        if (buttonText) {  
-            buttonText.textContent = "Signing In...";  
-        }  
-
-        hideAlerts();  
-
-        let authenticated = false;  
-
+  
+    async function isUserLoggedIn() {  
+      // If Supabase client is exposed on window (e.g., window.supabaseClient or window.sb)  
+      const client = window.supabaseClient || window.sb;  
+      if (client && client.auth && typeof client.auth.getSession === 'function') {  
         try {  
-            // Supabase Authentication  
-            const { data, error } = await supabase.auth.signInWithPassword({  
-                email: email,  
-                password: password  
-            });  
-
-            if (error) {  
-                throw new Error("Incorrect email or password.");  
-            }  
-
-            const user = data.user;  
-
-            if (!user) {  
-                throw new Error("Unable to verify your account.");  
-            }  
-
-            authenticated = true;  
-
-            // Check Alumni profile first  
-            const alumni = await findAlumni(user);  
-
-            let accountType = null;  
-            let profileCompleted = false;  
-
-            if (alumni) {  
-                accountType = "alumni";  
-                profileCompleted = alumni.profile_completed === true;  
-
-            } else {  
-                // Check Student profile  
-                const student = await findStudent(user, email);  
-
-                if (student) {  
-                    accountType = "student";  
-                    profileCompleted = true;  
-                }  
-            }  
-
-            if (!accountType) {  
-                throw new Error(  
-                    "Your login is valid, but no Student or Alumni profile is linked to this account. Please contact the administration."  
-                );  
-            }  
-
-            // Store portal information  
-            sessionStorage.setItem("maa_portal_role", accountType);  
-
-            sessionStorage.setItem(  
-                "maa_profile_completed",  
-                String(profileCompleted)  
-            );  
-
-            // Success  
-            showSuccess(  
-                accountType === "alumni"  
-                    ? "Alumni login successful!"  
-                    : "Student login successful!"  
-            );  
-
-            if (buttonText) {  
-                buttonText.textContent = "Login Successful";  
-            }  
-
-            /*  
-             * Dashboard redirect will be added  
-             * after the dashboard URL is finalized.  
-             */  
-
-        } catch (error) {  
-            console.error("Login error:", error);  
-
-            // Sign out if authentication succeeded  
-            // but profile verification failed  
-            if (authenticated) {  
-                await supabase.auth.signOut();  
-                sessionStorage.removeItem("maa_portal_role");  
-                sessionStorage.removeItem("maa_profile_completed");  
-            }  
-
-            showError(  
-                error.message || "Login failed. Please try again."  
-            );  
-
-        } finally {  
-            loginButton.disabled = false;  
-
-            if (  
-                buttonText &&  
-                buttonText.textContent !== "Login Successful"  
-            ) {  
-                buttonText.textContent = "Sign In";  
-            }  
+          const { data } = await client.auth.getSession();  
+          if (data && data.session && data.session.user) {  
+            return true;  
+          }  
+        } catch (err) {  
+          console.error('Session check error:', err);  
         }  
-    });  
-}  
-
-// Forgot Password  
-if (forgotPassword) {  
-    forgotPassword.addEventListener("click", async function (event) {  
-        event.preventDefault();  
-
-        hideAlerts();  
-        clearFieldErrors();  
-
-        const email = emailInput.value.trim().toLowerCase();  
-
-        if (!email || !isValidEmail(email)) {  
-            if (emailError) {  
-                emailError.textContent =  
-                    "Please enter your registered email address.";  
+      }  
+  
+      // Fallback check for Supabase auth token stored in localStorage  
+      try {  
+        for (let i = 0; i < localStorage.length; i++) {  
+          const key = localStorage.key(i);  
+          if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {  
+            const raw = localStorage.getItem(key);  
+            if (raw) {  
+              const parsed = JSON.parse(raw);  
+              if (parsed && (parsed.access_token || (parsed.currentSession && parsed.currentSession.access_token))) {  
+                return true;  
+              }  
             }  
-
-            emailInput.classList.add("invalid");  
-            emailInput.focus();  
-            return;  
+          }  
         }  
-
-        try {  
-            const { error } = await supabase.auth.resetPasswordForEmail(  
-                email,  
-                {  
-                    redirectTo: window.location.origin +  
-                        "/login/student/reset-password.html"  
-                }  
-            );  
-
-            if (error) throw error;  
-
-            showSuccess(  
-                "If an account exists for this email, a password reset link will be sent."  
-            );  
-
-        } catch (error) {  
-            console.error("Password reset error:", error);  
-
-            showError(  
-                error.message || "Password reset request failed."  
-            );  
-        }  
-    });  
-}  
-
-// Clear errors while typing  
-if (emailInput) {  
-    emailInput.addEventListener("input", function () {  
-        if (emailError) emailError.textContent = "";  
-
-        emailInput.classList.remove("invalid");  
-        hideAlerts();  
-    });  
-}  
-
-if (passwordInput) {  
-    passwordInput.addEventListener("input", function () {  
-        if (passwordError) passwordError.textContent = "";  
-
-        passwordInput.classList.remove("invalid");  
-        hideAlerts();  
-    });  
-}
-
-});
+      } catch (e) {  
+        // ignore storage errors  
+      }  
+  
+      return false;  
+    }  
+  
+    joinBtn.addEventListener('click', async function (e) {  
+      e.preventDefault();  
+      e.stopImmediatePropagation();  
+  
+      const loggedIn = await isUserLoggedIn();  
+      if (loggedIn) {  
+        openRegisterPopup();  
+      } else {  
+        showToast('প্রথমে আপনি সাইন ইন করুন');  
+        openLoginPopup();  
+      }  
+    }, true);  
+  })();  
+</script>  <script src="./signup.js"></script>  <script src="/script.js"></script>  </body>  
+</html>
