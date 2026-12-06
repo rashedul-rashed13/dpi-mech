@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
-:root {
+.rep-shell {
   --green: #103e35;
   --green-dark: #092c26;
   --green-light: #176052;
@@ -13,45 +13,10 @@
   --border: #dce5e0;
   --shadow-sm: 0 4px 14px rgba(16, 62, 53, 0.06);
   --shadow-lg: 0 18px 46px rgba(9, 44, 38, 0.14);
-}
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
   font-family: 'Poppins', 'Hind Siliguri', sans-serif;
   color: var(--dark);
-  background:
-    radial-gradient(circle at top left, rgba(201, 166, 70, 0.12), transparent 38%),
-    radial-gradient(circle at bottom right, rgba(16, 62, 53, 0.09), transparent 42%),
-    var(--light);
-  min-height: 100vh;
-  padding: 28px 16px 48px;
   line-height: 1.55;
-  overflow-x: hidden;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-button,
-input,
-select {
-  font-family: inherit;
-}
-
-button,
-select {
-  cursor: pointer;
-}
-
-/* MAIN CONTAINER */
-.rep-shell {
   max-width: 980px;
   margin: 0 auto;
   background: var(--white);
@@ -59,6 +24,28 @@ select {
   border: 1px solid rgba(201, 166, 70, 0.45);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
+}
+
+.rep-shell *,
+.rep-shell *::before,
+.rep-shell *::after {
+  box-sizing: border-box;
+}
+
+.rep-shell a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.rep-shell button,
+.rep-shell input,
+.rep-shell select {
+  font-family: inherit;
+}
+
+.rep-shell button,
+.rep-shell select {
+  cursor: pointer;
 }
 
 /* TOP BANNER */
@@ -98,6 +85,7 @@ select {
 }
 
 .rep-title-wrap h1 {
+  margin: 0;
   color: var(--white);
   font-size: clamp(24px, 3.6vw, 34px);
   font-weight: 800;
@@ -114,6 +102,7 @@ select {
 }
 
 .rep-subtitle {
+  margin: 0;
   color: #dfece6;
   font-size: clamp(12.5px, 1.8vw, 14.5px);
   font-weight: 500;
@@ -168,14 +157,14 @@ select {
 
 .rep-panel {
   display: none;
-  animation: panelFade 0.22s ease;
+  animation: repPanelFade 0.22s ease;
 }
 
 .rep-panel.active {
   display: block;
 }
 
-@keyframes panelFade {
+@keyframes repPanelFade {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -202,6 +191,7 @@ select {
 }
 
 .rep-group-header h2 {
+  margin: 0;
   color: var(--green);
   font-size: 15px;
   font-weight: 700;
@@ -245,23 +235,22 @@ select {
   box-shadow: 0 12px 26px rgba(16, 62, 53, 0.12);
 }
 
-/* Row 1: Name */
 .rep-card-name {
+  margin: 0;
   color: var(--green);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.3;
 }
 
-/* Row 2: Responsibility / Designation */
 .rep-card-role {
+  margin: 0;
   color: #495651;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.42;
 }
 
-/* Row 3: "Contact -" followed horizontally on the same line by WhatsApp, Email, and Facebook circular icons */
 .rep-card-contact {
   display: flex;
   flex-direction: row;
@@ -301,7 +290,7 @@ select {
   transform: translateY(-1px) scale(1.06);
 }
 
-/* SESSION WISE SINGLE HORIZONTAL CONTROL BAR (NO PILLS BELOW) */
+/* SESSION WISE SINGLE HORIZONTAL CONTROL BAR */
 .session-control-bar {
   background: var(--white);
   border: 1px solid var(--border);
@@ -394,7 +383,6 @@ select {
   pointer-events: none;
 }
 
-/* Subtle auto-sync status row inside Session Wise control bar */
 .session-autosync-note {
   grid-column: 1 / -1;
   display: flex;
@@ -434,19 +422,17 @@ select {
   font-size: 13.5px;
 }
 
-/* ACCESSIBILITY FOCUS */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
+.rep-shell a:focus-visible,
+.rep-shell button:focus-visible,
+.rep-shell input:focus-visible,
+.rep-shell select:focus-visible {
   outline: 2.5px solid var(--gold);
   outline-offset: 2px;
 }
 
-/* RESPONSIVE */
 @media (max-width: 720px) {
-  body {
-    padding: 16px 10px 32px;
+  .rep-shell {
+    border-radius: 16px;
   }
 
   .rep-banner {
