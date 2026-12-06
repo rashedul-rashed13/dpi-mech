@@ -16,11 +16,11 @@ document.addEventListener("DOMContentLoaded", function () {
      2. ELEMENTS
   ========================================= */
 
-  const menuToggle = document.querySelector(".menu-toggle");
-  const navMenu = document.querySelector(".nav-menu");
+  const menuToggle = document.getElementById("menuToggle");
+  const navMenu = document.getElementById("navMenu");
 
-  const loginModal = document.querySelector(".login-modal");
-  const registerModal = document.querySelector(".register-modal");
+  const loginModal = document.getElementById("loginModal");
+  const registerModal = document.getElementById("registerModal");
 
   const profileNavItem = document.getElementById("profileNavItem");
   const profileToggle = document.getElementById("profileToggle");
@@ -32,12 +32,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const passwordForm = document.getElementById("changePasswordForm");
   const passwordMessage = document.getElementById("passwordMessage");
+  const showPasswordForm = document.getElementById("showPasswordForm");
 
   let currentSession = null;
-  let pendingAction = null;
+  let authReady = Promise.resolve();
 
   /* =========================================
-     3. HELPER FUNCTIONS
+     3. SESSION HELPERS
   ========================================= */
 
   function getSessionUser() {
@@ -48,13 +49,21 @@ document.addEventListener("DOMContentLoaded", function () {
     return !!getSessionUser();
   }
 
+  async function waitForAuth() {
+    await authReady;
+    return isUserLoggedIn();
+  }
+
+  /* =========================================
+     4. NOTICE
+  ========================================= */
+
   function showNotice(message) {
-    let toast = document.getElementById("authNoticeToast");
+    const toast = document.getElementById("authNoticeToast");
 
     if (!toast) {
-      toast = document.createElement("div");
-      toast.id = "authNoticeToast";
-      document.body.appendChild(toast);
+      alert(message);
+      return;
     }
 
     toast.textContent = message;
@@ -66,6 +75,56 @@ document.addEventListener("DOMContentLoaded", function () {
       toast.classList.remove("visible");
     }, 3500);
   }
+
+  /* =========================================
+     5. PENDING ACTION
+  ========================================= */
+
+  const PENDING_ACTION_KEY = "maa_home_pending_action";
+
+  function savePendingAction(action) {
+    try {
+      sessionStorage.setItem(PENDING_ACTION_KEY, action);
+    } catch (error) {
+      console.warn("Could not save pending action:", error);
+    }
+  }
+
+  function getPendingAction() {
+    try {
+      return sessionStorage.getItem(PENDING_ACTION_KEY);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearPendingAction() {
+    try {
+      sessionStorage.removeItem(PENDING_ACTION_KEY);
+    } catch (error) {
+      console.warn("Could not clear pending action:", error);
+    }
+  }
+
+  function executePendingAction() {
+    const action = getPendingAction();
+
+    if (!action || !isUserLoggedIn()) return;
+
+    clearPendingAction();
+
+    if (action === "register") {
+      openRegisterModal();
+    }
+
+    if (action === "directory") {
+      window.location.href = "./alumni-directory/index.html";
+    }
+  }
+
+  /* =========================================
+     6. MODAL FUNCTIONS
+  ========================================= */
 
   function closeModals() {
     [loginModal, registerModal].forEach(function (modal) {
@@ -82,7 +141,7 @@ document.addEventListener("DOMContentLoaded", function () {
     closeModals();
 
     if (!loginModal) {
-      showNotice("Please login to continue.");
+      showNotice("Login option is unavailable.");
       return;
     }
 
@@ -103,6 +162,10 @@ document.addEventListener("DOMContentLoaded", function () {
     registerModal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
   }
+
+  /* =========================================
+     7. PROFILE HELPERS
+  ========================================= */
 
   function closeProfile() {
     if (profilePanel) {
@@ -125,22 +188,22 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =========================================
-     4. PROFILE UI
+     8. AUTH UI
   ========================================= */
 
   function renderAuthUI(user) {
     const loggedIn = !!user;
 
     if (signupNavItem) {
-      signupNavItem.hidden = loggedIn;
+      signupNavItem.style.display = loggedIn ? "none" : "";
     }
 
     if (loginNavItem) {
-      loginNavItem.hidden = loggedIn;
+      loginNavItem.style.display = loggedIn ? "none" : "";
     }
 
     if (profileNavItem) {
-      profileNavItem.hidden = !loggedIn;
+      profileNavItem.style.display = loggedIn ? "list-item" : "none";
     }
 
     if (loggedIn) {
@@ -160,11 +223,15 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =========================================
-     5. AUTH SESSION
+     9. AUTH INITIALIZATION
   ========================================= */
 
   async function initializeAuth() {
-    if (!sb) return;
+    if (!sb) {
+      currentSession = null;
+      renderAuthUI(null);
+      return;
+    }
 
     try {
       const { data, error } = await sb.auth.getSession();
@@ -172,41 +239,32 @@ document.addEventListener("DOMContentLoaded", function () {
       if (error) throw error;
 
       currentSession = data.session;
+
       renderAuthUI(getSessionUser());
 
-      if (currentSession && pendingAction) {
+      if (currentSession) {
         executePendingAction();
       }
     } catch (error) {
       console.error("Session error:", error.message);
+
       currentSession = null;
       renderAuthUI(null);
-    }
-  }
-
-  function executePendingAction() {
-    const action = pendingAction;
-    pendingAction = null;
-
-    if (!action) return;
-
-    if (action.type === "register") {
-      openRegisterModal();
-    } else if (action.type === "navigate" && action.url) {
-      window.location.href = action.url;
     }
   }
 
   if (sb) {
     sb.auth.onAuthStateChange(function (event, session) {
       currentSession = session;
+
       renderAuthUI(getSessionUser());
 
-      if (session && pendingAction) {
+      if (session) {
         setTimeout(executePendingAction, 0);
       }
 
       if (event === "SIGNED_OUT") {
+        clearPendingAction();
         closeProfile();
         closeModals();
         showNotice("You have been logged out.");
@@ -214,17 +272,17 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  initializeAuth();
+  authReady = initializeAuth();
 
   /* =========================================
-     6. LOGIN / REGISTER BUTTONS
+     10. LOGIN BUTTONS
   ========================================= */
 
   document.querySelectorAll(".login-trigger").forEach(function (button) {
-    button.addEventListener("click", function (event) {
+    button.addEventListener("click", async function (event) {
       event.preventDefault();
 
-      if (isUserLoggedIn()) {
+      if (await waitForAuth()) {
         showNotice("You are already logged in.");
         return;
       }
@@ -233,86 +291,106 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  /* =========================================
+     11. REGISTER BUTTONS
+  ========================================= */
+
   document.querySelectorAll(".register-trigger").forEach(function (button) {
-    button.addEventListener("click", function (event) {
+    button.addEventListener("click", async function (event) {
       event.preventDefault();
 
-      if (isUserLoggedIn()) {
+      if (await waitForAuth()) {
         openRegisterModal();
       } else {
-        pendingAction = { type: "register" };
+        savePendingAction("register");
         openLoginModal();
       }
     });
   });
 
   /* =========================================
-     7. JOIN COMMUNITY
+     12. JOIN COMMUNITY
   ========================================= */
+
+  const joinCommunityBtn = document.getElementById("joinCommunityBtn");
+
+  if (joinCommunityBtn) {
+    joinCommunityBtn.addEventListener("click", async function (event) {
+      event.preventDefault();
+
+      if (await waitForAuth()) {
+        openRegisterModal();
+      } else {
+        savePendingAction("register");
+        openLoginModal();
+      }
+    });
+  }
 
   document.querySelectorAll(
     "#joinCommunity, .join-community, [data-action='join-community']"
   ).forEach(function (button) {
-    button.addEventListener("click", function (event) {
+    if (button === joinCommunityBtn) return;
+
+    button.addEventListener("click", async function (event) {
       event.preventDefault();
 
-      if (isUserLoggedIn()) {
+      if (await waitForAuth()) {
         openRegisterModal();
       } else {
-        pendingAction = { type: "register" };
+        savePendingAction("register");
         openLoginModal();
       }
     });
   });
 
   /* =========================================
-     8. ALUMNI DIRECTORY
+     13. ALUMNI DIRECTORY
   ========================================= */
 
   document.querySelectorAll(
     "a[href*='alumni-directory'], a[href*='membership/index.html']"
   ).forEach(function (link) {
-    link.addEventListener("click", function (event) {
-      if (isUserLoggedIn()) {
+    link.addEventListener("click", async function (event) {
+      if (await waitForAuth()) {
         return;
       }
 
       event.preventDefault();
 
-      pendingAction = {
-        type: "navigate",
-        url: link.href
-      };
-
+      savePendingAction("directory");
       openLoginModal();
     });
   });
 
   /* =========================================
-     9. REGISTRATION OPTIONS
+     14. REGISTRATION OPTIONS
   ========================================= */
 
   document.querySelectorAll(
     ".register-option, [data-register-type]"
   ).forEach(function (option) {
-    option.addEventListener("click", function (event) {
-      if (!isUserLoggedIn()) {
-        event.preventDefault();
-        pendingAction = { type: "register" };
-        openLoginModal();
+    option.addEventListener("click", async function (event) {
+      if (await waitForAuth()) {
+        return;
       }
+
+      event.preventDefault();
+
+      savePendingAction("register");
+      openLoginModal();
     });
   });
 
   /* =========================================
-     10. PROFILE MENU
+     15. PROFILE MENU
   ========================================= */
 
   if (profileToggle && profilePanel) {
-    profileToggle.addEventListener("click", function (event) {
+    profileToggle.addEventListener("click", async function (event) {
       event.preventDefault();
 
-      if (!isUserLoggedIn()) {
+      if (!(await waitForAuth())) {
         openLoginModal();
         return;
       }
@@ -320,6 +398,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const willOpen = profilePanel.hidden;
 
       profilePanel.hidden = !willOpen;
+
       profileToggle.setAttribute(
         "aria-expanded",
         String(willOpen)
@@ -344,25 +423,34 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   /* =========================================
-     11. CHANGE PASSWORD
+     16. CHANGE PASSWORD FORM TOGGLE
+  ========================================= */
+
+  if (showPasswordForm && passwordForm) {
+    showPasswordForm.addEventListener("click", function () {
+      passwordForm.hidden = !passwordForm.hidden;
+
+      if (!passwordForm.hidden) {
+        document.getElementById("newPassword")?.focus();
+      }
+    });
+  }
+
+  /* =========================================
+     17. CHANGE PASSWORD
   ========================================= */
 
   if (passwordForm) {
     passwordForm.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      if (!sb || !isUserLoggedIn()) {
+      if (!sb || !(await waitForAuth())) {
         showNotice("Please login first.");
         return;
       }
 
-      const passwordInput = passwordForm.querySelector(
-        "input[name='newPassword'], #newPassword"
-      );
-
-      const confirmInput = passwordForm.querySelector(
-        "input[name='confirmPassword'], #confirmPassword"
-      );
+      const passwordInput = document.getElementById("newPassword");
+      const confirmInput = document.getElementById("confirmNewPassword");
 
       const password = passwordInput?.value || "";
       const confirmPassword = confirmInput?.value || "";
@@ -371,21 +459,20 @@ document.addEventListener("DOMContentLoaded", function () {
         if (passwordMessage) {
           passwordMessage.textContent =
             "Password must be at least 6 characters.";
+          passwordMessage.style.color = "#a52b28";
         }
         return;
       }
 
       if (password !== confirmPassword) {
         if (passwordMessage) {
-          passwordMessage.textContent =
-            "Passwords do not match.";
+          passwordMessage.textContent = "Passwords do not match.";
+          passwordMessage.style.color = "#a52b28";
         }
         return;
       }
 
-      const submitButton = passwordForm.querySelector(
-        "button[type='submit']"
-      );
+      const submitButton = document.getElementById("updatePasswordBtn");
 
       if (submitButton) {
         submitButton.disabled = true;
@@ -426,16 +513,16 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =========================================
-     12. LOGOUT
+     18. LOGOUT
   ========================================= */
 
-  document.querySelectorAll(
-    "#profileLogout, .profile-logout"
-  ).forEach(function (button) {
-    button.addEventListener("click", async function () {
+  const logoutButton = document.getElementById("logoutButton");
+
+  if (logoutButton) {
+    logoutButton.addEventListener("click", async function () {
       if (!sb) return;
 
-      button.disabled = true;
+      logoutButton.disabled = true;
 
       try {
         const { error } = await sb.auth.signOut();
@@ -443,19 +530,22 @@ document.addEventListener("DOMContentLoaded", function () {
         if (error) throw error;
 
         currentSession = null;
+        clearPendingAction();
+
         renderAuthUI(null);
         closeProfile();
         closeModals();
+
       } catch (error) {
         showNotice(error.message || "Logout failed.");
       } finally {
-        button.disabled = false;
+        logoutButton.disabled = false;
       }
     });
-  });
+  }
 
   /* =========================================
-     13. MOBILE NAVIGATION
+     19. MOBILE NAVIGATION
   ========================================= */
 
   if (menuToggle && navMenu) {
@@ -474,18 +564,14 @@ document.addEventListener("DOMContentLoaded", function () {
       if (window.innerWidth <= 950) {
         event.preventDefault();
 
-        const parent = link.parentElement;
-        parent.classList.toggle("open");
+        link.parentElement.classList.toggle("open");
       }
     });
   });
 
   document.querySelectorAll(".nav-menu a").forEach(function (link) {
     link.addEventListener("click", function () {
-      if (
-        window.innerWidth <= 950 &&
-        !link.parentElement.classList.contains("has-dropdown")
-      ) {
+      if (window.innerWidth <= 950) {
         navMenu?.classList.remove("active");
         menuToggle?.setAttribute("aria-expanded", "false");
       }
@@ -493,7 +579,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   /* =========================================
-     14. MODAL CLOSE BUTTONS
+     20. MODAL CLOSE BUTTONS
   ========================================= */
 
   document.querySelectorAll(
@@ -509,20 +595,21 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   /* =========================================
-     15. ESCAPE KEY
+     21. ESCAPE KEY
   ========================================= */
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       closeModals();
       closeProfile();
+
       navMenu?.classList.remove("active");
       menuToggle?.setAttribute("aria-expanded", "false");
     }
   });
 
   /* =========================================
-     16. OPEN LOGIN FROM URL
+     22. OPEN LOGIN FROM URL
   ========================================= */
 
   const urlParams = new URLSearchParams(window.location.search);
@@ -541,7 +628,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =========================================
-     17. LANGUAGE BUTTON
+     23. LANGUAGE BUTTON
   ========================================= */
 
   const languageToggle = document.getElementById("languageToggle");
