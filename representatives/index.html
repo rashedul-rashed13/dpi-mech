@@ -1,0 +1,55 @@
+<section class="rep-showcase" id="ourRepresentatives" aria-label="Our Representatives">
+  <div class="rep-shell">
+    <header class="rep-header">
+      <h2 class="rep-title">Our Representatives</h2>
+      <p class="rep-subtitle">Central &amp; Session Wise Representatives</p>
+    </header>
+
+    <div class="rep-tabs" role="tablist" aria-label="Representative Categories">
+      <button type="button" class="rep-tab active" id="tabCentralBtn" role="tab" aria-selected="true" data-tab="central">
+        Central
+      </button>
+      <button type="button" class="rep-tab" id="tabSessionBtn" role="tab" aria-selected="false" data-tab="session">
+        Session Wise
+      </button>
+    </div>
+
+    <!-- Central Panel -->
+    <div class="rep-panel active" id="panelCentral" role="tabpanel" aria-labelledby="tabCentralBtn">
+      <div class="rep-group">
+        <h3 class="rep-group-title">Administration</h3>
+        <div class="rep-grid" id="centralAdminGrid"></div>
+      </div>
+
+      <div class="rep-group">
+        <h3 class="rep-group-title">Divisional Administration</h3>
+        <div class="rep-grid" id="centralDivisionalGrid"></div>
+      </div>
+    </div>
+
+    <!-- Session Wise Panel -->
+    <div class="rep-panel" id="panelSession" role="tabpanel" aria-labelledby="tabSessionBtn">
+      <div class="rep-controls-row">
+        <div class="rep-search-box">
+          <input
+            type="search"
+            id="sessionSearchInput"
+            class="rep-search-input"
+            placeholder="Search session (Eg - 2019-20, 2010-11)"
+            aria-label="Search session"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="rep-select-box">
+          <select id="sessionSelect" class="rep-select" aria-label="Or Select Session">
+            <option value="">Or Select Session</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rep-sync-note" id="sessionSyncNote"></div>
+      <div class="rep-grid" id="sessionCardsGrid"></div>
+    </div>
+  </div>
+</section>
