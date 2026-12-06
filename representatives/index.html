@@ -1,68 +1,263 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Our Representatives | DPI Mechanical Alumni</title>
-  <link rel="stylesheet" href="./style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092c26">
+
+  <title>Our Representatives | Mechanical Alumni Association</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="representatives.css">
+
+  <script src="representatives.js" defer></script>
 </head>
+
 <body>
-  <section class="rep-showcase" id="ourRepresentatives" aria-label="Our Representatives">
-    <div class="rep-shell">
-      <header class="rep-header">
-        <h2 class="rep-title">Our Representatives</h2>
-        <p class="rep-subtitle">Central &amp; Session Wise Representatives</p>
-      </header>
 
-      <div class="rep-tabs" role="tablist" aria-label="Representative Categories">
-        <button type="button" class="rep-tab active" id="tabCentralBtn" role="tab" aria-selected="true" data-tab="central">
-          Central
-        </button>
-        <button type="button" class="rep-tab" id="tabSessionBtn" role="tab" aria-selected="false" data-tab="session">
-          Session Wise
-        </button>
-      </div>
+  <main class="rep-shell">
 
-      <!-- Central Panel -->
-      <div class="rep-panel active" id="panelCentral" role="tabpanel" aria-labelledby="tabCentralBtn">
-        <div class="rep-group">
-          <h3 class="rep-group-title">Administration</h3>
-          <div class="rep-grid" id="centralAdminGrid"></div>
+    <!-- HERO BANNER -->
+    <header class="rep-hero">
+
+      <div class="rep-hero-overlay"></div>
+
+      <div class="rep-hero-content">
+
+        <div class="rep-logo">
+          <img src="assets/alumni.png"
+               alt="Mechanical Alumni Association Logo">
         </div>
 
-        <div class="rep-group">
-          <h3 class="rep-group-title">Divisional Administration</h3>
-          <div class="rep-grid" id="centralDivisionalGrid"></div>
+        <p class="rep-eyebrow">
+          MECHANICAL ALUMNI ASSOCIATION
+        </p>
+
+        <h1>Our Representatives</h1>
+
+        <div class="rep-gold-line"></div>
+
+        <p class="rep-subtitle">
+          Dhaka Govt. Polytechnic Institute
+        </p>
+
+        <p class="rep-description">
+          Central &amp; Session Wise Representatives
+        </p>
+
+        <!-- TABS -->
+        <div class="rep-tabs-wrapper">
+
+          <div class="rep-tabs" role="tablist">
+
+            <button
+              type="button"
+              class="rep-tab-btn active"
+              id="tabCentral"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panelCentral">
+
+              Central
+
+            </button>
+
+            <button
+              type="button"
+              class="rep-tab-btn"
+              id="tabSessionWise"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panelSessionWise">
+
+              Session Wise
+
+            </button>
+
+          </div>
+
         </div>
+
       </div>
 
-      <!-- Session Wise Panel -->
-      <div class="rep-panel" id="panelSession" role="tabpanel" aria-labelledby="tabSessionBtn">
-        <div class="rep-controls-row">
-          <div class="rep-search-box">
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <div class="rep-content">
+
+      <!-- CENTRAL PANEL -->
+      <section
+        class="rep-panel active"
+        id="panelCentral"
+        role="tabpanel"
+        aria-labelledby="tabCentral">
+
+        <div class="rep-group-header">
+
+          <div>
+            <span class="rep-section-kicker">CENTRAL TEAM</span>
+            <h2>Administration</h2>
+          </div>
+
+          <span class="rep-badge-count" id="adminCount">
+            3 Representatives
+          </span>
+
+        </div>
+
+        <div
+          class="rep-cards-grid"
+          id="administrationGrid">
+        </div>
+
+
+        <div class="rep-group-header">
+
+          <div>
+            <span class="rep-section-kicker">DIVISIONAL TEAM</span>
+            <h2>Divisional Administration</h2>
+          </div>
+
+          <span class="rep-badge-count" id="divisionCount">
+            4 Representatives
+          </span>
+
+        </div>
+
+        <div
+          class="rep-cards-grid"
+          id="divisionalAdministrationGrid">
+        </div>
+
+      </section>
+
+
+      <!-- SESSION WISE PANEL -->
+      <section
+        class="rep-panel"
+        id="panelSessionWise"
+        role="tabpanel"
+        aria-labelledby="tabSessionWise"
+        hidden>
+
+        <!-- SEARCH & FILTER -->
+        <div class="session-control-bar">
+
+          <div class="session-search-wrap">
+
+            <span class="session-search-icon" aria-hidden="true">
+
+              <svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+
+            </span>
+
             <input
               type="search"
               id="sessionSearchInput"
-              class="rep-search-input"
-              placeholder="Search session (Eg - 2019-20, 2010-11)"
-              aria-label="Search session"
-              autocomplete="off"
-            />
+              class="session-search-input"
+              placeholder="Search session, batch or name..."
+              aria-label="Search representatives">
+
           </div>
 
-          <div class="rep-select-box">
-            <select id="sessionSelect" class="rep-select" aria-label="Or Select Session">
+
+          <div class="session-select-wrap">
+
+            <select
+              id="sessionDropdown"
+              class="session-select"
+              aria-label="Select academic session">
+
               <option value="">Or Select Session</option>
+
             </select>
+
+            <span class="session-select-chevron">
+
+              <svg viewBox="0 0 24 24">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+
+            </span>
+
           </div>
+
+
+          <div class="session-autosync-note">
+
+            <span class="session-autosync-badge">
+
+              <span class="session-autosync-dot"></span>
+
+              <span id="currentSessionLabel">
+                Current Session
+              </span>
+
+            </span>
+
+            <span>
+              Auto-updates with system year
+            </span>
+
+          </div>
+
         </div>
 
-        <div class="rep-sync-note" id="sessionSyncNote"></div>
-        <div class="rep-grid" id="sessionCardsGrid"></div>
-      </div>
-    </div>
-  </section>
 
-  <script src="./script.js" defer></script>
+        <!-- SESSION REPRESENTATIVES -->
+        <div class="rep-group-header">
+
+          <div>
+            <span class="rep-section-kicker">BATCH DIRECTORY</span>
+            <h2>Session Wise Representatives</h2>
+          </div>
+
+          <span
+            class="rep-badge-count"
+            id="sessionCountBadge">
+
+            0 Representatives
+
+          </span>
+
+        </div>
+
+        <div
+          class="rep-cards-grid"
+          id="sessionWiseGrid">
+        </div>
+
+      </section>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer class="rep-footer">
+
+      <div class="rep-footer-line"></div>
+
+      <p>
+        © <span id="currentYear"></span>
+        Mechanical Alumni Association
+      </p>
+
+      <span>
+        Dhaka Govt. Polytechnic Institute
+      </span>
+
+    </footer>
+
+  </main>
+
 </body>
 </html>
