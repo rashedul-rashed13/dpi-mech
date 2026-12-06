@@ -80,7 +80,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (savedEmail && emailInput) {
       emailInput.value = savedEmail;
-      if (rememberMe) rememberMe.checked = true;
+
+      if (rememberMe) {
+        rememberMe.checked = true;
+      }
     }
   } catch (error) {
     console.warn("Remember email unavailable:", error);
@@ -152,7 +155,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const password = passwordInput.value;
 
     loginButton.disabled = true;
-    if (buttonText) buttonText.textContent = "Signing In...";
+
+    if (buttonText) {
+      buttonText.textContent = "Signing In...";
+    }
 
     try {
       if (rememberMe?.checked) {
@@ -176,7 +182,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (message.includes("email not confirmed")) {
           throw new Error(
-            "Email confirmation is enabled in Supabase. Please ask the administrator to turn it OFF."
+            "Your email is not confirmed. Please contact the administrator."
           );
         }
 
@@ -217,19 +223,22 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       // =====================================
-      // 7. SAVE PORTAL INFORMATION
+      // 7. VERIFY ACTIVE SESSION
       // =====================================
 
-      sessionStorage.setItem("maa_portal_role", "student");
-      sessionStorage.setItem("maa_profile_completed", "false");
-      sessionStorage.setItem(
-        "maa_user_name",
-        metadata.full_name || ""
-      );
-      sessionStorage.setItem(
-        "maa_user_email",
-        user.email || email
-      );
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!sessionData.session) {
+        throw new Error(
+          "Login session could not be established. Please try again."
+        );
+      }
+
+      // No localStorage login flag is created.
+      // Supabase manages the real authentication session.
 
       showSuccess(
         "Login successful! Redirecting to homepage..."
@@ -239,22 +248,31 @@ document.addEventListener("DOMContentLoaded", function () {
         buttonText.textContent = "Login Successful";
       }
 
-      // Supabase session remains active.
-      setTimeout(() => {
-        window.location.href = "../../index.html";
+      // =====================================
+      // 8. REDIRECT TO HOMEPAGE
+      // =====================================
+
+      setTimeout(function () {
+        window.location.replace("../../index.html");
       }, 900);
 
     } catch (error) {
       console.error("Student login failed:", error);
-      showError(error.message || "Login failed. Please try again.");
+
+      showError(
+        error.message || "Login failed. Please try again."
+      );
 
       loginButton.disabled = false;
-      if (buttonText) buttonText.textContent = "Sign In";
+
+      if (buttonText) {
+        buttonText.textContent = "Sign In";
+      }
     }
   });
 
   // =========================================
-  // 8. FORGOT PASSWORD
+  // 9. FORGOT PASSWORD
   // =========================================
 
   forgotPassword?.addEventListener("click", async function (event) {
@@ -268,8 +286,10 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!email || !isValidEmail(email)) {
       emailError.textContent =
         "Please enter your registered Gmail or Yahoo address.";
+
       emailInput.classList.add("invalid");
       emailInput.focus();
+
       return;
     }
 
@@ -278,7 +298,7 @@ document.addEventListener("DOMContentLoaded", function () {
         await supabase.auth.resetPasswordForEmail(email, {
           redirectTo:
             window.location.origin +
-            "/login/student/reset-password.html"
+            "/dpi-mech/login/student/reset-password.html"
         });
 
       if (error) throw error;
@@ -289,6 +309,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     } catch (error) {
       console.error("Student password reset error:", error);
+
       showError(
         error.message || "Password reset request failed."
       );
@@ -296,17 +317,19 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   // =========================================
-  // 9. CLEAR ERRORS WHILE TYPING
+  // 10. CLEAR ERRORS WHILE TYPING
   // =========================================
 
   emailInput?.addEventListener("input", function () {
     if (emailError) emailError.textContent = "";
+
     emailInput.classList.remove("invalid");
     hideAlerts();
   });
 
   passwordInput?.addEventListener("input", function () {
     if (passwordError) passwordError.textContent = "";
+
     passwordInput.classList.remove("invalid");
     hideAlerts();
   });
