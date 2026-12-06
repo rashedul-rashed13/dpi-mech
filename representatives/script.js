@@ -8,21 +8,23 @@
       whatsapp: "https://wa.me/8801896244885",
       email: "rashedul.rashed13@gmail.com",
       facebook: "https://facebook.com/rashedul.rashed13",
-      LinkedIn: "https://facebook.com/rashedul-rashed13"
+      linkedin: "https://linkedin.com/in/rashedul-rashed13"
     },
     {
       name: "Engr. Mahmudur Rahman",
       role: "General Secretary — Central Administration",
       whatsapp: "https://wa.me/8801700000002",
-      email: "mailto:secretary@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      email: "secretary@dpi-mech-alumni.org",
+      facebook: "https://facebook.com",
+      linkedin: ""
     },
     {
       name: "Engr. Farhana Yasmin",
       role: "Organizing Secretary — Central Administration",
       whatsapp: "https://wa.me/8801700000003",
-      email: "mailto:organizing@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      email: "organizing@dpi-mech-alumni.org",
+      facebook: "https://facebook.com",
+      linkedin: ""
     }
   ];
 
@@ -31,64 +33,72 @@
       name: "Engr. Kamrul Hasan",
       role: "Dhaka & Mymensingh - Divisional Administration",
       whatsapp: "https://wa.me/8801700000004",
-      email: "mailto:dhaka@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      email: "dhaka@dpi-mech-alumni.org",
+      facebook: "https://facebook.com",
+      linkedin: ""
     },
     {
       name: "Engr. Shafiqul Alam",
       role: "Chattogram & Sylhet - Divisional Administration",
       whatsapp: "https://wa.me/8801700000005",
-      email: "mailto:ctg@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      email: "ctg@dpi-mech-alumni.org",
+      facebook: "https://facebook.com",
+      linkedin: ""
     },
     {
       name: "Engr. Tanvir Ahmed",
-      role: "Rajshahi & Rangpur- Divisional Administration",
+      role: "Rajshahi & Rangpur - Divisional Administration",
       whatsapp: "https://wa.me/8801700000006",
-      email: "mailto:rajshahi@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      email: "rajshahi@dpi-mech-alumni.org",
+      facebook: "https://facebook.com",
+      linkedin: ""
     },
     {
       name: "Engr. Nusrat Jahan",
       role: "Khulna & Barishal — Divisional Administration",
       whatsapp: "https://wa.me/8801700000007",
-      email: "mailto:regional@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      email: "regional@dpi-mech-alumni.org",
+      facebook: "https://facebook.com",
+      linkedin: ""
     }
   ];
 
   const sessionRepresentatives = [
     {
       session: "2026-27",
-      name: "Rashedul Islam",
+      name: "RASHEDUL ISLAM",
       role: "Session Representative (2026-27)",
-      whatsapp: "https://wa.me/8801700000010",
-      email: "mailto:session2627@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      whatsapp: "https://wa.me/8801896244885",
+      email: "rashedul.rashed13@gmail.com",
+      facebook: "https://facebook.com/rashedul.rashed13",
+      linkedin: "https://linkedin.com/in/rashedul-rashed13"
     },
     {
       session: "2019-20",
-      name: "Rashedul Islam",
+      name: "RASHEDUL ISLAM",
       role: "Session Representative (2019-20)",
-      whatsapp: "https://wa.me/8801700000011",
-      email: "mailto:session1920@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      whatsapp: "https://wa.me/8801896244885",
+      email: "rashedul.rashed13@gmail.com",
+      facebook: "https://facebook.com/rashedul.rashed13",
+      linkedin: "https://linkedin.com/in/rashedul-rashed13"
     },
     {
       session: "2010-11",
       name: "Engr. Zahidul Karim",
       role: "Session Representative (2010-11)",
       whatsapp: "https://wa.me/8801700000012",
-      email: "mailto:session1011@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      email: "session1011@dpi-mech-alumni.org",
+      facebook: "https://facebook.com",
+      linkedin: ""
     },
     {
       session: "1954-55",
       name: "Engr. Abdur Rashid",
       role: "Senior Session Representative (1954-55)",
       whatsapp: "https://wa.me/8801700000013",
-      email: "mailto:session5455@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      email: "session5455@dpi-mech-alumni.org",
+      facebook: "https://facebook.com",
+      linkedin: ""
     }
   ];
 
@@ -113,15 +123,26 @@
     return { currentStart, sessions };
   }
 
+  function formatMailHref(email) {
+    if (!email) return "";
+    return email.startsWith("mailto:") ? email : `mailto:${email}`;
+  }
+
   function renderCard(item) {
+    const mailHref = formatMailHref(item.email);
+    const linkedinBtn = item.linkedin
+      ? `<a class="rep-icon-btn" href="${item.linkedin}" target="_blank" rel="noopener noreferrer" title="LinkedIn">in</a>`
+      : "";
+
     return `
       <article class="rep-card">
         <h4 class="rep-row-name">${item.name}</h4>
         <p class="rep-row-role">${item.role}</p>
         <div class="rep-row-contacts" aria-label="Contact links for ${item.name}">
-          <a class="rep-icon-btn" href="${item.whatsapp}" target="_blank" rel="noopener noreferrer" title="WhatsApp">WA</a>
-          <a class="rep-icon-btn" href="${item.email}" title="Email">✉</a>
-          <a class="rep-icon-btn" href="${item.facebook}" target="_blank" rel="noopener noreferrer" title="Facebook">f</a>
+          ${item.whatsapp ? `<a class="rep-icon-btn" href="${item.whatsapp}" target="_blank" rel="noopener noreferrer" title="WhatsApp">WA</a>` : ""}
+          ${mailHref ? `<a class="rep-icon-btn" href="${mailHref}" title="Email">✉</a>` : ""}
+          ${item.facebook ? `<a class="rep-icon-btn" href="${item.facebook}" target="_blank" rel="noopener noreferrer" title="Facebook">f</a>` : ""}
+          ${linkedinBtn}
         </div>
       </article>
     `;
