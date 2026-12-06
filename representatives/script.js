@@ -3,11 +3,12 @@
 
   const centralAdministration = [
     {
-      name: "Engr. Tariqul Islam",
+      name: "RASHEDUL ISLAM",
       role: "President — Central Administration",
-      whatsapp: "https://wa.me/8801700000001",
-      email: "mailto:president@dpi-mech-alumni.org",
-      facebook: "https://facebook.com"
+      whatsapp: "https://wa.me/8801896244885",
+      email: "rashedul.rashed13@gmail.com",
+      facebook: "https://facebook.com/rashedul.rashed13",
+      LinkedIn: "https://facebook.com/rashedul-rashed13"
     },
     {
       name: "Engr. Mahmudur Rahman",
@@ -28,28 +29,28 @@
   const divisionalAdministration = [
     {
       name: "Engr. Kamrul Hasan",
-      role: "Dhaka Division Coordinator — Divisional Administration",
+      role: "Dhaka & Mymensingh - Divisional Administration",
       whatsapp: "https://wa.me/8801700000004",
       email: "mailto:dhaka@dpi-mech-alumni.org",
       facebook: "https://facebook.com"
     },
     {
       name: "Engr. Shafiqul Alam",
-      role: "Chattogram Division Coordinator — Divisional Administration",
+      role: "Chattogram & Sylhet - Divisional Administration",
       whatsapp: "https://wa.me/8801700000005",
       email: "mailto:ctg@dpi-mech-alumni.org",
       facebook: "https://facebook.com"
     },
     {
       name: "Engr. Tanvir Ahmed",
-      role: "Rajshahi & Rangpur Coordinator — Divisional Administration",
+      role: "Rajshahi & Rangpur- Divisional Administration",
       whatsapp: "https://wa.me/8801700000006",
       email: "mailto:rajshahi@dpi-mech-alumni.org",
       facebook: "https://facebook.com"
     },
     {
       name: "Engr. Nusrat Jahan",
-      role: "Khulna, Sylhet & Mymensingh Coordinator — Divisional Administration",
+      role: "Khulna & Barishal — Divisional Administration",
       whatsapp: "https://wa.me/8801700000007",
       email: "mailto:regional@dpi-mech-alumni.org",
       facebook: "https://facebook.com"
