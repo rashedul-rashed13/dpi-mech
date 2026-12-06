@@ -10,20 +10,30 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+
 <div class="site-header">
   <header class="header">
-    <div class="header-logo"><img src="./assets/alumni.png" alt="Mechanical Alumni Logo"></div>
+    <div class="header-logo">
+      <img src="./assets/alumni.png" alt="Mechanical Alumni Logo">
+    </div>
+
     <div class="header-title">
       <h1>Mechanical Alumni Association</h1>
       <p>Dhaka Govt. Polytechnic Institute</p>
       <span>94,Shaheed Tajuddin Ahammed Avenue, Tejgaon I/A, Dhaka-1208</span>
     </div>
-    <div class="header-logo"><img src="./assets/dpi.png" alt="DPI Institute Logo"></div>
+
+    <div class="header-logo">
+      <img src="./assets/dpi.png" alt="DPI Institute Logo">
+    </div>
   </header>
+
   <nav class="navbar">
     <button class="menu-toggle" id="menuToggle" aria-label="Open Menu" aria-expanded="false">☰</button>
+
     <ul class="nav-menu" id="navMenu">
       <li><a href="./index.html">Home</a></li>
+
       <li class="has-dropdown">
         <a href="./about/index.html">About Us <span>▾</span></a>
         <ul class="dropdown-menu">
@@ -33,6 +43,7 @@
           <li><a href="./about/index.html#mentors">Mentors</a></li>
         </ul>
       </li>
+
       <li class="has-dropdown">
         <a href="./committee/index.html">Committee <span>▾</span></a>
         <ul class="dropdown-menu">
@@ -41,9 +52,11 @@
           <li><a href="./committee/index.html#former">Former Leaders</a></li>
         </ul>
       </li>
+
       <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>
       <li><a href="./events/index.html">Events</a></li>
       <li><a href="#notices">Notices</a></li>
+
       <li class="has-dropdown">
         <a href="#">More <span>▾</span></a>
         <ul class="dropdown-menu">
@@ -51,6 +64,7 @@
           <li><a href="./donation/index.html">Donation / Fund</a></li>
         </ul>
       </li>
+
       <li><a href="./contact/index.html">Contact</a></li>
       <li><button id="languageToggle" type="button">BN / EN</button></li>
 
@@ -71,8 +85,14 @@
         </button>
       </li>
 
-      <li id="signupNavItem"><a href="./sign-up/">Signup</a></li>
-      <li id="loginNavItem"><a href="#" class="login-trigger">Login</a></li>
+      <li id="signupNavItem">
+        <a href="./sign-up/">Signup</a>
+      </li>
+
+      <li id="loginNavItem">
+        <a href="#" class="login-trigger">Login</a>
+      </li>
+
       <li id="profileNavItem" style="display:none;">
         <button type="button" id="profileToggle" aria-label="Open profile menu" title="Profile" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -91,6 +111,7 @@
     <h2>Mechanical Alumni Association</h2>
     <h3>Dhaka Govt. Polytechnic Institute</h3>
     <p class="hero-message">Together again—Mechanical Alumni, friends, and teachers bound by shared memories.</p>
+
     <div class="hero-buttons">
       <a href="#" id="joinCommunityBtn" class="hero-btn">Join Our Community →</a>
       <a href="./alumni-directory/index.html" class="hero-btn secondary-btn">Alumni Directory</a>
@@ -103,10 +124,12 @@
     <h2>About Our Association</h2>
     <p>Our History, Our Pride, Our Community</p>
   </div>
+
   <div class="about-content">
     <div class="about-image">
       <img src="./assets/southgate.png" alt="Dhaka Govt. Polytechnic Institute">
     </div>
+
     <div class="about-text">
       <h3>Welcome to Our Alumni Community</h3>
       <p>Mechanical Alumni Association is a platform for former students and respected teachers of Dhaka Govt. Polytechnic Institute.</p>
@@ -168,10 +191,12 @@
 
 <footer class="footer">
   <div class="footer-container">
+
     <div class="footer-column footer-about">
       <h3>Mechanical Alumni Association</h3>
       <p>Connecting former students and respected teachers of Dhaka Govt. Polytechnic Institute. Shared Roots, Lifelong Fellowship.</p>
     </div>
+
     <div class="footer-column">
       <h4>Quick Links</h4>
       <ul>
@@ -183,6 +208,7 @@
         <li><a href="./contact/index.html">Contact</a></li>
       </ul>
     </div>
+
     <div class="footer-column">
       <h4>Membership</h4>
       <ul>
@@ -191,13 +217,16 @@
         <li><a href="#" class="login-trigger">Member Login</a></li>
       </ul>
     </div>
+
     <div class="footer-column">
       <h4>Contact Information</h4>
       <p>Dhaka Govt. Polytechnic Institute</p>
       <p>Dhaka, Bangladesh</p>
       <a href="./contact/index.html">Contact Us →</a>
     </div>
+
   </div>
+
   <div class="footer-bottom">
     <p>© 2026 Mechanical Alumni Association. All Rights Reserved.</p>
     <p>
@@ -211,23 +240,34 @@
 <!-- REGISTER POPUP -->
 <div class="register-modal" id="registerModal" aria-hidden="true">
   <div class="register-modal-overlay"></div>
+
   <div class="register-modal-content" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
     <button type="button" class="register-close" id="closeRegisterModal" aria-label="Close">&times;</button>
+
     <div class="register-modal-icon">🎓</div>
     <h2 id="registerTitle">Choose Registration Type</h2>
     <p>Please select your membership category.</p>
+
     <div class="register-options">
       <a href="./register/student/index.html" class="register-option student-option">
         <span class="option-icon">🎓</span>
-        <span class="option-text"><strong>Student</strong><small>Register as a former student</small></span>
+        <span class="option-text">
+          <strong>Student</strong>
+          <small>Register as a former student</small>
+        </span>
         <span class="option-arrow">→</span>
       </a>
+
       <a href="./register/teacher/index.html" class="register-option teacher-option">
         <span class="option-icon">👨‍🏫</span>
-        <span class="option-text"><strong>Honorable Teacher</strong><small>Register as a respected teacher</small></span>
+        <span class="option-text">
+          <strong>Honorable Teacher</strong>
+          <small>Register as a respected teacher</small>
+        </span>
         <span class="option-arrow">→</span>
       </a>
     </div>
+
     <p class="register-modal-footer">Mechanical Alumni Association</p>
   </div>
 </div>
@@ -235,28 +275,43 @@
 <!-- LOGIN POPUP -->
 <div class="login-modal" id="loginModal" aria-hidden="true">
   <div class="login-modal-overlay"></div>
+
   <div class="login-modal-content" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <button type="button" class="login-close" id="closeLoginModal" aria-label="Close">&times;</button>
+
     <div class="login-modal-icon">🔐</div>
     <h2 id="loginTitle">Choose Login Type</h2>
     <p>Select your account category to continue.</p>
+
     <div class="login-options">
       <a href="./login/student/" class="login-option">
         <span class="option-icon">🎓</span>
-        <span class="option-text"><strong>Student</strong><small>Student account login</small></span>
+        <span class="option-text">
+          <strong>Student</strong>
+          <small>Student account login</small>
+        </span>
         <span class="option-arrow">→</span>
       </a>
+
       <a href="./login/teacher/" class="login-option">
         <span class="option-icon">👨‍🏫</span>
-        <span class="option-text"><strong>Honorable Teacher</strong><small>Teacher account login</small></span>
+        <span class="option-text">
+          <strong>Honorable Teacher</strong>
+          <small>Teacher account login</small>
+        </span>
         <span class="option-arrow">→</span>
       </a>
+
       <a href="./login/administration/" class="login-option admin-option">
         <span class="option-icon">⚙️</span>
-        <span class="option-text"><strong>Admin</strong><small>Administration panel login</small></span>
+        <span class="option-text">
+          <strong>Admin</strong>
+          <small>Administration panel login</small>
+        </span>
         <span class="option-arrow">→</span>
       </a>
     </div>
+
     <p class="login-modal-footer">Mechanical Alumni Association</p>
   </div>
 </div>
@@ -265,12 +320,15 @@
 <div id="profilePanel" class="profile-panel" hidden>
   <div class="profile-panel-header">
     <div class="profile-avatar">👤</div>
+
     <div class="profile-identity">
       <strong id="profileName">Member</strong>
       <small id="profileEmail"></small>
     </div>
+
     <button type="button" id="closeProfilePanel" aria-label="Close profile">×</button>
   </div>
+
   <div class="profile-panel-body">
     <button type="button" class="profile-action" disabled>✎ Edit Profile <small>Coming soon</small></button>
     <button type="button" class="profile-action" disabled>▧ Change Photo <small>Coming soon</small></button>
@@ -283,8 +341,10 @@
     <form id="changePasswordForm" hidden>
       <label for="newPassword">New Password</label>
       <input type="password" id="newPassword" minlength="6" autocomplete="new-password" required placeholder="Enter new password">
+
       <label for="confirmNewPassword">Confirm New Password</label>
       <input type="password" id="confirmNewPassword" minlength="6" autocomplete="new-password" required placeholder="Confirm new password">
+
       <p id="passwordMessage" role="status"></p>
       <button type="submit" id="updatePasswordBtn">Update Password</button>
     </form>
@@ -295,8 +355,14 @@
 
 <div id="authNoticeToast" role="status" aria-live="polite">প্রথমে Login করুন</div>
 
+<!-- SUPABASE SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- SUPABASE CONFIG -->
 <script src="./admin/assets/js/supabase-config.js"></script>
+
+<!-- HOMEPAGE SCRIPT -->
 <script src="./script.js"></script>
+
 </body>
 </html>
