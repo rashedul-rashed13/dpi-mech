@@ -639,48 +639,35 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-});
-/* =========================================
-   MECHANICAL ALUMNI ASSOCIATION FOOTER JS
-   Add this block at the END of script.js
-   Existing authentication code remains unchanged.
-========================================= */
+  /* =========================================
+     24. FOOTER REPRESENTATIVES MODAL
+  ========================================= */
 
-(function () {
-  "use strict";
+  const repModal = document.getElementById("maaRepModal");
 
-  document.addEventListener("DOMContentLoaded", function () {
+  if (repModal) {
+    const openRepButton = document.getElementById(
+      "maaOpenRepresentatives"
+    );
 
-    const repModal = document.getElementById("maaRepresentativesModal");
+    const closeRepButton = document.getElementById(
+      "maaCloseRepresentatives"
+    );
 
-    if (!repModal) return;
+    const repTabs = repModal.querySelectorAll("[data-maa-tab]");
 
-    const openButtons = document.querySelectorAll("[data-maa-open-reps]");
-    const closeButtons = repModal.querySelectorAll("[data-maa-close-reps]");
-    const tabs = repModal.querySelectorAll("[data-maa-rep-tab]");
-    const panels = repModal.querySelectorAll("[data-maa-rep-panel]");
+    const centralPanel = document.getElementById("maaCentralPanel");
+    const batchPanel = document.getElementById("maaBatchPanel");
+
     const batchSearch = document.getElementById("maaBatchSearch");
     const batchResults = document.getElementById("maaBatchResults");
-
-    /* =====================================
-       OPEN REPRESENTATIVES MODAL
-    ===================================== */
+    const batchEmpty = document.getElementById("maaBatchEmpty");
 
     function openRepresentatives() {
       repModal.classList.add("active");
       repModal.setAttribute("aria-hidden", "false");
       document.body.classList.add("maa-rep-open");
-
-      const firstTab = repModal.querySelector(
-        '[data-maa-rep-tab="central"]'
-      );
-
-      if (firstTab) firstTab.focus();
     }
-
-    /* =====================================
-       CLOSE REPRESENTATIVES MODAL
-    ===================================== */
 
     function closeRepresentatives() {
       repModal.classList.remove("active");
@@ -688,27 +675,84 @@ document.addEventListener("DOMContentLoaded", function () {
       document.body.classList.remove("maa-rep-open");
     }
 
-    openButtons.forEach(function (button) {
-      button.addEventListener("click", openRepresentatives);
+    if (openRepButton) {
+      openRepButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        openRepresentatives();
+      });
+    }
+
+    if (closeRepButton) {
+      closeRepButton.addEventListener("click", closeRepresentatives);
+    }
+
+    /* Overlay click */
+
+    repModal.querySelectorAll(
+      '.maa-rep-overlay[data-maa-close="true"]'
+    ).forEach(function (overlay) {
+      overlay.addEventListener("click", closeRepresentatives);
     });
 
-    closeButtons.forEach(function (button) {
-      button.addEventListener("click", closeRepresentatives);
+    /* Representatives tabs */
+
+    repTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        const selectedTab = tab.dataset.maaTab;
+
+        repTabs.forEach(function (item) {
+          const active = item === tab;
+
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        if (centralPanel) {
+          const active = selectedTab === "central";
+
+          centralPanel.classList.toggle("active", active);
+          centralPanel.hidden = !active;
+        }
+
+        if (batchPanel) {
+          const active = selectedTab === "batch";
+
+          batchPanel.classList.toggle("active", active);
+          batchPanel.hidden = !active;
+        }
+      });
     });
 
-    /* =====================================
-       MODAL BACKDROP CLICK
-    ===================================== */
+    /* Batch representative search */
 
-    repModal.addEventListener("click", function (event) {
-      if (event.target.classList.contains("maa-rep-overlay")) {
-        closeRepresentatives();
-      }
-    });
+    if (batchSearch && batchResults) {
+      batchSearch.addEventListener("input", function () {
+        const searchValue = batchSearch.value.trim();
 
-    /* =====================================
-       ESCAPE KEY
-    ===================================== */
+        if (!searchValue) {
+          batchResults.hidden = true;
+
+          if (batchEmpty) {
+            batchEmpty.hidden = false;
+          }
+
+          return;
+        }
+
+        batchResults.hidden = false;
+
+        if (batchEmpty) {
+          batchEmpty.hidden = true;
+        }
+
+        batchResults.textContent =
+          'No representative information is currently available for "' +
+          searchValue +
+          '".';
+      });
+    }
+
+    /* Escape key */
 
     document.addEventListener("keydown", function (event) {
       if (
@@ -718,96 +762,38 @@ document.addEventListener("DOMContentLoaded", function () {
         closeRepresentatives();
       }
     });
+  }
 
-    /* =====================================
-       REPRESENTATIVE TABS
-    ===================================== */
+  /* =========================================
+     25. FOOTER EMAIL COPY
+  ========================================= */
 
-    tabs.forEach(function (tab) {
-      tab.addEventListener("click", function () {
+  const copyEmailButton = document.getElementById("maaCopyEmail");
+  const copyEmailFeedback = document.getElementById("maaCopyFeedback");
 
-        const selectedTab = tab.dataset.maaRepTab;
+  if (copyEmailButton) {
+    copyEmailButton.addEventListener("click", async function () {
+      const email =
+        copyEmailButton.dataset.email ||
+        copyEmailButton.dataset.copyEmail ||
+        copyEmailButton.getAttribute("data-maa-copy-email");
 
-        tabs.forEach(function (item) {
-          const isActive = item === tab;
-
-          item.classList.toggle("active", isActive);
-          item.setAttribute(
-            "aria-selected",
-            isActive ? "true" : "false"
-          );
-        });
-
-        panels.forEach(function (panel) {
-          const isActive =
-            panel.dataset.maaRepPanel === selectedTab;
-
-          panel.classList.toggle("active", isActive);
-          panel.hidden = !isActive;
-        });
-
-      });
-    });
-
-    /* =====================================
-       BATCH REPRESENTATIVE SEARCH
-    ===================================== */
-
-    if (batchSearch && batchResults) {
-
-      batchSearch.addEventListener("input", function () {
-
-        const searchValue = batchSearch.value.trim();
-
-        if (!searchValue) {
-          batchResults.innerHTML = `
-            <div class="maa-rep-empty">
-              Batch representative information will be published soon.
-            </div>
-          `;
-          return;
+      if (!email) {
+        if (copyEmailFeedback) {
+          copyEmailFeedback.textContent =
+            "Email address is not configured.";
         }
-
-        batchResults.innerHTML = `
-          <div class="maa-rep-empty">
-            No representative information is currently available
-            for "${escapeHTML(searchValue)}".
-          </div>
-        `;
-
-      });
-
-    }
-
-    /* =====================================
-       COPY EMAIL ADDRESS
-    ===================================== */
-
-    document.addEventListener("click", async function (event) {
-
-      const button = event.target.closest(
-        "[data-maa-copy-email]"
-      );
-
-      if (!button) return;
-
-      const email = button.dataset.maaCopyEmail;
-
-      if (!email) return;
+        return;
+      }
 
       try {
         await navigator.clipboard.writeText(email);
 
-        const originalText = button.textContent;
-
-        button.textContent = "Copied!";
-
-        setTimeout(function () {
-          button.textContent = originalText;
-        }, 1800);
+        if (copyEmailFeedback) {
+          copyEmailFeedback.textContent = "Email copied!";
+        }
 
       } catch (error) {
-
         const temporaryInput = document.createElement("textarea");
 
         temporaryInput.value = email;
@@ -815,52 +801,41 @@ document.addEventListener("DOMContentLoaded", function () {
         temporaryInput.style.opacity = "0";
 
         document.body.appendChild(temporaryInput);
-
         temporaryInput.select();
 
+        let copied = false;
+
         try {
-          document.execCommand("copy");
-          button.textContent = "Copied!";
+          copied = document.execCommand("copy");
         } catch (copyError) {
-          button.textContent = "Copy failed";
+          copied = false;
         }
 
         temporaryInput.remove();
 
-        setTimeout(function () {
-          button.textContent = "Copy Email";
-        }, 1800);
-
+        if (copyEmailFeedback) {
+          copyEmailFeedback.textContent = copied
+            ? "Email copied!"
+            : "Could not copy email.";
+        }
       }
 
+      setTimeout(function () {
+        if (copyEmailFeedback) {
+          copyEmailFeedback.textContent = "";
+        }
+      }, 2500);
     });
+  }
 
-    /* =====================================
-       FOOTER COPYRIGHT YEAR
-    ===================================== */
+  /* =========================================
+     26. FOOTER COPYRIGHT YEAR
+  ========================================= */
 
-    const footerYear = document.getElementById("maaFooterYear");
+  const footerYear = document.getElementById("maaFooterYear");
 
-    if (footerYear) {
-      footerYear.textContent = new Date().getFullYear();
-    }
+  if (footerYear) {
+    footerYear.textContent = new Date().getFullYear();
+  }
 
-    /* =====================================
-       HTML ESCAPE HELPER
-    ===================================== */
-
-    function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, function (char) {
-        return {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;"
-        }[char];
-      });
-    }
-
-  });
-
-})();
+});
