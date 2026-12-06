@@ -86,7 +86,7 @@ section:not(.hero){padding:65px 7%}
 .contact-section p{color:var(--gray);font-size:14px;margin-bottom:15px}
 
 /* =========================================
-   MECHANICAL ALUMNI FOOTER - UPDATED
+   MECHANICAL ALUMNI FOOTER
 ========================================= */
 
 .mech-footer{
@@ -94,7 +94,6 @@ section:not(.hero){padding:65px 7%}
   --mf-forest-dark:#05291F;
   --mf-gold:#D6B34A;
   --mf-mint:#E8F0EC;
-
   position:relative;
   width:100%;
   background:linear-gradient(115deg,#073B2D,#052F25);
@@ -391,7 +390,7 @@ section:not(.hero){padding:65px 7%}
   transform:translateX(4px);
 }
 
-/* REPRESENTATIVES BUTTON */
+/* MEET OUR REPRESENTATIVES - BOX DESIGN */
 
 .maa-representatives-trigger{
   width:100%;
@@ -399,26 +398,40 @@ section:not(.hero){padding:65px 7%}
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
+  gap:12px;
   margin-top:24px;
   padding:15px 18px;
-  color:var(--mf-forest-dark);
-  background:var(--mf-gold);
-  border:1px solid var(--mf-gold);
-  border-radius:11px;
+  color:var(--mf-mint);
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(214,179,74,.65);
+  border-left:4px solid var(--mf-gold);
+  border-radius:8px;
   text-align:left;
   font-size:14px;
   font-weight:700;
+  box-shadow:0 4px 14px rgba(0,0,0,.10);
   transition:.25s;
 }
 
 .maa-representatives-trigger:hover{
   color:var(--mf-gold);
-  background:transparent;
+  background:rgba(255,255,255,.10);
+  border-color:var(--mf-gold);
+  transform:translateY(-2px);
+  box-shadow:0 7px 18px rgba(0,0,0,.16);
 }
 
 .maa-representatives-trigger span:last-child{
-  font-size:25px;
+  width:32px;
+  height:32px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  color:var(--mf-gold);
+  background:rgba(214,179,74,.10);
+  border:1px solid rgba(214,179,74,.35);
+  border-radius:6px;
+  font-size:22px;
 }
 
 /* CAMPUS INFORMATION */
@@ -478,33 +491,10 @@ section:not(.hero){padding:65px 7%}
   color:#fff;
 }
 
-/* JOIN BUTTON */
+/* HIDE JOIN ALUMNI NETWORK */
 
 .mech-footer-join{
-  width:100%;
-  min-height:76px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-top:28px;
-  padding:15px 18px;
-  color:var(--mf-forest-dark);
-  background:var(--mf-gold);
-  border:1px solid var(--mf-gold);
-  border-radius:11px;
-  font-size:14px;
-  font-weight:800;
-  transition:.25s;
-}
-
-.mech-footer-join:hover{
-  color:var(--mf-gold);
-  background:transparent;
-}
-
-.mech-footer-join span:last-child{
-  font-size:25px;
+  display:none!important;
 }
 
 /* FOOTER BOTTOM */
@@ -1105,6 +1095,8 @@ section:not(.hero){padding:65px 7%}
 
   .maa-representatives-trigger{
     min-height:60px;
+    padding:13px 15px;
+    font-size:13px;
   }
 
   .mech-footer-info{
@@ -1123,11 +1115,6 @@ section:not(.hero){padding:65px 7%}
   .mech-footer-info p>span,
   .mech-footer-info p>a{
     font-size:12px;
-  }
-
-  .mech-footer-join{
-    min-height:60px;
-    font-size:13px;
   }
 
   .mech-footer-bottom{
