@@ -1,6 +1,7 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
-.rep-shell {
+:root {
   --green: #103e35;
   --green-dark: #092c26;
   --green-light: #176052;
@@ -11,12 +12,60 @@
   --gray: #5f6c67;
   --dark: #1d2623;
   --border: #dce5e0;
+
   --shadow-sm: 0 4px 14px rgba(16, 62, 53, 0.06);
   --shadow-lg: 0 18px 46px rgba(9, 44, 38, 0.14);
+}
 
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
   font-family: 'Poppins', 'Hind Siliguri', sans-serif;
   color: var(--dark);
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(201, 166, 70, 0.12),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(16, 62, 53, 0.09),
+      transparent 42%
+    ),
+    var(--light);
+
+  min-height: 100vh;
+  padding: 28px 16px 48px;
   line-height: 1.55;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+/* =====================================
+   MAIN CONTAINER
+===================================== */
+
+.rep-shell {
   max-width: 980px;
   margin: 0 auto;
   background: var(--white);
@@ -26,33 +75,21 @@
   overflow: hidden;
 }
 
-.rep-shell *,
-.rep-shell *::before,
-.rep-shell *::after {
-  box-sizing: border-box;
-}
+/* =====================================
+   TOP BANNER
+===================================== */
 
-.rep-shell a {
-  text-decoration: none;
-  color: inherit;
-}
-
-.rep-shell button,
-.rep-shell input,
-.rep-shell select {
-  font-family: inherit;
-}
-
-.rep-shell button,
-.rep-shell select {
-  cursor: pointer;
-}
-
-/* TOP BANNER */
 .rep-banner {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(130deg, var(--green-dark) 0%, var(--green) 58%, var(--green-light) 100%);
+
+  background: linear-gradient(
+    130deg,
+    var(--green-dark) 0%,
+    var(--green) 58%,
+    var(--green-light) 100%
+  );
+
   color: var(--white);
   padding: 34px 28px 28px;
   text-align: center;
@@ -85,7 +122,6 @@
 }
 
 .rep-title-wrap h1 {
-  margin: 0;
   color: var(--white);
   font-size: clamp(24px, 3.6vw, 34px);
   font-weight: 800;
@@ -95,30 +131,37 @@
 
 .rep-gold-bar {
   width: 88px;
-  height: 4px;
+  height: 5px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--gold), var(--gold-light));
-  margin: 12px auto 11px;
+  background: linear-gradient(
+    90deg,
+    var(--gold),
+    var(--gold-light)
+  );
+  margin: 15px auto 18px;
 }
 
 .rep-subtitle {
-  margin: 0;
   color: #dfece6;
   font-size: clamp(12.5px, 1.8vw, 14.5px);
   font-weight: 500;
 }
 
-/* PRIMARY TOGGLE TABS */
+/* =====================================
+   PRIMARY TOGGLE TABS
+===================================== */
+
 .rep-tabs-wrapper {
   position: relative;
   z-index: 1;
-  margin-top: 22px;
+  margin-top: 26px;
   display: flex;
   justify-content: center;
 }
 
 .rep-tabs {
   display: inline-flex;
+  width: min(100%, 490px);
   background: rgba(6, 28, 24, 0.58);
   border: 1.5px solid rgba(229, 207, 130, 0.42);
   border-radius: 999px;
@@ -127,8 +170,9 @@
 }
 
 .rep-tab-btn {
-  min-width: 140px;
-  padding: 10px 24px;
+  flex: 1;
+  min-width: 0;
+  padding: 11px 20px;
   border-radius: 999px;
   border: 0;
   background: transparent;
@@ -144,12 +188,20 @@
 }
 
 .rep-tab-btn.active {
-  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--gold) 0%,
+    var(--gold-light) 100%
+  );
+
   color: var(--green-dark);
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.20);
 }
 
-/* CONTENT AREA */
+/* =====================================
+   CONTENT AREA
+===================================== */
+
 .rep-content {
   padding: 28px 26px 32px;
   background: #fafcfb;
@@ -157,33 +209,38 @@
 
 .rep-panel {
   display: none;
-  animation: repPanelFade 0.22s ease;
+  animation: panelFade 0.22s ease;
 }
 
 .rep-panel.active {
   display: block;
 }
 
-@keyframes repPanelFade {
+@keyframes panelFade {
   from {
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* GROUP HEADERS */
+/* =====================================
+   GROUP HEADERS
+===================================== */
+
 .rep-group-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+
   padding: 4px 0 4px 12px;
-  border-left: 4px solid var(--gold);
-  margin: 22px 0 14px;
+  border-left: 5px solid var(--gold);
+  margin: 22px 0 16px;
 }
 
 .rep-group-header:first-child {
@@ -191,9 +248,8 @@
 }
 
 .rep-group-header h2 {
-  margin: 0;
   color: var(--green);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -203,30 +259,44 @@
   border: 1px solid #d0dfd6;
   font-size: 11.5px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   white-space: nowrap;
 }
 
-/* CARDS GRID */
+/* =====================================
+   REPRESENTATIVE CARDS GRID
+===================================== */
+
 .rep-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
-/* STRICT 3-ROW VERTICAL REPRESENTATIVE CARD */
+/* =====================================
+   REPRESENTATIVE CARD
+===================================== */
+
 .rep-card {
+  min-width: 0;
   background: var(--white);
   border: 1px solid var(--border);
-  border-left: 4.5px solid var(--gold);
-  border-radius: 14px;
-  padding: 17px 19px;
+  border-left: 5px solid var(--gold);
+  border-radius: 15px;
+
+  padding: 19px 20px;
+
   display: flex;
   flex-direction: column;
   gap: 7px;
+
   box-shadow: var(--shadow-sm);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .rep-card:hover {
@@ -235,30 +305,40 @@
   box-shadow: 0 12px 26px rgba(16, 62, 53, 0.12);
 }
 
+/* Name */
+
 .rep-card-name {
-  margin: 0;
   color: var(--green);
   font-size: 16px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
+/* Designation */
+
 .rep-card-role {
-  margin: 0;
   color: #495651;
   font-size: 13px;
   font-weight: 500;
-  line-height: 1.42;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
+
+/* =====================================
+   CONTACT ROW
+===================================== */
 
 .rep-card-contact {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-  padding-top: 10px;
+  gap: 11px;
+
+  margin-top: 9px;
+  padding-top: 12px;
+
   border-top: 1px solid #ebf0ed;
 }
 
@@ -270,16 +350,20 @@
 }
 
 .rep-icon-btn {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
+
   background: var(--green);
   color: var(--gold-light);
   border: 1.5px solid var(--gold);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   flex-shrink: 0;
+
   transition: all 0.2s ease;
 }
 
@@ -287,22 +371,38 @@
   background: var(--gold);
   color: var(--green-dark);
   border-color: var(--green-dark);
-  transform: translateY(-1px) scale(1.06);
+  transform: translateY(-2px) scale(1.06);
 }
 
-/* SESSION WISE SINGLE HORIZONTAL CONTROL BAR */
+.rep-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* =====================================
+   SESSION SEARCH & FILTER CONTROL
+===================================== */
+
 .session-control-bar {
   background: var(--white);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 20px;
+  border-radius: 15px;
+
+  padding: 15px 16px;
+  margin-bottom: 24px;
+
   box-shadow: var(--shadow-sm);
+
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(210px, 0.85fr);
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(210px, 0.85fr);
+
   gap: 12px;
   align-items: center;
 }
+
+/* Search */
 
 .session-search-wrap {
   position: relative;
@@ -314,6 +414,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
+
   color: var(--green);
   display: inline-flex;
   pointer-events: none;
@@ -321,13 +422,17 @@
 
 .session-search-input {
   width: 100%;
-  height: 44px;
-  padding: 0 14px 0 40px;
+  height: 46px;
+
+  padding: 0 14px 0 42px;
+
   border: 1.5px solid #cbd7d1;
-  border-radius: 10px;
+  border-radius: 11px;
+
   font-size: 13.5px;
   color: var(--dark);
   background: #f8fbf9;
+
   transition: all 0.2s ease;
 }
 
@@ -342,6 +447,8 @@
   box-shadow: 0 0 0 3px rgba(16, 62, 53, 0.12);
 }
 
+/* Dropdown */
+
 .session-select-wrap {
   position: relative;
   width: 100%;
@@ -349,22 +456,32 @@
 
 .session-select {
   width: 100%;
-  height: 44px;
+  height: 46px;
+
   padding: 0 38px 0 14px;
-  border: 1.5px solid var(--gold);
-  border-radius: 10px;
+
+  border: 1.5px solid var(--green);
+  border-radius: 11px;
+
   font-size: 13.5px;
   font-weight: 600;
   color: var(--green-dark);
-  background: linear-gradient(180deg, #ffffff 0%, #f7faf8 100%);
+
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f7faf8 100%
+  );
+
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
+
   transition: all 0.2s ease;
 }
 
 .session-select:hover {
-  border-color: var(--green);
+  border-color: var(--gold);
 }
 
 .session-select:focus {
@@ -375,22 +492,30 @@
 
 .session-select-chevron {
   position: absolute;
-  right: 13px;
+  right: 14px;
   top: 50%;
   transform: translateY(-50%);
+
   color: var(--green);
   display: inline-flex;
   pointer-events: none;
 }
 
+/* =====================================
+   AUTO SYNC STATUS
+===================================== */
+
 .session-autosync-note {
   grid-column: 1 / -1;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 8px;
+  gap: 12px;
+
+  padding-top: 10px;
   border-top: 1px dashed #e2eae6;
+
   font-size: 11.5px;
   color: var(--gray);
 }
@@ -398,64 +523,282 @@
 .session-autosync-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+
   color: var(--green);
   font-weight: 600;
 }
 
 .session-autosync-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
+
   background: var(--gold);
-  box-shadow: 0 0 0 2px rgba(201, 166, 70, 0.25);
+  box-shadow: 0 0 0 3px rgba(201, 166, 70, 0.18);
+
+  flex-shrink: 0;
 }
+
+/* =====================================
+   EMPTY STATE
+===================================== */
 
 .rep-empty-state {
   grid-column: 1 / -1;
+
   background: var(--white);
   border: 1.5px dashed #c7d4ce;
   border-radius: 14px;
+
   padding: 30px 18px;
+
   text-align: center;
   color: var(--gray);
   font-size: 13.5px;
 }
 
-.rep-shell a:focus-visible,
-.rep-shell button:focus-visible,
-.rep-shell input:focus-visible,
-.rep-shell select:focus-visible {
+/* =====================================
+   ACCESSIBILITY
+===================================== */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline: 2.5px solid var(--gold);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-@media (max-width: 720px) {
-  .rep-shell {
-    border-radius: 16px;
-  }
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
 
-  .rep-banner {
-    padding: 26px 18px 22px;
-  }
-
-  .rep-content {
-    padding: 20px 16px 24px;
-  }
-
+@media (max-width: 850px) {
   .rep-cards-grid {
     grid-template-columns: 1fr;
-    gap: 13px;
   }
 
   .session-control-bar {
     grid-template-columns: 1fr;
-    gap: 10px;
+  }
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 720px) {
+
+  body {
+    padding: 16px 10px 32px;
+  }
+
+  .rep-shell {
+    border-radius: 20px;
+  }
+
+  .rep-banner {
+    padding: 30px 18px 25px;
+  }
+
+  .rep-title-wrap h1 {
+    font-size: clamp(23px, 6vw, 30px);
+  }
+
+  .rep-gold-bar {
+    margin: 14px auto 17px;
+  }
+
+  .rep-subtitle {
+    font-size: 13px;
+  }
+
+  .rep-tabs-wrapper {
+    margin-top: 27px;
+  }
+
+  .rep-tabs {
+    width: 100%;
+    max-width: 490px;
+    gap: 5px;
+    padding: 5px;
   }
 
   .rep-tab-btn {
-    min-width: 124px;
-    padding: 9px 18px;
+    min-width: 0;
+    padding: 11px 12px;
     font-size: 13px;
+  }
+
+  .rep-content {
+    padding: 23px 17px 28px;
+  }
+
+  .rep-group-header {
+    margin-top: 24px;
+    margin-bottom: 17px;
+    padding-left: 12px;
+  }
+
+  .rep-group-header h2 {
+    font-size: 15px;
+  }
+
+  .rep-badge-count {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+
+  .rep-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .rep-card {
+    padding: 19px 20px;
+    border-radius: 17px;
+    gap: 8px;
+  }
+
+  .rep-card-name {
+    font-size: 16px;
+  }
+
+  .rep-card-role {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  .rep-card-contact {
+    margin-top: 8px;
+    padding-top: 13px;
+    gap: 12px;
+  }
+
+  .rep-contact-label {
+    font-size: 13.5px;
+    margin-right: 2px;
+  }
+
+  .rep-icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .rep-icon-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* Session controls */
+
+  .session-control-bar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 15px;
+    margin-bottom: 24px;
+    border-radius: 17px;
+  }
+
+  .session-search-input,
+  .session-select {
+    height: 49px;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+
+  .session-autosync-note {
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .session-autosync-badge {
+    gap: 8px;
+  }
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 380px) {
+
+  body {
+    padding: 10px 7px 24px;
+  }
+
+  .rep-banner {
+    padding: 25px 12px 22px;
+  }
+
+  .rep-title-wrap h1 {
+    font-size: 23px;
+  }
+
+  .rep-subtitle {
+    font-size: 11.5px;
+  }
+
+  .rep-tab-btn {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  .rep-content {
+    padding: 19px 11px 24px;
+  }
+
+  .rep-card {
+    padding: 16px 14px;
+  }
+
+  .rep-card-name {
+    font-size: 15px;
+  }
+
+  .rep-card-role {
+    font-size: 12.5px;
+  }
+
+  .rep-card-contact {
+    gap: 9px;
+  }
+
+  .rep-contact-label {
+    font-size: 12px;
+  }
+
+  .rep-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .rep-group-header h2 {
+    font-size: 13px;
+  }
+
+  .rep-badge-count {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+}
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
