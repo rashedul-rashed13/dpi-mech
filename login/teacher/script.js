@@ -1,363 +1,315 @@
 
-/* =========================================
-   MECHANICAL ALUMNI ASSOCIATION
-   TEACHER LOGIN - JAVASCRIPT
-========================================= */
-
 document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
 
-  // =====================================
-  // 1. ELEMENT SELECTORS
-  // =====================================
+  // =========================================
+  // 1. SUPABASE & ELEMENTS
+  // =========================================
 
-  const loginForm = document.getElementById("teacherLoginForm");
+  const supabase = window.supabaseClient;
+  const $ = id => document.getElementById(id);
 
-  const emailInput = document.getElementById("email");
-  const passwordInput = document.getElementById("password");
+  const loginForm = $("teacherLoginForm");
+  const emailInput = $("email");
+  const passwordInput = $("password");
 
-  const loginButton = document.getElementById("loginButton");
-  const buttonText = document.getElementById("buttonText");
+  const loginButton = $("loginButton");
+  const buttonText = $("buttonText");
+  const togglePassword = $("togglePassword");
 
-  const togglePassword = document.getElementById("togglePassword");
+  const loginError = $("loginError");
+  const errorMessage = $("errorMessage");
+  const loginSuccess = $("loginSuccess");
 
-  const loginError = document.getElementById("loginError");
-  const errorMessage = document.getElementById("errorMessage");
-  const loginSuccess = document.getElementById("loginSuccess");
+  const emailError = $("emailError");
+  const passwordError = $("passwordError");
 
-  const emailError = document.getElementById("emailError");
-  const passwordError = document.getElementById("passwordError");
+  const rememberMe = $("rememberMe");
+  const forgotPassword = $("forgotPassword");
 
-  const rememberMe = document.getElementById("rememberMe");
-  const forgotPassword = document.getElementById("forgotPassword");
-
-  const currentYear = document.getElementById("currentYear");
-
-
-  // =====================================
-  // 2. CURRENT YEAR
-  // =====================================
-
-  if (currentYear) {
-    currentYear.textContent = new Date().getFullYear();
+  if ($("currentYear")) {
+    $("currentYear").textContent = new Date().getFullYear();
   }
-
-
-  // =====================================
-  // 3. SHOW / HIDE PASSWORD
-  // =====================================
-
-  if (togglePassword && passwordInput) {
-
-    togglePassword.addEventListener("click", function () {
-
-      const isPassword = passwordInput.type === "password";
-
-      passwordInput.type = isPassword ? "text" : "password";
-
-      togglePassword.textContent = isPassword ? "Hide" : "Show";
-
-      togglePassword.setAttribute(
-        "aria-label",
-        isPassword ? "Hide password" : "Show password"
-      );
-
-    });
-
-  }
-
-
-  // =====================================
-  // 4. ALERT FUNCTIONS
-  // =====================================
 
   function hideAlerts() {
-
-    if (loginError) {
-      loginError.hidden = true;
-    }
-
-    if (loginSuccess) {
-      loginSuccess.hidden = true;
-    }
-
+    if (loginError) loginError.hidden = true;
+    if (loginSuccess) loginSuccess.hidden = true;
   }
-
 
   function showError(message) {
-
     hideAlerts();
 
-    if (errorMessage) {
-      errorMessage.textContent = message;
-    }
-
-    if (loginError) {
-      loginError.hidden = false;
-    }
-
+    if (errorMessage) errorMessage.textContent = message;
+    if (loginError) loginError.hidden = false;
   }
 
-
   function showSuccess(message) {
-
     hideAlerts();
 
     if (loginSuccess) {
       loginSuccess.textContent = message;
       loginSuccess.hidden = false;
     }
-
   }
 
+  function clearErrors() {
+    if (emailError) emailError.textContent = "";
+    if (passwordError) passwordError.textContent = "";
 
-  // =====================================
-  // 5. CLEAR FIELD ERRORS
-  // =====================================
-
-  function clearFieldErrors() {
-
-    if (emailError) {
-      emailError.textContent = "";
-    }
-
-    if (passwordError) {
-      passwordError.textContent = "";
-    }
-
-    if (emailInput) {
-      emailInput.classList.remove("invalid");
-    }
-
-    if (passwordInput) {
-      passwordInput.classList.remove("invalid");
-    }
-
+    emailInput?.classList.remove("invalid");
+    passwordInput?.classList.remove("invalid");
   }
-
-
-  // =====================================
-  // 6. EMAIL VALIDATION
-  // =====================================
 
   function isValidEmail(email) {
-
-    const emailPattern =
-      /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-    return emailPattern.test(email);
-
+    return /^[a-z0-9._%+-]+@(gmail\.com|yahoo\.com)$/i.test(email);
   }
 
+  if (!supabase?.auth) {
+    showError(
+      "Supabase connection failed. Please check the Supabase configuration."
+    );
+    return;
+  }
 
-  // =====================================
-  // 7. FORM VALIDATION
-  // =====================================
+  // =========================================
+  // 2. REMEMBER EMAIL
+  // =========================================
+
+  try {
+    const savedEmail = localStorage.getItem("maa_teacher_email");
+
+    if (savedEmail && emailInput) {
+      emailInput.value = savedEmail;
+      if (rememberMe) rememberMe.checked = true;
+    }
+  } catch (error) {
+    console.warn("Remember email unavailable:", error);
+  }
+
+  // =========================================
+  // 3. SHOW / HIDE PASSWORD
+  // =========================================
+
+  togglePassword?.addEventListener("click", function () {
+    const visible = passwordInput.type === "password";
+
+    passwordInput.type = visible ? "text" : "password";
+    togglePassword.textContent = visible ? "Hide" : "Show";
+
+    togglePassword.setAttribute(
+      "aria-label",
+      visible ? "Hide password" : "Show password"
+    );
+  });
+
+  // =========================================
+  // 4. VALIDATION
+  // =========================================
 
   function validateForm() {
-
-    clearFieldErrors();
+    clearErrors();
     hideAlerts();
 
-    let isValid = true;
+    let valid = true;
 
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
     if (!email) {
-
-      emailError.textContent =
-        "Please enter your email address.";
-
+      emailError.textContent = "Please enter your email address.";
       emailInput.classList.add("invalid");
-
-      isValid = false;
-
+      valid = false;
     } else if (!isValidEmail(email)) {
-
       emailError.textContent =
-        "Please enter a valid email address.";
-
+        "Only Gmail and Yahoo email addresses are accepted.";
       emailInput.classList.add("invalid");
-
-      isValid = false;
-
+      valid = false;
     }
 
     if (!password.trim()) {
-
-      passwordError.textContent =
-        "Please enter your password.";
-
+      passwordError.textContent = "Please enter your password.";
       passwordInput.classList.add("invalid");
-
-      isValid = false;
-
+      valid = false;
     }
 
-    if (!isValid) {
-
-      showError(
-        "Please complete the required fields correctly."
-      );
-
+    if (!valid) {
+      showError("Please complete the required fields correctly.");
     }
 
-    return isValid;
-
+    return valid;
   }
 
+  // =========================================
+  // 5. LOGIN
+  // =========================================
 
-  // =====================================
-  // 8. REMEMBER ME
-  // =====================================
+  loginForm?.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-  const savedEmail = localStorage.getItem("maa_teacher_email");
+    if (!validateForm()) return;
 
-  if (savedEmail) {
+    const email = emailInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
 
-    emailInput.value = savedEmail;
+    loginButton.disabled = true;
+    if (buttonText) buttonText.textContent = "Signing In...";
 
-    rememberMe.checked = true;
-
-  }
-
-
-  // =====================================
-  // 9. LOGIN FORM SUBMISSION
-  // =====================================
-
-  if (loginForm) {
-
-    loginForm.addEventListener("submit", function (event) {
-
-      event.preventDefault();
-
-      if (!validateForm()) {
-        return;
-      }
-
-      const email = emailInput.value.trim();
-
-      // Save email only, never save password.
-
-      if (rememberMe.checked) {
-
+    try {
+      if (rememberMe?.checked) {
         localStorage.setItem("maa_teacher_email", email);
-
       } else {
-
         localStorage.removeItem("maa_teacher_email");
+      }
+    } catch (error) {
+      console.warn("Remember email unavailable:", error);
+    }
 
+    try {
+      const { data, error } =
+        await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) {
+        const message = error.message.toLowerCase();
+
+        if (message.includes("email not confirmed")) {
+          throw new Error(
+            "Email confirmation is enabled in Supabase. Please ask the administrator to turn it OFF."
+          );
+        }
+
+        if (message.includes("invalid login credentials")) {
+          throw new Error(
+            "Incorrect email or password. Please check your credentials."
+          );
+        }
+
+        throw error;
       }
 
+      const user = data.user;
 
-      // FRONTEND DEMO ONLY
-      // Supabase authentication will be connected later.
+      if (!user) {
+        throw new Error("Authentication failed. Please try again.");
+      }
 
-      loginButton.disabled = true;
+      // =====================================
+      // 6. VERIFY TEACHER ROLE
+      // =====================================
 
-      buttonText.textContent = "Signing In...";
+      const metadata = user.user_metadata || {};
+      const accountRole = String(metadata.role || "").toLowerCase();
 
-      hideAlerts();
+      if (accountRole !== "teacher") {
+        await supabase.auth.signOut();
 
-      setTimeout(function () {
+        if (accountRole === "student") {
+          throw new Error(
+            "This is a Student account. Please use the Student Login Portal."
+          );
+        }
 
-        loginButton.disabled = false;
-
-        buttonText.textContent = "Sign In";
-
-        showError(
-          "Incorrect email or password. Please check your credentials and try again."
+        throw new Error(
+          "This account is not registered as a Teacher account."
         );
-
-      }, 800);
-
-    });
-
-  }
-
-
-  // =====================================
-  // 10. FORGOT PASSWORD
-  // =====================================
-
-  if (forgotPassword) {
-
-    forgotPassword.addEventListener("click", function (event) {
-
-      event.preventDefault();
-
-      hideAlerts();
-      clearFieldErrors();
-
-      const email = emailInput.value.trim();
-
-      if (!email) {
-
-        emailError.textContent =
-          "Please enter your registered email first.";
-
-        emailInput.classList.add("invalid");
-
-        emailInput.focus();
-
-        return;
-
       }
 
-      if (!isValidEmail(email)) {
+      // =====================================
+      // 7. SAVE PORTAL INFORMATION
+      // =====================================
 
-        emailError.textContent =
-          "Please enter a valid email address.";
-
-        emailInput.classList.add("invalid");
-
-        emailInput.focus();
-
-        return;
-
-      }
+      sessionStorage.setItem("maa_portal_role", "teacher");
+      sessionStorage.setItem("maa_profile_completed", "false");
+      sessionStorage.setItem(
+        "maa_user_name",
+        metadata.full_name || ""
+      );
+      sessionStorage.setItem(
+        "maa_user_email",
+        user.email || email
+      );
 
       showSuccess(
-        "Password reset will be available after account authentication is connected."
+        "Login successful! Redirecting to homepage..."
       );
 
-    });
+      if (buttonText) {
+        buttonText.textContent = "Login Successful";
+      }
 
-  }
+      // Supabase session remains active.
+      setTimeout(() => {
+        window.location.href = "../../index.html";
+      }, 900);
 
+    } catch (error) {
+      console.error("Teacher login failed:", error);
+      showError(error.message || "Login failed. Please try again.");
 
-  // =====================================
-  // 11. CLEAR ERRORS WHILE TYPING
-  // =====================================
+      loginButton.disabled = false;
+      if (buttonText) buttonText.textContent = "Sign In";
+    }
+  });
 
-  if (emailInput) {
+  // =========================================
+  // 8. FORGOT PASSWORD
+  // =========================================
 
-    emailInput.addEventListener("input", function () {
+  forgotPassword?.addEventListener("click", async function (event) {
+    event.preventDefault();
 
-      emailError.textContent = "";
+    hideAlerts();
+    clearErrors();
 
-      emailInput.classList.remove("invalid");
+    const email = emailInput.value.trim().toLowerCase();
 
-      hideAlerts();
+    if (!email || !isValidEmail(email)) {
+      emailError.textContent =
+        "Please enter your registered Gmail or Yahoo address.";
+      emailInput.classList.add("invalid");
+      emailInput.focus();
+      return;
+    }
 
-    });
+    try {
+      const { error } =
+        await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo:
+            window.location.origin +
+            "/login/teacher/reset-password.html"
+        });
 
-  }
+      if (error) throw error;
 
+      showSuccess(
+        "If an account exists for this email, a password reset link will be sent."
+      );
 
-  if (passwordInput) {
+    } catch (error) {
+      console.error("Teacher password reset error:", error);
+      showError(
+        error.message || "Password reset request failed."
+      );
+    }
+  });
 
-    passwordInput.addEventListener("input", function () {
+  // =========================================
+  // 9. CLEAR ERRORS WHILE TYPING
+  // =========================================
 
-      passwordError.textContent = "";
+  emailInput?.addEventListener("input", function () {
+    if (emailError) emailError.textContent = "";
+    emailInput.classList.remove("invalid");
+    hideAlerts();
+  });
 
-      passwordInput.classList.remove("invalid");
+  passwordInput?.addEventListener("input", function () {
+    if (passwordError) passwordError.textContent = "";
+    passwordInput.classList.remove("invalid");
+    hideAlerts();
+  });
 
-      hideAlerts();
-
-    });
-
-  }
-
+  console.log("Mechanical Alumni Teacher Login initialized.");
 });
