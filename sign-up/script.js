@@ -1,5 +1,6 @@
 
 document.addEventListener("DOMContentLoaded", async function () {
+  "use strict";
 
   // =========================================
   // 1. SUPABASE CONFIGURATION
@@ -8,32 +9,26 @@ document.addEventListener("DOMContentLoaded", async function () {
   const SUPABASE_URL =
     "https://cszefgpvuwkcbxgirwgc.supabase.co";
 
-  // Correct lowercase prefix. Use the complete Dashboard key.
-  const SUPABASE_ANON_KEY =
+  const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
 
-  const supabaseClient =
-    window.supabase?.createClient
-      ? window.supabase.createClient(
-          SUPABASE_URL,
-          SUPABASE_ANON_KEY
-        )
-      : null;
-
-  // =========================================
-  // 2. HELPERS
-  // =========================================
+  const supabaseClient = window.supabase?.createClient
+    ? window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+      )
+    : null;
 
   const $ = id => document.getElementById(id);
 
   const MECHANICAL_DEPT = "70 - Mechanical Technology";
   const MIN_YEAR = 1955;
   const currentYear = new Date().getFullYear();
+  const PENDING_SOCIAL_KEY = "maa_pending_social_signup";
 
   const formStatus = $("formStatus");
   const signupForm = $("signupForm");
   const submitBtn = $("submitBtn");
-
   const emailInput = $("email");
   const emailWarning = $("emailWarning");
 
@@ -52,42 +47,44 @@ document.addEventListener("DOMContentLoaded", async function () {
   const passingYearSelect = $("passingYear");
   const sessionSelect = $("sessionSelect");
 
-  const PENDING_SOCIAL_KEY = "maa_pending_social_signup";
+  // =========================================
+  // 2. HELPERS
+  // =========================================
 
   function showStatus(message, type = "error") {
     if (!formStatus) return;
-
     formStatus.textContent = message;
     formStatus.className = `status-box ${type}`;
   }
 
   function clearStatus() {
     if (!formStatus) return;
-
     formStatus.textContent = "";
     formStatus.className = "status-box";
   }
 
-  function setButtonLoading(loading, text = "Sign Up") {
+  function setButtonLoading(loading) {
     if (!submitBtn) return;
-
     submitBtn.disabled = loading;
-    submitBtn.textContent = loading ? "Please wait..." : text;
+    submitBtn.textContent = loading ? "Please wait..." : "Sign Up";
   }
 
-  // =========================================
-  // 3. CHECK SUPABASE
-  // =========================================
-
-  if (!supabaseClient) {
-    showStatus(
-      "Supabase SDK or configuration is missing. Please check the API URL and Publishable Key.",
-      "error"
+  function isValidEmail(email) {
+    return /^[a-z0-9._%+-]+@(gmail\.com|yahoo\.com)$/i.test(
+      String(email || "").trim()
     );
   }
 
+  if (!supabaseClient) {
+    showStatus(
+      "Supabase SDK or configuration is missing. Please check the Supabase settings.",
+      "error"
+    );
+    return;
+  }
+
   // =========================================
-  // 4. PASSING YEAR & SESSION
+  // 3. PASSING YEAR & SESSION
   // =========================================
 
   function populateSelect(select, values) {
@@ -107,9 +104,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   for (let year = currentYear; year >= MIN_YEAR; year--) {
     passingYears.push(String(year));
 
-    const nextTwoDigits = String((year + 1) % 100)
-      .padStart(2, "0");
-
+    const nextTwoDigits = String((year + 1) % 100).padStart(2, "0");
     sessions.push(`${year}-${nextTwoDigits}`);
   }
 
@@ -117,15 +112,14 @@ document.addEventListener("DOMContentLoaded", async function () {
   populateSelect(sessionSelect, sessions);
 
   // =========================================
-  // 5. ROLE SWITCHER
+  // 4. ROLE SWITCHER
   // =========================================
 
   document.querySelectorAll(".role-btn").forEach(btn => {
-
     btn.addEventListener("click", () => {
-
-      document.querySelectorAll(".role-btn")
-        .forEach(button => button.classList.remove("active"));
+      document.querySelectorAll(".role-btn").forEach(button => {
+        button.classList.remove("active");
+      });
 
       btn.classList.add("active");
 
@@ -138,39 +132,23 @@ document.addEventListener("DOMContentLoaded", async function () {
       if (role === "student") {
         studentFields?.classList.remove("hidden");
         teacherFields?.classList.add("hidden");
-      } else {
+      } else if (role === "teacher") {
         studentFields?.classList.add("hidden");
         teacherFields?.classList.remove("hidden");
       }
-
     });
-
   });
 
   // =========================================
-  // 6. EMAIL VALIDATION
+  // 5. EMAIL VALIDATION
   // =========================================
 
-  function isValidGmailOrYahoo(value) {
-
-    const cleaned = value.trim().toLowerCase();
-
-    return /^[a-z0-9._%+-]+@(gmail\.com|yahoo\.com)$/
-      .test(cleaned);
-  }
-
   function validateEmailField() {
-
     if (!emailInput || !emailWarning) return false;
 
     const email = emailInput.value.trim();
 
-    if (!email) {
-      emailWarning.classList.remove("show");
-      return false;
-    }
-
-    if (!isValidGmailOrYahoo(email)) {
+    if (!email || !isValidEmail(email)) {
       emailWarning.classList.add("show");
       return false;
     }
@@ -188,11 +166,10 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
 
   // =========================================
-  // 7. STUDENT DEPARTMENT VALIDATION
+  // 6. STUDENT DEPARTMENT VALIDATION
   // =========================================
 
   studentDept?.addEventListener("change", () => {
-
     const value = studentDept.value;
 
     if (!value) {
@@ -201,68 +178,49 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     if (value !== MECHANICAL_DEPT) {
-
       studentDeptWarning?.classList.add("show");
       studentDept.value = "";
-
     } else {
       studentDeptWarning?.classList.remove("show");
     }
-
   });
 
   // =========================================
-  // 8. TEACHER DESIGNATION
+  // 7. TEACHER DESIGNATION
   // =========================================
 
   designationSelect?.addEventListener("change", () => {
-
     const designation = designationSelect.value;
 
     if (
       designation === "Principal" ||
       designation === "Vice-Principal"
     ) {
-
       teacherTechGroup?.classList.add("hidden");
 
-      if (teacherDept) {
-        teacherDept.value = MECHANICAL_DEPT;
-      }
+      if (teacherDept) teacherDept.value = MECHANICAL_DEPT;
 
       teacherDeptWarning?.classList.remove("show");
-
     } else {
-
       teacherTechGroup?.classList.remove("hidden");
-
     }
-
   });
 
   teacherDept?.addEventListener("change", () => {
-
     const value = teacherDept.value;
 
-    if (!value) {
+    if (!value || value === MECHANICAL_DEPT) {
       teacherDeptWarning?.classList.remove("show");
-      return;
-    }
-
-    if (value !== MECHANICAL_DEPT) {
-      teacherDeptWarning?.classList.add("show");
     } else {
-      teacherDeptWarning?.classList.remove("show");
+      teacherDeptWarning?.classList.add("show");
     }
-
   });
 
   // =========================================
-  // 9. BUILD USER METADATA
+  // 8. BUILD USER METADATA
   // =========================================
 
   function buildMetadata() {
-
     const fullName = $("fullName")?.value.trim();
     const role = roleInput?.value;
 
@@ -281,14 +239,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     };
 
     if (role === "student") {
-
       const dept = studentDept?.value;
       const passingYear = passingYearSelect?.value;
       const session = sessionSelect?.value;
 
       if (dept !== MECHANICAL_DEPT) {
         studentDeptWarning?.classList.add("show");
-        throw new Error("Only Mechanical Technology students are allowed.");
+        throw new Error(
+          "Only Mechanical Technology students are allowed."
+        );
       }
 
       if (!passingYear || !session) {
@@ -297,9 +256,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       metadata.passing_year = passingYear;
       metadata.session = session;
-
     } else {
-
       const designation = designationSelect?.value;
 
       const teacherDepartment =
@@ -314,7 +271,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       if (teacherDepartment !== MECHANICAL_DEPT) {
         teacherDeptWarning?.classList.add("show");
-        throw new Error("Only Mechanical Technology teachers are allowed.");
+        throw new Error(
+          "Only Mechanical Technology teachers are allowed."
+        );
       }
 
       metadata.designation = designation;
@@ -324,15 +283,11 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   // =========================================
-  // 10. OAUTH CALLBACK
+  // 9. SOCIAL LOGIN CALLBACK
   // =========================================
 
   async function handleOAuthCallback() {
-
-    if (!supabaseClient) return;
-
     try {
-
       const { data, error } =
         await supabaseClient.auth.getSession();
 
@@ -341,86 +296,68 @@ document.addEventListener("DOMContentLoaded", async function () {
       const pendingData =
         localStorage.getItem(PENDING_SOCIAL_KEY);
 
-      if (!data.session) {
+      if (!data.session || !pendingData) return false;
 
-        if (pendingData) {
-          localStorage.removeItem(PENDING_SOCIAL_KEY);
-        }
+      const metadata = JSON.parse(pendingData);
 
-        return;
-      }
+      const { error: updateError } =
+        await supabaseClient.auth.updateUser({
+          data: metadata
+        });
 
-      if (pendingData) {
+      if (updateError) throw updateError;
 
-        const metadata = JSON.parse(pendingData);
+      localStorage.removeItem(PENDING_SOCIAL_KEY);
 
-        const { error: updateError } =
-          await supabaseClient.auth.updateUser({
-            data: metadata
-          });
-
-        if (updateError) throw updateError;
-
-        localStorage.removeItem(PENDING_SOCIAL_KEY);
-
-        showStatus(
-          "Social account connected successfully! Your registration is complete.",
-          "success"
-        );
-
-      }
-
-      // Successful authentication
-      // Go to the login page after OAuth callback.
+      showStatus(
+        "Social account registration successful! Redirecting to Login...",
+        "success"
+      );
 
       setTimeout(() => {
         window.location.href = "../login/index.html";
       }, 1800);
 
-    } catch (error) {
+      return true;
 
+    } catch (error) {
       showStatus(
         "Social registration error: " + error.message,
         "error"
       );
-
+      return true;
     }
-
   }
 
-  await handleOAuthCallback();
+  const callbackHandled = await handleOAuthCallback();
+  if (callbackHandled) return;
 
   // =========================================
-  // 11. EMAIL & PASSWORD SIGN UP
+  // 10. EMAIL & PASSWORD SIGN UP
   // =========================================
 
   signupForm?.addEventListener("submit", async event => {
-
     event.preventDefault();
     clearStatus();
 
-    if (!supabaseClient) {
-      showStatus("Supabase is not configured correctly.", "error");
-      return;
-    }
-
-    const fullName = $("fullName")?.value.trim();
-    const email = emailInput?.value.trim();
+    const email = emailInput?.value.trim().toLowerCase();
     const password = $("password")?.value;
+
     let metadata;
 
     try {
-
       metadata = buildMetadata();
 
-      if (!email || !isValidGmailOrYahoo(email)) {
+      if (!email || !isValidEmail(email)) {
         emailWarning?.classList.add("show");
         emailInput?.focus();
 
         throw new Error(
-          "Only Gmail and Yahoo email addresses are accepted."
+          "Only valid Gmail and Yahoo email addresses are accepted."
         );
       }
+
+      emailWarning?.classList.remove("show");
 
       if (!password || password.length < 6) {
         throw new Error(
@@ -429,34 +366,27 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
 
     } catch (error) {
-
       showStatus(error.message, "error");
       return;
-
     }
 
     setButtonLoading(true);
 
     try {
-
       const { data, error } =
         await supabaseClient.auth.signUp({
-
           email: email,
           password: password,
-
           options: {
             data: metadata,
             emailRedirectTo:
               window.location.origin + "/login/index.html"
           }
-
         });
 
       if (error) throw error;
 
       if (data.session) {
-
         showStatus(
           "Account created successfully! Redirecting to Login...",
           "success"
@@ -467,51 +397,40 @@ document.addEventListener("DOMContentLoaded", async function () {
         }, 1500);
 
       } else {
-
         showStatus(
-          "Registration received! Please check your email and confirm your account before logging in.",
-          "success"
+          "Registration received. Email confirmation is enabled in Supabase. Please turn it OFF to allow direct login.",
+          "error"
         );
-
       }
 
     } catch (error) {
-
       showStatus(error.message, "error");
 
     } finally {
-
       setButtonLoading(false);
-
     }
-
   });
 
   // =========================================
-  // 12. GOOGLE, FACEBOOK, MICROSOFT & APPLE
+  // 11. SOCIAL PROVIDERS
   // =========================================
 
   const socialProviders = {
     google: {
-      provider: "google",
-      scopes: undefined
+      provider: "google"
     },
-
     facebook: {
       provider: "facebook",
       scopes: "email"
     },
-
     microsoft: {
       provider: "azure",
       scopes: "email"
     },
-
     azure: {
       provider: "azure",
       scopes: "email"
     },
-
     apple: {
       provider: "apple",
       scopes: "name email"
@@ -519,27 +438,16 @@ document.addEventListener("DOMContentLoaded", async function () {
   };
 
   document.querySelectorAll(".social-btn").forEach(button => {
-
     button.addEventListener("click", async () => {
-
       clearStatus();
-
-      if (!supabaseClient) {
-        showStatus("Supabase configuration is missing.", "error");
-        return;
-      }
 
       let metadata;
 
       try {
-
         metadata = buildMetadata();
-
       } catch (error) {
-
         showStatus(error.message, "error");
         return;
-
       }
 
       const selectedProvider =
@@ -548,12 +456,10 @@ document.addEventListener("DOMContentLoaded", async function () {
       const config = socialProviders[selectedProvider];
 
       if (!config) {
-
         showStatus(
           "Unsupported social login provider: " + selectedProvider,
           "error"
         );
-
         return;
       }
 
@@ -563,18 +469,13 @@ document.addEventListener("DOMContentLoaded", async function () {
       button.textContent = "Connecting...";
 
       try {
-
-        // Save selected role and registration data
-        // before redirecting to the OAuth provider.
-
         localStorage.setItem(
           PENDING_SOCIAL_KEY,
           JSON.stringify(metadata)
         );
 
         const redirectTo =
-          window.location.origin +
-          window.location.pathname;
+          window.location.origin + window.location.pathname;
 
         const options = {
           redirectTo: redirectTo
@@ -586,16 +487,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const { error } =
           await supabaseClient.auth.signInWithOAuth({
-
             provider: config.provider,
             options: options
-
           });
 
         if (error) throw error;
 
       } catch (error) {
-
         localStorage.removeItem(PENDING_SOCIAL_KEY);
 
         showStatus(
@@ -605,15 +503,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         button.disabled = false;
         button.textContent = originalText;
-
       }
-
     });
-
   });
-
-  // =========================================
-  // 13. INITIALIZATION COMPLETE
-  // =========================================
 
 });
