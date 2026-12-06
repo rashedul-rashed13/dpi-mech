@@ -1,483 +1,302 @@
-<!DOCTYPE html>  <html lang="en">  
-<head>  
-  <meta charset="UTF-8">  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
-  <meta name="theme-color" content="#062e24">    <title>Mechanical Alumni Association</title>    <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">    <link rel="stylesheet" href="./style.css">  
-</head>  <body>  <!-- MAIN HEADER -->  <div class="site-header">    <header class="header">  <div class="header-logo">  
-  <img src="./assets/alumni.png" alt="Mechanical Alumni Logo">  
-</div>  
 
-<div class="header-title">  
-  <h1>Mechanical Alumni Association</h1>  
-  <p>Dhaka Govt. Polytechnic Institute</p>  
-  <span>94,Shaheed Tajuddin Ahammed Avenue, Tejgaon I/A, Dhaka-1208</span>  
-</div>  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#062e24">
+  <title>Mechanical Alumni Association</title>
+  <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="site-header">
+  <header class="header">
+    <div class="header-logo"><img src="./assets/alumni.png" alt="Mechanical Alumni Logo"></div>
+    <div class="header-title">
+      <h1>Mechanical Alumni Association</h1>
+      <p>Dhaka Govt. Polytechnic Institute</p>
+      <span>94,Shaheed Tajuddin Ahammed Avenue, Tejgaon I/A, Dhaka-1208</span>
+    </div>
+    <div class="header-logo"><img src="./assets/dpi.png" alt="DPI Institute Logo"></div>
+  </header>
+  <nav class="navbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Open Menu" aria-expanded="false">☰</button>
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="./index.html">Home</a></li>
+      <li class="has-dropdown">
+        <a href="./about/index.html">About Us <span>▾</span></a>
+        <ul class="dropdown-menu">
+          <li><a href="./about/index.html">Overview</a></li>
+          <li><a href="./about/index.html#teachers">Teachers</a></li>
+          <li><a href="./about/index.html#leader">Leader Message</a></li>
+          <li><a href="./about/index.html#mentors">Mentors</a></li>
+        </ul>
+      </li>
+      <li class="has-dropdown">
+        <a href="./committee/index.html">Committee <span>▾</span></a>
+        <ul class="dropdown-menu">
+          <li><a href="./committee/index.html#executive">Executive Committee</a></li>
+          <li><a href="./committee/index.html#advisory">Advisory Committee</a></li>
+          <li><a href="./committee/index.html#former">Former Leaders</a></li>
+        </ul>
+      </li>
+      <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>
+      <li><a href="./events/index.html">Events</a></li>
+      <li><a href="#notices">Notices</a></li>
+      <li class="has-dropdown">
+        <a href="#">More <span>▾</span></a>
+        <ul class="dropdown-menu">
+          <li><a href="./jobs/index.html">Jobs / Career</a></li>
+          <li><a href="./donation/index.html">Donation / Fund</a></li>
+        </ul>
+      </li>
+      <li><a href="./contact/index.html">Contact</a></li>
+      <li><button id="languageToggle" type="button">BN / EN</button></li>
 
-<div class="header-logo">  
-  <img src="./assets/dpi.png" alt="DPI Institute Logo">  
+      <li class="header-icon-item">
+        <button class="header-icon" type="button" disabled aria-label="Notifications coming soon" title="Notifications coming soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+          </svg>
+        </button>
+      </li>
+
+      <li class="header-icon-item">
+        <button class="header-icon" type="button" disabled aria-label="Messages coming soon" title="Messages coming soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 1 1 21 11.5Z"/>
+            <path d="M8 11h8M8 15h5"/>
+          </svg>
+        </button>
+      </li>
+
+      <li id="signupNavItem"><a href="./sign-up/">Signup</a></li>
+      <li id="loginNavItem"><a href="#" class="login-trigger">Login</a></li>
+      <li id="profileNavItem" style="display:none;">
+        <button type="button" id="profileToggle" aria-label="Open profile menu" title="Profile" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21a8 8 0 0 1 16 0"/>
+          </svg>
+        </button>
+      </li>
+    </ul>
+  </nav>
 </div>
 
-  </header>    <!-- NAVIGATION -->    <nav class="navbar">  <button class="menu-toggle"  
-  id="menuToggle"  
-  aria-label="Open Menu"  
-  aria-expanded="false">  
-  ☰  
-</button>  
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-label">Welcome to</p>
+    <h2>Mechanical Alumni Association</h2>
+    <h3>Dhaka Govt. Polytechnic Institute</h3>
+    <p class="hero-message">Together again—Mechanical Alumni, friends, and teachers bound by shared memories.</p>
+    <div class="hero-buttons">
+      <a href="#" id="joinCommunityBtn" class="hero-btn">Join Our Community →</a>
+      <a href="./alumni-directory/index.html" class="hero-btn secondary-btn">Alumni Directory</a>
+    </div>
+  </div>
+</section>
 
-<ul class="nav-menu" id="navMenu">  
+<section class="about-section" id="overview">
+  <div class="section-title">
+    <h2>About Our Association</h2>
+    <p>Our History, Our Pride, Our Community</p>
+  </div>
+  <div class="about-content">
+    <div class="about-image">
+      <img src="./assets/southgate.png" alt="Dhaka Govt. Polytechnic Institute">
+    </div>
+    <div class="about-text">
+      <h3>Welcome to Our Alumni Community</h3>
+      <p>Mechanical Alumni Association is a platform for former students and respected teachers of Dhaka Govt. Polytechnic Institute.</p>
+      <p>Our goal is to maintain lifelong connections, promote mutual support, preserve memories and contribute to the development of our institution.</p>
+      <a href="./about/index.html" class="read-more">Read More →</a>
+    </div>
+  </div>
+</section>
 
-  <li>  
-    <a href="./index.html">Home</a>  
-  </li>  
+<section class="notice-section" id="notices">
+  <div class="section-title">
+    <h2>Notice Board</h2>
+    <p>Latest announcements and updates</p>
+  </div>
+  <div class="notice-box">
+    <p>No notices available at the moment.</p>
+  </div>
+</section>
 
-  <!-- ABOUT DROPDOWN -->  
-  <li class="has-dropdown">  
+<section class="events-section" id="events">
+  <div class="section-title">
+    <h2>Upcoming Events</h2>
+    <p>Stay connected with our activities</p>
+  </div>
+  <div class="event-box">
+    <p>Upcoming events will be published here.</p>
+    <a href="./events/index.html">View All Events →</a>
+  </div>
+</section>
 
-    <a href="./about/index.html">  
-      About Us <span>▾</span>  
-    </a>  
+<section class="gallery-section" id="gallery">
+  <div class="section-title">
+    <h2>Photo Gallery</h2>
+    <p>Memories that bring us together</p>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+  <div class="gallery-link">
+    <a href="./gallery/index.html">Explore Gallery →</a>
+  </div>
+</section>
 
-    <ul class="dropdown-menu">  
-      <li><a href="./about/index.html">Overview</a></li>  
-      <li><a href="./about/index.html#teachers">Teachers</a></li>  
-      <li><a href="./about/index.html#leader">Leader Message</a></li>  
-      <li><a href="./about/index.html#mentors">Mentors</a></li>  
-    </ul>  
+<section class="membership-section" id="membership">
+  <div class="section-title">
+    <h2>Become a Member</h2>
+    <p>Reconnect with your institution and alumni family.</p>
+  </div>
+  <a href="#" class="membership-btn register-trigger">Register Now</a>
+  <a href="./membership/index.html" class="membership-btn">Alumni Directory</a>
+</section>
 
-  </li>  
+<section class="contact-section" id="contact">
+  <div class="section-title">
+    <h2>Contact Us</h2>
+    <p>We would love to hear from you</p>
+  </div>
+  <p>Dhaka Govt. Polytechnic Institute, Dhaka, Bangladesh</p>
+  <a href="./contact/index.html">Contact Details →</a>
+</section>
 
-  <!-- COMMITTEE DROPDOWN -->  
-  <li class="has-dropdown">  
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-column footer-about">
+      <h3>Mechanical Alumni Association</h3>
+      <p>Connecting former students and respected teachers of Dhaka Govt. Polytechnic Institute. Shared Roots, Lifelong Fellowship.</p>
+    </div>
+    <div class="footer-column">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./about/index.html">About Us</a></li>
+        <li><a href="./committee/index.html">Committee</a></li>
+        <li><a href="./events/index.html">Events</a></li>
+        <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>
+        <li><a href="./contact/index.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-column">
+      <h4>Membership</h4>
+      <ul>
+        <li><a href="#" class="register-trigger">Join Our Community</a></li>
+        <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>
+        <li><a href="#" class="login-trigger">Member Login</a></li>
+      </ul>
+    </div>
+    <div class="footer-column">
+      <h4>Contact Information</h4>
+      <p>Dhaka Govt. Polytechnic Institute</p>
+      <p>Dhaka, Bangladesh</p>
+      <a href="./contact/index.html">Contact Us →</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Mechanical Alumni Association. All Rights Reserved.</p>
+    <p>
+      <a href="./privacy-policy/index.html">Privacy Policy</a> |
+      <a href="./terms/index.html">Terms &amp; Conditions</a>
+    </p>
+    <p>Shared Roots, Lifelong Fellowship</p>
+  </div>
+</footer>
 
-    <a href="./committee/index.html">  
-      Committee <span>▾</span>  
-    </a>  
-
-    <ul class="dropdown-menu">  
-      <li><a href="./committee/index.html#executive">Executive Committee</a></li>  
-      <li><a href="./committee/index.html#advisory">Advisory Committee</a></li>  
-      <li><a href="./committee/index.html#former">Former Leaders</a></li>  
-    </ul>  
-
-  </li>  
-
-  <li>  
-    <a href="./alumni-directory/index.html">Alumni Directory</a>  
-  </li>  
-
-  <li>  
-    <a href="./events/index.html">Events</a>  
-  </li>  
-
-  <li>  
-    <a href="#notices">Notices</a>  
-  </li>  
-
-  <!-- MORE DROPDOWN -->  
-  <li class="has-dropdown">  
-
-    <a href="#">  
-      More <span>▾</span>  
-    </a>  
-
-    <ul class="dropdown-menu">  
-      <li><a href="./jobs/index.html">Jobs / Career</a></li>  
-      <li><a href="./donation/index.html">Donation / Fund</a></li>  
-    </ul>  
-
-  </li>  
-
-  <li>  
-    <a href="./contact/index.html">Contact</a>  
-  </li>  
-
-  <li>  
-    <button id="languageToggle" type="button">BN / EN</button>  
-  </li>  
-
-   
-<li>
-
-<a href="./sign-up/">Signup</a>
-</li>
-
-<li>  
-    <a href="#" class="login-trigger">Login</a>  
-  </li>  
-
-</ul>
-
-  </nav>  </div>  <!-- HERO BANNER -->  <section class="hero">    <div class="hero-content">  <p class="hero-label">Welcome to</p>  
-
-<h2>Mechanical Alumni Association</h2>  
-
-<h3>Dhaka Govt. Polytechnic Institute</h3>  
-
-<p class="hero-message">  
-  Together again—Mechanical Alumni, friends, and teachers  
-  bound by shared memories.  
-</p>  
-
-<div class="hero-buttons">  
-
-  <a href="#" id="joinCommunityBtn" class="hero-btn">  
-    Join Our Community →  
-  </a>  
-
-  <a href="./alumni-directory/index.html" class="hero-btn secondary-btn">  
-    Alumni Directory  
-  </a>  
-
+<!-- REGISTER POPUP -->
+<div class="register-modal" id="registerModal" aria-hidden="true">
+  <div class="register-modal-overlay"></div>
+  <div class="register-modal-content" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <button type="button" class="register-close" id="closeRegisterModal" aria-label="Close">&times;</button>
+    <div class="register-modal-icon">🎓</div>
+    <h2 id="registerTitle">Choose Registration Type</h2>
+    <p>Please select your membership category.</p>
+    <div class="register-options">
+      <a href="./register/student/index.html" class="register-option student-option">
+        <span class="option-icon">🎓</span>
+        <span class="option-text"><strong>Student</strong><small>Register as a former student</small></span>
+        <span class="option-arrow">→</span>
+      </a>
+      <a href="./register/teacher/index.html" class="register-option teacher-option">
+        <span class="option-icon">👨‍🏫</span>
+        <span class="option-text"><strong>Honorable Teacher</strong><small>Register as a respected teacher</small></span>
+        <span class="option-arrow">→</span>
+      </a>
+    </div>
+    <p class="register-modal-footer">Mechanical Alumni Association</p>
+  </div>
 </div>
 
-  </div>  </section>  <!-- ABOUT SECTION -->  <section class="about-section" id="overview">    <div class="section-title">  <h2>About Our Association</h2>  
-
-<p>Our History, Our Pride, Our Community</p>
-
-  </div>    <div class="about-content">  <div class="about-image">  
-
-  <!-- ABOUT IMAGE -->  
-  <img src="./assets/southgate.png"  
-       alt="Dhaka Govt. Polytechnic Institute">  
-
-</div>  
-
-<div class="about-text">  
-
-  <h3>Welcome to Our Alumni Community</h3>  
-
-  <p>  
-    Mechanical Alumni Association is a platform for former  
-    students and respected teachers of Dhaka Govt.  
-    Polytechnic Institute.  
-  </p>  
-
-  <p>  
-    Our goal is to maintain lifelong connections, promote  
-    mutual support, preserve memories and contribute to  
-    the development of our institution.  
-  </p>  
-
-  <a href="./about/index.html" class="read-more">  
-    Read More →  
-  </a>  
-
+<!-- LOGIN POPUP -->
+<div class="login-modal" id="loginModal" aria-hidden="true">
+  <div class="login-modal-overlay"></div>
+  <div class="login-modal-content" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <button type="button" class="login-close" id="closeLoginModal" aria-label="Close">&times;</button>
+    <div class="login-modal-icon">🔐</div>
+    <h2 id="loginTitle">Choose Login Type</h2>
+    <p>Select your account category to continue.</p>
+    <div class="login-options">
+      <a href="./login/student/" class="login-option">
+        <span class="option-icon">🎓</span>
+        <span class="option-text"><strong>Student</strong><small>Student account login</small></span>
+        <span class="option-arrow">→</span>
+      </a>
+      <a href="./login/teacher/" class="login-option">
+        <span class="option-icon">👨‍🏫</span>
+        <span class="option-text"><strong>Honorable Teacher</strong><small>Teacher account login</small></span>
+        <span class="option-arrow">→</span>
+      </a>
+      <a href="./login/administration/" class="login-option admin-option">
+        <span class="option-icon">⚙️</span>
+        <span class="option-text"><strong>Admin</strong><small>Administration panel login</small></span>
+        <span class="option-arrow">→</span>
+      </a>
+    </div>
+    <p class="login-modal-footer">Mechanical Alumni Association</p>
+  </div>
 </div>
 
-  </div>  </section>  <!-- NOTICE BOARD -->  <section class="notice-section" id="notices">    <div class="section-title">  
-    <h2>Notice Board</h2>  
-    <p>Latest announcements and updates</p>  
-  </div>    <div class="notice-box">  
-    <p>No notices available at the moment.</p>  
-  </div>  </section>  <!-- UPCOMING EVENTS -->  <section class="events-section" id="events">    <div class="section-title">  
-    <h2>Upcoming Events</h2>  
-    <p>Stay connected with our activities</p>  
-  </div>    <div class="event-box">  <p>Upcoming events will be published here.</p>  
+<!-- PROFILE PANEL -->
+<div id="profilePanel" class="profile-panel" hidden>
+  <div class="profile-panel-header">
+    <div class="profile-avatar">👤</div>
+    <div class="profile-identity">
+      <strong id="profileName">Member</strong>
+      <small id="profileEmail"></small>
+    </div>
+    <button type="button" id="closeProfilePanel" aria-label="Close profile">×</button>
+  </div>
+  <div class="profile-panel-body">
+    <button type="button" class="profile-action" disabled>✎ Edit Profile <small>Coming soon</small></button>
+    <button type="button" class="profile-action" disabled>▧ Change Photo <small>Coming soon</small></button>
+    <button type="button" class="profile-action" disabled>↗ Share Profile <small>Coming soon</small></button>
+    <button type="button" class="profile-action" disabled>⧉ Copy Profile Link <small>Coming soon</small></button>
+    <button type="button" class="profile-action" disabled>◉ Privacy Settings <small>Coming soon</small></button>
 
-<a href="./events/index.html">  
-  View All Events →  
-</a>
+    <button type="button" id="showPasswordForm" class="profile-action">🔒 Change Password</button>
 
-  </div>  </section>  <!-- PHOTO GALLERY -->  <section class="gallery-section" id="gallery">    <div class="section-title">  
-    <h2>Photo Gallery</h2>  
-    <p>Memories that bring us together</p>  
-  </div>    <div class="gallery-grid" id="galleryGrid"></div>    <div class="gallery-link">  
-    <a href="./gallery/index.html">  
-      Explore Gallery →  
-    </a>  
-  </div>  </section>  <!-- MEMBERSHIP -->  <section class="membership-section" id="membership">    <div class="section-title">  
-    <h2>Become a Member</h2>  
-    <p>Reconnect with your institution and alumni family.</p>  
-  </div>    <a href="#" class="membership-btn register-trigger">  
-    Register Now  
-  </a>    <a href="./membership/index.html" class="membership-btn">  
-    Alumni Directory  
-  </a>  </section>  <!-- CONTACT -->  <section class="contact-section" id="contact">    <div class="section-title">  
-    <h2>Contact Us</h2>  
-    <p>We would love to hear from you</p>  
-  </div>    <p>  
-    Dhaka Govt. Polytechnic Institute,  
-    Dhaka, Bangladesh  
-  </p>    <a href="./contact/index.html">  
-    Contact Details →  
-  </a>  </section>  <!-- FOOTER -->  <footer class="footer">    <div class="footer-container">  <div class="footer-column footer-about">  
+    <form id="changePasswordForm" hidden>
+      <label for="newPassword">New Password</label>
+      <input type="password" id="newPassword" minlength="6" autocomplete="new-password" required placeholder="Enter new password">
+      <label for="confirmNewPassword">Confirm New Password</label>
+      <input type="password" id="confirmNewPassword" minlength="6" autocomplete="new-password" required placeholder="Confirm new password">
+      <p id="passwordMessage" role="status"></p>
+      <button type="submit" id="updatePasswordBtn">Update Password</button>
+    </form>
 
-  <h3>Mechanical Alumni Association</h3>  
-
-  <p>  
-    Connecting former students and respected teachers  
-    of Dhaka Govt. Polytechnic Institute.  
-    Shared Roots, Lifelong Fellowship.  
-  </p>  
-
-</div>  
-
-<div class="footer-column">  
-
-  <h4>Quick Links</h4>  
-
-  <ul>  
-    <li><a href="./index.html">Home</a></li>  
-    <li><a href="./about/index.html">About Us</a></li>  
-    <li><a href="./committee/index.html">Committee</a></li>  
-    <li><a href="./events/index.html">Events</a></li>  
-    <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>  
-    <li><a href="./contact/index.html">Contact</a></li>  
-  </ul>  
-
-</div>  
-
-<div class="footer-column">  
-
-  <h4>Membership</h4>  
-
-  <ul>  
-    <li>  
-      <a href="#" class="register-trigger">Join Our Community</a>  
-    </li>  
-    <li>  
-      <a href="./alumni-directory/index.html">Alumni Directory</a>  
-    </li>  
-    <li>  
-      <a href="#" class="login-trigger">Member Login</a>  
-    </li>  
-  </ul>  
-
-</div>  
-
-<div class="footer-column">  
-
-  <h4>Contact Information</h4>  
-
-  <p>Dhaka Govt. Polytechnic Institute</p>  
-  <p>Dhaka, Bangladesh</p>  
-
-  <a href="./contact/index.html">Contact Us →</a>  
-
+    <button type="button" id="logoutButton" class="profile-logout">Logout</button>
+  </div>
 </div>
 
-  </div>    <div class="footer-bottom">  <p>  
-  © 2026 Mechanical Alumni Association. All Rights Reserved.  
-</p>  
+<div id="authNoticeToast" role="status" aria-live="polite">প্রথমে Login করুন</div>
 
-<p>  
-  <a href="./privacy-policy/index.html">Privacy Policy</a>  
-  &nbsp; | &nbsp;  
-  <a href="./terms/index.html">Terms & Conditions</a>  
-</p>  
-
-<p>Shared Roots, Lifelong Fellowship</p>
-
-  </div>  </footer>  <!-- REGISTER POPUP -->  <div class="register-modal"  
-     id="registerModal"  
-     aria-hidden="true">    <div class="register-modal-overlay"></div>    <div class="register-modal-content"  
-       role="dialog"  
-       aria-modal="true"  
-       aria-labelledby="registerTitle">  <button type="button"  
-  class="register-close"  
-  id="closeRegisterModal"  
-  aria-label="Close">  
-  &times;  
-</button>  
-
-<div class="register-modal-icon">🎓</div>  
-
-<h2 id="registerTitle">Choose Registration Type</h2>  
-
-<p>Please select your membership category.</p>  
-
-<div class="register-options">  
-
-  <a href="./register/student/index.html"  
-     class="register-option student-option">  
-
-    <span class="option-icon">🎓</span>  
-
-    <span class="option-text">  
-      <strong>Student</strong>  
-      <small>Register as a former student</small>  
-    </span>  
-
-    <span class="option-arrow">→</span>  
-
-  </a>  
-
-  <a href="./register/teacher/index.html"  
-     class="register-option teacher-option">  
-
-    <span class="option-icon">👨‍🏫</span>  
-
-    <span class="option-text">  
-      <strong>Honorable Teacher</strong>  
-      <small>Register as a respected teacher</small>  
-    </span>  
-
-    <span class="option-arrow">→</span>  
-
-  </a>  
-
-</div>  
-
-<p class="register-modal-footer">  
-  Mechanical Alumni Association  
-</p>
-
-  </div>  </div>  <!-- LOGIN POPUP -->  <div class="login-modal"  
-     id="loginModal"  
-     aria-hidden="true">    <div class="login-modal-overlay"></div>    <div class="login-modal-content"  
-       role="dialog"  
-       aria-modal="true"  
-       aria-labelledby="loginTitle">  <button type="button"  
-  class="login-close"  
-  id="closeLoginModal"  
-  aria-label="Close">  
-  &times;  
-</button>  
-
-<div class="login-modal-icon">🔐</div>  
-
-<h2 id="loginTitle">Choose Login Type</h2>  
-
-<p>Select your account category to continue.</p>  
-
-<div class="login-options">  
-
-  <a href="/login/student/" class="login-option">  
-
-    <span class="option-icon">🎓</span>  
-
-    <span class="option-text">  
-      <strong>Student</strong>  
-      <small>Student account login</small>  
-    </span>  
-
-    <span class="option-arrow">→</span>  
-
-  </a>  
-
-  <a href="/login/teacher/" class="login-option">  
-
-    <span class="option-icon">👨‍🏫</span>  
-
-    <span class="option-text">  
-      <strong>Honorable Teacher</strong>  
-      <small>Teacher account login</small>  
-    </span>  
-
-    <span class="option-arrow">→</span>  
-
-  </a>  
-
-  <a href="/login/administration/"  
-     class="login-option admin-option">  
-
-    <span class="option-icon">⚙️</span>  
-
-    <span class="option-text">  
-      <strong>Admin</strong>  
-      <small>Administration panel login</small>  
-    </span>  
-
-    <span class="option-arrow">→</span>  
-
-  </a>  
-
-</div>  
-
-<p class="login-modal-footer">  
-  Mechanical Alumni Association  
-</p>
-
-  </div>  </div>  <!-- SIGN-IN REQUIRED TOAST / NOTICE -->  <div id="authNoticeToast"  
-     role="status"  
-     aria-live="polite"  
-     style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#062e24;color:#ffffff;padding:12px 18px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.25);z-index:9999;font-size:14px;text-align:center;max-width:90%;">  
-  প্রথমে আপনি সাইন ইন করুন  
-</div>  <!-- SUPABASE SDK & SCRIPTS -->  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script>  
-  (function () {  
-    const joinBtn = document.getElementById('joinCommunityBtn');  
-    const registerModal = document.getElementById('registerModal');  
-    const loginModal = document.getElementById('loginModal');  
-    const toast = document.getElementById('authNoticeToast');  
-  
-    if (!joinBtn) return;  
-  
-    function showToast(message) {  
-      if (!toast) {  
-        alert(message);  
-        return;  
-      }  
-      toast.textContent = message;  
-      toast.style.display = 'block';  
-      clearTimeout(showToast._timer);  
-      showToast._timer = setTimeout(() => {  
-        toast.style.display = 'none';  
-      }, 3500);  
-    }  
-  
-    function openRegisterPopup() {  
-      if (registerModal) {  
-        registerModal.classList.add('active', 'open', 'show');  
-        registerModal.setAttribute('aria-hidden', 'false');  
-        registerModal.style.display = 'block';  
-      }  
-    }  
-  
-    function openLoginPopup() {  
-      if (loginModal) {  
-        loginModal.classList.add('active', 'open', 'show');  
-        loginModal.setAttribute('aria-hidden', 'false');  
-        loginModal.style.display = 'block';  
-      }  
-    }  
-  
-    async function isUserLoggedIn() {  
-      // If Supabase client is exposed on window (e.g., window.supabaseClient or window.sb)  
-      const client = window.supabaseClient || window.sb;  
-      if (client && client.auth && typeof client.auth.getSession === 'function') {  
-        try {  
-          const { data } = await client.auth.getSession();  
-          if (data && data.session && data.session.user) {  
-            return true;  
-          }  
-        } catch (err) {  
-          console.error('Session check error:', err);  
-        }  
-      }  
-  
-      // Fallback check for Supabase auth token stored in localStorage  
-      try {  
-        for (let i = 0; i < localStorage.length; i++) {  
-          const key = localStorage.key(i);  
-          if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {  
-            const raw = localStorage.getItem(key);  
-            if (raw) {  
-              const parsed = JSON.parse(raw);  
-              if (parsed && (parsed.access_token || (parsed.currentSession && parsed.currentSession.access_token))) {  
-                return true;  
-              }  
-            }  
-          }  
-        }  
-      } catch (e) {  
-        // ignore storage errors  
-      }  
-  
-      return false;  
-    }  
-  
-    joinBtn.addEventListener('click', async function (e) {  
-      e.preventDefault();  
-      e.stopImmediatePropagation();  
-  
-      const loggedIn = await isUserLoggedIn();  
-      if (loggedIn) {  
-        openRegisterPopup();  
-      } else {  
-        showToast('প্রথমে আপনি সাইন ইন করুন');  
-        openLoginPopup();  
-      }  
-    }, true);  
-  })();  
-</script>  <script src="./signup.js"></script>  <script src="/script.js"></script>  </body>  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin/assets/js/supabase-config.js"></script>
+<script src="./script.js"></script>
+</body>
 </html>
