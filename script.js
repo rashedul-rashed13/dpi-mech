@@ -640,3 +640,227 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
 });
+/* =========================================
+   MECHANICAL ALUMNI ASSOCIATION FOOTER JS
+   Add this block at the END of script.js
+   Existing authentication code remains unchanged.
+========================================= */
+
+(function () {
+  "use strict";
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const repModal = document.getElementById("maaRepresentativesModal");
+
+    if (!repModal) return;
+
+    const openButtons = document.querySelectorAll("[data-maa-open-reps]");
+    const closeButtons = repModal.querySelectorAll("[data-maa-close-reps]");
+    const tabs = repModal.querySelectorAll("[data-maa-rep-tab]");
+    const panels = repModal.querySelectorAll("[data-maa-rep-panel]");
+    const batchSearch = document.getElementById("maaBatchSearch");
+    const batchResults = document.getElementById("maaBatchResults");
+
+    /* =====================================
+       OPEN REPRESENTATIVES MODAL
+    ===================================== */
+
+    function openRepresentatives() {
+      repModal.classList.add("active");
+      repModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("maa-rep-open");
+
+      const firstTab = repModal.querySelector(
+        '[data-maa-rep-tab="central"]'
+      );
+
+      if (firstTab) firstTab.focus();
+    }
+
+    /* =====================================
+       CLOSE REPRESENTATIVES MODAL
+    ===================================== */
+
+    function closeRepresentatives() {
+      repModal.classList.remove("active");
+      repModal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("maa-rep-open");
+    }
+
+    openButtons.forEach(function (button) {
+      button.addEventListener("click", openRepresentatives);
+    });
+
+    closeButtons.forEach(function (button) {
+      button.addEventListener("click", closeRepresentatives);
+    });
+
+    /* =====================================
+       MODAL BACKDROP CLICK
+    ===================================== */
+
+    repModal.addEventListener("click", function (event) {
+      if (event.target.classList.contains("maa-rep-overlay")) {
+        closeRepresentatives();
+      }
+    });
+
+    /* =====================================
+       ESCAPE KEY
+    ===================================== */
+
+    document.addEventListener("keydown", function (event) {
+      if (
+        event.key === "Escape" &&
+        repModal.classList.contains("active")
+      ) {
+        closeRepresentatives();
+      }
+    });
+
+    /* =====================================
+       REPRESENTATIVE TABS
+    ===================================== */
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+
+        const selectedTab = tab.dataset.maaRepTab;
+
+        tabs.forEach(function (item) {
+          const isActive = item === tab;
+
+          item.classList.toggle("active", isActive);
+          item.setAttribute(
+            "aria-selected",
+            isActive ? "true" : "false"
+          );
+        });
+
+        panels.forEach(function (panel) {
+          const isActive =
+            panel.dataset.maaRepPanel === selectedTab;
+
+          panel.classList.toggle("active", isActive);
+          panel.hidden = !isActive;
+        });
+
+      });
+    });
+
+    /* =====================================
+       BATCH REPRESENTATIVE SEARCH
+    ===================================== */
+
+    if (batchSearch && batchResults) {
+
+      batchSearch.addEventListener("input", function () {
+
+        const searchValue = batchSearch.value.trim();
+
+        if (!searchValue) {
+          batchResults.innerHTML = `
+            <div class="maa-rep-empty">
+              Batch representative information will be published soon.
+            </div>
+          `;
+          return;
+        }
+
+        batchResults.innerHTML = `
+          <div class="maa-rep-empty">
+            No representative information is currently available
+            for "${escapeHTML(searchValue)}".
+          </div>
+        `;
+
+      });
+
+    }
+
+    /* =====================================
+       COPY EMAIL ADDRESS
+    ===================================== */
+
+    document.addEventListener("click", async function (event) {
+
+      const button = event.target.closest(
+        "[data-maa-copy-email]"
+      );
+
+      if (!button) return;
+
+      const email = button.dataset.maaCopyEmail;
+
+      if (!email) return;
+
+      try {
+        await navigator.clipboard.writeText(email);
+
+        const originalText = button.textContent;
+
+        button.textContent = "Copied!";
+
+        setTimeout(function () {
+          button.textContent = originalText;
+        }, 1800);
+
+      } catch (error) {
+
+        const temporaryInput = document.createElement("textarea");
+
+        temporaryInput.value = email;
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+
+        document.body.appendChild(temporaryInput);
+
+        temporaryInput.select();
+
+        try {
+          document.execCommand("copy");
+          button.textContent = "Copied!";
+        } catch (copyError) {
+          button.textContent = "Copy failed";
+        }
+
+        temporaryInput.remove();
+
+        setTimeout(function () {
+          button.textContent = "Copy Email";
+        }, 1800);
+
+      }
+
+    });
+
+    /* =====================================
+       FOOTER COPYRIGHT YEAR
+    ===================================== */
+
+    const footerYear = document.getElementById("maaFooterYear");
+
+    if (footerYear) {
+      footerYear.textContent = new Date().getFullYear();
+    }
+
+    /* =====================================
+       HTML ESCAPE HELPER
+    ===================================== */
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char];
+      });
+    }
+
+  });
+
+})();
