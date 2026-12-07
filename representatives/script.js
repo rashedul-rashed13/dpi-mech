@@ -6,11 +6,12 @@ const representativesData = {
       members: [
         {
           name: "Engr. Md. Zahidul Islam",
-          role: "Central Administration — Chief Coordinator",
+          role: "Central Administration — System",
           photo: "representatives/assets/sys-admin.jpg",
-          whatsapp: "8801711000001",
-          email: "zahidul@example.com",
-          facebook: "https://facebook.com"
+          whatsapp: "8801896244885",
+          email: "rover.rashed13@gmail.com",
+          facebook: "https://facebook.com/rasjedul.rashed13",
+          linkedin: "https://facebook.com/rasjedul-rashed13"
         },
         {
           name: "Engr. Nazmul Huda Shaon",
