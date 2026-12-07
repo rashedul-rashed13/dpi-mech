@@ -58,12 +58,12 @@ const representativesData = {
           facebook: "https://facebook.com"
         },
         {
-          name: "Engr. Rakibul Islam",
+          name: "Md Roki Islam",
           role: "Rajshahi & Rangpur Division Coordinator",
           photo: "representatives/assets/raj-ran.jpg",
-          whatsapp: "8801711000007",
-          email: "rakibul@example.com",
-          facebook: "https://facebook.com"
+          whatsapp: "8801893978152",
+          email: "mdrokii891@gmail.com",
+          facebook: "https://www.facebook.com/share/1F9AJCTH6G/"
         }
       ]
     }
