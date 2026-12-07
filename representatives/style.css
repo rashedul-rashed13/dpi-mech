@@ -26,63 +26,6 @@ body {
   font-size: 13px;
 }
 
-/* ওয়েবসাইট নেভবার ও নেভিগেশন লিংক */
-.site-navbar {
-  background: var(--card-white);
-  padding: 11px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  position: sticky;
-  top: 0;
-  z-index: 40;
-}
-
-.nav-brand {
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--emerald-dark);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.brand-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--gold-primary);
-}
-
-.rep-trigger-btn {
-  background: var(--emerald-dark);
-  color: #FFFFFF;
-  border: 1.5px solid var(--gold-primary);
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 12px rgba(18, 65, 44, 0.18);
-}
-
-.rep-trigger-btn:hover {
-  background: var(--emerald-deep);
-  transform: translateY(-1px);
-}
-
-.rep-trigger-btn svg {
-  width: 14px;
-  height: 14px;
-  color: var(--gold-primary);
-}
-
 /* পেজ কন্টেইনার */
 .rep-container {
   width: 100%;
