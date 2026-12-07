@@ -1,0 +1,109 @@
+const adviserMembers = [
+  {
+    name: "Engr. Md. Shafiqul Islam",
+    alumniId: "DPIANS-ME00003/1998-011",
+    session: "1994-95",
+    passingYear: "1998",
+    designation: "Chief Advisor",
+    photo: "https://ui-avatars.com/api/?name=Shafiqul+Islam&background=094c36&color=fff&size=120",
+    whatsapp: "https://wa.me/8801700000011",
+    gmail: "mailto:shafiqul.adviser.dpi@gmail.com",
+    facebook: "https://facebook.com",
+    linkedin: "https://linkedin.com"
+  },
+  {
+    name: "Engr. Farhana Yasmin",
+    alumniId: "DPIANS-ME00007/2005-019",
+    session: "2001-02",
+    passingYear: "2005",
+    designation: "Senior Advisor",
+    photo: "https://ui-avatars.com/api/?name=Farhana+Yasmin&background=047857&color=fff&size=120",
+    whatsapp: "https://wa.me/8801700000012",
+    gmail: "mailto:farhana.adviser.dpi@gmail.com",
+    facebook: "https://facebook.com",
+    linkedin: ""
+  }
+];
+
+let currentLang = "en";
+
+function renderAdviserList() {
+  const container = document.getElementById("memberList");
+  const titleEl = document.getElementById("pageTitle");
+  const descEl = document.getElementById("pageDesc");
+
+  if (currentLang === "bn") {
+    titleEl.textContent = "উপদেষ্টা কমিটি (Advisory Committee)";
+    descEl.textContent = "মেকানিক্যাল অ্যালামনাই অ্যাসোসিয়েশনের সিনিয়র উপদেষ্টাবৃন্দ।";
+  } else {
+    titleEl.textContent = "Advisory Committee";
+    descEl.textContent = "Senior mentors and advisors of Mechanical Alumni Association, DPI.";
+  }
+
+  container.innerHTML = adviserMembers
+    .map((m) => {
+      const sessionLabel = currentLang === "bn" ? "সেশন" : "Session";
+      const passLabel = currentLang === "bn" ? "পাসিং ইয়ার" : "Passing Year";
+      const linkedinBtn =
+        m.linkedin && m.linkedin.trim() !== ""
+          ? `<a href="${m.linkedin}" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn">
+               <span class="social-badge badge-li">in</span>
+               <span class="social-label">LinkedIn</span>
+             </a>`
+          : "";
+
+      return `
+        <article class="member-card">
+          <div class="card-top">
+            <img src="${m.photo}" alt="${m.name}" class="avatar" />
+            <div class="member-info">
+              <div class="member-name">${m.name}</div>
+              <div class="member-id">ID: ${m.alumniId}</div>
+              <div class="member-meta">${sessionLabel}: ${m.session} • ${passLabel}: ${m.passingYear}</div>
+              <div class="member-role">${m.designation}</div>
+            </div>
+          </div>
+          <div class="social-strip">
+            <a href="${m.whatsapp}" target="_blank" rel="noopener noreferrer" class="social-btn" title="WhatsApp">
+              <span class="social-badge badge-wa">WA</span>
+              <span class="social-label">WhatsApp</span>
+            </a>
+            <a href="${m.gmail}" class="social-btn" title="Gmail">
+              <span class="social-badge badge-gm">@</span>
+              <span class="social-label">Gmail</span>
+            </a>
+            <a href="${m.facebook}" target="_blank" rel="noopener noreferrer" class="social-btn" title="Facebook">
+              <span class="social-badge badge-fb">f</span>
+              <span class="social-label">Facebook</span>
+            </a>
+            ${linkedinBtn}
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const dropdown = document.querySelector(".dropdown");
+  const toggleBtn = document.querySelector(".dropdown-toggle");
+  const langBtn = document.getElementById("langToggle");
+
+  toggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = dropdown.classList.toggle("open");
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.addEventListener("click", () => {
+    dropdown.classList.remove("open");
+    toggleBtn.setAttribute("aria-expanded", "false");
+  });
+
+  langBtn.addEventListener("click", () => {
+    currentLang = currentLang === "en" ? "bn" : "en";
+    renderAdviserList();
+  });
+
+  renderAdviserList();
+});
