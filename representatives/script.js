@@ -1,4 +1,4 @@
-// ১. প্রতিনিধিদের ডাটা (তোমার ফোল্ডার স্ট্রাকচার অনুযায়ী ছবির পাথ বসানো হয়েছে)
+
 const representativesData = {
   central: [
     {
@@ -10,8 +10,8 @@ const representativesData = {
           photo: "representatives/assets/sys-admin.jpg",
           whatsapp: "8801896244885",
           email: "rover.rashed13@gmail.com",
-          facebook: "https://facebook.com/rasjedul.rashed13",
-          linkedin: "https://facebook.com/rasjedul-rashed13"
+          facebook: "https://facebook.com/rashedul.rashed13",
+          linkedin: "https://linekdin.com/rashedul-rashed13"
         },
         {
           name: "Engr. Nazmul Huda Shaon",
@@ -175,9 +175,11 @@ const iconsSVG = {
 function initAutoSessions() {
   const currentYear = new Date().getFullYear();
   const latestSession = `${currentYear}-${String(currentYear + 1).slice(-2)}`;
-  document.getElementById('currentSessionLabel').textContent = latestSession;
+  const sessionLabel = document.getElementById('currentSessionLabel');
+  if (sessionLabel) sessionLabel.textContent = latestSession;
 
   const dropdown = document.getElementById('sessionDropdown');
+  if (!dropdown) return;
   for (let yr = currentYear; yr >= 1954; yr--) {
     const nextYr = String(yr + 1).slice(-2);
     const sessionStr = `${yr}-${nextYr}`;
@@ -244,6 +246,7 @@ let currentTab = 'central';
 
 function renderDirectory() {
   const container = document.getElementById('directoryContainer');
+  if (!container) return;
 
   if (currentTab === 'central') {
     container.innerHTML = representativesData.central.map(group => `
@@ -261,8 +264,10 @@ function renderDirectory() {
       </section>
     `).join('');
   } else {
-    const searchQuery = document.getElementById('sessionSearchInput').value.trim().toLowerCase();
-    const selectedSession = document.getElementById('sessionDropdown').value;
+    const searchInput = document.getElementById('sessionSearchInput');
+    const sessionDropdown = document.getElementById('sessionDropdown');
+    const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const selectedSession = sessionDropdown ? sessionDropdown.value : 'all';
 
     const filtered = representativesData.sessionWise.filter(member => {
       const matchesDropdown = selectedSession === 'all' || member.session === selectedSession;
@@ -307,49 +312,45 @@ function switchTab(tab) {
   const filterBox = document.getElementById('sessionFilterBox');
 
   if (tab === 'central') {
-    tabCentral.classList.add('active');
-    tabCentral.setAttribute('aria-selected', 'true');
-    tabSession.classList.remove('active');
-    tabSession.setAttribute('aria-selected', 'false');
-    filterBox.classList.add('hidden');
+    if (tabCentral) {
+      tabCentral.classList.add('active');
+      tabCentral.setAttribute('aria-selected', 'true');
+    }
+    if (tabSession) {
+      tabSession.classList.remove('active');
+      tabSession.setAttribute('aria-selected', 'false');
+    }
+    if (filterBox) filterBox.classList.add('hidden');
   } else {
-    tabSession.classList.add('active');
-    tabSession.setAttribute('aria-selected', 'true');
-    tabCentral.classList.remove('active');
-    tabCentral.setAttribute('aria-selected', 'false');
-    filterBox.classList.remove('hidden');
+    if (tabSession) {
+      tabSession.classList.add('active');
+      tabSession.setAttribute('aria-selected', 'true');
+    }
+    if (tabCentral) {
+      tabCentral.classList.remove('active');
+      tabCentral.setAttribute('aria-selected', 'false');
+    }
+    if (filterBox) filterBox.classList.remove('hidden');
   }
   renderDirectory();
 }
 
-// ৮. টোস্ট মেসেজ এবং মডাল ওপেন/ক্লোজ লজিক
+// ৮. টোস্ট মেসেজ
 let toastTimer;
 function showToast(message) {
   const toast = document.getElementById('toastMsg');
+  if (!toast) return;
   toast.textContent = message;
   toast.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-const modalOverlay = document.getElementById('repModalOverlay');
-document.getElementById('openRepBtn').addEventListener('click', () => {
-  modalOverlay.classList.add('active');
-});
-
-document.getElementById('closeRepBtn').addEventListener('click', () => {
-  modalOverlay.classList.remove('active');
-});
-
-modalOverlay.addEventListener('click', (e) => {
-  if (e.target === modalOverlay) {
-    modalOverlay.classList.remove('active');
-  }
-});
-
 // সার্চ ইনপুট ও ড্রপডাউন ইভেন্ট লিসেনার
-document.getElementById('sessionSearchInput').addEventListener('input', renderDirectory);
-document.getElementById('sessionDropdown').addEventListener('change', renderDirectory);
+const searchInputEl = document.getElementById('sessionSearchInput');
+const dropdownEl = document.getElementById('sessionDropdown');
+if (searchInputEl) searchInputEl.addEventListener('input', renderDirectory);
+if (dropdownEl) dropdownEl.addEventListener('change', renderDirectory);
 
 // পেজ লোড হলে ইনিশিয়ালাইজ করা
 initAutoSessions();
