@@ -1,94 +1,152 @@
 const executiveMembers = [
   {
-    name: "Engr. Md. Tanvir Hasan",
-    alumniId: "DPIANS-ME00012/2018-045",
-    session: "2014-15",
-    passingYear: "2018",
+    name: "Engr. Tanvir Ahmed",
+    alumniId: "DPIANS-ME00001/2019-001",
+    session: "2018-19",
+    passingYear: "2022",
     designation: "President",
-    photo: "https://ui-avatars.com/api/?name=Tanvir+Hasan&background=094c36&color=fff&size=120",
-    whatsapp: "https://wa.me/8801700000001",
-    gmail: "mailto:tanvir.me.dpi@gmail.com",
+    committeeType: "Executive Committee",
+    photo: "",
+    whatsapp: "+8801711000001",
+    email: "president.dpi.me@example.com",
     facebook: "https://facebook.com",
     linkedin: "https://linkedin.com"
   },
   {
-    name: "Rashedul Islam",
-    alumniId: "DPIANS-ME00024/2023-019",
+    name: "Engr. Nabila Rahman",
+    alumniId: "DPIANS-ME00002/2020-002",
     session: "2019-20",
     passingYear: "2023",
     designation: "General Secretary",
-    photo: "https://ui-avatars.com/api/?name=Rashedul+Islam&background=047857&color=fff&size=120",
-    whatsapp: "https://wa.me/8801700000002",
-    gmail: "mailto:rashedul.me.dpi@gmail.com",
+    committeeType: "Executive Committee",
+    photo: "",
+    whatsapp: "+8801711000002",
+    email: "gs.dpi.me@example.com",
     facebook: "https://facebook.com",
     linkedin: ""
-  },
-  {
-    name: "Nusrat Jahan Mim",
-    alumniId: "DPIANS-ME00031/2021-008",
-    session: "2017-18",
-    passingYear: "2021",
-    designation: "Organizing Secretary",
-    photo: "https://ui-avatars.com/api/?name=Nusrat+Jahan&background=0f172a&color=fff&size=120",
-    whatsapp: "https://wa.me/8801700000003",
-    gmail: "mailto:nusrat.me.dpi@gmail.com",
-    facebook: "https://facebook.com",
-    linkedin: "https://linkedin.com"
   }
 ];
 
-let currentLang = "en";
+const ICONS = {
+  whatsapp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+  email: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+  facebook: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>`
+};
 
-function renderExecutiveList() {
-  const container = document.getElementById("memberList");
-  const titleEl = document.getElementById("pageTitle");
-  const descEl = document.getElementById("pageDesc");
+let toastTimer = null;
 
-  if (currentLang === "bn") {
-    titleEl.textContent = "কার্যনির্বাহী কমিটি (Executive Committee)";
-    descEl.textContent = "ঢাকা পলিটেকনিক ইনস্টিটিউট মেকানিক্যাল অ্যালামনাই অ্যাসোসিয়েশনের বর্তমান কার্যনির্বাহী কমিটি।";
-  } else {
-    titleEl.textContent = "Executive Committee";
-    descEl.textContent = "Current executive panel of Mechanical Alumni Association, DPI.";
+function showToast(message) {
+  const toastEl = document.getElementById("toast");
+  if (!toastEl) return;
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove("show");
+  }, 2400);
+}
+
+function getInitials(name) {
+  return name
+    .replace(/^(Engr\.|Md\.|Mr\.|Ms\.)\s*/i, "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildSocialButtons(member) {
+  const buttons = [];
+
+  if (member.whatsapp) {
+    buttons.push(`
+      <button type="button" class="social-btn" data-action="whatsapp" data-value="${escapeHtml(member.whatsapp)}" data-name="${escapeHtml(member.name)}">
+        ${ICONS.whatsapp}
+        <span>WhatsApp</span>
+      </button>
+    `);
   }
 
-  container.innerHTML = executiveMembers
-    .map((m) => {
-      const sessionLabel = currentLang === "bn" ? "সেশন" : "Session";
-      const passLabel = currentLang === "bn" ? "পাসিং ইয়ার" : "Passing Year";
-      const linkedinBtn =
-        m.linkedin && m.linkedin.trim() !== ""
-          ? `<a href="${m.linkedin}" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn">
-               <span class="social-badge badge-li">in</span>
-               <span class="social-label">LinkedIn</span>
-             </a>`
-          : "";
+  if (member.email) {
+    buttons.push(`
+      <button type="button" class="social-btn" data-action="email" data-value="${escapeHtml(member.email)}" data-name="${escapeHtml(member.name)}">
+        ${ICONS.email}
+        <span>Email</span>
+      </button>
+    `);
+  }
+
+  if (member.facebook) {
+    buttons.push(`
+      <button type="button" class="social-btn" data-action="facebook" data-value="${escapeHtml(member.facebook)}" data-name="${escapeHtml(member.name)}">
+        ${ICONS.facebook}
+        <span>Facebook</span>
+      </button>
+    `);
+  }
+
+  if (member.linkedin) {
+    buttons.push(`
+      <button type="button" class="social-btn" data-action="linkedin" data-value="${escapeHtml(member.linkedin)}" data-name="${escapeHtml(member.name)}">
+        ${ICONS.linkedin}
+        <span>LinkedIn</span>
+      </button>
+    `);
+  }
+
+  return buttons.join("");
+}
+
+function renderExecutiveCommittee(members) {
+  const listEl = document.getElementById("committeeList");
+  const countEl = document.getElementById("memberCount");
+
+  if (countEl) {
+    countEl.textContent = `${members.length} ${members.length === 1 ? "Member" : "Members"}`;
+  }
+
+  if (!listEl) return;
+
+  listEl.innerHTML = members
+    .map((member) => {
+      const initials = getInitials(member.name);
+      const portraitContent = member.photo
+        ? `<img class="portrait-img" src="${escapeHtml(member.photo)}" alt="${escapeHtml(member.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+           <span class="portrait-fallback" style="display:none;">${escapeHtml(initials)}</span>`
+        : `<span class="portrait-fallback">${escapeHtml(initials)}</span>`;
 
       return `
-        <article class="member-card">
+        <article class="member-card" role="listitem">
           <div class="card-top">
-            <img src="${m.photo}" alt="${m.name}" class="avatar" />
-            <div class="member-info">
-              <div class="member-name">${m.name}</div>
-              <div class="member-id">ID: ${m.alumniId}</div>
-              <div class="member-meta">${sessionLabel}: ${m.session} • ${passLabel}: ${m.passingYear}</div>
-              <div class="member-role">${m.designation}</div>
+            <div class="card-left">
+              <div class="portrait-wrap">
+                ${portraitContent}
+              </div>
+              <div class="identity-col">
+                <h2 class="member-name">${escapeHtml(member.name)}</h2>
+                <div class="alumni-id">${escapeHtml(member.alumniId)}</div>
+                <div class="academic-meta">Session - ${escapeHtml(member.session)}, Passing Year - ${escapeHtml(member.passingYear)}</div>
+              </div>
+            </div>
+
+            <div class="role-col">
+              <span class="designation">${escapeHtml(member.designation)}</span>
+              <span class="committee-type-text">${escapeHtml(member.committeeType)}</span>
             </div>
           </div>
-          <div class="social-strip">
-            <a href="${m.whatsapp}" target="_blank" rel="noopener noreferrer" class="social-btn" title="WhatsApp">
-              <span class="social-badge badge-wa">WA</span>
-              <span class="social-label">WhatsApp</span>
-            </a>
-            <a href="${m.gmail}" class="social-btn" title="Gmail">
-              <span class="social-badge badge-gm">@</span>
-              <span class="social-label">Gmail</span>
-            </a>
-            <a href="${m.facebook}" target="_blank" rel="noopener noreferrer" class="social-btn" title="Facebook">
-              <span class="social-badge badge-fb">f</span>
-              <span class="social-label">Facebook</span>
-            </a>
-            ${linkedinBtn}
+
+          <div class="social-bar" aria-label="Contact links for ${escapeHtml(member.name)}">
+            ${buildSocialButtons(member)}
           </div>
         </article>
       `;
@@ -96,26 +154,28 @@ function renderExecutiveList() {
     .join("");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const dropdown = document.querySelector(".dropdown");
-  const toggleBtn = document.querySelector(".dropdown-toggle");
-  const langBtn = document.getElementById("langToggle");
+document.addEventListener("click", (event) => {
+  const btn = event.target.closest(".social-btn");
+  if (!btn) return;
 
-  toggleBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const isOpen = dropdown.classList.toggle("open");
-    toggleBtn.setAttribute("aria-expanded", String(isOpen));
-  });
+  const action = btn.dataset.action;
+  const value = btn.dataset.value || "";
+  const name = btn.dataset.name || "Member";
 
-  document.addEventListener("click", () => {
-    dropdown.classList.remove("open");
-    toggleBtn.setAttribute("aria-expanded", "false");
-  });
-
-  langBtn.addEventListener("click", () => {
-    currentLang = currentLang === "en" ? "bn" : "en";
-    renderExecutiveList();
-  });
-
-  renderExecutiveList();
+  if (action === "whatsapp") {
+    const cleanPhone = value.replace(/[^\d]/g, "");
+    showToast(`Opening WhatsApp for ${name} (${value})`);
+    window.open(`https://wa.me/${cleanPhone}`, "_blank", "noopener,noreferrer");
+  } else if (action === "email") {
+    showToast(`Opening mail client for ${value}`);
+    window.location.href = `mailto:${value}`;
+  } else if (action === "facebook") {
+    showToast(`Opening Facebook profile for ${name}`);
+    window.open(value, "_blank", "noopener,noreferrer");
+  } else if (action === "linkedin") {
+    showToast(`Opening LinkedIn profile for ${name}`);
+    window.open(value, "_blank", "noopener,noreferrer");
+  }
 });
+
+renderExecutiveCommittee(executiveMembers);
