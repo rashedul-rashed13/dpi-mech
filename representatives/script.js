@@ -13,12 +13,12 @@ const representativesData = {
           linkedin: "https://linkedin.com/in/rashedul-rashed13"
         },
         {
-          name: "Engr. Nazmul Huda Shaon",
-          role: "Central Administration — General Secretary",
+          name: "Sadik Hossain Shawom",
+          role: "Central Administration",
           photo: "assets/admin-1.jpg",
-          whatsapp: "8801711000002",
+          whatsapp: "8801988694305",
           email: "nazmul@example.com",
-          facebook: "https://facebook.com"
+          facebook: "https://www.facebook.com/share/1L8ojqupg6/"
         },
         {
           name: "Engr. Tanvir Mahbub",
