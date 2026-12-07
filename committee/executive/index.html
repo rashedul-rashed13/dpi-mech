@@ -1,62 +1,33 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Executive Committee — Mechanical Alumni Association (DPI)</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Executive Committee — DPI Mechanical Alumni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="portal-header">
-    <div class="header-top">
-      <div class="emblem-box">DPI ME</div>
-      <div class="org-info">
-        <h1>Mechanical Alumni Association</h1>
-        <p class="subtitle">Dhaka Govt. Polytechnic Institute</p>
-        <p class="address">94, Shaheed Tajuddin Ahammed Avenue, Tejgaon I/A, Dhaka-1208</p>
-      </div>
-      <div class="emblem-box">DPI</div>
-    </div>
-
-    <nav class="main-nav" aria-label="Primary Navigation">
-      <div class="nav-links">
-        <a href="../../index.html" class="nav-item">Home</a>
-
-        <div class="dropdown">
-          <button type="button" class="nav-item active dropdown-toggle" aria-expanded="false">
-            Committee ▾
-          </button>
-          <div class="dropdown-menu">
-            <a href="../executive/index.html" class="dropdown-link active">Executive Committee</a>
-            <a href="../adviser/index.html" class="dropdown-link">Advisory Committee</a>
-            <a href="../former/index.html" class="dropdown-link">Former Leaders</a>
-          </div>
+  <main class="directory-shell">
+    <section class="committee-section" aria-label="Executive Committee">
+      <div class="section-header-row">
+        <div class="section-title-wrap">
+          <h1 class="section-title">Executive Committee</h1>
+          <div class="gold-rule" aria-hidden="true"></div>
         </div>
-
-        <a href="../../directory/index.html" class="nav-item">Alumni Directory</a>
-        <a href="../../contact/index.html" class="nav-item">Contact</a>
+        <span class="member-count" id="memberCount">0 Members</span>
       </div>
 
-      <button type="button" id="langToggle" class="lang-btn" aria-label="Switch Language">
-        BN / EN
-      </button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <section class="page-head">
-      <div class="switch-tabs">
-        <a href="../executive/index.html" class="tab-pill active">Executive Committee</a>
-        <a href="../adviser/index.html" class="tab-pill">Advisory Committee</a>
-        <a href="../former/index.html" class="tab-pill">Former Leaders</a>
-      </div>
-      <h2 id="pageTitle">Executive Committee</h2>
-      <p id="pageDesc">Current executive panel of Mechanical Alumni Association, DPI.</p>
+      <div id="committeeList" class="committee-list" role="list"></div>
     </section>
-
-    <section id="memberList" class="member-list"></section>
   </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>
