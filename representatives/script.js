@@ -1,156 +1,10 @@
-const representativesData = {
-  central: [
-    {
-      section: "Administration",
-      members: [
-        {
-          name: "RASHEDUL ISLAM",
-          role: "Central Administration — System",
-          photo: "assets/sys-admin.jpg",
-          whatsapp: "8801896244885",
-          email: "rover.rashed13@gmail.com",
-          facebook: "https://facebook.com/rashedul.rashed13",
-          linkedin: "https://linkedin.com/in/rashedul-rashed13"
-        },
-        {
-          name: "Sadik Hossain Shawom",
-          role: "Central Administration",
-          photo: "assets/admin-1.jpg",
-          whatsapp: "8801988694305",
-          email: "nazmul@example.com",
-          facebook: "https://www.facebook.com/share/1L8ojqupg6/"
-        },
-        {
-          name: "Engr. Tanvir Mahbub",
-          role: "Central Administration — Organizing & IT Lead",
-          photo: "assets/admin-2.jpg",
-          whatsapp: "8801711000003",
-          email: "tanvir@example.com",
-          facebook: "https://facebook.com"
-        }
-      ]
-    },
-    {
-      section: "Regional Coordinators",
-      members: [
-        {
-          name: "Engr. Mahmudul Hasan",
-          role: "Mymensingh & Dhaka Division Coordinator",
-          photo: "assets/mym-dha.jpg",
-          whatsapp: "8801711000004",
-          email: "mahmudul@example.com",
-          facebook: "https://facebook.com"
-        },
-        {
-          name: "Engr. Sazzad Hossain",
-          role: "Chattogram & Sylhet Division Coordinator",
-          photo: "representatives/assets/ctg-syl.jpg",
-          whatsapp: "8801711000005",
-          email: "sazzad@example.com",
-          facebook: "https://facebook.com"
-        },
-        {
-          name: "Engr. Ashikur Rahman",
-          role: "Khulna & Barishal Division Coordinator",
-          photo: "representatives/assets/khu-bar.jpg",
-          whatsapp: "8801711000006",
-          email: "ashikur@example.com",
-          facebook: "https://facebook.com"
-        },
-        {
-          name: "Md Roki Islam",
-          role: "Rajshahi & Rangpur Division Coordinator",
-          photo: "assets/raj-ran.jpg",
-          whatsapp: "8801893978152",
-          email: "mdrokii891@gmail.com",
-          facebook: "https://www.facebook.com/share/1F9AJCTH6G/"
-        }
-      ]
-    }
-  ],
-  sessionWise: [
-    {
-      name: "Tanvirul Islam",
-      session: "2026-27",
-      role: "Session Representative — Session 2026-27 (Latest Session)",
-      photo: "representatives/assets/session2026-27.jpg",
-      whatsapp: "8801711000011",
-      email: "tanvirul26@example.com",
-      facebook: "https://facebook.com"
-    },
-    {
-      name: "Farhan Sadik",
-      session: "2025-26",
-      role: "Session Representative — Session 2025-26 (75th Batch)",
-      photo: "representatives/assets/session2025-26.jpg",
-      whatsapp: "8801711000012",
-      email: "farhan25@example.com",
-      facebook: "https://facebook.com"
-    },
-    {
-      name: "Sabbir Ahmed",
-      session: "2024-25",
-      role: "Session Representative — Session 2024-25 (74th Batch)",
-      photo: "representatives/assets/session2024-25.jpg",
-      whatsapp: "8801711000013",
-      email: "sabbir24@example.com",
-      facebook: "https://facebook.com"
-    },
-    {
-      name: "Nayeem Islam",
-      session: "2023-24",
-      role: "Session Representative — Session 2023-24 (73rd Batch)",
-      photo: "representatives/assets/session2023-24.jpg",
-      whatsapp: "8801711000014",
-      email: "nayeem23@example.com",
-      facebook: "https://facebook.com"
-    },
-    {
-      name: "Shakil Mahmud",
-      session: "2022-23",
-      role: "Session Representative — Session 2022-23 (72nd Batch)",
-      photo: "representatives/assets/session2022-23.jpg",
-      whatsapp: "8801711000015",
-      email: "shakil22@example.com",
-      facebook: "https://facebook.com"
-    },
-    {
-      name: "Ariful Islam",
-      session: "2021-22",
-      role: "Session Representative — Session 2021-22 (71st Batch)",
-      photo: "representatives/assets/session2021-22.jpg",
-      whatsapp: "8801711000016",
-      email: "ariful21@example.com",
-      facebook: "https://facebook.com"
-    },
-    {
-      name: "Mehedi Hasan",
-      session: "2020-21",
-      role: "Session Representative — Session 2020-21 (70th Batch)",
-      photo: "representatives/assets/session2020-21.jpg",
-      whatsapp: "8801711000017",
-      email: "mehedi20@example.com",
-      facebook: "https://facebook.com"
-    },
-    {
-      name: "Md. Rashedul Islam",
-      session: "2019-20",
-      role: "Session Representative — Session 2019-20 (69th Batch)",
-      photo: "representatives/assets/session2019-20.jpg",
-      whatsapp: "8801711000018",
-      email: "rashedul19@example.com",
-      facebook: "https://facebook.com"
-    },
-    {
-      name: "Kamrul Hasan",
-      session: "2018-19",
-      role: "Session Representative — Session 2018-19 (68th Batch)",
-      photo: "representatives/assets/session2018-19.jpg",
-      whatsapp: "8801711000019",
-      email: "kamrul18@example.com",
-      facebook: "https://facebook.com"
-    }
-  ]
+// ১. গুগল শিটের Published CSV লিংক
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOpGckSa0h109LeMg19bM3mVvuZnRs9ex7WreHuVb61aBgJ06sm1KJ3AZsi-ih2SCMLpuIFrxXOlxS/pub?output=csv";
+
+// ডাইনামিক ডাটা স্টোর করার অবজেক্ট
+let representativesData = {
+  central: [],
+  sessionWise: []
 };
 
 // ২. অফিশিয়াল WhatsApp, Email, Facebook ও LinkedIn SVG আইকন
@@ -173,6 +27,144 @@ const iconsSVG = {
       <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/>
     </svg>`
 };
+
+// CSV টেক্সট পার্স করার ফাংশন (কমা ও কোটেশন হ্যান্ডেল করার জন্য)
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const nextChar = text[i + 1];
+
+    if (char === '"') {
+      if (inQuotes && nextChar === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === ',' && !inQuotes) {
+      row.push(current.trim());
+      current = '';
+    } else if ((char === '\r' || char === '\n') && !inQuotes) {
+      if (char === '\r' && nextChar === '\n') i++;
+      row.push(current.trim());
+      if (row.some(cell => cell !== '')) rows.push(row);
+      row = [];
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  if (current !== '' || row.length > 0) {
+    row.push(current.trim());
+    if (row.some(cell => cell !== '')) rows.push(row);
+  }
+  return rows;
+}
+
+// ফোন নম্বর ক্লিন করে 880 ফরম্যাটে নেওয়ার ফাংশন
+function formatWhatsApp(phone) {
+  if (!phone) return '';
+  let digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('01')) {
+    digits = '88' + digits;
+  } else if (digits.startsWith('1') && digits.length === 10) {
+    digits = '880' + digits;
+  }
+  return digits;
+}
+
+// গুগল শিট থেকে ডাটা ফেচ ও প্রসেস করা
+async function fetchSheetData() {
+  const container = document.getElementById('directoryContainer');
+  if (container) {
+    container.innerHTML = `<div class="empty-state">তথ্য লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</div>`;
+  }
+
+  try {
+    const response = await fetch(CSV_URL);
+    if (!response.ok) throw new Error('Network response was not ok');
+    const csvText = await response.text();
+    const rows = parseCSV(csvText);
+
+    if (rows.length < 2) {
+      renderDirectory();
+      return;
+    }
+
+    // হেডার কলাম ইনডেক্স বের করা (Case-insensitive)
+    const headers = rows[0].map(h => h.toLowerCase().trim());
+    const idx = {
+      category: headers.findIndex(h => h === 'category'),
+      subCategory: headers.findIndex(h => h === 'sub category' || h === 'subcategory'),
+      name: headers.findIndex(h => h === 'name'),
+      designation: headers.findIndex(h => h === 'designation' || h === 'role'),
+      phone: headers.findIndex(h => h === 'phone' || h === 'whatsapp'),
+      email: headers.findIndex(h => h === 'email'),
+      facebook: headers.findIndex(h => h === 'facebook'),
+      linkedin: headers.findIndex(h => h === 'linkedin'),
+      photo: headers.findIndex(h => h === 'photo' || h === 'image' || h === 'avatar')
+    };
+
+    const centralMap = new Map();
+    const sessionList = [];
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const name = idx.name !== -1 ? (r[idx.name] || '').trim() : '';
+      
+      // যেসব সারিতে নাম খালি আছে সেগুলো বাদ যাবে
+      if (!name) continue;
+
+      const category = idx.category !== -1 ? (r[idx.category] || '').trim() : '';
+      const subCategory = idx.subCategory !== -1 ? (r[idx.subCategory] || '').trim() : 'General';
+      const role = idx.designation !== -1 ? (r[idx.designation] || '').trim() : '';
+      const whatsapp = idx.phone !== -1 ? formatWhatsApp(r[idx.phone]) : '';
+      const email = idx.email !== -1 ? (r[idx.email] || '').trim() : '';
+      const facebook = idx.facebook !== -1 ? (r[idx.facebook] || '').trim() : '';
+      const linkedin = idx.linkedin !== -1 ? (r[idx.linkedin] || '').trim() : '';
+      const photo = idx.photo !== -1 ? (r[idx.photo] || '').trim() : '';
+
+      const personObj = {
+        name,
+        role,
+        photo,
+        whatsapp,
+        email,
+        facebook,
+        linkedin
+      };
+
+      if (category.toLowerCase() === 'central') {
+        if (!centralMap.has(subCategory)) {
+          centralMap.set(subCategory, []);
+        }
+        centralMap.get(subCategory).push(personObj);
+      } else {
+        // Session Wise ক্যাটাগরির জন্য
+        personObj.session = subCategory;
+        sessionList.push(personObj);
+      }
+    }
+
+    representativesData.central = Array.from(centralMap, ([section, members]) => ({
+      section,
+      members
+    }));
+    representativesData.sessionWise = sessionList;
+
+    renderDirectory();
+  } catch (error) {
+    console.error('Error fetching sheet data:', error);
+    if (container) {
+      container.innerHTML = `<div class="empty-state">ডাটা লোড করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ চেক করে পেজটি রিফ্রেশ করুন।</div>`;
+    }
+  }
+}
 
 // ৩. সিস্টেম সাল অনুযায়ী অটো-সিঙ্কিং সেশন ড্রপডাউন (Current Year থেকে 1954-55 পর্যন্ত)
 function initAutoSessions() {
@@ -208,6 +200,35 @@ function getInitials(name) {
 // ৫. সিঙ্গেল কার্ড HTML তৈরি
 function createCardHTML(person) {
   const initials = getInitials(person.name);
+  
+  const avatarHTML = person.photo
+    ? `<img 
+         src="${person.photo}" 
+         alt="${person.name}" 
+         class="rep-avatar"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+       >
+       <div class="avatar-fallback" style="display:none;">${initials}</div>`
+    : `<div class="avatar-fallback" style="display:flex;">${initials}</div>`;
+
+  const whatsappBtn = person.whatsapp
+    ? `<a href="https://wa.me/${person.whatsapp}" target="_blank" rel="noopener" class="icon-circle" title="WhatsApp: +${person.whatsapp}" onclick="showToast('Opening WhatsApp for ${person.name}')">
+        ${iconsSVG.whatsapp}
+      </a>`
+    : '';
+
+  const emailBtn = person.email
+    ? `<a href="mailto:${person.email}" class="icon-circle" title="Email: ${person.email}" onclick="showToast('Email: ${person.email}')">
+        ${iconsSVG.email}
+      </a>`
+    : '';
+
+  const facebookBtn = person.facebook
+    ? `<a href="${person.facebook}" target="_blank" rel="noopener" class="icon-circle" title="Facebook Profile" onclick="showToast('Opening Facebook Profile')">
+        ${iconsSVG.facebook}
+      </a>`
+    : '';
+
   const linkedinBtn = person.linkedin
     ? `<a href="${person.linkedin}" target="_blank" rel="noopener" class="icon-circle" title="LinkedIn Profile" onclick="showToast('Opening LinkedIn Profile')">
         ${iconsSVG.linkedin}
@@ -218,13 +239,7 @@ function createCardHTML(person) {
     <article class="rep-card">
       <div class="card-profile-row">
         <div class="avatar-wrap">
-          <img 
-            src="${person.photo}" 
-            alt="${person.name}" 
-            class="rep-avatar"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-          >
-          <div class="avatar-fallback" style="display:none;">${initials}</div>
+          ${avatarHTML}
         </div>
         <div class="card-info">
           <h3 class="rep-name">${person.name}</h3>
@@ -235,15 +250,9 @@ function createCardHTML(person) {
       <div class="contact-row">
         <span class="contact-label">Contact -</span>
         <div class="contact-icons">
-          <a href="https://wa.me/${person.whatsapp}" target="_blank" rel="noopener" class="icon-circle" title="WhatsApp: +${person.whatsapp}" onclick="showToast('Opening WhatsApp for ${person.name}')">
-            ${iconsSVG.whatsapp}
-          </a>
-          <a href="mailto:${person.email}" class="icon-circle" title="Email: ${person.email}" onclick="showToast('Email: ${person.email}')">
-            ${iconsSVG.email}
-          </a>
-          <a href="${person.facebook}" target="_blank" rel="noopener" class="icon-circle" title="Facebook Profile" onclick="showToast('Opening Facebook Profile')">
-            ${iconsSVG.facebook}
-          </a>
+          ${whatsappBtn}
+          ${emailBtn}
+          ${facebookBtn}
           ${linkedinBtn}
         </div>
       </div>
@@ -259,6 +268,11 @@ function renderDirectory() {
   if (!container) return;
 
   if (currentTab === 'central') {
+    if (representativesData.central.length === 0) {
+      container.innerHTML = `<div class="empty-state">কোনো সেন্ট্রাল প্রতিনিধি পাওয়া যায়নি।</div>`;
+      return;
+    }
+
     container.innerHTML = representativesData.central.map(group => `
       <section class="section-block">
         <div class="section-header">
@@ -362,6 +376,6 @@ const dropdownEl = document.getElementById('sessionDropdown');
 if (searchInputEl) searchInputEl.addEventListener('input', renderDirectory);
 if (dropdownEl) dropdownEl.addEventListener('change', renderDirectory);
 
-// পেজ লোড হলে ইনিশিয়ালাইজ করা
+// পেজ লোড হলে ইনিশিয়ালাইজ ও গুগল শিট থেকে ডাটা ফেচ করা
 initAutoSessions();
-renderDirectory();
+fetchSheetData();
