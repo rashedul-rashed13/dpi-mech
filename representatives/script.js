@@ -60,7 +60,7 @@ const representativesData = {
         {
           name: "Md Roki Islam",
           role: "Rajshahi & Rangpur Division Coordinator",
-          photo: "representatives/assets/raj-ran.jpg",
+          photo: "assets/raj-ran.jpg",
           whatsapp: "8801893978152",
           email: "mdrokii891@gmail.com",
           facebook: "https://www.facebook.com/share/1F9AJCTH6G/"
