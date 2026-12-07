@@ -11,7 +11,7 @@ const representativesData = {
           whatsapp: "8801896244885",
           email: "rover.rashed13@gmail.com",
           facebook: "https://facebook.com/rashedul.rashed13",
-          linkedin: "https://linekdin.com/rashedul-rashed13"
+          linkedin: "https://linkedin.com/in/rashedul-rashed13"
         },
         {
           name: "Engr. Nazmul Huda Shaon",
