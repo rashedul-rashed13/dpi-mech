@@ -1,263 +1,117 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#092c26">
-
-  <title>Our Representatives | Mechanical Alumni Association</title>
-
+  <title>Our Representatives | Central & Session Wise</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="representatives.css">
-
-  <script src="representatives.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-  <main class="rep-shell">
-
-    <!-- HERO BANNER -->
-    <header class="rep-hero">
-
-      <div class="rep-hero-overlay"></div>
-
-      <div class="rep-hero-content">
-
-        <div class="rep-logo">
-          <img src="assets/alumni.png"
-               alt="Mechanical Alumni Association Logo">
-        </div>
-
-        <p class="rep-eyebrow">
-          MECHANICAL ALUMNI ASSOCIATION
-        </p>
-
-        <h1>Our Representatives</h1>
-
-        <div class="rep-gold-line"></div>
-
-        <p class="rep-subtitle">
-          Dhaka Govt. Polytechnic Institute
-        </p>
-
-        <p class="rep-description">
-          Central &amp; Session Wise Representatives
-        </p>
-
-        <!-- TABS -->
-        <div class="rep-tabs-wrapper">
-
-          <div class="rep-tabs" role="tablist">
-
-            <button
-              type="button"
-              class="rep-tab-btn active"
-              id="tabCentral"
-              role="tab"
-              aria-selected="true"
-              aria-controls="panelCentral">
-
-              Central
-
-            </button>
-
-            <button
-              type="button"
-              class="rep-tab-btn"
-              id="tabSessionWise"
-              role="tab"
-              aria-selected="false"
-              aria-controls="panelSessionWise">
-
-              Session Wise
-
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </header>
-
-
-    <!-- MAIN CONTENT -->
-    <div class="rep-content">
-
-      <!-- CENTRAL PANEL -->
-      <section
-        class="rep-panel active"
-        id="panelCentral"
-        role="tabpanel"
-        aria-labelledby="tabCentral">
-
-        <div class="rep-group-header">
-
-          <div>
-            <span class="rep-section-kicker">CENTRAL TEAM</span>
-            <h2>Administration</h2>
-          </div>
-
-          <span class="rep-badge-count" id="adminCount">
-            3 Representatives
-          </span>
-
-        </div>
-
-        <div
-          class="rep-cards-grid"
-          id="administrationGrid">
-        </div>
-
-
-        <div class="rep-group-header">
-
-          <div>
-            <span class="rep-section-kicker">DIVISIONAL TEAM</span>
-            <h2>Divisional Administration</h2>
-          </div>
-
-          <span class="rep-badge-count" id="divisionCount">
-            4 Representatives
-          </span>
-
-        </div>
-
-        <div
-          class="rep-cards-grid"
-          id="divisionalAdministrationGrid">
-        </div>
-
-      </section>
-
-
-      <!-- SESSION WISE PANEL -->
-      <section
-        class="rep-panel"
-        id="panelSessionWise"
-        role="tabpanel"
-        aria-labelledby="tabSessionWise"
-        hidden>
-
-        <!-- SEARCH & FILTER -->
-        <div class="session-control-bar">
-
-          <div class="session-search-wrap">
-
-            <span class="session-search-icon" aria-hidden="true">
-
-              <svg viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.3-4.3"></path>
-              </svg>
-
-            </span>
-
-            <input
-              type="search"
-              id="sessionSearchInput"
-              class="session-search-input"
-              placeholder="Search session, batch or name..."
-              aria-label="Search representatives">
-
-          </div>
-
-
-          <div class="session-select-wrap">
-
-            <select
-              id="sessionDropdown"
-              class="session-select"
-              aria-label="Select academic session">
-
-              <option value="">Or Select Session</option>
-
-            </select>
-
-            <span class="session-select-chevron">
-
-              <svg viewBox="0 0 24 24">
-                <path d="m6 9 6 6 6-6"></path>
-              </svg>
-
-            </span>
-
-          </div>
-
-
-          <div class="session-autosync-note">
-
-            <span class="session-autosync-badge">
-
-              <span class="session-autosync-dot"></span>
-
-              <span id="currentSessionLabel">
-                Current Session
-              </span>
-
-            </span>
-
-            <span>
-              Auto-updates with system year
-            </span>
-
-          </div>
-
-        </div>
-
-
-        <!-- SESSION REPRESENTATIVES -->
-        <div class="rep-group-header">
-
-          <div>
-            <span class="rep-section-kicker">BATCH DIRECTORY</span>
-            <h2>Session Wise Representatives</h2>
-          </div>
-
-          <span
-            class="rep-badge-count"
-            id="sessionCountBadge">
-
-            0 Representatives
-
-          </span>
-
-        </div>
-
-        <div
-          class="rep-cards-grid"
-          id="sessionWiseGrid">
-        </div>
-
-      </section>
-
+  <!-- ওয়েবসাইটের নেভবার বা যেকোনো জায়গায় ব্যবহারযোগ্য Representative বাটন -->
+  <nav class="site-navbar">
+    <div class="nav-brand">
+      <div class="brand-dot"></div>
+      <span>Alumni Directory</span>
     </div>
+    <button id="openRepBtn" class="rep-trigger-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      <span>Representative</span>
+    </button>
+  </nav>
 
+  <!-- মেইন ডিরেক্টরি ভিউ (মডাল ও পেজ উভয়ভাবেই কাজ করবে) -->
+  <div id="repModalOverlay" class="rep-overlay active">
+    <div class="rep-container">
+      
+      <!-- মডাল বন্ধ করার বাটন -->
+      <button id="closeRepBtn" class="close-modal-btn" title="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
 
-    <!-- FOOTER -->
-    <footer class="rep-footer">
+      <!-- হিরো ব্যানার -->
+      <header class="rep-hero">
+        <svg class="hero-wave" viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <path d="M-30 140C40 90 90 190 160 150C230 110 270 30 350 70C410 100 430 170 450 150" stroke="white" stroke-width="34" stroke-linecap="round"/>
+          <circle cx="340" cy="45" r="42" stroke="white" stroke-width="24"/>
+          <circle cx="65" cy="215" r="36" stroke="white" stroke-width="22"/>
+        </svg>
 
-      <div class="rep-footer-line"></div>
+        <div class="hero-content">
+          <h1 class="hero-title">Our Representatives</h1>
+          <div class="hero-divider"></div>
+          <p class="hero-subtitle">Central &amp; Session Wise Representatives</p>
 
-      <p>
-        © <span id="currentYear"></span>
-        Mechanical Alumni Association
-      </p>
+          <!-- পিল-শেপ ট্যাব সুইচার -->
+          <div class="tab-switcher" role="tablist">
+            <button id="tabCentral" class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('central')">
+              Central
+            </button>
+            <button id="tabSession" class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('session')">
+              Session Wise
+            </button>
+          </div>
+        </div>
+      </header>
 
-      <span>
-        Dhaka Govt. Polytechnic Institute
-      </span>
+      <!-- মেইন কন্টেন্ট বডি -->
+      <main class="rep-body">
+        
+        <!-- সেশন ফিল্টার বক্স (শুধুমাত্র Session Wise ট্যাবে দেখাবে) -->
+        <section id="sessionFilterBox" class="filter-card hidden">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input 
+              type="text" 
+              id="sessionSearchInput" 
+              class="search-input" 
+              placeholder="Eg - 2019-20, 2010-11 or Name"
+              autocomplete="off"
+            >
+          </div>
 
-    </footer>
+          <div class="select-wrap">
+            <select id="sessionDropdown" class="session-select">
+              <option value="all">Or Select Session</option>
+            </select>
+            <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
 
-  </main>
+          <div class="sync-footer">
+            <span class="sync-dot"></span>
+            <div class="sync-text-group">
+              <span class="sync-current">Current Session:<br><strong id="currentSessionLabel">2026-27</strong></span>
+              <span class="sync-note">Auto-updates with system year<br>(down to 1954-55)</span>
+            </div>
+          </div>
+        </section>
 
+        <!-- ডাইনামিক প্রতিনিধি তালিকা -->
+        <div id="directoryContainer"></div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- টোস্ট নোটিফিকেশন -->
+  <div id="toastMsg" class="toast-msg"></div>
+
+  <script src="script.js"></script>
 </body>
 </html>
