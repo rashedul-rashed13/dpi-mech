@@ -7,7 +7,7 @@ const representativesData = {
         {
           name: "RASHEDUL ISLAM",
           role: "Central Administration — System",
-          photo: "representatives/assets/sys-admin.jpg",
+          photo: "assets/sys-admin.jpg",
           whatsapp: "8801896244885",
           email: "rover.rashed13@gmail.com",
           facebook: "https://facebook.com/rashedul.rashed13",
@@ -16,7 +16,7 @@ const representativesData = {
         {
           name: "Engr. Nazmul Huda Shaon",
           role: "Central Administration — General Secretary",
-          photo: "representatives/assets/admin-1.jpg",
+          photo: "assets/admin-1.jpg",
           whatsapp: "8801711000002",
           email: "nazmul@example.com",
           facebook: "https://facebook.com"
