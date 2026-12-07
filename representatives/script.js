@@ -1,231 +1,355 @@
-(function () {
-  const MIN_START_YEAR = 1954; // Covers down to 1954-55 session
-
-  const centralAdministration = [
+// ১. প্রতিনিধিদের ডাটা (তোমার ফোল্ডার স্ট্রাকচার অনুযায়ী ছবির পাথ বসানো হয়েছে)
+const representativesData = {
+  central: [
     {
-      name: "RASHEDUL ISLAM",
-      role: "President — Central Administration",
-      whatsapp: "https://wa.me/8801896244885",
-      email: "rashedul.rashed13@gmail.com",
-      facebook: "https://facebook.com/rashedul.rashed13",
-      linkedin: "https://linkedin.com/in/rashedul-rashed13"
+      section: "Administration",
+      members: [
+        {
+          name: "Engr. Md. Zahidul Islam",
+          role: "Central Administration — Chief Coordinator",
+          photo: "representatives/assets/sys-admin.jpg",
+          whatsapp: "8801711000001",
+          email: "zahidul@example.com",
+          facebook: "https://facebook.com"
+        },
+        {
+          name: "Engr. Nazmul Huda Shaon",
+          role: "Central Administration — General Secretary",
+          photo: "representatives/assets/admin-1.jpg",
+          whatsapp: "8801711000002",
+          email: "nazmul@example.com",
+          facebook: "https://facebook.com"
+        },
+        {
+          name: "Engr. Tanvir Mahbub",
+          role: "Central Administration — Organizing & IT Lead",
+          photo: "representatives/assets/admin-2.jpg",
+          whatsapp: "8801711000003",
+          email: "tanvir@example.com",
+          facebook: "https://facebook.com"
+        }
+      ]
     },
     {
-      name: "Engr. Mahmudur Rahman",
-      role: "General Secretary — Central Administration",
-      whatsapp: "https://wa.me/8801700000002",
-      email: "secretary@dpi-mech-alumni.org",
-      facebook: "https://facebook.com",
-      linkedin: ""
-    },
-    {
-      name: "Engr. Farhana Yasmin",
-      role: "Organizing Secretary — Central Administration",
-      whatsapp: "https://wa.me/8801700000003",
-      email: "organizing@dpi-mech-alumni.org",
-      facebook: "https://facebook.com",
-      linkedin: ""
+      section: "Regional Coordinators",
+      members: [
+        {
+          name: "Engr. Mahmudul Hasan",
+          role: "Mymensingh & Dhaka Division Coordinator",
+          photo: "representatives/assets/mym-dha.jpg",
+          whatsapp: "8801711000004",
+          email: "mahmudul@example.com",
+          facebook: "https://facebook.com"
+        },
+        {
+          name: "Engr. Sazzad Hossain",
+          role: "Chattogram & Sylhet Division Coordinator",
+          photo: "representatives/assets/ctg-syl.jpg",
+          whatsapp: "8801711000005",
+          email: "sazzad@example.com",
+          facebook: "https://facebook.com"
+        },
+        {
+          name: "Engr. Ashikur Rahman",
+          role: "Khulna & Barishal Division Coordinator",
+          photo: "representatives/assets/khu-bar.jpg",
+          whatsapp: "8801711000006",
+          email: "ashikur@example.com",
+          facebook: "https://facebook.com"
+        },
+        {
+          name: "Engr. Rakibul Islam",
+          role: "Rajshahi & Rangpur Division Coordinator",
+          photo: "representatives/assets/raj-ran.jpg",
+          whatsapp: "8801711000007",
+          email: "rakibul@example.com",
+          facebook: "https://facebook.com"
+        }
+      ]
     }
-  ];
-
-  const divisionalAdministration = [
+  ],
+  sessionWise: [
     {
-      name: "Engr. Kamrul Hasan",
-      role: "Dhaka & Mymensingh - Divisional Administration",
-      whatsapp: "https://wa.me/8801700000004",
-      email: "dhaka@dpi-mech-alumni.org",
-      facebook: "https://facebook.com",
-      linkedin: ""
-    },
-    {
-      name: "Engr. Shafiqul Alam",
-      role: "Chattogram & Sylhet - Divisional Administration",
-      whatsapp: "https://wa.me/8801700000005",
-      email: "ctg@dpi-mech-alumni.org",
-      facebook: "https://facebook.com",
-      linkedin: ""
-    },
-    {
-      name: "Engr. Tanvir Ahmed",
-      role: "Rajshahi & Rangpur - Divisional Administration",
-      whatsapp: "https://wa.me/8801700000006",
-      email: "rajshahi@dpi-mech-alumni.org",
-      facebook: "https://facebook.com",
-      linkedin: ""
-    },
-    {
-      name: "Engr. Nusrat Jahan",
-      role: "Khulna & Barishal — Divisional Administration",
-      whatsapp: "https://wa.me/8801700000007",
-      email: "regional@dpi-mech-alumni.org",
-      facebook: "https://facebook.com",
-      linkedin: ""
-    }
-  ];
-
-  const sessionRepresentatives = [
-    {
+      name: "Tanvirul Islam",
       session: "2026-27",
-      name: "RASHEDUL ISLAM",
-      role: "Session Representative (2026-27)",
-      whatsapp: "https://wa.me/8801896244885",
-      email: "rashedul.rashed13@gmail.com",
-      facebook: "https://facebook.com/rashedul.rashed13",
-      linkedin: "https://linkedin.com/in/rashedul-rashed13"
+      role: "Session Representative — Session 2026-27 (Latest Session)",
+      photo: "representatives/assets/session2026-27.jpg",
+      whatsapp: "8801711000011",
+      email: "tanvirul26@example.com",
+      facebook: "https://facebook.com"
     },
     {
+      name: "Farhan Sadik",
+      session: "2025-26",
+      role: "Session Representative — Session 2025-26 (75th Batch)",
+      photo: "representatives/assets/session2025-26.jpg",
+      whatsapp: "8801711000012",
+      email: "farhan25@example.com",
+      facebook: "https://facebook.com"
+    },
+    {
+      name: "Sabbir Ahmed",
+      session: "2024-25",
+      role: "Session Representative — Session 2024-25 (74th Batch)",
+      photo: "representatives/assets/session2024-25.jpg",
+      whatsapp: "8801711000013",
+      email: "sabbir24@example.com",
+      facebook: "https://facebook.com"
+    },
+    {
+      name: "Nayeem Islam",
+      session: "2023-24",
+      role: "Session Representative — Session 2023-24 (73rd Batch)",
+      photo: "representatives/assets/session2023-24.jpg",
+      whatsapp: "8801711000014",
+      email: "nayeem23@example.com",
+      facebook: "https://facebook.com"
+    },
+    {
+      name: "Shakil Mahmud",
+      session: "2022-23",
+      role: "Session Representative — Session 2022-23 (72nd Batch)",
+      photo: "representatives/assets/session2022-23.jpg",
+      whatsapp: "8801711000015",
+      email: "shakil22@example.com",
+      facebook: "https://facebook.com"
+    },
+    {
+      name: "Ariful Islam",
+      session: "2021-22",
+      role: "Session Representative — Session 2021-22 (71st Batch)",
+      photo: "representatives/assets/session2021-22.jpg",
+      whatsapp: "8801711000016",
+      email: "ariful21@example.com",
+      facebook: "https://facebook.com"
+    },
+    {
+      name: "Mehedi Hasan",
+      session: "2020-21",
+      role: "Session Representative — Session 2020-21 (70th Batch)",
+      photo: "representatives/assets/session2020-21.jpg",
+      whatsapp: "8801711000017",
+      email: "mehedi20@example.com",
+      facebook: "https://facebook.com"
+    },
+    {
+      name: "Md. Rashedul Islam",
       session: "2019-20",
-      name: "RASHEDUL ISLAM",
-      role: "Session Representative (2019-20)",
-      whatsapp: "https://wa.me/8801896244885",
-      email: "rashedul.rashed13@gmail.com",
-      facebook: "https://facebook.com/rashedul.rashed13",
-      linkedin: "https://linkedin.com/in/rashedul-rashed13"
+      role: "Session Representative — Session 2019-20 (69th Batch)",
+      photo: "representatives/assets/session2019-20.jpg",
+      whatsapp: "8801711000018",
+      email: "rashedul19@example.com",
+      facebook: "https://facebook.com"
     },
     {
-      session: "2010-11",
-      name: "Engr. Zahidul Karim",
-      role: "Session Representative (2010-11)",
-      whatsapp: "https://wa.me/8801700000012",
-      email: "session1011@dpi-mech-alumni.org",
-      facebook: "https://facebook.com",
-      linkedin: ""
-    },
-    {
-      session: "1954-55",
-      name: "Engr. Abdur Rashid",
-      role: "Senior Session Representative (1954-55)",
-      whatsapp: "https://wa.me/8801700000013",
-      email: "session5455@dpi-mech-alumni.org",
-      facebook: "https://facebook.com",
-      linkedin: ""
+      name: "Kamrul Hasan",
+      session: "2018-19",
+      role: "Session Representative — Session 2018-19 (68th Batch)",
+      photo: "representatives/assets/session2018-19.jpg",
+      whatsapp: "8801711000019",
+      email: "kamrul18@example.com",
+      facebook: "https://facebook.com"
     }
-  ];
+  ]
+};
 
-  // Automatically computes current academic session from system clock (Dec 2026 -> 2026-27)
-  function getCurrentSessionStartYear(dateObj = new Date()) {
-    const year = dateObj.getFullYear();
-    const month = dateObj.getMonth(); // 0-indexed (11 = December)
-    return month >= 6 ? year : year - 1;
+// ২. অফিশিয়াল WhatsApp, Email ও Facebook SVG আইকন
+const iconsSVG = {
+  whatsapp: `
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.331 4.986L2 22l5.188-1.361a9.927 9.927 0 0 0 4.843 1.258h.004c5.515 0 9.968-4.453 9.968-9.969 0-2.663-1.037-5.167-2.92-7.05A9.903 9.903 0 0 0 12.031 2zm5.822 14.274c-.246.693-1.43 1.326-1.984 1.409-.506.076-1.146.108-1.849-.115-.427-.136-.975-.318-1.677-.621-2.951-1.274-4.878-4.246-5.025-4.442-.147-.196-1.199-1.596-1.199-3.044 0-1.448.759-2.16 1.028-2.454.269-.294.588-.368.784-.368.196 0 .392.002.563.01.181.009.423-.069.662.505.246.589.834 2.036.907 2.183.074.147.123.319.025.515-.098.196-.147.319-.294.49-.147.172-.309.383-.441.515-.147.147-.3.306-.129.6.172.294.762 1.258 1.637 2.038 1.125 1.003 2.073 1.314 2.367 1.461.294.147.466.123.638-.074.172-.196.736-.858.932-1.153.196-.294.392-.245.662-.147.27.098 1.717.81 2.011.957.294.147.49.221.563.343.074.123.074.712-.172 1.405z"/>
+    </svg>`,
+  email: `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+    </svg>`,
+  facebook: `
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+    </svg>`
+};
+
+// ৩. সিস্টেম সাল অনুযায়ী অটো-সিঙ্কিং সেশন ড্রপডাউন (Current Year থেকে 1954-55 পর্যন্ত)
+function initAutoSessions() {
+  const currentYear = new Date().getFullYear();
+  const latestSession = `${currentYear}-${String(currentYear + 1).slice(-2)}`;
+  document.getElementById('currentSessionLabel').textContent = latestSession;
+
+  const dropdown = document.getElementById('sessionDropdown');
+  for (let yr = currentYear; yr >= 1954; yr--) {
+    const nextYr = String(yr + 1).slice(-2);
+    const sessionStr = `${yr}-${nextYr}`;
+    const option = document.createElement('option');
+    option.value = sessionStr;
+    option.textContent = `Session ${sessionStr}`;
+    dropdown.appendChild(option);
   }
+}
 
-  function formatSession(startYear) {
-    const endTwoDigits = String((startYear + 1) % 100).padStart(2, "0");
-    return `${startYear}-${endTwoDigits}`;
-  }
+// ৪. নামের আদ্যক্ষর তৈরি (ছবি না থাকলে ব্যাকআপ হিসেবে কাজ করবে)
+function getInitials(name) {
+  return name
+    .replace(/^Engr\.\s*/i, '')
+    .replace(/^Md\.\s*/i, '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word[0].toUpperCase())
+    .join('');
+}
 
-  function buildSessionsDescending() {
-    const currentStart = Math.max(MIN_START_YEAR, getCurrentSessionStartYear());
-    const sessions = [];
-    for (let y = currentStart; y >= MIN_START_YEAR; y--) {
-      sessions.push(formatSession(y));
-    }
-    return { currentStart, sessions };
-  }
-
-  function formatMailHref(email) {
-    if (!email) return "";
-    return email.startsWith("mailto:") ? email : `mailto:${email}`;
-  }
-
-  function renderCard(item) {
-    const mailHref = formatMailHref(item.email);
-    const linkedinBtn = item.linkedin
-      ? `<a class="rep-icon-btn" href="${item.linkedin}" target="_blank" rel="noopener noreferrer" title="LinkedIn">in</a>`
-      : "";
-
-    return `
-      <article class="rep-card">
-        <h4 class="rep-row-name">${item.name}</h4>
-        <p class="rep-row-role">${item.role}</p>
-        <div class="rep-row-contacts" aria-label="Contact links for ${item.name}">
-          ${item.whatsapp ? `<a class="rep-icon-btn" href="${item.whatsapp}" target="_blank" rel="noopener noreferrer" title="WhatsApp">WA</a>` : ""}
-          ${mailHref ? `<a class="rep-icon-btn" href="${mailHref}" title="Email">✉</a>` : ""}
-          ${item.facebook ? `<a class="rep-icon-btn" href="${item.facebook}" target="_blank" rel="noopener noreferrer" title="Facebook">f</a>` : ""}
-          ${linkedinBtn}
+// ৫. সিঙ্গেল কার্ড HTML তৈরি
+function createCardHTML(person) {
+  const initials = getInitials(person.name);
+  return `
+    <article class="rep-card">
+      <div class="card-profile-row">
+        <div class="avatar-wrap">
+          <img 
+            src="${person.photo}" 
+            alt="${person.name}" 
+            class="rep-avatar"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          >
+          <div class="avatar-fallback" style="display:none;">${initials}</div>
         </div>
-      </article>
-    `;
-  }
+        <div class="card-info">
+          <h3 class="rep-name">${person.name}</h3>
+          <p class="rep-role">${person.role}</p>
+        </div>
+      </div>
+      <div class="card-divider"></div>
+      <div class="contact-row">
+        <span class="contact-label">Contact -</span>
+        <div class="contact-icons">
+          <a href="https://wa.me/${person.whatsapp}" target="_blank" rel="noopener" class="icon-circle" title="WhatsApp: +${person.whatsapp}" onclick="showToast('Opening WhatsApp for ${person.name}')">
+            ${iconsSVG.whatsapp}
+          </a>
+          <a href="mailto:${person.email}" class="icon-circle" title="Email: ${person.email}" onclick="showToast('Email: ${person.email}')">
+            ${iconsSVG.email}
+          </a>
+          <a href="${person.facebook}" target="_blank" rel="noopener" class="icon-circle" title="Facebook Profile" onclick="showToast('Opening Facebook Profile')">
+            ${iconsSVG.facebook}
+          </a>
+        </div>
+      </div>
+    </article>
+  `;
+}
 
-  const tabCentralBtn = document.getElementById("tabCentralBtn");
-  const tabSessionBtn = document.getElementById("tabSessionBtn");
-  const panelCentral = document.getElementById("panelCentral");
-  const panelSession = document.getElementById("panelSession");
-  const centralAdminGrid = document.getElementById("centralAdminGrid");
-  const centralDivisionalGrid = document.getElementById("centralDivisionalGrid");
-  const sessionSearchInput = document.getElementById("sessionSearchInput");
-  const sessionSelect = document.getElementById("sessionSelect");
-  const sessionSyncNote = document.getElementById("sessionSyncNote");
-  const sessionCardsGrid = document.getElementById("sessionCardsGrid");
+// ৬. Central ও Session Wise তালিকা রেন্ডার করা
+let currentTab = 'central';
 
-  function switchTab(mode) {
-    const isCentral = mode === "central";
-    tabCentralBtn.classList.toggle("active", isCentral);
-    tabSessionBtn.classList.toggle("active", !isCentral);
-    tabCentralBtn.setAttribute("aria-selected", String(isCentral));
-    tabSessionBtn.setAttribute("aria-selected", String(!isCentral));
-    panelCentral.classList.toggle("active", isCentral);
-    panelSession.classList.toggle("active", !isCentral);
-  }
+function renderDirectory() {
+  const container = document.getElementById('directoryContainer');
 
-  function populateSessionDropdown() {
-    const { currentStart, sessions } = buildSessionsDescending();
-    const currentSessionLabel = formatSession(currentStart);
+  if (currentTab === 'central') {
+    container.innerHTML = representativesData.central.map(group => `
+      <section class="section-block">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-bar"></span>
+            <h2 class="section-title">${group.section}</h2>
+          </div>
+          <span class="count-badge">${group.members.length} Representatives</span>
+        </div>
+        <div class="cards-list">
+          ${group.members.map(createCardHTML).join('')}
+        </div>
+      </section>
+    `).join('');
+  } else {
+    const searchQuery = document.getElementById('sessionSearchInput').value.trim().toLowerCase();
+    const selectedSession = document.getElementById('sessionDropdown').value;
 
-    sessionSelect.innerHTML = `<option value="">Or Select Session</option>`;
-    sessions.forEach((sess) => {
-      const opt = document.createElement("option");
-      opt.value = sess;
-      opt.textContent = sess;
-      sessionSelect.appendChild(opt);
+    const filtered = representativesData.sessionWise.filter(member => {
+      const matchesDropdown = selectedSession === 'all' || member.session === selectedSession;
+      const matchesSearch = !searchQuery || 
+        member.session.toLowerCase().includes(searchQuery) || 
+        member.name.toLowerCase().includes(searchQuery) ||
+        member.role.toLowerCase().includes(searchQuery);
+      return matchesDropdown && matchesSearch;
     });
 
-    sessionSyncNote.textContent = `Current Session: ${currentSessionLabel} (Auto-updates yearly down to 1954-55)`;
-  }
-
-  function renderSessionCards() {
-    const query = sessionSearchInput.value.trim().toLowerCase();
-    const selected = sessionSelect.value.trim().toLowerCase();
-
-    const filtered = sessionRepresentatives.filter((item) => {
-      const matchesSelect = !selected || item.session.toLowerCase() === selected;
-      const matchesSearch =
-        !query ||
-        item.session.toLowerCase().includes(query) ||
-        item.name.toLowerCase().includes(query) ||
-        item.role.toLowerCase().includes(query);
-      return matchesSelect && matchesSearch;
-    });
-
-    if (!filtered.length) {
-      sessionCardsGrid.innerHTML = `<div class="rep-empty">No representative found for the selected or searched session.</div>`;
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          কোনো প্রতিনিধি পাওয়া যায়নি। অন্য সেশন (যেমন: <strong>2019-20</strong>) দিয়ে খুঁজুন।
+        </div>
+      `;
       return;
     }
 
-    sessionCardsGrid.innerHTML = filtered.map(renderCard).join("");
+    container.innerHTML = `
+      <section class="section-block">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-bar"></span>
+            <h2 class="section-title">Session Wise<br>Representatives</h2>
+          </div>
+          <span class="count-badge">${filtered.length} Representatives</span>
+        </div>
+        <div class="cards-list">
+          ${filtered.map(createCardHTML).join('')}
+        </div>
+      </section>
+    `;
   }
+}
 
-  centralAdminGrid.innerHTML = centralAdministration.map(renderCard).join("");
-  centralDivisionalGrid.innerHTML = divisionalAdministration.map(renderCard).join("");
+// ৭. ট্যাব পরিবর্তন (Central / Session Wise)
+function switchTab(tab) {
+  currentTab = tab;
+  const tabCentral = document.getElementById('tabCentral');
+  const tabSession = document.getElementById('tabSession');
+  const filterBox = document.getElementById('sessionFilterBox');
 
-  populateSessionDropdown();
-  renderSessionCards();
+  if (tab === 'central') {
+    tabCentral.classList.add('active');
+    tabCentral.setAttribute('aria-selected', 'true');
+    tabSession.classList.remove('active');
+    tabSession.setAttribute('aria-selected', 'false');
+    filterBox.classList.add('hidden');
+  } else {
+    tabSession.classList.add('active');
+    tabSession.setAttribute('aria-selected', 'true');
+    tabCentral.classList.remove('active');
+    tabCentral.setAttribute('aria-selected', 'false');
+    filterBox.classList.remove('hidden');
+  }
+  renderDirectory();
+}
 
-  tabCentralBtn.addEventListener("click", () => switchTab("central"));
-  tabSessionBtn.addEventListener("click", () => switchTab("session"));
+// ৮. টোস্ট মেসেজ এবং মডাল ওপেন/ক্লোজ লজিক
+let toastTimer;
+function showToast(message) {
+  const toast = document.getElementById('toastMsg');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
 
-  sessionSearchInput.addEventListener("input", () => {
-    if (sessionSearchInput.value.trim() !== "") {
-      sessionSelect.value = "";
-    }
-    renderSessionCards();
-  });
+const modalOverlay = document.getElementById('repModalOverlay');
+document.getElementById('openRepBtn').addEventListener('click', () => {
+  modalOverlay.classList.add('active');
+});
 
-  sessionSelect.addEventListener("change", () => {
-    if (sessionSelect.value !== "") {
-      sessionSearchInput.value = "";
-    }
-    renderSessionCards();
-  });
-})();
+document.getElementById('closeRepBtn').addEventListener('click', () => {
+  modalOverlay.classList.remove('active');
+});
+
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) {
+    modalOverlay.classList.remove('active');
+  }
+});
+
+// সার্চ ইনপুট ও ড্রপডাউন ইভেন্ট লিসেনার
+document.getElementById('sessionSearchInput').addEventListener('input', renderDirectory);
+document.getElementById('sessionDropdown').addEventListener('change', renderDirectory);
+
+// পেজ লোড হলে ইনিশিয়ালাইজ করা
+initAutoSessions();
+renderDirectory();
