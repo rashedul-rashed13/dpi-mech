@@ -5,7 +5,7 @@ const representativesData = {
       section: "Administration",
       members: [
         {
-          name: "Engr. Md. Zahidul Islam",
+          name: "RASHEDUL ISLAM",
           role: "Central Administration — System",
           photo: "representatives/assets/sys-admin.jpg",
           whatsapp: "8801896244885",
