@@ -23,7 +23,7 @@ const representativesData = {
         {
           name: "Engr. Tanvir Mahbub",
           role: "Central Administration — Organizing & IT Lead",
-          photo: "representatives/assets/admin-2.jpg",
+          photo: "assets/admin-2.jpg",
           whatsapp: "8801711000003",
           email: "tanvir@example.com",
           facebook: "https://facebook.com"
@@ -36,7 +36,7 @@ const representativesData = {
         {
           name: "Engr. Mahmudul Hasan",
           role: "Mymensingh & Dhaka Division Coordinator",
-          photo: "representatives/assets/mym-dha.jpg",
+          photo: "assets/mym-dha.jpg",
           whatsapp: "8801711000004",
           email: "mahmudul@example.com",
           facebook: "https://facebook.com"
