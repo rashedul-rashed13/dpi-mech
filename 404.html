@@ -1,13 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 Not Found — Mechanical Alumni Association</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>মেইনটেন্যান্স মোড | Mechanical Alumni Association</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-1: #0b192c;
+      --bg-2: #162e4f;
+      --bg-3: #1b4965;
+      --accent-amber: #f59e0b;
+      --accent-teal: #14b8a6;
+      --accent-indigo: #6366f1;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: rgba(148, 163, 184, 0.25);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -15,80 +28,229 @@
     }
 
     body {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+      color: var(--text-main);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background-color: #f8fafc;
-      color: #0f172a;
-      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ব্যাকগ্রাউন্ড কালার গ্লো ইফেক্ট */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    .glow-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--accent-teal);
+      top: -80px;
+      left: -80px;
+    }
+
+    .glow-2 {
+      width: 360px;
+      height: 360px;
+      background: var(--accent-amber);
+      bottom: -100px;
+      right: -80px;
+      opacity: 0.32;
+    }
+
+    .glow-3 {
+      width: 260px;
+      height: 260px;
+      background: var(--accent-indigo);
+      top: 45%;
+      right: 12%;
+      opacity: 0.28;
     }
 
     .card {
+      position: relative;
+      z-index: 1;
+      background: var(--card-bg);
+      max-width: 540px;
       width: 100%;
-      max-width: 460px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 36px 28px;
+      border-radius: 24px;
+      padding: 38px 30px 32px;
       text-align: center;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 25px 60px rgba(2, 8, 23, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
     }
 
-    .brand {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 24px;
+    /* কার্ডের উপরের রঙিন বর্ডার স্ট্রিপ */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent-teal), var(--accent-indigo), var(--accent-amber));
+    }
+
+    .logo-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-indigo), var(--accent-amber));
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
     }
 
     .logo-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: #eff6ff;
-      border: 1px solid #dbeafe;
-      color: #1d4ed8;
+      width: 100%;
+      height: 100%;
+      border-radius: 19px;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 8px;
     }
 
     .brand-name {
-      font-size: 15px;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      font-size: 1.38rem;
       font-weight: 700;
-      color: #0f172a;
-      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #0f172a, #1d4ed8, #0f766e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+      letter-spacing: 0.2px;
     }
 
-    .brand-sub {
-      font-size: 12px;
-      color: #64748b;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(20, 184, 166, 0.16));
+      color: #92400e;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 16px;
     }
 
-    .code {
-      font-size: 44px;
-      font-weight: 700;
-      line-height: 1;
-      color: #1d4ed8;
-      margin-bottom: 12px;
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
     }
 
     h1 {
-      font-size: 20px;
-      font-weight: 600;
-      color: #0f172a;
-      margin-bottom: 10px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      line-height: 1.35;
     }
 
     p {
-      font-size: 14px;
-      line-height: 1.65;
-      color: #475569;
-      margin-bottom: 24px;
-      word-break: break-word;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.72;
+      margin-bottom: 22px;
+    }
+
+    /* Loading... সেকশন */
+    .loading-box {
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 26px;
+    }
+
+    .loading-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .loading-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #0f766e;
+      font-weight: 700;
+    }
+
+    .dots span {
+      display: inline-block;
+      animation: bounceDot 1.3s infinite ease-in-out;
+    }
+
+    .dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-teal), var(--accent-indigo), var(--accent-amber));
+      animation: slideBar 1.8s infinite ease-in-out;
+    }
+
+    @keyframes slideBar {
+      0% { transform: translateX(-110%); width: 42%; }
+      50% { width: 65%; }
+      100% { transform: translateX(250%); width: 42%; }
     }
 
     .btn {
@@ -96,62 +258,91 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 11px 20px;
-      border-radius: 10px;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 500;
       text-decoration: none;
-      transition: background-color 0.2s ease;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 1.02rem;
+      padding: 12px 28px;
+      border-radius: 14px;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn:hover {
-      background: #1e293b;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(30, 58, 138, 0.3);
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      font-size: 0.88rem;
+      color: #64748b;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 32px 20px 26px;
+        border-radius: 20px;
+      }
+
+      .brand-name {
+        font-size: 1.18rem;
+      }
+
+      h1 {
+        font-size: 1.42rem;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
   <main class="card">
-    <div class="brand">
-      <div class="logo-box" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </div>
-      <div>
-        <div class="brand-name">Mechanical Alumni Association</div>
-        <div class="brand-sub">Dhaka Polytechnic Institute</div>
+    <div class="logo-wrap">
+      <div class="logo-box">
+        <img
+          src="assets/alumni.png"
+          alt="Mechanical Alumni Association Logo"
+          onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
+        />
+        <div id="logoFallback" style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-weight:700; color:#0f766e; font-size:1.1rem;">
+          MAA
+        </div>
       </div>
     </div>
 
-    <div class="code">404</div>
-    <h1 id="error-title">Page Not Found</h1>
-    <p id="error-message">
-      The page or link you requested could not be found. It may have been moved or removed.
+    <div class="brand-name">Mechanical Alumni Association</div>
+
+    <div class="badge">
+      <span class="status-dot"></span>
+      <span>মেইনটেন্যান্স মোড</span>
+    </div>
+
+    <h1>খুব শীঘ্রই কন্টেন্ট যুক্ত করা হবে</h1>
+
+    <p>
+      এই পেজটি বর্তমানে মেইনটেন্যান্স মোডে রয়েছে। আমরা পেজটিকে আরও সুন্দর ও সমৃদ্ধ করার কাজ করছি। খুব শীঘ্রই কন্টেন্ট অ্যাড করা হবে, সাথেই থাকুন।
     </p>
 
-    <a class="btn" href="./" id="home-btn">Back to Home</a>
+    <div class="loading-box" aria-live="polite">
+      <div class="loading-header">
+        <span>কন্টেন্ট প্রস্তুত হচ্ছে</span>
+        <span class="loading-label">
+          Loading<span class="dots"><span>.</span><span>.</span><span>.</span></span>
+        </span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar"></div>
+      </div>
+    </div>
+
+    <a href="/" class="btn">হোমপেজে ফিরে যান</a>
+
+    <div class="footer-note">ধৈর্য ধরে পাশে থাকার জন্য ধন্যবাদ • Mechanical Alumni Association</div>
   </main>
-
-  <script>
-    const params = new URLSearchParams(window.location.search);
-    const customTitle = params.get('title');
-    const customMsg = params.get('msg');
-
-    if (customTitle) {
-      document.getElementById('error-title').textContent = customTitle;
-    }
-
-    if (customMsg) {
-      document.getElementById('error-message').textContent = customMsg;
-    } else if (window.location.pathname && window.location.pathname !== '/') {
-      document.getElementById('error-message').innerHTML =
-        'No page found at <strong>' +
-        window.location.pathname.replace(/</g, '&lt;').replace(/>/g, '&gt;') +
-        '</strong>. Please check the URL or return to the home page.';
-    }
-  </script>
 </body>
 </html>
