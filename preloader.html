@@ -3,19 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mechanical Alumni Association — Preloader</title>
+  <title>Mechanical Alumni Association — 3.0s Preloader</title>
   <style>
     :root {
       --bg-dark-1: #070d19;
       --bg-dark-2: #0f1b2e;
       --accent-amber: #f59e0b;
       --accent-gold: #fbbf24;
-      --accent-amber-soft: rgba(245, 158, 11, 0.25);
       --text-light: #f8fafc;
       --text-muted: #94a3b8;
-      --steel-light: #cbd5e1;
-      --steel-mid: #64748b;
-      --steel-dark: #334155;
     }
 
     * {
@@ -32,113 +28,7 @@
       overflow-x: hidden;
     }
 
-    /* Sample Alumni Homepage Behind Preloader */
-    .homepage-preview {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 18% 15%, rgba(245, 158, 11, 0.12), transparent 45%),
-        radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.08), transparent 45%),
-        linear-gradient(160deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 100%);
-      padding: 6rem 1.5rem 4rem;
-    }
-
-    .homepage-container {
-      max-width: 1040px;
-      margin: 0 auto;
-    }
-
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.35rem 0.85rem;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: var(--accent-gold);
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 1.25rem;
-    }
-
-    .hero-title {
-      font-size: clamp(2rem, 5vw, 3.4rem);
-      line-height: 1.15;
-      font-weight: 800;
-      margin-bottom: 1rem;
-    }
-
-    .hero-title span {
-      color: var(--accent-amber);
-    }
-
-    .hero-desc {
-      max-width: 660px;
-      color: var(--text-muted);
-      font-size: 1.05rem;
-      line-height: 1.65;
-      margin-bottom: 2.5rem;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .info-card {
-      background: rgba(15, 27, 46, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 16px;
-      padding: 1.5rem;
-      backdrop-filter: blur(8px);
-    }
-
-    .info-card h3 {
-      color: var(--accent-gold);
-      font-size: 1.05rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .info-card p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      line-height: 1.55;
-    }
-
-    /* Floating Top-Right Replay Button */
-    .replay-btn {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      z-index: 10000;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.65rem 1.1rem;
-      border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      background: rgba(15, 27, 46, 0.92);
-      color: var(--accent-gold);
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .replay-btn:hover {
-      transform: translateY(-2px);
-      background: rgba(245, 158, 11, 0.18);
-      border-color: var(--accent-amber);
-    }
-
-    .replay-btn:active {
-      transform: translateY(0);
-    }
-
-    /* Fullscreen Preloader Overlay */
+    /* Fullscreen 3.0s Preloader Overlay */
     .preloader-overlay {
       position: fixed;
       inset: 0;
@@ -150,7 +40,7 @@
         radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.12), transparent 55%),
         linear-gradient(155deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 55%, var(--bg-dark-1) 100%);
       overflow: hidden;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
 
     .preloader-overlay.is-hidden {
@@ -159,7 +49,6 @@
       pointer-events: none;
     }
 
-    /* Subtle Engineering Grid */
     .blueprint-grid {
       position: absolute;
       inset: 0;
@@ -171,7 +60,7 @@
       z-index: 1;
     }
 
-    /* Translucent Background Gears & Shafts Layer */
+    /* Translucent Background Gears & Drive Shafts */
     .ambient-bg-layer {
       position: absolute;
       inset: 0;
@@ -233,7 +122,7 @@
       width: 35%;
       height: 100%;
       background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.7), transparent);
-      animation: shaftShimmer 4s ease-in-out infinite;
+      animation: shaftShimmer 3.2s ease-in-out infinite;
     }
 
     @keyframes shaftShimmer {
@@ -242,7 +131,7 @@
       100% { left: 100%; }
     }
 
-    /* Central Preloader Stack */
+    /* Central Preloader Stack (No Logo) */
     .preloader-content {
       position: relative;
       z-index: 5;
@@ -251,90 +140,24 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 1.1rem;
+      gap: 1.15rem;
       padding: 1.25rem;
     }
 
-    /* Logo Stage with Vernier Pulse Ring */
-    .logo-stage {
-      position: relative;
-      width: 112px;
-      height: 112px;
-      display: grid;
-      place-items: center;
-    }
-
-    .vernier-ring {
-      position: absolute;
-      inset: -8px;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(245, 158, 11, 0.55);
-      animation: spinClockwise 9s linear infinite, vernierPulse 2s ease-in-out infinite;
-    }
-
-    .vernier-ring-outer {
-      position: absolute;
-      inset: -16px;
-      border-radius: 50%;
-      border: 1px solid rgba(251, 191, 36, 0.22);
-      animation: spinCounterClockwise 14s linear infinite;
-    }
-
-    @keyframes vernierPulse {
-      0%, 100% { transform: scale(0.98) rotate(0deg); opacity: 0.65; }
-      50% { transform: scale(1.04) rotate(180deg); opacity: 1; }
-    }
-
-    .logo-frame {
-      position: relative;
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #1e293b, #09111f);
-      border: 2px solid rgba(245, 158, 11, 0.65);
-      box-shadow:
-        0 0 28px rgba(245, 158, 11, 0.22),
-        inset 0 0 16px rgba(0, 0, 0, 0.7);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-
-    .logo-frame img {
-      width: 74%;
-      height: 74%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .logo-fallback {
-      width: 72%;
-      height: 72%;
-      display: none;
-    }
-
-    .logo-frame.use-fallback img {
-      display: none;
-    }
-
-    .logo-frame.use-fallback .logo-fallback {
-      display: block;
-    }
-
-    /* Synchronized Typography */
+    /* Synchronized Entrance Typography */
     .welcome-text {
-      font-size: 0.98rem;
+      font-size: 1rem;
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--accent-gold);
       font-weight: 600;
       opacity: 0;
       transform: translateY(12px);
-      animation: fadeSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
     }
 
     .org-title {
-      font-size: clamp(1.45rem, 4.2vw, 2.15rem);
+      font-size: clamp(1.5rem, 4.4vw, 2.25rem);
       font-weight: 800;
       letter-spacing: 0.02em;
       line-height: 1.2;
@@ -342,7 +165,7 @@
       text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
       opacity: 0;
       transform: translateY(14px);
-      animation: fadeSlideUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+      animation: fadeSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
     }
 
     @keyframes fadeSlideUp {
@@ -352,7 +175,7 @@
       }
     }
 
-    /* Slim 3px Progress Bar + 4.0s Timer */
+    /* Slim 3px Progress Bar + 3.0s Timer */
     .progress-block {
       width: 100%;
       max-width: 380px;
@@ -375,7 +198,7 @@
       border-radius: 999px;
       background: linear-gradient(90deg, var(--accent-amber), var(--accent-gold));
       box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
-      transition: width 0.05s linear;
+      transition: width 0.04s linear;
     }
 
     .timer-readout {
@@ -413,16 +236,16 @@
 
     .spur-gear-left {
       transform-origin: 86px 56px;
-      animation: spinClockwise 2.6s linear infinite;
+      animation: spinClockwise 2.2s linear infinite;
     }
 
     .spur-gear-right {
       transform-origin: 354px 56px;
-      animation: spinCounterClockwise 2.6s linear infinite;
+      animation: spinCounterClockwise 2.2s linear infinite;
     }
 
     .piston-rod-group {
-      animation: pistonStroke 1.15s ease-in-out infinite;
+      animation: pistonStroke 1s ease-in-out infinite;
     }
 
     @keyframes pistonStroke {
@@ -430,7 +253,6 @@
       50% { transform: translateX(14px); }
     }
 
-    /* High-Contrast Circular "DPI" Badge inside Drivetrain */
     .dpi-badge-center {
       position: absolute;
       left: 50%;
@@ -448,7 +270,7 @@
       align-items: center;
       justify-content: center;
       z-index: 6;
-      animation: dpiBadgePulse 2s ease-in-out infinite;
+      animation: dpiBadgePulse 1.8s ease-in-out infinite;
     }
 
     .dpi-badge-center span {
@@ -474,7 +296,6 @@
       }
     }
 
-    /* Upward-Drifting Golden Oil / Spark Droplets */
     .droplet {
       position: absolute;
       bottom: 24px;
@@ -485,7 +306,7 @@
       box-shadow: 0 0 8px var(--accent-amber);
       opacity: 0;
       pointer-events: none;
-      animation: riseDroplet var(--drop-dur, 1.8s) ease-out infinite;
+      animation: riseDroplet var(--drop-dur, 1.6s) ease-out infinite;
       animation-delay: var(--drop-delay, 0s);
     }
 
@@ -505,42 +326,7 @@
   </style>
 </head>
 <body>
-  <!-- Floating Top-Right Replay Button -->
-  <button type="button" class="replay-btn" id="replayBtn" aria-label="Replay Preloader">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-      <path d="M3 3v5h5"></path>
-    </svg>
-    <span>Replay Preloader</span>
-  </button>
-
-  <!-- Sample Alumni Homepage -->
-  <main class="homepage-preview">
-    <div class="homepage-container">
-      <div class="badge-pill">Mechanical Engineering Alumni Network</div>
-      <h1 class="hero-title">Mechanical <span>Alumni Association</span></h1>
-      <p class="hero-desc">
-        Connecting graduates, industry engineers, and faculty across batches to build mentorship,
-        technical collaboration, and lifelong engineering fellowship.
-      </p>
-      <div class="info-grid">
-        <div class="info-card">
-          <h3>Alumni Directory</h3>
-          <p>Search and connect with fellow Mechanical Engineering graduates by batch, role, and location.</p>
-        </div>
-        <div class="info-card">
-          <h3>Industry & Mentorship</h3>
-          <p>Share practical field insights, plant & design experience, and career guidance with upcoming cohorts.</p>
-        </div>
-        <div class="info-card">
-          <h3>Events & Reunions</h3>
-          <p>Stay updated on technical seminars, reunions, and alumni initiatives throughout the year.</p>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- 4.0s Mechanical Preloader Overlay -->
+  <!-- 3.0s Mechanical Preloader Overlay -->
   <div class="preloader-overlay" id="preloader" role="status" aria-live="polite">
     <div class="blueprint-grid"></div>
 
@@ -553,51 +339,30 @@
     </div>
 
     <div class="preloader-content">
-      <!-- Logo Stage with Vernier Pulse Ring & Fallback -->
-      <div class="logo-stage">
-        <div class="vernier-ring-outer"></div>
-        <div class="vernier-ring"></div>
-        <div class="logo-frame" id="logoFrame">
-          <img src="assets/alumni.png" alt="Mechanical Alumni Association Logo" id="alumniLogoImg" />
-          <!-- Gear-and-Caliper SVG Fallback -->
-          <svg class="logo-fallback" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="50" cy="50" r="28" stroke="#f59e0b" stroke-width="5" stroke-dasharray="9 6" />
-            <circle cx="50" cy="50" r="17" stroke="#fbbf24" stroke-width="2.5" />
-            <!-- Caliper / Crossed Precision Arms -->
-            <path d="M24 76L76 24" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" />
-            <path d="M28 28L72 72" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
-            <circle cx="50" cy="50" r="6" fill="#fbbf24" />
-          </svg>
-        </div>
-      </div>
-
       <!-- Synchronized Entrance Text -->
-      <p class="welcome-text" id="welcomeText">Welcome to</p>
-      <h2 class="org-title" id="orgTitle">Mechanical Alumni Association</h2>
+      <p class="welcome-text">Welcome to</p>
+      <h2 class="org-title">Mechanical Alumni Association</h2>
 
-      <!-- 3px Progress Bar & 4.0s Timer -->
+      <!-- 3px Progress Bar & 3.0s Timer -->
       <div class="progress-block">
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
         <div class="timer-readout">
           <span>SYSTEM INITIALIZING</span>
-          <span class="timer-value" id="timerValue">0.0s / 4.0s</span>
+          <span class="timer-value" id="timerValue">0.0s / 3.0s</span>
         </div>
       </div>
 
       <!-- Middle-Aligned Mechanical Drivetrain with Circular "DPI" Badge -->
       <div class="drivetrain-wrapper" aria-hidden="true">
         <svg class="drivetrain-svg" viewBox="0 0 440 112" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Main Horizontal Drive Shaft -->
           <rect x="86" y="51" width="268" height="10" rx="5" fill="#475569" stroke="#94a3b8" stroke-width="1.2" />
           <rect x="115" y="53" width="210" height="3" rx="1.5" fill="#fbbf24" opacity="0.65" />
 
-          <!-- Bearing Housings -->
           <rect x="148" y="42" width="16" height="28" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
           <rect x="276" y="42" width="16" height="28" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
 
-          <!-- Left Spur Gear -->
           <g class="spur-gear-left">
             <circle cx="86" cy="56" r="27" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="7 5" />
             <circle cx="86" cy="56" r="20" fill="#0f1b2e" stroke="#94a3b8" stroke-width="1.6" />
@@ -606,7 +371,6 @@
             <line x1="86" y1="36" x2="86" y2="76" stroke="#cbd5e1" stroke-width="2" />
           </g>
 
-          <!-- Right Spur Gear -->
           <g class="spur-gear-right">
             <circle cx="354" cy="56" r="27" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="7 5" />
             <circle cx="354" cy="56" r="20" fill="#0f1b2e" stroke="#94a3b8" stroke-width="1.6" />
@@ -615,19 +379,16 @@
             <line x1="354" y1="36" x2="354" y2="76" stroke="#cbd5e1" stroke-width="2" />
           </g>
 
-          <!-- Reciprocating Piston & Connecting Rod -->
           <g class="piston-rod-group">
             <line x1="86" y1="56" x2="122" y2="82" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round" />
             <rect x="114" y="76" width="24" height="14" rx="3" fill="#334155" stroke="#fbbf24" stroke-width="1.5" />
           </g>
         </svg>
 
-        <!-- Circular "DPI" Badge Centered Inside Drivetrain -->
         <div class="dpi-badge-center">
           <span>DPI</span>
         </div>
 
-        <!-- Upward-Drifting Golden Droplets -->
         <span class="droplet" style="left: 20%; --drop-dur: 1.7s; --drop-delay: 0.1s;"></span>
         <span class="droplet" style="left: 36%; --drop-dur: 2.0s; --drop-delay: 0.5s;"></span>
         <span class="droplet" style="left: 50%; --drop-dur: 1.6s; --drop-delay: 0.25s;"></span>
@@ -639,23 +400,12 @@
 
   <script>
     (function () {
-      const DURATION_MS = 4000;
+      const DURATION_MS = 3000;
       const preloader = document.getElementById("preloader");
       const progressFill = document.getElementById("progressFill");
       const timerValue = document.getElementById("timerValue");
-      const replayBtn = document.getElementById("replayBtn");
-      const logoImg = document.getElementById("alumniLogoImg");
-      const logoFrame = document.getElementById("logoFrame");
-      const welcomeText = document.getElementById("welcomeText");
-      const orgTitle = document.getElementById("orgTitle");
       const ambientBgLayer = document.getElementById("ambientBgLayer");
 
-      // Fallback to gear-and-caliper SVG if assets/alumni.png fails to load
-      logoImg.addEventListener("error", function () {
-        logoFrame.classList.add("use-fallback");
-      });
-
-      // Build translucent rotating background gears
       function createGearSvg(teeth, innerRadius, strokeColor, fillColor) {
         const cx = 100;
         const cy = 100;
@@ -727,16 +477,7 @@
         ambientBgLayer.appendChild(el);
       });
 
-      let rafId = null;
       let startTime = null;
-
-      function resetTextAnimations() {
-        [welcomeText, orgTitle].forEach((node) => {
-          node.style.animation = "none";
-          void node.offsetWidth;
-          node.style.animation = "";
-        });
-      }
 
       function stepTimer(timestamp) {
         if (!startTime) startTime = timestamp;
@@ -744,31 +485,20 @@
         const progressRatio = elapsed / DURATION_MS;
 
         progressFill.style.width = `${(progressRatio * 100).toFixed(2)}%`;
-        timerValue.textContent = `${(elapsed / 1000).toFixed(1)}s / 4.0s`;
+        timerValue.textContent = `${(elapsed / 1000).toFixed(1)}s / 3.0s`;
 
         if (elapsed < DURATION_MS) {
-          rafId = requestAnimationFrame(stepTimer);
+          requestAnimationFrame(stepTimer);
         } else {
           progressFill.style.width = "100%";
-          timerValue.textContent = "4.0s / 4.0s";
+          timerValue.textContent = "3.0s / 3.0s";
           setTimeout(() => {
             preloader.classList.add("is-hidden");
-          }, 180);
+          }, 150);
         }
       }
 
-      function startPreloader() {
-        if (rafId) cancelAnimationFrame(rafId);
-        startTime = null;
-        progressFill.style.width = "0%";
-        timerValue.textContent = "0.0s / 4.0s";
-        resetTextAnimations();
-        preloader.classList.remove("is-hidden");
-        rafId = requestAnimationFrame(stepTimer);
-      }
-
-      replayBtn.addEventListener("click", startPreloader);
-      startPreloader();
+      requestAnimationFrame(stepTimer);
     })();
   </script>
 </body>
