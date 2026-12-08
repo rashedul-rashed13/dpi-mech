@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coming Soon — Mechanical Alumni Association</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Hind Siliguri"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .navy-blueprint-bg {
+      background-color: #060d1f;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 52%),
+        radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.14), transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+    .navy-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 17, 34, 0.96) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.08);
+    }
+    @keyframes border-spin-cw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes border-spin-ccw {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes loading-dot {
+      0%, 80%, 100% { transform: translateY(0) scale(0.8); opacity: 0.35; }
+      40% { transform: translateY(-3px) scale(1.15); opacity: 1; }
+    }
+    .logo-ring-spinner {
+      background: conic-gradient(
+        from 0deg,
+        #fbbf24 0deg,
+        #f59e0b 95deg,
+        rgba(245, 158, 11, 0.16) 170deg,
+        transparent 230deg,
+        rgba(251, 191, 36, 0.3) 300deg,
+        #fbbf24 360deg
+      );
+      animation: border-spin-cw 3.6s linear infinite;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.25);
+    }
+    .fallback-gear-spin { animation: border-spin-ccw 20s linear infinite; }
+    .dot-1 { animation: loading-dot 1.25s ease-in-out 0s infinite; }
+    .dot-2 { animation: loading-dot 1.25s ease-in-out 0.2s infinite; }
+    .dot-3 { animation: loading-dot 1.25s ease-in-out 0.4s infinite; }
+    @keyframes pill-perimeter-orbit {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pill-twinkle-spark {
+      0%, 100% { opacity: 0.35; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .home-pill-shell {
+      position: relative;
+      border-radius: 9999px;
+      padding: 2px;
+      background: rgba(251, 191, 36, 0.22);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.22), 0 10px 25px -10px rgba(245, 158, 11, 0.35);
+      overflow: hidden;
+    }
+    .home-pill-shell::before {
+      content: "";
+      position: absolute;
+      inset: -140%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(254, 243, 199, 0.95) 26deg,
+        rgba(251, 191, 36, 0.85) 54deg,
+        transparent 92deg,
+        transparent 190deg,
+        rgba(253, 230, 138, 0.75) 216deg,
+        transparent 255deg,
+        transparent 360deg
+      );
+      animation: pill-perimeter-orbit 3.4s linear infinite;
+      pointer-events: none;
+    }
+    .home-pill-btn {
+      position: relative;
+      z-index: 1;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 52%, #d97706 100%);
+      color: #090d16;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .pill-sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #fef3c7;
+      box-shadow: 0 0 8px #fde68a, 0 0 14px #f59e0b;
+      pointer-events: none;
+      z-index: 2;
+      animation: pill-twinkle-spark 1.8s ease-in-out infinite;
+    }
+    .pill-sparkle-tl { top: -2px; left: 16%; animation-delay: 0s; }
+    .pill-sparkle-tr { top: 1px; right: 12%; animation-delay: 0.6s; }
+    .pill-sparkle-br { bottom: -2px; right: 22%; animation-delay: 1.2s; }
+    @media (prefers-reduced-motion: reduce) {
+      .logo-ring-spinner, .fallback-gear-spin, .dot-1, .dot-2, .dot-3, .home-pill-shell::before, .pill-sparkle { animation: none; }
+    }
+  </style>
+</head>
+<body class="navy-blueprint-bg text-slate-100 min-h-screen flex flex-col justify-between px-4 py-8 sm:py-12">
+  <main class="w-full max-w-xl mx-auto my-auto navy-card rounded-2xl px-6 py-8 sm:px-9 sm:py-10 text-center flex flex-col items-center">
+    <div class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full flex items-center justify-center mb-5">
+      <div class="logo-ring-spinner absolute inset-0 rounded-full p-[3.5px]">
+        <div class="w-full h-full rounded-full bg-[#0a1122]"></div>
+      </div>
+      <div class="relative z-10 w-[calc(100%-7px)] h-[calc(100%-7px)] rounded-full bg-[#0a1122] overflow-hidden flex items-center justify-center">
+        <img
+          src="./assets/alumni.png"
+          alt="Mechanical Alumni Association Logo"
+          class="w-full h-full object-cover p-0 object-center rounded-full"
+          onerror="this.classList.add('hidden'); document.getElementById('logo-fallback').classList.remove('hidden'); document.getElementById('logo-fallback').classList.add('flex');"
+        />
+        <div id="logo-fallback" class="hidden w-full h-full flex-col items-center justify-center text-amber-300 bg-[#0a1122]" aria-hidden="true">
+          <svg class="w-12 h-12" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <g class="fallback-gear-spin" style="transform-origin: 28px 28px;">
+              <circle cx="28" cy="28" r="20.5" stroke-dasharray="4.5 3.5"></circle>
+            </g>
+            <circle cx="28" cy="28" r="16" stroke-opacity="0.35"></circle>
+            <polygon points="28,16.5 41,23 28,29.5 15,23" fill="rgba(245, 158, 11, 0.22)"></polygon>
+            <path d="M20.5 26.5V33.2C20.5 35.8 23.8 37.8 28 37.8C32.2 37.8 35.5 35.8 35.5 33.2V26.5"></path>
+            <line x1="41" y1="23" x2="41" y2="31.5"></line>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Mechanical Alumni Association</h1>
+    <p class="text-sm font-medium text-amber-300/90 mt-1">Dhaka Polytechnic Institute</p>
+
+    <div class="mt-6 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs sm:text-sm font-semibold tracking-wide">
+      <span>Coming Soon</span>
+      <span class="inline-flex items-center gap-1" aria-label="Loading">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300 dot-1"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300 dot-2"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300 dot-3"></span>
+      </span>
+    </div>
+
+    <div class="w-full mt-6 rounded-xl bg-slate-900/85 border border-amber-400/20 px-4 py-4 text-center">
+      <h2 id="page-title" class="text-base sm:text-lg font-semibold text-slate-100 mb-1.5">Coming Soon — Update in Progress</h2>
+      <p id="page-msg" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">Very soon we are back.
+কামিং সুন — আপডেট চলতেছে, খুব দ্রুতই আমরা ফিরছি।</p>
+    </div>
+
+    <div class="mt-6">
+      <div class="relative inline-flex items-center justify-center">
+        <span class="pill-sparkle pill-sparkle-tl" aria-hidden="true"></span>
+        <span class="pill-sparkle pill-sparkle-tr" aria-hidden="true"></span>
+        <span class="pill-sparkle pill-sparkle-br" aria-hidden="true"></span>
+        <div class="home-pill-shell">
+          <a href="./" class="home-pill-btn inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7"></path>
+            </svg>
+            <span>Back to Home</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full max-w-xl mx-auto mt-6 text-center text-xs text-slate-500">
+    Mechanical Alumni Association • Dhaka Polytechnic Institute (Est. 1955)
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const titleParam = params.get('title');
+    const msgParam = params.get('msg');
+    if (titleParam) document.getElementById('page-title').textContent = titleParam;
+    if (msgParam) document.getElementById('page-msg').textContent = msgParam;
+  </script>
+</body>
+</html>
