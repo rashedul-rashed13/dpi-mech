@@ -1,49 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head> 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#062e24">
   <title>Mechanical Alumni Association</title>
   <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
   <link rel="stylesheet" href="./style.css">
-</head>
-<!-- Load preloader.html over homepage -->
 <script>
-  (function () {
-    fetch("preloader.html")
-      .then(function (res) {
-        if (!res.ok) throw new Error("Failed to load preloader.html");
-        return res.text();
-      })
-      .then(function (html) {
-        const temp = document.createElement("div");
-        temp.innerHTML = html;
-
-        const scripts = Array.from(temp.querySelectorAll("script"));
-        scripts.forEach(function (s) {
-          if (s.parentNode) s.parentNode.removeChild(s);
-        });
-
-        while (temp.firstChild) {
-          document.body.appendChild(temp.firstChild);
-        }
-
-        scripts.forEach(function (oldScript) {
-          const newScript = document.createElement("script");
-          if (oldScript.src) {
-            newScript.src = oldScript.src;
-          } else {
-            newScript.textContent = oldScript.textContent;
-          }
-          document.body.appendChild(newScript);
-        });
-      })
-      .catch(function (err) {
-        console.warn("Preloader load skipped:", err);
-      });
-  })();
+(function () {
+    if (sessionStorage.getItem("maaIntroDone") !== "1") {
+        window.location.replace("./preloader.html");
+    } else {
+        sessionStorage.removeItem("maaIntroDone");
+    }
+})();
 </script>
+</head>
 
   <body>
 
