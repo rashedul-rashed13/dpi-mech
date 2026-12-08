@@ -1,0 +1,336 @@
+<!-- Preloader.html (Pure Preloader Overlay - No Dummy Homepage) -->
+<div id="maa-preloader-overlay" class="maa-preloader" aria-hidden="true">
+  <style>
+    .maa-preloader {
+      --maa-bg-dark: #070d19;
+      --maa-bg-mid: #0f1b2e;
+      --maa-amber: #f59e0b;
+      --maa-amber-bright: #fbbf24;
+      --maa-amber-glow: rgba(245, 158, 11, 0.35);
+      --maa-text-main: #f8fafc;
+      --maa-text-muted: #cbd5e1;
+
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 3vh, 26px);
+      padding: 20px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.13), transparent 56%),
+        linear-gradient(155deg, var(--maa-bg-dark) 0%, var(--maa-bg-mid) 55%, var(--maa-bg-dark) 100%);
+      color: var(--maa-text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), visibility 550ms ease;
+    }
+
+    .maa-preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .maa-stage {
+      position: relative;
+      width: clamp(165px, 30vw, 228px);
+      height: clamp(165px, 30vw, 228px);
+      display: grid;
+      place-items: center;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .maa-preloader.is-expanding .maa-stage {
+      animation: maaScaleOut 750ms cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards;
+    }
+
+    @keyframes maaScaleOut {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: scale(15);
+        opacity: 0;
+      }
+    }
+
+    .maa-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(251, 191, 36, 0.58);
+      box-shadow: 0 0 30px var(--maa-amber-glow), inset 0 0 18px rgba(245, 158, 11, 0.15);
+      animation: maaSpinCW 7s linear infinite;
+    }
+
+    .maa-ring-inner {
+      position: absolute;
+      inset: 11%;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--maa-amber-bright);
+      border-right-color: rgba(245, 158, 11, 0.45);
+      animation: maaSpinCCW 4.5s linear infinite;
+    }
+
+    .maa-core {
+      position: relative;
+      width: 68%;
+      height: 68%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1e293b, #09111e 78%);
+      border: 1.5px solid rgba(251, 191, 36, 0.68);
+      box-shadow: 0 0 26px rgba(245, 158, 11, 0.25), inset 0 0 14px rgba(0, 0, 0, 0.72);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .maa-logo-img {
+      width: 74%;
+      height: 74%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .maa-logo-img.is-loaded {
+      display: block;
+    }
+
+    .maa-emblem-fallback {
+      font-weight: 800;
+      font-size: clamp(1.75rem, 4.4vw, 2.65rem);
+      letter-spacing: 0.08em;
+      color: var(--maa-amber-bright);
+      text-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .maa-emblem-fallback.is-hidden {
+      display: none;
+    }
+
+    .maa-messages {
+      text-align: center;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .maa-welcome-line {
+      margin: 0;
+      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--maa-text-muted);
+      white-space: nowrap;
+      min-height: 1.4em;
+    }
+
+    .maa-welcome-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: opacity 140ms ease-out, transform 140ms ease-out;
+    }
+
+    .maa-welcome-char.is-visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .maa-title-wrap {
+      overflow: hidden;
+      max-width: 100%;
+      padding: 2px 4px;
+    }
+
+    .maa-title-line {
+      margin: 0;
+      font-size: clamp(1.12rem, 3.5vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.22;
+      color: var(--maa-amber-bright);
+      text-shadow: 0 2px 18px rgba(245, 158, 11, 0.22);
+      white-space: nowrap;
+      transform: translateY(48px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .maa-progress-box {
+      width: min(320px, 82vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .maa-slim-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      overflow: hidden;
+    }
+
+    .maa-slim-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--maa-amber), var(--maa-amber-bright));
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+      will-change: width;
+    }
+
+    .maa-timer-text {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: rgba(248, 250, 252, 0.75);
+    }
+
+    @keyframes maaSpinCW {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes maaSpinCCW {
+      to { transform: rotate(-360deg); }
+    }
+  </style>
+
+  <div class="maa-stage">
+    <div class="maa-ring-outer"></div>
+    <div class="maa-ring-inner"></div>
+    <div class="maa-core">
+      <img id="maa-logo-img" class="maa-logo-img" alt="Alumni Association Logo" />
+      <span id="maa-logo-fallback" class="maa-emblem-fallback">ME</span>
+    </div>
+  </div>
+
+  <div class="maa-messages">
+    <p id="maa-welcome-text" class="maa-welcome-line"></p>
+    <div class="maa-title-wrap">
+      <h1 id="maa-title-text" class="maa-title-line">Mechanical Alumni Association</h1>
+    </div>
+  </div>
+
+  <div class="maa-progress-box">
+    <div class="maa-slim-track">
+      <div id="maa-slim-bar" class="maa-slim-fill"></div>
+    </div>
+    <div id="maa-timer-label" class="maa-timer-text">0.0s / 4.0s</div>
+  </div>
+
+  <script>
+    (function () {
+      const CUSTOM_LOGO_URL = ""; // চাইলে এখানে নিজের লোগোর URL দাও
+      const WELCOME_PHRASE = "Welcome to";
+      const TOTAL_DURATION_MS = 4000;
+      const EXPAND_START_MS = 3250;
+
+      const root = document.getElementById("maa-preloader-overlay");
+      const logoImg = document.getElementById("maa-logo-img");
+      const logoFallback = document.getElementById("maa-logo-fallback");
+      const welcomeContainer = document.getElementById("maa-welcome-text");
+      const titleEl = document.getElementById("maa-title-text");
+      const barEl = document.getElementById("maa-slim-bar");
+      const timerEl = document.getElementById("maa-timer-label");
+
+      if (!root) return;
+
+      if (CUSTOM_LOGO_URL && CUSTOM_LOGO_URL.trim() !== "") {
+        logoImg.src = CUSTOM_LOGO_URL.trim();
+        logoImg.onload = function () {
+          logoImg.classList.add("is-loaded");
+          logoFallback.classList.add("is-hidden");
+        };
+        logoImg.onerror = function () {
+          logoImg.classList.remove("is-loaded");
+          logoFallback.classList.remove("is-hidden");
+        };
+      }
+
+      const chars = Array.from(WELCOME_PHRASE).map(function (ch) {
+        const span = document.createElement("span");
+        span.className = "maa-welcome-char";
+        span.textContent = ch === " " ? "\u00A0" : ch;
+        welcomeContainer.appendChild(span);
+        return span;
+      });
+
+      const startTime = performance.now();
+      let expanded = false;
+      let finished = false;
+
+      function clamp01(val) {
+        return Math.max(0, Math.min(1, val));
+      }
+
+      function tick(now) {
+        const elapsed = Math.min(now - startTime, TOTAL_DURATION_MS);
+        const progress = elapsed / TOTAL_DURATION_MS;
+
+        if (barEl) {
+          barEl.style.width = (progress * 100).toFixed(2) + "%";
+        }
+        if (timerEl) {
+          timerEl.textContent = (elapsed / 1000).toFixed(1) + "s / 4.0s";
+        }
+
+        const welcomeStart = 100;
+        const welcomeEnd = 1600;
+        const welcomeProgress = clamp01((elapsed - welcomeStart) / (welcomeEnd - welcomeStart));
+        const activeCharCount = Math.floor(welcomeProgress * chars.length);
+        for (let i = 0; i < chars.length; i++) {
+          if (i < activeCharCount) {
+            chars[i].classList.add("is-visible");
+          }
+        }
+
+        const titleStart = 700;
+        const titleEnd = 2900;
+        const titleRaw = clamp01((elapsed - titleStart) / (titleEnd - titleStart));
+        const titleEase = 1 - Math.pow(1 - titleRaw, 2.2);
+        if (titleEl) {
+          const offsetY = (1 - titleEase) * 48;
+          titleEl.style.transform = "translateY(" + offsetY.toFixed(1) + "px)";
+          titleEl.style.opacity = titleEase.toFixed(2);
+        }
+
+        if (!expanded && elapsed >= EXPAND_START_MS) {
+          expanded = true;
+          root.classList.add("is-expanding");
+        }
+
+        if (elapsed < TOTAL_DURATION_MS) {
+          requestAnimationFrame(tick);
+        } else if (!finished) {
+          finished = true;
+          root.classList.add("is-done");
+          setTimeout(function () {
+            if (root && root.parentNode) {
+              root.parentNode.removeChild(root);
+            }
+          }, 600);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</div>
