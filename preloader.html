@@ -4,761 +4,802 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#07111f">
-<title>Mechanical Alumni Association — Preloader</title>
+<meta name="theme-color" content="#050c15">
+<title>Mechanical Alumni Association | Welcome</title>
 
 <style>
-:root {
-  --navy: #07111f;
-  --gold: #d9a52d;
-  --gold2: #ffcf52;
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
 }
 
-* {
-  box-sizing: border-box;
+html,body{
+    width:100%;
+    min-height:100%;
+    font-family:'Poppins',sans-serif;
+    background:#050c15;
+    color:#fff;
+    overflow:hidden;
 }
 
-html, body {
-  margin: 0;
-  min-height: 100%;
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f4f5f7;
+:root{
+    --gold:#e7b943;
+    --gold-light:#ffe69a;
+    --gold-dark:#9b7022;
+    --navy:#07111f;
 }
 
-body {
-  overflow: hidden;
+.preloader{
+    width:100%;
+    min-height:100vh;
+    min-height:100svh;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:25px 20px;
+
+    background:
+      radial-gradient(ellipse at 50% 48%,
+        rgba(192,139,36,.20),
+        transparent 35%),
+      radial-gradient(ellipse at 0% 0%,
+        rgba(29,70,91,.25),
+        transparent 45%),
+      radial-gradient(ellipse at 100% 100%,
+        rgba(146,102,29,.18),
+        transparent 42%),
+      linear-gradient(145deg,#030a12,#101d2b 48%,#040b15);
 }
 
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  background: #f4f5f7;
-  padding: clamp(8px, 2.2vw, 24px);
+/* Background technical grid */
+
+.preloader::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(rgba(211,174,83,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(211,174,83,.07) 1px,transparent 1px);
+    background-size:38px 38px;
+    opacity:.6;
+    mask-image:radial-gradient(ellipse,black,transparent 90%);
+    pointer-events:none;
 }
 
-.panel {
-  width: min(100%, 760px);
-  height: min(94dvh, 1100px);
-  min-height: 560px;
-  position: relative;
-  overflow: hidden;
-  border-radius: clamp(24px, 5vw, 48px);
+/* Golden glow */
 
-  background:
-    radial-gradient(ellipse at 50% 28%, rgba(217,165,45,.13), transparent 37%),
-    radial-gradient(ellipse at 50% 55%, rgba(13,37,69,.35), transparent 48%),
-    linear-gradient(145deg, #101b2b 0%, #07111f 62%, #050d18 100%);
-
-  box-shadow:
-    0 22px 70px rgba(3,10,20,.28),
-    inset 0 0 0 1px rgba(218,170,61,.08);
+.glow{
+    position:absolute;
+    width:400px;
+    height:400px;
+    border-radius:50%;
+    background:rgba(210,155,39,.12);
+    filter:blur(100px);
+    left:50%;
+    top:45%;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
 }
 
-/* CORNER DESIGN */
+/* Corner decorations */
 
-.corner {
-  position: absolute;
-  width: 42px;
-  height: 42px;
-  border-color: rgba(217,165,45,.72);
-  border-style: solid;
-  z-index: 5;
+.corner{
+    position:absolute;
+    width:40px;
+    height:40px;
+    border-color:var(--gold);
+    border-style:solid;
+    z-index:5;
+    filter:drop-shadow(0 0 7px rgba(255,190,55,.6));
 }
 
-.tl {
-  top: 32px;
-  left: 32px;
-  border-width: 4px 0 0 4px;
+.top-left{
+    top:25px;
+    left:25px;
+    border-width:3px 0 0 3px;
 }
 
-.tr {
-  top: 32px;
-  right: 32px;
-  border-width: 4px 4px 0 0;
+.top-right{
+    top:25px;
+    right:25px;
+    border-width:3px 3px 0 0;
 }
 
-.bl {
-  bottom: 32px;
-  left: 32px;
-  border-width: 0 0 4px 4px;
+.bottom-left{
+    bottom:25px;
+    left:25px;
+    border-width:0 0 3px 3px;
 }
 
-.br {
-  bottom: 32px;
-  right: 32px;
-  border-width: 0 4px 4px 0;
+.bottom-right{
+    bottom:25px;
+    right:25px;
+    border-width:0 3px 3px 0;
 }
 
-/* MAIN MECHANICAL DIAL */
+/* Main content */
 
-.instrument {
-  position: absolute;
-  top: 4%;
-  left: 50%;
-  width: min(98%, 720px);
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  max-height: 67%;
+.content{
+    width:100%;
+    max-width:700px;
+    position:relative;
+    z-index:2;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
 }
 
-.instrument svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+/* Top label */
+
+.top-label{
+    color:var(--gold);
+    font-size:12px;
+    letter-spacing:4px;
+    font-weight:600;
+    margin-bottom:35px;
 }
 
-.outer-dots {
-  fill: none;
-  stroke: #b88a27;
-  stroke-width: 3;
-  stroke-dasharray: 2 8;
-  opacity: .6;
+.top-label::before,
+.top-label::after{
+    content:"";
+    display:inline-block;
+    width:35px;
+    height:1px;
+    background:var(--gold);
+    vertical-align:middle;
+    margin:0 12px;
 }
 
-.stripe-ring {
-  fill: none;
-  stroke: #d8a42d;
-  stroke-width: 12;
-  stroke-dasharray: 12 8;
+/* Main gear */
+
+.gear-area{
+    width:230px;
+    height:230px;
+    position:relative;
+    display:grid;
+    place-items:center;
+    margin-bottom:22px;
 }
 
-.ring-solid {
-  fill: none;
-  stroke: #c28e20;
-  stroke-width: 5;
+.orbit{
+    position:absolute;
+    inset:0;
+    border:1px dotted rgba(235,190,78,.65);
+    border-radius:50%;
+    animation:rotate 25s linear infinite;
 }
 
-.ring-faint {
-  fill: none;
-  stroke: #9c762a;
-  stroke-width: 3;
-  opacity: .55;
+.orbit-two{
+    position:absolute;
+    inset:18px;
+    border:4px dashed #b98d2f;
+    border-radius:50%;
+    animation:rotate 22s linear infinite reverse;
 }
 
-.arc {
-  fill: none;
-  stroke-linecap: butt;
-  stroke-width: 10;
+.orbit-three{
+    position:absolute;
+    inset:39px;
+    border:5px solid transparent;
+    border-top-color:#ffcf4c;
+    border-right-color:#b88625;
+    border-radius:50%;
+    box-shadow:0 0 15px rgba(230,176,50,.4);
+    animation:rotate 5s linear infinite;
 }
 
-.arc.one {
-  stroke: #c18e27;
-  opacity: .85;
+.gear-core{
+    position:absolute;
+    inset:53px;
+    border-radius:50%;
+    border:2px solid #b88c31;
+    background:radial-gradient(circle,#1a2a40,#07111f);
+    display:grid;
+    place-items:center;
+    box-shadow:0 0 30px rgba(221,166,45,.2);
 }
 
-.arc.two {
-  stroke: #f4b62f;
-  stroke-width: 12;
+.main-gear{
+    width:100px;
+    height:100px;
+    filter:drop-shadow(0 0 9px rgba(255,196,63,.5));
+    animation:rotate 12s linear infinite;
 }
 
-.ticks {
-  stroke: #d7a333;
-  stroke-linecap: round;
+.tick-ring{
+    position:absolute;
+    inset:57px;
+    border-radius:50%;
+    background:repeating-conic-gradient(
+      #d9b54f 0deg 1deg,
+      transparent 1deg 15deg
+    );
+    mask:radial-gradient(transparent 65%,black 67%,black 72%,transparent 74%);
 }
 
-/* ROTATION */
-
-.gear-spin {
-  transform-origin: 400px 400px;
-  animation: spin 18s linear infinite;
+@keyframes rotate{
+    to{transform:rotate(360deg);}
 }
 
-.arc-spin {
-  transform-origin: 400px 400px;
-  animation: spin 9s linear infinite;
+/* Welcome text */
+
+.welcome{
+    color:var(--gold-light);
+    font-size:clamp(18px,4vw,24px);
+    font-weight:600;
+    letter-spacing:7px;
+    margin-bottom:12px;
 }
 
-.inner-spin {
-  transform-origin: 400px 400px;
-  animation: spin 13s linear infinite reverse;
+h1{
+    font-size:clamp(22px,5vw,39px);
+    font-weight:800;
+    line-height:1.3;
+    color:#fff;
+    text-shadow:0 3px 15px rgba(0,0,0,.5);
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.institute{
+    color:#edc65f;
+    font-size:clamp(14px,3.5vw,21px);
+    font-weight:500;
+    margin-top:8px;
 }
 
-/* WELCOME TEXT */
-
-.welcome {
-  position: absolute;
-  top: 51%;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  color: #ffe28a;
-  letter-spacing: .22em;
-  font-size: clamp(14px, 2.5vw, 23px);
-  font-weight: 500;
-  text-shadow: 0 0 14px rgba(255,201,69,.2);
+.divider{
+    width:75%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:15px;
+    margin:24px auto;
 }
 
-/* ASSOCIATION NAME */
-
-.association {
-  position: absolute;
-  top: 56.5%;
-  left: 3%;
-  width: 94%;
-  text-align: center;
-  color: #f3b72e;
-  font-weight: 700;
-  font-size: clamp(16px, 3.1vw, 29px);
-  white-space: nowrap;
-  text-shadow: 0 2px 10px rgba(0,0,0,.4);
+.divider span{
+    height:2px;
+    flex:1;
+    background:linear-gradient(90deg,transparent,#d9ae43);
 }
 
-/* PROGRESS BAR */
-
-.progress-wrap {
-  position: absolute;
-  top: 61.5%;
-  left: 8%;
-  width: 84%;
-  text-align: center;
+.divider span:last-child{
+    background:linear-gradient(90deg,#d9ae43,transparent);
 }
 
-.progress-track {
-  height: 5px;
-  background: rgba(193,142,32,.27);
-  border-radius: 10px;
-  overflow: hidden;
+.divider b{
+    color:var(--gold);
+    font-size:23px;
 }
 
-.progress-fill {
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, #e4a51f, #ffcf4c);
-  box-shadow: 0 0 12px #d9a52d;
+/* Progress bar */
+
+.progress-area{
+    width:100%;
+    margin-top:3px;
 }
 
-.timer {
-  color: #d9d9d9;
-  font-size: clamp(14px, 2.4vw, 21px);
-  letter-spacing: .08em;
-  margin-top: 13px;
+.progress-track{
+    width:100%;
+    height:7px;
+    background:rgba(217,178,83,.18);
+    border:1px solid rgba(220,174,60,.5);
+    border-radius:30px;
+    overflow:hidden;
+    box-shadow:0 0 12px rgba(202,153,46,.15);
 }
 
-/* MECHANICAL DRIVE */
-
-.drive-box {
-  position: absolute;
-  left: 6.5%;
-  top: 67.5%;
-  width: 87%;
-  height: 17%;
-  min-height: 125px;
-  border: 1px solid rgba(201,151,42,.45);
-  border-radius: 28px;
-
-  background: linear-gradient(
-    180deg,
-    rgba(12,27,47,.85),
-    rgba(6,16,30,.62)
-  );
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 3%;
-
-  box-shadow: inset 0 0 25px rgba(0,0,0,.22);
+.progress-fill{
+    width:0;
+    height:100%;
+    border-radius:30px;
+    background:linear-gradient(90deg,#c68b1d,#ffe58b,#d69e2e);
+    box-shadow:0 0 15px #e8b43b;
 }
 
-.drive-box svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+.timer{
+    font-size:18px;
+    letter-spacing:2px;
+    margin-top:12px;
+    color:#eee;
+    font-weight:500;
+    font-variant-numeric:tabular-nums;
 }
 
-.machine-line {
-  stroke: #9a762d;
-  stroke-width: 2;
-  opacity: .45;
+/* Mechanical machine panel */
+
+.machine-panel{
+    width:100%;
+    height:190px;
+    margin-top:32px;
+    padding:18px;
+    border:2px solid rgba(220,176,62,.65);
+    border-radius:30px;
+
+    background:
+      linear-gradient(145deg,
+        rgba(21,37,55,.94),
+        rgba(5,13,24,.96));
+
+    box-shadow:
+      inset 0 0 30px rgba(0,0,0,.4),
+      0 0 20px rgba(213,164,48,.1),
+      0 0 10px rgba(220,174,60,.15);
+
+    position:relative;
+    overflow:hidden;
 }
 
-.metal {
-  stroke: #b5a36f;
-  stroke-width: 3;
-  fill: #101d2e;
+.machine-panel::before{
+    content:"";
+    position:absolute;
+    left:10%;
+    right:10%;
+    top:0;
+    height:2px;
+    background:linear-gradient(90deg,transparent,#ffdb70,transparent);
+    box-shadow:0 0 15px #e9b73d;
 }
 
-.gold-line {
-  stroke: #dba52c;
-  stroke-width: 3;
-  fill: none;
+.machine{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
 }
 
-.gear-teeth {
-  fill: none;
-  stroke: #dba52c;
-  stroke-width: 5;
-  stroke-dasharray: 5 2;
+.machine svg{
+    width:100%;
+    height:auto;
+    overflow:visible;
 }
 
-.drive-gear {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin 5s linear infinite;
+/* Mechanical animation */
+
+.rotor{
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:rotate 5s linear infinite;
 }
 
-.drive-gear.reverse {
-  animation-direction: reverse;
-  animation-duration: 4s;
+.rotor.reverse{
+    animation-direction:reverse;
 }
 
-.crank {
-  transform-origin: 570px 100px;
-  animation: spin 2.2s linear infinite;
+.chain{
+    stroke-dasharray:7 5;
+    animation:chainMove .5s linear infinite;
 }
 
-.piston {
-  animation: slide 1.1s ease-in-out infinite alternate;
+@keyframes chainMove{
+    to{stroke-dashoffset:-24;}
 }
 
-@keyframes slide {
-  from { transform: translateX(-5px); }
-  to { transform: translateX(9px); }
+.piston{
+    animation:pistonMove .7s ease-in-out infinite alternate;
 }
 
-/* MOBILE RESPONSIVE */
-
-@media(max-width:520px) {
-
-  .panel {
-    height: 94dvh;
-    min-height: 520px;
-  }
-
-  .corner {
-    width: 30px;
-    height: 30px;
-  }
-
-  .tl {
-    top: 24px;
-    left: 24px;
-  }
-
-  .tr {
-    top: 24px;
-    right: 24px;
-  }
-
-  .bl {
-    bottom: 24px;
-    left: 24px;
-  }
-
-  .br {
-    bottom: 24px;
-    right: 24px;
-  }
-
-  .instrument {
-    top: 7%;
-    width: 108%;
-    max-height: 59%;
-  }
-
-  .welcome {
-    top: 49.5%;
-    letter-spacing: .16em;
-  }
-
-  .association {
-    top: 55%;
-    font-size: clamp(13px, 3.5vw, 18px);
-  }
-
-  .progress-wrap {
-    top: 60.5%;
-  }
-
-  .drive-box {
-    top: 66%;
-    height: 15%;
-    min-height: 112px;
-    border-radius: 22px;
-  }
+@keyframes pistonMove{
+    to{transform:translateX(8px);}
 }
 
-/* ACCESSIBILITY */
+/* Footer */
 
-@media(prefers-reduced-motion:reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-  }
+.footer{
+    position:absolute;
+    bottom:5%;
+    left:0;
+    width:100%;
+    text-align:center;
+    color:#d5b45d;
+    font-size:10px;
+    letter-spacing:3px;
+    opacity:.85;
+    z-index:3;
 }
 
+/* Responsive */
+
+@media(max-width:600px){
+
+    .preloader{
+        padding:20px 28px;
+    }
+
+    .content{
+        max-width:100%;
+    }
+
+    .top-label{
+        font-size:9px;
+        letter-spacing:2px;
+        margin-bottom:28px;
+        white-space:nowrap;
+    }
+
+    .top-label::before,
+    .top-label::after{
+        width:18px;
+        margin:0 6px;
+    }
+
+    .gear-area{
+        width:205px;
+        height:205px;
+        margin-bottom:20px;
+    }
+
+    .orbit-two{inset:16px}
+    .orbit-three{inset:35px}
+    .gear-core{inset:48px}
+    .main-gear{width:90px;height:90px}
+    .tick-ring{inset:52px}
+
+    .welcome{
+        font-size:18px;
+        letter-spacing:5px;
+    }
+
+    h1{
+        font-size:clamp(20px,5.5vw,28px);
+    }
+
+    .institute{
+        font-size:14px;
+    }
+
+    .divider{
+        margin:20px auto;
+    }
+
+    .machine-panel{
+        height:165px;
+        padding:12px;
+        margin-top:28px;
+        border-radius:25px;
+    }
+
+    .footer{
+        font-size:8px;
+        letter-spacing:2px;
+        bottom:5%;
+    }
+
+    .corner{
+        width:30px;
+        height:30px;
+    }
+
+    .top-left{top:18px;left:18px}
+    .top-right{top:18px;right:18px}
+    .bottom-left{bottom:18px;left:18px}
+    .bottom-right{bottom:18px;right:18px}
+}
+
+@media(max-height:720px){
+
+    .top-label{margin-bottom:15px}
+    .gear-area{width:155px;height:155px;margin-bottom:10px}
+    .orbit-two{inset:12px}
+    .orbit-three{inset:27px}
+    .gear-core{inset:36px}
+    .main-gear{width:70px;height:70px}
+    .tick-ring{inset:39px}
+    .welcome{font-size:16px}
+    h1{font-size:22px}
+    .institute{font-size:13px}
+    .divider{margin:12px auto}
+    .machine-panel{height:125px;margin-top:17px}
+    .footer{bottom:2%}
+}
 </style>
 </head>
 
 <body>
 
-<section class="intro" id="intro">
+<div class="preloader">
 
-  <div class="panel">
+    <div class="glow"></div>
 
-    <i class="corner tl"></i>
-    <i class="corner tr"></i>
-    <i class="corner bl"></i>
-    <i class="corner br"></i>
+    <div class="corner top-left"></div>
+    <div class="corner top-right"></div>
+    <div class="corner bottom-left"></div>
+    <div class="corner bottom-right"></div>
 
-    <!-- MAIN MECHANICAL GEAR -->
+    <main class="content">
 
-    <div class="instrument">
+        <div class="top-label">
+            MECHANICAL • ENGINEERING • ALUMNI
+        </div>
 
-      <svg viewBox="0 0 800 800">
+        <!-- Central rotating gear -->
 
-        <defs>
+        <div class="gear-area">
 
-          <radialGradient id="dialGlow">
-            <stop offset="0" stop-color="#d59d26" stop-opacity=".2"/>
-            <stop offset=".65" stop-color="#d59d26" stop-opacity=".06"/>
-            <stop offset="1" stop-color="#d59d26" stop-opacity="0"/>
-          </radialGradient>
+            <div class="orbit"></div>
+            <div class="orbit-two"></div>
+            <div class="orbit-three"></div>
+            <div class="tick-ring"></div>
 
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="5" result="b"/>
-            <feMerge>
-              <feMergeNode in="b"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
+            <div class="gear-core">
 
-        </defs>
+                <svg class="main-gear" viewBox="0 0 100 100">
+                    <defs>
+                        <linearGradient id="gearGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fff0a0"/>
+                            <stop offset="50%" stop-color="#e7b943"/>
+                            <stop offset="100%" stop-color="#9b7022"/>
+                        </linearGradient>
+                    </defs>
 
-        <circle cx="400" cy="400" r="386" fill="url(#dialGlow)"/>
+                    <g transform="translate(50 50)" fill="url(#gearGold)">
 
-        <circle class="outer-dots" cx="400" cy="400" r="378"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(30)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(60)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(90)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(120)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(150)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(180)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(210)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(240)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(270)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(300)"/>
+                        <rect x="-5" y="-47" width="10" height="15" rx="2" transform="rotate(330)"/>
 
-        <g class="arc-spin">
-          <circle class="stripe-ring" cx="400" cy="400" r="320"/>
-        </g>
+                        <circle r="34" fill="none" stroke="url(#gearGold)" stroke-width="7"/>
+                        <circle r="21" fill="none" stroke="#ffe69a" stroke-width="2"/>
 
-        <circle class="ring-faint" cx="400" cy="400" r="276"/>
+                        <g stroke="#ffe69a" stroke-width="3">
+                            <path d="M0 -21V21"/>
+                            <path d="M-21 0H21"/>
+                            <path d="M-15 -15L15 15"/>
+                            <path d="M15 -15L-15 15"/>
+                        </g>
 
-        <g class="arc-spin">
+                        <circle r="8" fill="#e7b943"/>
+                        <circle r="3.5" fill="#101b2a"/>
 
-          <circle class="arc one"
-            cx="400" cy="400" r="276"
-            stroke-dasharray="520 1215"
-            transform="rotate(205 400 400)"/>
+                    </g>
+                </svg>
 
-          <circle class="arc two"
-            cx="400" cy="400" r="276"
-            stroke-dasharray="240 1495"
-            transform="rotate(-28 400 400)"/>
+            </div>
+        </div>
 
-        </g>
+        <!-- Welcome text -->
 
-        <circle class="ring-solid" cx="400" cy="400" r="248"/>
+        <div class="welcome">WELCOME TO</div>
 
-        <g class="inner-spin">
-          <circle cx="400" cy="400" r="202"
-            fill="none"
-            stroke="#a77e2b"
-            stroke-width="3"
-            stroke-dasharray="2 9"
-            opacity=".7"/>
-        </g>
+        <h1>Mechanical Alumni Association</h1>
 
-        <g class="ticks" transform="translate(400 400)">
-          <g id="tickset"></g>
-        </g>
+        <div class="institute">
+            Dhaka Govt. Polytechnic Institute
+        </div>
 
-        <g class="gear-spin" filter="url(#glow)">
+        <div class="divider">
+            <span></span>
+            <b>⚙</b>
+            <span></span>
+        </div>
 
-          <path id="gearPath"
-            fill="#ffe17b"
-            stroke="#fff0ad"
-            stroke-width="2"/>
+        <!-- Progress -->
 
-          <circle cx="400" cy="400" r="111"
-            fill="#0a1424"
-            stroke="#f5d05e"
-            stroke-width="5"/>
+        <div class="progress-area">
 
-          <g stroke="#f8d66b"
-             stroke-width="8"
-             stroke-linecap="round">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
 
-            <path d="M400 300V365 M400 435V500 M300 400H365 M435 400H500"/>
+            <div class="timer" id="timer">
+                0.0s / 3.0s
+            </div>
 
-            <path d="M329 329L376 376 M424 424L471 471 M471 329L424 376 M376 424L329 471"/>
+        </div>
 
-          </g>
+        <!-- Mechanical drivetrain -->
 
-          <circle cx="400" cy="400" r="62"
-            fill="#07111f"
-            stroke="#e8b43b"
-            stroke-width="7"/>
+        <div class="machine-panel">
 
-          <circle cx="400" cy="400" r="43"
-            fill="#0a1424"
-            stroke="#e9b43b"
-            stroke-width="5"/>
+            <div class="machine">
 
-          <circle cx="400" cy="400" r="19"
-            fill="#ffe27a"/>
+                <svg viewBox="0 0 550 130">
 
-        </g>
+                    <defs>
+                        <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fff0a0"/>
+                            <stop offset="45%" stop-color="#c7a34b"/>
+                            <stop offset="100%" stop-color="#70501e"/>
+                        </linearGradient>
+                    </defs>
 
-      </svg>
+                    <!-- Base rail -->
 
+                    <path d="M12 105 H538"
+                          stroke="#7b8182" stroke-width="4"/>
+
+                    <path d="M12 108 H538"
+                          stroke="#b18b36" stroke-width="1"/>
+
+                    <!-- Main gear -->
+
+                    <g class="rotor" transform="translate(85 68)">
+
+                        <circle r="28" fill="none"
+                                stroke="url(#metal)" stroke-width="8"
+                                stroke-dasharray="8 3"/>
+
+                        <circle r="20" fill="none"
+                                stroke="#f2d36e" stroke-width="2"/>
+
+                        <path d="M0 -20V20 M-20 0H20 M-14 -14L14 14 M14 -14L-14 14"
+                              stroke="#f2d36e" stroke-width="2"/>
+
+                        <circle r="5" fill="#e7b943"/>
+
+                    </g>
+
+                    <!-- Second gear -->
+
+                    <g class="rotor reverse" transform="translate(165 51)">
+
+                        <circle r="22" fill="none"
+                                stroke="url(#metal)" stroke-width="7"
+                                stroke-dasharray="7 3"/>
+
+                        <circle r="14" fill="none"
+                                stroke="#f2d36e" stroke-width="2"/>
+
+                        <path d="M0 -14V14 M-14 0H14"
+                              stroke="#f2d36e" stroke-width="2"/>
+
+                        <circle r="4" fill="#e7b943"/>
+
+                    </g>
+
+                    <!-- Small gear -->
+
+                    <g class="rotor" transform="translate(124 77)">
+
+                        <circle r="12" fill="none"
+                                stroke="#bd9134" stroke-width="4"
+                                stroke-dasharray="5 2"/>
+
+                        <circle r="4" fill="#e7b943"/>
+
+                    </g>
+
+                    <!-- Moving chain -->
+
+                    <path class="chain"
+                          d="M85 68 L165 51 L300 68 L405 68"
+                          fill="none"
+                          stroke="#d1ad4e"
+                          stroke-width="2"/>
+
+                    <!-- Connecting shaft -->
+
+                    <path d="M165 51 L220 68 H300 L405 68"
+                          fill="none"
+                          stroke="#aeb4b3"
+                          stroke-width="4"/>
+
+                    <!-- Machine supports -->
+
+                    <g fill="#19283d" stroke="#c4a04b" stroke-width="2">
+
+                        <path d="M205 103 L218 70 L231 103 Z"/>
+                        <path d="M315 103 L328 70 L341 103 Z"/>
+
+                    </g>
+
+                    <!-- Crank wheel -->
+
+                    <g class="rotor" transform="translate(405 68)">
+
+                        <circle r="22" fill="none"
+                                stroke="url(#metal)" stroke-width="4"/>
+
+                        <circle r="5" fill="#e7b943"/>
+
+                        <path d="M0 0 L18 -13"
+                              stroke="#f0ca60" stroke-width="4"/>
+
+                        <circle cx="18" cy="-13" r="4"
+                                fill="#e7b943"/>
+
+                    </g>
+
+                    <!-- Piston -->
+
+                    <g class="piston">
+
+                        <path d="M423 55 H465"
+                              stroke="#d5b65c" stroke-width="4"/>
+
+                        <rect x="465" y="43" width="55" height="36"
+                              rx="3" fill="#263449"
+                              stroke="url(#metal)" stroke-width="2"/>
+
+                        <rect x="472" y="48" width="8" height="26"
+                              fill="#e7b943"/>
+
+                        <rect x="484" y="48" width="29" height="26"
+                              fill="#101b2b" stroke="#89949a"/>
+
+                        <path d="M520 60 H535"
+                              stroke="#d5b65c" stroke-width="5"/>
+
+                    </g>
+
+                    <!-- Bearings -->
+
+                    <g fill="#d9b34c" stroke="#fff0a0" stroke-width="1">
+
+                        <circle cx="218" cy="68" r="4"/>
+                        <circle cx="328" cy="68" r="4"/>
+                        <circle cx="405" cy="68" r="4"/>
+
+                    </g>
+
+                </svg>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <div class="footer">
+        MECHANICAL ALUMNI ASSOCIATION • DPI
     </div>
 
-    <!-- WELCOME -->
-
-    <div class="welcome">
-      WELCOME TO
-    </div>
-
-    <!-- ASSOCIATION NAME -->
-
-    <div class="association">
-      Mechanical Alumni Association of DPI
-    </div>
-
-    <!-- PROGRESS BAR -->
-
-    <div class="progress-wrap">
-
-      <div class="progress-track">
-        <div class="progress-fill" id="progress"></div>
-      </div>
-
-      <div class="timer">
-        <span id="elapsed">0.0</span>s / 3.0s
-      </div>
-
-    </div>
-
-    <!-- MECHANICAL DRIVE SYSTEM -->
-
-    <div class="drive-box">
-
-      <svg viewBox="0 0 700 200">
-
-        <path class="machine-line"
-          d="M12 151H688 M12 158H688"/>
-
-        <g class="drive-gear" transform="translate(88 111)">
-          <circle r="37" class="gear-teeth"/>
-          <circle r="27" class="metal"/>
-          <circle r="7" fill="#dba52c"/>
-          <path class="gold-line"
-            d="M0-25V25M-25 0H25M-18-18L18 18M18-18L-18 18"/>
-        </g>
-
-        <g class="drive-gear reverse" transform="translate(145 119)">
-          <circle r="25" class="gear-teeth"/>
-          <circle r="16" class="metal"/>
-          <circle r="5" fill="#dba52c"/>
-        </g>
-
-        <g class="drive-gear reverse" transform="translate(205 80)">
-          <circle r="30" class="gear-teeth"/>
-          <circle r="21" class="metal"/>
-          <circle r="5" fill="#dba52c"/>
-          <path class="gold-line"
-            d="M0-18V18M-18 0H18"/>
-        </g>
-
-        <path class="metal"
-          d="M125 108L606 108L606 121L125 121Z"/>
-
-        <path class="gold-line"
-          d="M125 114H606"/>
-
-        <g fill="#0a1729"
-           stroke="#c99a35"
-           stroke-width="3">
-
-          <path d="M250 120L240 150H270L260 120Z"/>
-          <circle cx="255" cy="112" r="10"/>
-
-          <path d="M405 120L395 150H425L415 120Z"/>
-          <circle cx="410" cy="112" r="10"/>
-
-        </g>
-
-        <g transform="translate(330 111)">
-          <rect x="-11" y="-13" width="22" height="27"
-            rx="3" fill="#dba52c"/>
-
-          <rect x="-6" y="-8" width="12" height="17"
-            fill="#101d2e" stroke="#ffe17b"/>
-
-          <path d="M-16 0H16"
-            stroke="#ffe17b" stroke-width="3"/>
-        </g>
-
-        <g class="crank">
-
-          <circle cx="570" cy="111" r="32"
-            fill="#0c1a2c"
-            stroke="#dba52c"
-            stroke-width="4"/>
-
-          <circle cx="570" cy="111" r="7"
-            fill="#e6b84a"/>
-
-          <path d="M570 111L595 89"
-            stroke="#f3ca62"
-            stroke-width="5"
-            stroke-linecap="round"/>
-
-        </g>
-
-        <g class="piston">
-
-          <rect x="600" y="82" width="90" height="58"
-            rx="3"
-            fill="#111d2d"
-            stroke="#9a9b9a"
-            stroke-width="3"/>
-
-          <rect x="606" y="88" width="12" height="46"
-            fill="#d9a52d"/>
-
-          <path d="M595 111H607"
-            stroke="#f1ca61"
-            stroke-width="5"/>
-
-          <path d="M690 111H700"
-            stroke="#dba52c"
-            stroke-width="6"/>
-
-        </g>
-
-        <path d="M45 151H655"
-          stroke="#9e7a30"
-          stroke-width="2"
-          opacity=".6"/>
-
-      </svg>
-
-    </div>
-
-  </div>
-
-</section>
+</div>
 
 <script>
-
-// CREATE CENTRAL GEAR AND DIAL TICKS
-
-(function(){
-
-  const gear = document.getElementById('gearPath');
-
-  const cx = 400;
-  const cy = 400;
-  const teeth = 24;
-  const root = 119;
-  const tip = 139;
-
-  let d = '';
-
-  for(let i = 0; i < teeth * 4; i++){
-
-    const a =
-      (Math.PI * 2 * i / (teeth * 4)) - Math.PI / 2;
-
-    const r = [root, root, tip, tip][i % 4];
-
-    const x = cx + Math.cos(a) * r;
-    const y = cy + Math.sin(a) * r;
-
-    d += (i === 0 ? 'M' : 'L')
-      + x.toFixed(2) + ' '
-      + y.toFixed(2) + ' ';
-
-  }
-
-  gear.setAttribute('d', d + 'Z');
-
-  const tickset = document.getElementById('tickset');
-
-  for(let i = 0; i < 36; i++){
-
-    const a = i * Math.PI * 2 / 36 - Math.PI / 2;
-
-    const major = i % 3 === 0;
-
-    const r1 = major ? 174 : 184;
-    const r2 = major ? 199 : 196;
-
-    const x1 = Math.cos(a) * r1;
-    const y1 = Math.sin(a) * r1;
-
-    const x2 = Math.cos(a) * r2;
-    const y2 = Math.sin(a) * r2;
-
-    const line = document.createElementNS(
-      'http://www.w3.org/2000/svg',
-      'line'
-    );
-
-    line.setAttribute('x1', x1);
-    line.setAttribute('y1', y1);
-    line.setAttribute('x2', x2);
-    line.setAttribute('y2', y2);
-
-    line.setAttribute('stroke-width', major ? 6 : 3);
-
-    tickset.appendChild(line);
-
-  }
-
-})();
-
-
-// THREE SECOND PRELOADER
-// After animation, open the main homepage.
+/* ==================================
+   PRELOADER TIMER
+================================== */
 
 const duration = 3000;
-const start = performance.now();
+const startTime = performance.now();
 
-const progress = document.getElementById('progress');
-const elapsed = document.getElementById('elapsed');
+const progressFill = document.getElementById("progressFill");
+const timer = document.getElementById("timer");
 
-function animate(now){
+function animatePreloader(currentTime){
 
-  const passed = Math.min(now - start, duration);
+    const elapsed = Math.min(
+        currentTime - startTime,
+        duration
+    );
 
-  progress.style.width =
-    (passed / duration * 100) + '%';
+    const percentage = (elapsed / duration) * 100;
 
-  elapsed.textContent =
-    (passed / 1000).toFixed(1);
+    progressFill.style.width = percentage + "%";
 
-  if(passed < duration){
+    timer.textContent =
+        (elapsed / 1000).toFixed(1) + "s / 3.0s";
 
-    requestAnimationFrame(animate);
+    if(elapsed < duration){
 
-  } else {
+        requestAnimationFrame(animatePreloader);
 
-    window.location.replace('./');
+    }else{
 
-  }
+        sessionStorage.setItem("maaIntroDone","1");
 
+        window.location.replace("./");
+
+    }
 }
 
-requestAnimationFrame(animate);
-
+requestAnimationFrame(animatePreloader);
 </script>
-sessionStorage.setItem("maaIntroDone", "1");
-window.location.replace("./");
-  
+
 </body>
 </html>
