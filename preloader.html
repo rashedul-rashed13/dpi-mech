@@ -1,308 +1,775 @@
-<!-- preloader.html (Logo: assets/alumni.png) -->
-<div id="maa-preloader-overlay" class="maa-preloader" aria-hidden="true">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mechanical Alumni Association — Preloader</title>
   <style>
-    .maa-preloader {
-      --maa-bg-dark: #070d19;
-      --maa-bg-mid: #0f1b2e;
-      --maa-amber: #f59e0b;
-      --maa-amber-bright: #fbbf24;
-      --maa-amber-glow: rgba(245, 158, 11, 0.35);
-      --maa-text-main: #f8fafc;
-      --maa-text-muted: #cbd5e1;
-
-      position: fixed;
-      inset: 0;
-      z-index: 999999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(16px, 3vh, 26px);
-      padding: 20px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.13), transparent 56%),
-        linear-gradient(155deg, var(--maa-bg-dark) 0%, var(--maa-bg-mid) 55%, var(--maa-bg-dark) 100%);
-      color: var(--maa-text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      opacity: 1;
-      visibility: visible;
-      transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), visibility 550ms ease;
+    :root {
+      --bg-dark-1: #070d19;
+      --bg-dark-2: #0f1b2e;
+      --accent-amber: #f59e0b;
+      --accent-gold: #fbbf24;
+      --accent-amber-soft: rgba(245, 158, 11, 0.25);
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --steel-light: #cbd5e1;
+      --steel-mid: #64748b;
+      --steel-dark: #334155;
     }
 
-    .maa-preloader.is-done {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-dark-1);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sample Alumni Homepage Behind Preloader */
+    .homepage-preview {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(245, 158, 11, 0.12), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.08), transparent 45%),
+        linear-gradient(160deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 100%);
+      padding: 6rem 1.5rem 4rem;
+    }
+
+    .homepage-container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--accent-gold);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title span {
+      color: var(--accent-amber);
+    }
+
+    .hero-desc {
+      max-width: 660px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin-bottom: 2.5rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .info-card {
+      background: rgba(15, 27, 46, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .info-card h3 {
+      color: var(--accent-gold);
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .info-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    /* Floating Top-Right Replay Button */
+    .replay-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 10000;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(15, 27, 46, 0.92);
+      color: var(--accent-gold);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .replay-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--accent-amber);
+    }
+
+    .replay-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Fullscreen Preloader Overlay */
+    .preloader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.12), transparent 55%),
+        linear-gradient(155deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 55%, var(--bg-dark-1) 100%);
+      overflow: hidden;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    .preloader-overlay.is-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    .maa-stage {
-      position: relative;
-      width: clamp(165px, 30vw, 228px);
-      height: clamp(165px, 30vw, 228px);
-      display: grid;
-      place-items: center;
-      transform-origin: center center;
-      will-change: transform, opacity;
-    }
-
-    .maa-preloader.is-expanding .maa-stage {
-      animation: maaScaleOut 750ms cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards;
-    }
-
-    @keyframes maaScaleOut {
-      0% {
-        transform: scale(1);
-        opacity: 1;
-      }
-      75% {
-        opacity: 1;
-      }
-      100% {
-        transform: scale(15);
-        opacity: 0;
-      }
-    }
-
-    .maa-ring-outer {
+    /* Subtle Engineering Grid */
+    .blueprint-grid {
       position: absolute;
       inset: 0;
-      border-radius: 50%;
-      border: 2px dashed rgba(251, 191, 36, 0.58);
-      box-shadow: 0 0 30px var(--maa-amber-glow), inset 0 0 18px rgba(245, 158, 11, 0.15);
-      animation: maaSpinCW 7s linear infinite;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 1;
     }
 
-    .maa-ring-inner {
+    /* Translucent Background Gears & Shafts Layer */
+    .ambient-bg-layer {
       position: absolute;
-      inset: 11%;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      border-top-color: var(--maa-amber-bright);
-      border-right-color: rgba(245, 158, 11, 0.45);
-      animation: maaSpinCCW 4.5s linear infinite;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
     }
 
-    .maa-core {
+    .bg-gear {
+      position: absolute;
+      opacity: 0.14;
+      filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.08));
+    }
+
+    .bg-gear svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .spin-cw {
+      animation: spinClockwise var(--spin-dur, 24s) linear infinite;
+    }
+
+    .spin-ccw {
+      animation: spinCounterClockwise var(--spin-dur, 28s) linear infinite;
+    }
+
+    @keyframes spinClockwise {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinCounterClockwise {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .bg-shaft {
+      position: absolute;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(100, 116, 139, 0.05),
+        rgba(203, 213, 225, 0.22),
+        rgba(245, 158, 11, 0.24),
+        rgba(100, 116, 139, 0.05)
+      );
+      opacity: 0.38;
+      overflow: hidden;
+    }
+
+    .bg-shaft::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -35%;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.7), transparent);
+      animation: shaftShimmer 4s ease-in-out infinite;
+    }
+
+    @keyframes shaftShimmer {
+      0% { left: -35%; }
+      50% { left: 100%; }
+      100% { left: 100%; }
+    }
+
+    /* Central Preloader Stack */
+    .preloader-content {
       position: relative;
-      width: 68%;
-      height: 68%;
+      z-index: 5;
+      width: min(92vw, 540px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.1rem;
+      padding: 1.25rem;
+    }
+
+    /* Logo Stage with Vernier Pulse Ring */
+    .logo-stage {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+    }
+
+    .vernier-ring {
+      position: absolute;
+      inset: -8px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #1e293b, #09111e 78%);
-      border: 1.5px solid rgba(251, 191, 36, 0.68);
-      box-shadow: 0 0 26px rgba(245, 158, 11, 0.25), inset 0 0 14px rgba(0, 0, 0, 0.72);
+      border: 1.5px dashed rgba(245, 158, 11, 0.55);
+      animation: spinClockwise 9s linear infinite, vernierPulse 2s ease-in-out infinite;
+    }
+
+    .vernier-ring-outer {
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      animation: spinCounterClockwise 14s linear infinite;
+    }
+
+    @keyframes vernierPulse {
+      0%, 100% { transform: scale(0.98) rotate(0deg); opacity: 0.65; }
+      50% { transform: scale(1.04) rotate(180deg); opacity: 1; }
+    }
+
+    .logo-frame {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1e293b, #09111f);
+      border: 2px solid rgba(245, 158, 11, 0.65);
+      box-shadow:
+        0 0 28px rgba(245, 158, 11, 0.22),
+        inset 0 0 16px rgba(0, 0, 0, 0.7);
       display: grid;
       place-items: center;
       overflow: hidden;
     }
 
-    .maa-logo-img {
-      width: 78%;
-      height: 78%;
+    .logo-frame img {
+      width: 74%;
+      height: 74%;
       object-fit: contain;
       display: block;
     }
 
-    .maa-messages {
-      text-align: center;
-      max-width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
+    .logo-fallback {
+      width: 72%;
+      height: 72%;
+      display: none;
     }
 
-    .maa-welcome-line {
-      margin: 0;
-      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      color: var(--maa-text-muted);
-      white-space: nowrap;
-      min-height: 1.4em;
+    .logo-frame.use-fallback img {
+      display: none;
     }
 
-    .maa-welcome-char {
-      display: inline-block;
+    .logo-frame.use-fallback .logo-fallback {
+      display: block;
+    }
+
+    /* Synchronized Typography */
+    .welcome-text {
+      font-size: 0.98rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      font-weight: 600;
       opacity: 0;
-      transform: translateX(-10px);
-      transition: opacity 140ms ease-out, transform 140ms ease-out;
+      transform: translateY(12px);
+      animation: fadeSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
     }
 
-    .maa-welcome-char.is-visible {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    .maa-title-wrap {
-      overflow: hidden;
-      max-width: 100%;
-      padding: 2px 4px;
-    }
-
-    .maa-title-line {
-      margin: 0;
-      font-size: clamp(1.12rem, 3.5vw, 2.1rem);
-      font-weight: 700;
+    .org-title {
+      font-size: clamp(1.45rem, 4.2vw, 2.15rem);
+      font-weight: 800;
       letter-spacing: 0.02em;
-      line-height: 1.22;
-      color: var(--maa-amber-bright);
-      text-shadow: 0 2px 18px rgba(245, 158, 11, 0.22);
-      white-space: nowrap;
-      transform: translateY(48px);
+      line-height: 1.2;
+      color: var(--text-light);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
       opacity: 0;
-      will-change: transform, opacity;
+      transform: translateY(14px);
+      animation: fadeSlideUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
     }
 
-    .maa-progress-box {
-      width: min(320px, 82vw);
+    @keyframes fadeSlideUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Slim 3px Progress Bar + 4.0s Timer */
+    .progress-block {
+      width: 100%;
+      max-width: 380px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 7px;
+      gap: 0.45rem;
     }
 
-    .maa-slim-track {
+    .progress-track {
       width: 100%;
       height: 3px;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.16);
+      background: rgba(148, 163, 184, 0.2);
       overflow: hidden;
     }
 
-    .maa-slim-fill {
+    .progress-fill {
       width: 0%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--maa-amber), var(--maa-amber-bright));
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
-      will-change: width;
+      background: linear-gradient(90deg, var(--accent-amber), var(--accent-gold));
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+      transition: width 0.05s linear;
     }
 
-    .maa-timer-text {
+    .timer-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
       font-variant-numeric: tabular-nums;
-      font-size: 0.82rem;
-      letter-spacing: 0.08em;
-      color: rgba(248, 250, 252, 0.75);
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
     }
 
-    @keyframes maaSpinCW {
-      to { transform: rotate(360deg); }
+    .timer-readout .timer-value {
+      color: var(--accent-gold);
+      font-weight: 700;
     }
 
-    @keyframes maaSpinCCW {
-      to { transform: rotate(-360deg); }
+    /* Middle-Aligned Mechanical Drivetrain with Circular "DPI" Badge */
+    .drivetrain-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.15rem;
+    }
+
+    .drivetrain-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .spur-gear-left {
+      transform-origin: 86px 56px;
+      animation: spinClockwise 2.6s linear infinite;
+    }
+
+    .spur-gear-right {
+      transform-origin: 354px 56px;
+      animation: spinCounterClockwise 2.6s linear infinite;
+    }
+
+    .piston-rod-group {
+      animation: pistonStroke 1.15s ease-in-out infinite;
+    }
+
+    @keyframes pistonStroke {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+
+    /* High-Contrast Circular "DPI" Badge inside Drivetrain */
+    .dpi-badge-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #fde68a, var(--accent-amber) 55%, #b45309 100%);
+      border: 2.5px solid #fffbeb;
+      box-shadow:
+        0 0 0 3px rgba(245, 158, 11, 0.35),
+        0 6px 18px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      animation: dpiBadgePulse 2s ease-in-out infinite;
+    }
+
+    .dpi-badge-center span {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #070d19;
+      line-height: 1;
+    }
+
+    @keyframes dpiBadgePulse {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow:
+          0 0 0 3px rgba(245, 158, 11, 0.35),
+          0 6px 18px rgba(0, 0, 0, 0.65);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.06);
+        box-shadow:
+          0 0 0 6px rgba(251, 191, 36, 0.25),
+          0 8px 24px rgba(245, 158, 11, 0.45);
+      }
+    }
+
+    /* Upward-Drifting Golden Oil / Spark Droplets */
+    .droplet {
+      position: absolute;
+      bottom: 24px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-amber);
+      opacity: 0;
+      pointer-events: none;
+      animation: riseDroplet var(--drop-dur, 1.8s) ease-out infinite;
+      animation-delay: var(--drop-delay, 0s);
+    }
+
+    @keyframes riseDroplet {
+      0% {
+        transform: translateY(0) scale(0.7);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(-48px) scale(0.2);
+        opacity: 0;
+      }
     }
   </style>
+</head>
+<body>
+  <!-- Floating Top-Right Replay Button -->
+  <button type="button" class="replay-btn" id="replayBtn" aria-label="Replay Preloader">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+      <path d="M3 3v5h5"></path>
+    </svg>
+    <span>Replay Preloader</span>
+  </button>
 
-  <div class="maa-stage">
-    <div class="maa-ring-outer"></div>
-    <div class="maa-ring-inner"></div>
-    <div class="maa-core">
-      <img id="maa-logo-img" class="maa-logo-img" alt="Mechanical Alumni Association Logo" />
+  <!-- Sample Alumni Homepage -->
+  <main class="homepage-preview">
+    <div class="homepage-container">
+      <div class="badge-pill">Mechanical Engineering Alumni Network</div>
+      <h1 class="hero-title">Mechanical <span>Alumni Association</span></h1>
+      <p class="hero-desc">
+        Connecting graduates, industry engineers, and faculty across batches to build mentorship,
+        technical collaboration, and lifelong engineering fellowship.
+      </p>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Alumni Directory</h3>
+          <p>Search and connect with fellow Mechanical Engineering graduates by batch, role, and location.</p>
+        </div>
+        <div class="info-card">
+          <h3>Industry & Mentorship</h3>
+          <p>Share practical field insights, plant & design experience, and career guidance with upcoming cohorts.</p>
+        </div>
+        <div class="info-card">
+          <h3>Events & Reunions</h3>
+          <p>Stay updated on technical seminars, reunions, and alumni initiatives throughout the year.</p>
+        </div>
+      </div>
     </div>
-  </div>
+  </main>
 
-  <div class="maa-messages">
-    <p id="maa-welcome-text" class="maa-welcome-line"></p>
-    <div class="maa-title-wrap">
-      <h1 id="maa-title-text" class="maa-title-line">Mechanical Alumni Association</h1>
-    </div>
-  </div>
+  <!-- 4.0s Mechanical Preloader Overlay -->
+  <div class="preloader-overlay" id="preloader" role="status" aria-live="polite">
+    <div class="blueprint-grid"></div>
 
-  <div class="maa-progress-box">
-    <div class="maa-slim-track">
-      <div id="maa-slim-bar" class="maa-slim-fill"></div>
+    <!-- Translucent Background Gears & Drive Shafts -->
+    <div class="ambient-bg-layer" id="ambientBgLayer">
+      <div class="bg-shaft" style="top: 18%; left: -4%; width: 34%; transform: rotate(8deg);"></div>
+      <div class="bg-shaft" style="top: 32%; right: -5%; width: 38%; transform: rotate(-10deg);"></div>
+      <div class="bg-shaft" style="bottom: 24%; left: 4%; width: 36%; transform: rotate(-6deg);"></div>
+      <div class="bg-shaft" style="bottom: 15%; right: 2%; width: 32%; transform: rotate(9deg);"></div>
     </div>
-    <div id="maa-timer-label" class="maa-timer-text">0.0s / 4.0s</div>
+
+    <div class="preloader-content">
+      <!-- Logo Stage with Vernier Pulse Ring & Fallback -->
+      <div class="logo-stage">
+        <div class="vernier-ring-outer"></div>
+        <div class="vernier-ring"></div>
+        <div class="logo-frame" id="logoFrame">
+          <img src="assets/alumni.png" alt="Mechanical Alumni Association Logo" id="alumniLogoImg" />
+          <!-- Gear-and-Caliper SVG Fallback -->
+          <svg class="logo-fallback" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="28" stroke="#f59e0b" stroke-width="5" stroke-dasharray="9 6" />
+            <circle cx="50" cy="50" r="17" stroke="#fbbf24" stroke-width="2.5" />
+            <!-- Caliper / Crossed Precision Arms -->
+            <path d="M24 76L76 24" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" />
+            <path d="M28 28L72 72" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="50" cy="50" r="6" fill="#fbbf24" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Synchronized Entrance Text -->
+      <p class="welcome-text" id="welcomeText">Welcome to</p>
+      <h2 class="org-title" id="orgTitle">Mechanical Alumni Association</h2>
+
+      <!-- 3px Progress Bar & 4.0s Timer -->
+      <div class="progress-block">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="timer-readout">
+          <span>SYSTEM INITIALIZING</span>
+          <span class="timer-value" id="timerValue">0.0s / 4.0s</span>
+        </div>
+      </div>
+
+      <!-- Middle-Aligned Mechanical Drivetrain with Circular "DPI" Badge -->
+      <div class="drivetrain-wrapper" aria-hidden="true">
+        <svg class="drivetrain-svg" viewBox="0 0 440 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Main Horizontal Drive Shaft -->
+          <rect x="86" y="51" width="268" height="10" rx="5" fill="#475569" stroke="#94a3b8" stroke-width="1.2" />
+          <rect x="115" y="53" width="210" height="3" rx="1.5" fill="#fbbf24" opacity="0.65" />
+
+          <!-- Bearing Housings -->
+          <rect x="148" y="42" width="16" height="28" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+          <rect x="276" y="42" width="16" height="28" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+
+          <!-- Left Spur Gear -->
+          <g class="spur-gear-left">
+            <circle cx="86" cy="56" r="27" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="7 5" />
+            <circle cx="86" cy="56" r="20" fill="#0f1b2e" stroke="#94a3b8" stroke-width="1.6" />
+            <circle cx="86" cy="56" r="8" fill="#f59e0b" />
+            <line x1="66" y1="56" x2="106" y2="56" stroke="#cbd5e1" stroke-width="2" />
+            <line x1="86" y1="36" x2="86" y2="76" stroke="#cbd5e1" stroke-width="2" />
+          </g>
+
+          <!-- Right Spur Gear -->
+          <g class="spur-gear-right">
+            <circle cx="354" cy="56" r="27" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="7 5" />
+            <circle cx="354" cy="56" r="20" fill="#0f1b2e" stroke="#94a3b8" stroke-width="1.6" />
+            <circle cx="354" cy="56" r="8" fill="#f59e0b" />
+            <line x1="334" y1="56" x2="374" y2="56" stroke="#cbd5e1" stroke-width="2" />
+            <line x1="354" y1="36" x2="354" y2="76" stroke="#cbd5e1" stroke-width="2" />
+          </g>
+
+          <!-- Reciprocating Piston & Connecting Rod -->
+          <g class="piston-rod-group">
+            <line x1="86" y1="56" x2="122" y2="82" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round" />
+            <rect x="114" y="76" width="24" height="14" rx="3" fill="#334155" stroke="#fbbf24" stroke-width="1.5" />
+          </g>
+        </svg>
+
+        <!-- Circular "DPI" Badge Centered Inside Drivetrain -->
+        <div class="dpi-badge-center">
+          <span>DPI</span>
+        </div>
+
+        <!-- Upward-Drifting Golden Droplets -->
+        <span class="droplet" style="left: 20%; --drop-dur: 1.7s; --drop-delay: 0.1s;"></span>
+        <span class="droplet" style="left: 36%; --drop-dur: 2.0s; --drop-delay: 0.5s;"></span>
+        <span class="droplet" style="left: 50%; --drop-dur: 1.6s; --drop-delay: 0.25s;"></span>
+        <span class="droplet" style="left: 65%; --drop-dur: 1.9s; --drop-delay: 0.7s;"></span>
+        <span class="droplet" style="left: 80%; --drop-dur: 1.75s; --drop-delay: 0.4s;"></span>
+      </div>
+    </div>
   </div>
 
   <script>
     (function () {
-      const CUSTOM_LOGO_URL = "assets/alumni.png";
-      const WELCOME_PHRASE = "Welcome to";
-      const TOTAL_DURATION_MS = 4000;
-      const EXPAND_START_MS = 3250;
+      const DURATION_MS = 4000;
+      const preloader = document.getElementById("preloader");
+      const progressFill = document.getElementById("progressFill");
+      const timerValue = document.getElementById("timerValue");
+      const replayBtn = document.getElementById("replayBtn");
+      const logoImg = document.getElementById("alumniLogoImg");
+      const logoFrame = document.getElementById("logoFrame");
+      const welcomeText = document.getElementById("welcomeText");
+      const orgTitle = document.getElementById("orgTitle");
+      const ambientBgLayer = document.getElementById("ambientBgLayer");
 
-      const root = document.getElementById("maa-preloader-overlay");
-      const logoImg = document.getElementById("maa-logo-img");
-      const welcomeContainer = document.getElementById("maa-welcome-text");
-      const titleEl = document.getElementById("maa-title-text");
-      const barEl = document.getElementById("maa-slim-bar");
-      const timerEl = document.getElementById("maa-timer-label");
-
-      if (!root) return;
-
-      if (logoImg && CUSTOM_LOGO_URL && CUSTOM_LOGO_URL.trim() !== "") {
-        logoImg.src = CUSTOM_LOGO_URL.trim();
-      }
-
-      const chars = Array.from(WELCOME_PHRASE).map(function (ch) {
-        const span = document.createElement("span");
-        span.className = "maa-welcome-char";
-        span.textContent = ch === " " ? "\u00A0" : ch;
-        welcomeContainer.appendChild(span);
-        return span;
+      // Fallback to gear-and-caliper SVG if assets/alumni.png fails to load
+      logoImg.addEventListener("error", function () {
+        logoFrame.classList.add("use-fallback");
       });
 
-      const startTime = performance.now();
-      let expanded = false;
-      let finished = false;
+      // Build translucent rotating background gears
+      function createGearSvg(teeth, innerRadius, strokeColor, fillColor) {
+        const cx = 100;
+        const cy = 100;
+        const outerR = 88;
+        const rootR = 72;
+        let pathD = "";
 
-      function clamp01(val) {
-        return Math.max(0, Math.min(1, val));
+        for (let i = 0; i < teeth; i++) {
+          const a0 = (i / teeth) * Math.PI * 2;
+          const a1 = ((i + 0.22) / teeth) * Math.PI * 2;
+          const a2 = ((i + 0.32) / teeth) * Math.PI * 2;
+          const a3 = ((i + 0.68) / teeth) * Math.PI * 2;
+          const a4 = ((i + 0.78) / teeth) * Math.PI * 2;
+
+          const p0x = cx + rootR * Math.cos(a0);
+          const p0y = cy + rootR * Math.sin(a0);
+          const p1x = cx + rootR * Math.cos(a1);
+          const p1y = cy + rootR * Math.sin(a1);
+          const p2x = cx + outerR * Math.cos(a2);
+          const p2y = cy + outerR * Math.sin(a2);
+          const p3x = cx + outerR * Math.cos(a3);
+          const p3y = cy + outerR * Math.sin(a3);
+          const p4x = cx + rootR * Math.cos(a4);
+          const p4y = cy + rootR * Math.sin(a4);
+
+          pathD += (i === 0 ? `M ${p0x.toFixed(2)} ${p0y.toFixed(2)} ` : `L ${p0x.toFixed(2)} ${p0y.toFixed(2)} `);
+          pathD += `L ${p1x.toFixed(2)} ${p1y.toFixed(2)} L ${p2x.toFixed(2)} ${p2y.toFixed(2)} L ${p3x.toFixed(2)} ${p3y.toFixed(2)} L ${p4x.toFixed(2)} ${p4y.toFixed(2)} `;
+        }
+        pathD += "Z";
+
+        let spokes = "";
+        for (let s = 0; s < 4; s++) {
+          const ang = (s * Math.PI) / 2;
+          const x2 = cx + (rootR - 8) * Math.cos(ang);
+          const y2 = cy + (rootR - 8) * Math.sin(ang);
+          spokes += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${strokeColor}" stroke-width="5" opacity="0.55" />`;
+        }
+
+        return `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <path d="${pathD}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="3" />
+            <circle cx="${cx}" cy="${cy}" r="${innerRadius}" fill="#070d19" stroke="${strokeColor}" stroke-width="3" />
+            ${spokes}
+            <circle cx="${cx}" cy="${cy}" r="14" fill="${strokeColor}" opacity="0.7" />
+          </svg>
+        `;
       }
 
-      function tick(now) {
-        const elapsed = Math.min(now - startTime, TOTAL_DURATION_MS);
-        const progress = elapsed / TOTAL_DURATION_MS;
+      const bgGearsConfig = [
+        { size: 170, top: "6%", left: "5%", teeth: 14, inner: 38, dir: "spin-cw", dur: "26s", color: "#f59e0b", fill: "rgba(245,158,11,0.12)" },
+        { size: 120, top: "14%", right: "8%", teeth: 12, inner: 28, dir: "spin-ccw", dur: "20s", color: "#94a3b8", fill: "rgba(148,163,184,0.10)" },
+        { size: 210, bottom: "6%", left: "6%", teeth: 16, inner: 48, dir: "spin-ccw", dur: "32s", color: "#fbbf24", fill: "rgba(251,191,36,0.10)" },
+        { size: 155, bottom: "10%", right: "6%", teeth: 14, inner: 34, dir: "spin-cw", dur: "24s", color: "#f59e0b", fill: "rgba(245,158,11,0.12)" },
+        { size: 95, top: "46%", left: "12%", teeth: 10, inner: 22, dir: "spin-cw", dur: "18s", color: "#cbd5e1", fill: "rgba(203,213,225,0.08)" },
+        { size: 105, top: "52%", right: "11%", teeth: 10, inner: 24, dir: "spin-ccw", dur: "22s", color: "#fbbf24", fill: "rgba(251,191,36,0.10)" }
+      ];
 
-        if (barEl) {
-          barEl.style.width = (progress * 100).toFixed(2) + "%";
-        }
-        if (timerEl) {
-          timerEl.textContent = (elapsed / 1000).toFixed(1) + "s / 4.0s";
-        }
+      bgGearsConfig.forEach((cfg) => {
+        const el = document.createElement("div");
+        el.className = `bg-gear ${cfg.dir}`;
+        el.style.width = `${cfg.size}px`;
+        el.style.height = `${cfg.size}px`;
+        el.style.setProperty("--spin-dur", cfg.dur);
+        if (cfg.top) el.style.top = cfg.top;
+        if (cfg.bottom) el.style.bottom = cfg.bottom;
+        if (cfg.left) el.style.left = cfg.left;
+        if (cfg.right) el.style.right = cfg.right;
+        el.innerHTML = createGearSvg(cfg.teeth, cfg.inner, cfg.color, cfg.fill);
+        ambientBgLayer.appendChild(el);
+      });
 
-        const welcomeStart = 100;
-        const welcomeEnd = 1600;
-        const welcomeProgress = clamp01((elapsed - welcomeStart) / (welcomeEnd - welcomeStart));
-        const activeCharCount = Math.floor(welcomeProgress * chars.length);
-        for (let i = 0; i < chars.length; i++) {
-          if (i < activeCharCount) {
-            chars[i].classList.add("is-visible");
-          }
-        }
+      let rafId = null;
+      let startTime = null;
 
-        const titleStart = 700;
-        const titleEnd = 2900;
-        const titleRaw = clamp01((elapsed - titleStart) / (titleEnd - titleStart));
-        const titleEase = 1 - Math.pow(1 - titleRaw, 2.2);
-        if (titleEl) {
-          const offsetY = (1 - titleEase) * 48;
-          titleEl.style.transform = "translateY(" + offsetY.toFixed(1) + "px)";
-          titleEl.style.opacity = titleEase.toFixed(2);
-        }
+      function resetTextAnimations() {
+        [welcomeText, orgTitle].forEach((node) => {
+          node.style.animation = "none";
+          void node.offsetWidth;
+          node.style.animation = "";
+        });
+      }
 
-        if (!expanded && elapsed >= EXPAND_START_MS) {
-          expanded = true;
-          root.classList.add("is-expanding");
-        }
+      function stepTimer(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = Math.min(timestamp - startTime, DURATION_MS);
+        const progressRatio = elapsed / DURATION_MS;
 
-        if (elapsed < TOTAL_DURATION_MS) {
-          requestAnimationFrame(tick);
-        } else if (!finished) {
-          finished = true;
-          root.classList.add("is-done");
-          setTimeout(function () {
-            if (root && root.parentNode) {
-              root.parentNode.removeChild(root);
-            }
-          }, 600);
+        progressFill.style.width = `${(progressRatio * 100).toFixed(2)}%`;
+        timerValue.textContent = `${(elapsed / 1000).toFixed(1)}s / 4.0s`;
+
+        if (elapsed < DURATION_MS) {
+          rafId = requestAnimationFrame(stepTimer);
+        } else {
+          progressFill.style.width = "100%";
+          timerValue.textContent = "4.0s / 4.0s";
+          setTimeout(() => {
+            preloader.classList.add("is-hidden");
+          }, 180);
         }
       }
 
-      requestAnimationFrame(tick);
+      function startPreloader() {
+        if (rafId) cancelAnimationFrame(rafId);
+        startTime = null;
+        progressFill.style.width = "0%";
+        timerValue.textContent = "0.0s / 4.0s";
+        resetTextAnimations();
+        preloader.classList.remove("is-hidden");
+        rafId = requestAnimationFrame(stepTimer);
+      }
+
+      replayBtn.addEventListener("click", startPreloader);
+      startPreloader();
     })();
   </script>
-</div>
+</body>
+</html>
