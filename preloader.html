@@ -131,7 +131,7 @@
       100% { left: 100%; }
     }
 
-    /* Central Preloader Stack (No Logo) */
+    /* Central Preloader Stack */
     .preloader-content {
       position: relative;
       z-index: 5;
@@ -216,7 +216,7 @@
       font-weight: 700;
     }
 
-    /* Middle-Aligned Mechanical Drivetrain with Circular "DPI" Badge */
+    /* Middle-Aligned Mechanical Drivetrain (Without DPI Badge) */
     .drivetrain-wrapper {
       position: relative;
       width: 100%;
@@ -239,6 +239,11 @@
       animation: spinClockwise 2.2s linear infinite;
     }
 
+    .spur-gear-center {
+      transform-origin: 220px 56px;
+      animation: spinClockwise 1.8s linear infinite;
+    }
+
     .spur-gear-right {
       transform-origin: 354px 56px;
       animation: spinCounterClockwise 2.2s linear infinite;
@@ -251,49 +256,6 @@
     @keyframes pistonStroke {
       0%, 100% { transform: translateX(0px); }
       50% { transform: translateX(14px); }
-    }
-
-    .dpi-badge-center {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, #fde68a, var(--accent-amber) 55%, #b45309 100%);
-      border: 2.5px solid #fffbeb;
-      box-shadow:
-        0 0 0 3px rgba(245, 158, 11, 0.35),
-        0 6px 18px rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 6;
-      animation: dpiBadgePulse 1.8s ease-in-out infinite;
-    }
-
-    .dpi-badge-center span {
-      font-size: 1.05rem;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      color: #070d19;
-      line-height: 1;
-    }
-
-    @keyframes dpiBadgePulse {
-      0%, 100% {
-        transform: translate(-50%, -50%) scale(1);
-        box-shadow:
-          0 0 0 3px rgba(245, 158, 11, 0.35),
-          0 6px 18px rgba(0, 0, 0, 0.65);
-      }
-      50% {
-        transform: translate(-50%, -50%) scale(1.06);
-        box-shadow:
-          0 0 0 6px rgba(251, 191, 36, 0.25),
-          0 8px 24px rgba(245, 158, 11, 0.45);
-      }
     }
 
     .droplet {
@@ -354,7 +316,7 @@
         </div>
       </div>
 
-      <!-- Middle-Aligned Mechanical Drivetrain with Circular "DPI" Badge -->
+      <!-- Middle-Aligned Mechanical Drivetrain (DPI Badge Removed) -->
       <div class="drivetrain-wrapper" aria-hidden="true">
         <svg class="drivetrain-svg" viewBox="0 0 440 112" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="86" y="51" width="268" height="10" rx="5" fill="#475569" stroke="#94a3b8" stroke-width="1.2" />
@@ -371,6 +333,14 @@
             <line x1="86" y1="36" x2="86" y2="76" stroke="#cbd5e1" stroke-width="2" />
           </g>
 
+          <g class="spur-gear-center">
+            <circle cx="220" cy="56" r="22" fill="#1e293b" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6 4" />
+            <circle cx="220" cy="56" r="14" fill="#0f1b2e" stroke="#94a3b8" stroke-width="1.5" />
+            <circle cx="220" cy="56" r="6" fill="#fbbf24" />
+            <line x1="204" y1="56" x2="236" y2="56" stroke="#cbd5e1" stroke-width="1.8" />
+            <line x1="220" y1="40" x2="220" y2="72" stroke="#cbd5e1" stroke-width="1.8" />
+          </g>
+
           <g class="spur-gear-right">
             <circle cx="354" cy="56" r="27" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="7 5" />
             <circle cx="354" cy="56" r="20" fill="#0f1b2e" stroke="#94a3b8" stroke-width="1.6" />
@@ -384,10 +354,6 @@
             <rect x="114" y="76" width="24" height="14" rx="3" fill="#334155" stroke="#fbbf24" stroke-width="1.5" />
           </g>
         </svg>
-
-        <div class="dpi-badge-center">
-          <span>DPI</span>
-        </div>
 
         <span class="droplet" style="left: 20%; --drop-dur: 1.7s; --drop-delay: 0.1s;"></span>
         <span class="droplet" style="left: 36%; --drop-dur: 2.0s; --drop-delay: 0.5s;"></span>
