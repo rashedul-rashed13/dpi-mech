@@ -8,7 +8,44 @@
   <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
   <link rel="stylesheet" href="./style.css">
 </head>
-<body>
+<!-- Load preloader.html over homepage -->
+<script>
+  (function () {
+    fetch("preloader.html")
+      .then(function (res) {
+        if (!res.ok) throw new Error("Failed to load preloader.html");
+        return res.text();
+      })
+      .then(function (html) {
+        const temp = document.createElement("div");
+        temp.innerHTML = html;
+
+        const scripts = Array.from(temp.querySelectorAll("script"));
+        scripts.forEach(function (s) {
+          if (s.parentNode) s.parentNode.removeChild(s);
+        });
+
+        while (temp.firstChild) {
+          document.body.appendChild(temp.firstChild);
+        }
+
+        scripts.forEach(function (oldScript) {
+          const newScript = document.createElement("script");
+          if (oldScript.src) {
+            newScript.src = oldScript.src;
+          } else {
+            newScript.textContent = oldScript.textContent;
+          }
+          document.body.appendChild(newScript);
+        });
+      })
+      .catch(function (err) {
+        console.warn("Preloader load skipped:", err);
+      });
+  })();
+</script>
+
+  <body>
 
 <div class="site-header">
   <header class="header">
