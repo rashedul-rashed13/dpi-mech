@@ -6,69 +6,128 @@
   <title>Contact Us — Mechanical and Alumni Association</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./contact.css?v=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./contact.css?v=2" />
 </head>
 <body>
-  <main class="page-wrap">
-    <section class="contact-card" aria-label="Contact and Representative Navigation">
-      <!-- Top Navigation Buttons Only -->
-      <nav class="top-nav" aria-label="Primary Contact Navigation">
-        <button type="button" id="contactUsBtn" class="nav-btn is-active" aria-pressed="true">
+  <main class="page-shell">
+    <section class="contact-card" aria-label="Mechanical and Alumni Association Contact Portal">
+      <!-- Top Jewel Accent Bar -->
+      <div class="top-ribbon" aria-hidden="true"></div>
+
+      <!-- Brand Header -->
+      <header class="brand-header">
+        <div class="logo-frame">
+          <img
+            id="brandLogo"
+            src="assets/alumni.png"
+            alt="Mechanical and Alumni Association Logo"
+            class="brand-logo"
+          />
+          <svg
+            id="logoFallback"
+            class="logo-fallback"
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </div>
+
+        <div class="brand-meta">
+          <h1 class="brand-title">Mechanical and Alumni Association</h1>
+          <span class="brand-badge">DPI • Tejgaon</span>
+        </div>
+      </header>
+
+      <!-- Stealth Segmented Navigation -->
+      <nav class="segmented-nav" aria-label="Primary Navigation">
+        <button type="button" id="contactUsBtn" class="seg-btn is-active" aria-pressed="true">
           Contact Us
         </button>
         <a
           id="representativeBtn"
-          class="nav-btn nav-link-btn"
+          class="seg-btn"
           href="https://mech-dpi.vercel.app/representatives/"
-          rel="noopener noreferrer"
         >
           Representative
         </a>
       </nav>
 
-      <!-- Contact Details Container -->
-      <div id="contactContent" class="contact-body">
-        <!-- Direct Static Address -->
-        <div class="info-box address-box">
-          <span class="field-label">Address</span>
-          <p class="address-text">
-            Mechanical Technology, Dhaka Polytechnic Institute, Tejgaon Industrial Area, Dhaka-1208
-          </p>
-        </div>
-
-        <!-- Email Row with Copy & মেইল করুন -->
-        <div class="info-box email-box">
-          <div class="email-meta">
-            <span class="field-label">Email</span>
-            <span id="orgEmail" class="email-value">contact.mechdpi@gmail.com</span>
+      <!-- Contact Details -->
+      <div id="contactContent" class="cards-stack">
+        <!-- Static Address Card -->
+        <div class="detail-card address-card">
+          <div class="card-icon sapphire-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
           </div>
-          <div class="action-group">
-            <button type="button" class="btn btn-copy" data-copy="contact.mechdpi@gmail.com" data-label="Email">
-              Copy
-            </button>
-            <a href="mailto:contact.mechdpi@gmail.com" class="btn btn-mail">
-              মেইল করুন
-            </a>
+          <div class="card-body">
+            <span class="card-label">Campus Address</span>
+            <p class="address-text">
+              Mechanical Technology, Dhaka Polytechnic Institute, Tejgaon Industrial Area, Dhaka-1208
+            </p>
           </div>
         </div>
 
-        <!-- Social & Official Links -->
-        <div class="links-stack" aria-label="Official and Social Links">
+        <!-- Auto-Fit Direct Email Card -->
+        <div class="detail-card email-card">
+          <div class="email-left">
+            <div class="card-icon amber-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </div>
+            <div class="email-text-wrap" id="emailWrap">
+              <span class="card-label">Official Email • Tap to Mail</span>
+              <a
+                id="emailLink"
+                href="mailto:contact.mechdpi@gmail.com"
+                class="email-link"
+                title="Send Email"
+              >
+                contact.mechdpi@gmail.com
+              </a>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-amber-copy"
+            data-copy="contact.mechdpi@gmail.com"
+            data-label="Email"
+          >
+            Copy
+          </button>
+        </div>
+
+        <!-- Official & Social Link Cards (URLs Hidden) -->
+        <div class="social-grid" aria-label="Official and Social Links">
           <!-- 1. Facebook Page -->
-          <div class="link-row">
-            <div class="link-left">
-              <span class="icon-badge fb-page" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <div class="link-card">
+            <div class="link-info">
+              <span class="social-icon royal-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
                   <path d="M13.5 21v-8.2h2.7l.4-3.2h-3.1V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H8v3.2h2.8V21h2.7z" />
                 </svg>
               </span>
               <span class="link-title">অফিসিয়াল ফেসবুক পেজ • Facebook Page</span>
             </div>
-            <div class="action-group">
+            <div class="btn-pair">
               <button
                 type="button"
-                class="btn btn-copy"
+                class="btn btn-soft"
                 data-copy="https://www.facebook.com/mech.dpi.alumni"
                 data-label="Facebook Page"
               >
@@ -78,7 +137,7 @@
                 href="https://www.facebook.com/mech.dpi.alumni"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-open"
+                class="btn btn-royal"
               >
                 Open
               </a>
@@ -86,19 +145,19 @@
           </div>
 
           <!-- 2. Facebook Group -->
-          <div class="link-row">
-            <div class="link-left">
-              <span class="icon-badge fb-group" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <div class="link-card">
+            <div class="link-info">
+              <span class="social-icon indigo-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
                   <path d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3zm-8 0c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 2 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z" />
                 </svg>
               </span>
               <span class="link-title">অ্যালামনাই ফেসবুক গ্রুপ • Facebook Group</span>
             </div>
-            <div class="action-group">
+            <div class="btn-pair">
               <button
                 type="button"
-                class="btn btn-copy"
+                class="btn btn-soft"
                 data-copy="https://www.facebook.com/groups/mech.dpi.alumni"
                 data-label="Facebook Group"
               >
@@ -108,28 +167,28 @@
                 href="https://www.facebook.com/groups/mech.dpi.alumni"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-open"
+                class="btn btn-royal"
               >
                 Open
               </a>
             </div>
           </div>
 
-          <!-- 3. Dept Page -->
-          <div class="link-row">
-            <div class="link-left">
-              <span class="icon-badge dept-page" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3.2" />
+          <!-- 3. Mechanical Dept Page -->
+          <div class="link-card">
+            <div class="link-info">
+              <span class="social-icon amber-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3" />
                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
               </span>
               <span class="link-title">মেকানিক্যাল ডিপার্টমেন্ট পেজ • Dept Page</span>
             </div>
-            <div class="action-group">
+            <div class="btn-pair">
               <button
                 type="button"
-                class="btn btn-copy"
+                class="btn btn-soft"
                 data-copy="https://www.facebook.com/mech.dpi.dept"
                 data-label="Dept Page"
               >
@@ -139,7 +198,7 @@
                 href="https://www.facebook.com/mech.dpi.dept"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-open"
+                class="btn btn-royal"
               >
                 Open
               </a>
@@ -147,10 +206,10 @@
           </div>
 
           <!-- 4. Official Website -->
-          <div class="link-row">
-            <div class="link-left">
-              <span class="icon-badge web-site" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="link-card">
+            <div class="link-info">
+              <span class="social-icon teal-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <path d="M2 12h20" />
                   <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
@@ -158,10 +217,10 @@
               </span>
               <span class="link-title">অফিসিয়াল ওয়েবসাইট • Official Website</span>
             </div>
-            <div class="action-group">
+            <div class="btn-pair">
               <button
                 type="button"
-                class="btn btn-copy"
+                class="btn btn-soft"
                 data-copy="https://mech-dpi.vercel.app/"
                 data-label="Official Website"
               >
@@ -171,7 +230,7 @@
                 href="https://mech-dpi.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-open"
+                class="btn btn-royal"
               >
                 Open
               </a>
@@ -182,8 +241,9 @@
     </section>
   </main>
 
+  <!-- Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./contact.js?v=1"></script>
+  <script src="./contact.js?v=2"></script>
 </body>
 </html>
