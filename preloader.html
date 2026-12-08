@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mechanical Alumni Association — 3.0s Preloader</title>
+  <title>Mechanical Alumni Association of DPI — 3.0s Preloader</title>
   <style>
     :root {
       --bg-dark-1: #070d19;
@@ -26,6 +26,81 @@
       color: var(--text-light);
       min-height: 100vh;
       overflow-x: hidden;
+    }
+
+    /* Sample Alumni Homepage Behind Preloader */
+    .homepage-preview {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(245, 158, 11, 0.12), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.08), transparent 45%),
+        linear-gradient(160deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 100%);
+      padding: 5.5rem 1.5rem 4rem;
+    }
+
+    .homepage-container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--accent-gold);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.45rem, 4.2vw, 3.1rem);
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      white-space: nowrap;
+    }
+
+    .hero-title span {
+      color: var(--accent-amber);
+    }
+
+    .hero-desc {
+      max-width: 660px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin-bottom: 2.5rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .info-card {
+      background: rgba(15, 27, 46, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .info-card h3 {
+      color: var(--accent-gold);
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .info-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
     }
 
     /* Fullscreen 3.0s Preloader Overlay */
@@ -135,18 +210,69 @@
     .preloader-content {
       position: relative;
       z-index: 5;
-      width: min(92vw, 540px);
+      width: min(96vw, 680px);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 1.15rem;
-      padding: 1.25rem;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    /* Round Mechanical Dial (No Logo Image / Crest) */
+    .round-dial-stage {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+    }
+
+    .round-dial-ring-outer {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      animation: spinCounterClockwise 12s linear infinite;
+    }
+
+    .round-dial-ring-ticks {
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(251, 191, 36, 0.7) 0deg 2deg,
+        transparent 2deg 15deg
+      );
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      animation: spinClockwise 10s linear infinite;
+    }
+
+    .round-dial-core {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1e293b, #09111f 75%);
+      border: 2px solid rgba(245, 158, 11, 0.65);
+      box-shadow:
+        0 0 26px rgba(245, 158, 11, 0.22),
+        inset 0 0 16px rgba(0, 0, 0, 0.75);
+      display: grid;
+      place-items: center;
+    }
+
+    .round-dial-gear {
+      width: 58px;
+      height: 58px;
+      animation: spinClockwise 3.2s linear infinite;
     }
 
     /* Synchronized Entrance Typography */
     .welcome-text {
-      font-size: 1rem;
+      font-size: 0.96rem;
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--accent-gold);
@@ -156,11 +282,13 @@
       animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
     }
 
+    /* Single-Line Title Fitting Cleanly */
     .org-title {
-      font-size: clamp(1.5rem, 4.4vw, 2.25rem);
+      font-size: clamp(1.02rem, 3.35vw, 2.05rem);
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.015em;
       line-height: 1.2;
+      white-space: nowrap;
       color: var(--text-light);
       text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
       opacity: 0;
@@ -225,7 +353,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: 0.15rem;
+      margin-top: 0.1rem;
     }
 
     .drivetrain-svg {
@@ -288,6 +416,32 @@
   </style>
 </head>
 <body>
+  <!-- Sample Alumni Homepage (No Replay Button) -->
+  <main class="homepage-preview">
+    <div class="homepage-container">
+      <div class="badge-pill">Mechanical Engineering Alumni Network</div>
+      <h1 class="hero-title">Mechanical Alumni Association <span>of DPI</span></h1>
+      <p class="hero-desc">
+        Connecting graduates, industry engineers, and faculty across batches to build mentorship,
+        technical collaboration, and lifelong engineering fellowship.
+      </p>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Alumni Directory</h3>
+          <p>Search and connect with fellow Mechanical Engineering graduates by batch, role, and location.</p>
+        </div>
+        <div class="info-card">
+          <h3>Industry & Mentorship</h3>
+          <p>Share practical field insights, plant & design experience, and career guidance with upcoming cohorts.</p>
+        </div>
+        <div class="info-card">
+          <h3>Events & Reunions</h3>
+          <p>Stay updated on technical seminars, reunions, and alumni initiatives throughout the year.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
   <!-- 3.0s Mechanical Preloader Overlay -->
   <div class="preloader-overlay" id="preloader" role="status" aria-live="polite">
     <div class="blueprint-grid"></div>
@@ -301,9 +455,24 @@
     </div>
 
     <div class="preloader-content">
+      <!-- Round Mechanical Dial (No Logo Image / Crest) -->
+      <div class="round-dial-stage" aria-hidden="true">
+        <div class="round-dial-ring-outer"></div>
+        <div class="round-dial-ring-ticks"></div>
+        <div class="round-dial-core">
+          <svg class="round-dial-gear" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="31" stroke="#f59e0b" stroke-width="6" stroke-dasharray="10 6" />
+            <circle cx="50" cy="50" r="18" stroke="#fbbf24" stroke-width="2.5" />
+            <line x1="50" y1="26" x2="50" y2="74" stroke="#cbd5e1" stroke-width="2.5" />
+            <line x1="26" y1="50" x2="74" y2="50" stroke="#cbd5e1" stroke-width="2.5" />
+            <circle cx="50" cy="50" r="7" fill="#fbbf24" />
+          </svg>
+        </div>
+      </div>
+
       <!-- Synchronized Entrance Text -->
       <p class="welcome-text">Welcome to</p>
-      <h2 class="org-title">Mechanical Alumni Association</h2>
+      <h2 class="org-title">Mechanical Alumni Association of DPI</h2>
 
       <!-- 3px Progress Bar & 3.0s Timer -->
       <div class="progress-block">
@@ -316,7 +485,7 @@
         </div>
       </div>
 
-      <!-- Middle-Aligned Mechanical Drivetrain (DPI Badge Removed) -->
+      <!-- Middle-Aligned Mechanical Drivetrain (Without DPI Badge) -->
       <div class="drivetrain-wrapper" aria-hidden="true">
         <svg class="drivetrain-svg" viewBox="0 0 440 112" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="86" y="51" width="268" height="10" rx="5" fill="#475569" stroke="#94a3b8" stroke-width="1.2" />
