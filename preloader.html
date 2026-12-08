@@ -1,4 +1,4 @@
-<!-- Preloader.html (Pure Preloader Overlay - No Dummy Homepage) -->
+<!-- preloader.html (Logo: assets/alumni.png) -->
 <div id="maa-preloader-overlay" class="maa-preloader" aria-hidden="true">
   <style>
     .maa-preloader {
@@ -97,28 +97,10 @@
     }
 
     .maa-logo-img {
-      width: 74%;
-      height: 74%;
+      width: 78%;
+      height: 78%;
       object-fit: contain;
-      display: none;
-    }
-
-    .maa-logo-img.is-loaded {
       display: block;
-    }
-
-    .maa-emblem-fallback {
-      font-weight: 800;
-      font-size: clamp(1.75rem, 4.4vw, 2.65rem);
-      letter-spacing: 0.08em;
-      color: var(--maa-amber-bright);
-      text-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
-      line-height: 1;
-      user-select: none;
-    }
-
-    .maa-emblem-fallback.is-hidden {
-      display: none;
     }
 
     .maa-messages {
@@ -217,8 +199,7 @@
     <div class="maa-ring-outer"></div>
     <div class="maa-ring-inner"></div>
     <div class="maa-core">
-      <img id="maa-logo-img" class="maa-logo-img" alt="Alumni Association Logo" />
-      <span id="maa-logo-fallback" class="maa-emblem-fallback">ME</span>
+      <img id="maa-logo-img" class="maa-logo-img" alt="Mechanical Alumni Association Logo" />
     </div>
   </div>
 
@@ -238,14 +219,13 @@
 
   <script>
     (function () {
-      const CUSTOM_LOGO_URL = ""; // চাইলে এখানে নিজের লোগোর URL দাও
+      const CUSTOM_LOGO_URL = "assets/alumni.png";
       const WELCOME_PHRASE = "Welcome to";
       const TOTAL_DURATION_MS = 4000;
       const EXPAND_START_MS = 3250;
 
       const root = document.getElementById("maa-preloader-overlay");
       const logoImg = document.getElementById("maa-logo-img");
-      const logoFallback = document.getElementById("maa-logo-fallback");
       const welcomeContainer = document.getElementById("maa-welcome-text");
       const titleEl = document.getElementById("maa-title-text");
       const barEl = document.getElementById("maa-slim-bar");
@@ -253,16 +233,8 @@
 
       if (!root) return;
 
-      if (CUSTOM_LOGO_URL && CUSTOM_LOGO_URL.trim() !== "") {
+      if (logoImg && CUSTOM_LOGO_URL && CUSTOM_LOGO_URL.trim() !== "") {
         logoImg.src = CUSTOM_LOGO_URL.trim();
-        logoImg.onload = function () {
-          logoImg.classList.add("is-loaded");
-          logoFallback.classList.add("is-hidden");
-        };
-        logoImg.onerror = function () {
-          logoImg.classList.remove("is-loaded");
-          logoFallback.classList.remove("is-hidden");
-        };
       }
 
       const chars = Array.from(WELCOME_PHRASE).map(function (ch) {
