@@ -4,279 +4,576 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050c15">
+<meta name="theme-color" content="#06111d">
 <title>Mechanical Alumni Association | Welcome</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+:root {
+    --bg: #06111d;
+    --gold: #d6ad55;
+    --gold-light: #f5dfa1;
+    --white: #ffffff;
 }
 
-body{
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    overflow:hidden;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+}
+
+.intro {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
     background:
-        radial-gradient(circle at center,#13243a 0%,#081321 48%,#030810 100%);
-    font-family:Arial,sans-serif;
-    color:#fff;
+        radial-gradient(ellipse at center, #193347 0%, #0b1c2b 48%, #040a12 100%);
 }
 
-.preloader{
-    width:100%;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    position:relative;
-    padding:20px;
+/* BACKGROUND GRID */
+.grid {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    opacity: .13;
+    background-image:
+        linear-gradient(rgba(214,173,85,.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(214,173,85,.3) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse, #000 20%, transparent 80%);
 }
 
-.animation-area{
-    width:260px;
-    height:260px;
-    position:relative;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin-bottom:35px;
+/* CENTER GLOW */
+.glow {
+    position: absolute;
+    width: 65vw;
+    height: 65vw;
+    max-width: 650px;
+    max-height: 650px;
+    border-radius: 50%;
+    background: rgba(214,173,85,.10);
+    filter: blur(100px);
+    animation: glow 1s ease-in-out infinite alternate;
 }
 
-.orbit{
-    position:absolute;
-    width:230px;
-    height:230px;
-    border:2px solid rgba(218,170,61,.65);
-    border-top-color:#f4c75e;
-    border-bottom-color:transparent;
-    border-radius:50%;
-    animation:rotate 7s linear infinite;
+@keyframes glow {
+    from { transform: scale(.8); opacity: .5; }
+    to { transform: scale(1.15); opacity: 1; }
 }
 
-.orbit-two{
-    position:absolute;
-    width:195px;
-    height:195px;
-    border:2px dashed rgba(255,210,100,.65);
-    border-radius:50%;
-    animation:rotateReverse 10s linear infinite;
+/* BACKGROUND GEAR */
+.bg-gear {
+    position: absolute;
+    color: rgba(214,173,85,.12);
+    z-index: -1;
+    animation: rotate 8s linear infinite;
 }
 
-.orbit-three{
-    position:absolute;
-    width:260px;
-    height:260px;
-    border:1px solid rgba(218,170,61,.25);
-    border-left-color:#d9a83d;
-    border-right-color:#d9a83d;
-    border-radius:50%;
-    animation:rotate 14s linear infinite;
+.bg-gear.one {
+    width: 240px;
+    left: -60px;
+    top: 12%;
 }
 
-.tick-ring{
-    position:absolute;
-    width:245px;
-    height:245px;
-    border:3px dotted rgba(255,255,255,.25);
-    border-radius:50%;
-    animation:rotateReverse 20s linear infinite;
+.bg-gear.two {
+    width: 190px;
+    right: -45px;
+    bottom: 10%;
+    animation-direction: reverse;
 }
 
-.gear-core{
-    position:absolute;
-    inset:53px;
-    border-radius:50%;
-    border:2px solid #b88c31;
-    background:radial-gradient(circle,#1a2a40,#07111f);
-    display:grid;
-    place-items:center;
-    box-shadow:0 0 30px rgba(221,166,45,.2);
+.bg-gear.three {
+    width: 100px;
+    right: 17%;
+    top: 9%;
 }
 
-.main-gear{
-    width:100px;
-    height:100px;
-    object-fit:contain;
-    border-radius:50%;
-    filter:drop-shadow(0 0 9px rgba(255,196,63,.5));
-    animation:logoZoom 1.5s ease-out forwards;
+@keyframes rotate {
+    to { transform: rotate(360deg); }
 }
 
-@keyframes logoZoom{
-    0%{
-        transform:scale(.3);
-        opacity:0;
+/* MAIN CONTENT */
+.content {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* LOGO STARTS TINY AND EXPANDS */
+.logo-wrap {
+    width: 105px;
+    height: 105px;
+    padding: 5px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+    box-shadow:
+        0 0 25px rgba(214,173,85,.35),
+        inset 0 0 15px rgba(214,173,85,.15);
+    overflow: hidden;
+    margin-bottom: 22px;
+
+    transform: scale(.025);
+    opacity: 0;
+    animation: logoExpand .65s cubic-bezier(.16,1,.3,1) forwards;
+}
+
+.logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+@keyframes logoExpand {
+    0% {
+        transform: scale(.025);
+        opacity: 0;
     }
-    70%{
-        transform:scale(1.12);
-        opacity:1;
+    65% {
+        transform: scale(1.2);
+        opacity: 1;
     }
-    100%{
-        transform:scale(1);
-        opacity:1;
-    }
-}
-
-.welcome-text{
-    text-align:center;
-    animation:textReveal 1.5s ease-out both;
-}
-
-.welcome-text .welcome{
-    font-size:16px;
-    letter-spacing:5px;
-    color:#d9b65e;
-    margin-bottom:10px;
-    text-transform:uppercase;
-}
-
-.welcome-text h1{
-    font-size:clamp(22px,5vw,34px);
-    font-weight:800;
-    letter-spacing:1px;
-    color:#fff;
-    text-shadow:0 0 15px rgba(218,170,61,.3);
-}
-
-.welcome-text p{
-    font-size:13px;
-    letter-spacing:3px;
-    color:#b9c5d3;
-    margin-top:12px;
-}
-
-.progress-area{
-    width:220px;
-    margin-top:35px;
-}
-
-.progress-bar{
-    width:100%;
-    height:4px;
-    background:rgba(255,255,255,.15);
-    border-radius:20px;
-    overflow:hidden;
-}
-
-.progress-fill{
-    width:0%;
-    height:100%;
-    background:linear-gradient(90deg,#a77b25,#f5d477);
-    border-radius:20px;
-    animation:progress 2s linear forwards;
-}
-
-.loading-text{
-    text-align:center;
-    font-size:10px;
-    letter-spacing:3px;
-    color:#9caabd;
-    margin-top:12px;
-}
-
-@keyframes rotate{
-    from{transform:rotate(0deg);}
-    to{transform:rotate(360deg);}
-}
-
-@keyframes rotateReverse{
-    from{transform:rotate(360deg);}
-    to{transform:rotate(0deg);}
-}
-
-@keyframes progress{
-    from{width:0%;}
-    to{width:100%;}
-}
-
-@keyframes textReveal{
-    from{
-        opacity:0;
-        transform:translateY(25px);
-    }
-    to{
-        opacity:1;
-        transform:translateY(0);
+    100% {
+        transform: scale(1);
+        opacity: 1;
     }
 }
 
-@media(max-width:480px){
-    .animation-area{
-        transform:scale(.85);
-        margin-bottom:20px;
-    }
+/* WELCOME TEXT */
+.welcome {
+    font-size: clamp(15px, 3vw, 23px);
+    font-weight: 800;
+    letter-spacing: 7px;
+    color: var(--gold-light);
+    margin-bottom: 9px;
 
-    .welcome-text h1{
-        font-size:23px;
-    }
+    opacity: 0;
+    transform: translateY(45px) scale(.5);
+    animation: welcomeExpand .55s cubic-bezier(.16,1,.3,1) .08s forwards;
+}
 
-    .welcome-text .welcome{
-        font-size:13px;
+@keyframes welcomeExpand {
+    0% {
+        opacity: 0;
+        transform: translateY(45px) scale(.5);
     }
-
-    .welcome-text p{
-        font-size:11px;
+    70% {
+        opacity: 1;
+        transform: translateY(-5px) scale(1.12);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }
 
-@media(max-height:600px){
-    .animation-area{
-        transform:scale(.7);
-        margin-bottom:0;
+/* ASSOCIATION TITLE */
+.main-title {
+    font-size: clamp(25px, 5vw, 48px);
+    font-weight: 900;
+    line-height: 1.16;
+    letter-spacing: -.8px;
+    color: #fff;
+    text-shadow: 0 5px 30px rgba(0,0,0,.45);
+
+    opacity: 0;
+    transform: translateY(55px) scale(.45);
+    animation: titleExpand .65s cubic-bezier(.16,1,.3,1) .12s forwards;
+}
+
+.main-title span {
+    color: var(--gold-light);
+}
+
+@keyframes titleExpand {
+    0% {
+        opacity: 0;
+        transform: translateY(55px) scale(.45);
+    }
+    65% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.1);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* INSTITUTE NAME */
+.institute {
+    margin-top: 13px;
+    color: #a9bac8;
+    font-size: clamp(8px, 1.8vw, 12px);
+    letter-spacing: 2px;
+    font-weight: 500;
+
+    opacity: 0;
+    animation: fadeIn .4s ease .3s forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+/* DIVIDER */
+.divider {
+    width: 85px;
+    height: 2px;
+    margin-top: 19px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    animation: divider .5s ease .2s both;
+}
+
+@keyframes divider {
+    from { width: 0; opacity: 0; }
+    to { width: 85px; opacity: 1; }
+}
+
+/* SIMPLE LOADING BAR */
+.loading {
+    width: 170px;
+    margin-top: 21px;
+    opacity: 0;
+    animation: fadeIn .3s ease .2s forwards;
+}
+
+.loading-track {
+    width: 100%;
+    height: 3px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(255,255,255,.15);
+}
+
+.loading-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #a77c2c, #f5dfa1);
+    box-shadow: 0 0 12px rgba(245,223,161,.7);
+    animation: load .95s linear forwards;
+}
+
+@keyframes load {
+    to { width: 100%; }
+}
+
+.loading-label {
+    margin-top: 8px;
+    color: #9aabba;
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-align: center;
+}
+
+/* BOTTOM MECHANICAL ANIMATION */
+.machine {
+    position: absolute;
+    width: min(580px, 96%);
+    height: 120px;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: fadeIn .45s ease .1s forwards;
+}
+
+.machine-line {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: 54px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(214,173,85,.55), transparent);
+}
+
+/* MACHINE GEARS */
+.machine-gear {
+    position: absolute;
+    color: var(--gold);
+    filter: drop-shadow(0 0 8px rgba(214,173,85,.3));
+}
+
+.gear-left {
+    width: 76px;
+    height: 76px;
+    left: 12%;
+    top: 13px;
+    animation: rotate 2.5s linear infinite;
+}
+
+.gear-right {
+    width: 58px;
+    height: 58px;
+    right: 13%;
+    top: 22px;
+    animation: rotate 2s linear infinite reverse;
+}
+
+.gear-center {
+    width: 39px;
+    height: 39px;
+    left: 48%;
+    top: 34px;
+    animation: rotate 1.5s linear infinite;
+}
+
+/* CONNECTING ROD */
+.crank {
+    position: absolute;
+    left: 29%;
+    top: 53px;
+    width: 130px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    transform-origin: left center;
+    animation: crank .4s ease-in-out infinite alternate;
+}
+
+@keyframes crank {
+    from { transform: rotate(-17deg); }
+    to { transform: rotate(17deg); }
+}
+
+/* PISTON */
+.piston {
+    position: absolute;
+    left: 55%;
+    top: 17px;
+    width: 65px;
+    height: 7px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #92702f, #f5dfa1, #92702f);
+    animation: piston .35s ease-in-out infinite alternate;
+}
+
+@keyframes piston {
+    from { transform: translateX(-12px); }
+    to { transform: translateX(12px); }
+}
+
+/* CHAIN */
+.chain {
+    position: absolute;
+    left: 23%;
+    right: 24%;
+    top: 91px;
+    height: 10px;
+    border: 1px dashed rgba(245,223,161,.7);
+    border-radius: 20px;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0 5px,
+        rgba(214,173,85,.3) 5px 8px
+    );
+    animation: chain 0.3s linear infinite;
+}
+
+@keyframes chain {
+    to { background-position: 13px 0; }
+}
+
+.machine-label {
+    position: absolute;
+    bottom: -4px;
+    width: 100%;
+    text-align: center;
+    font-size: 8px;
+    color: rgba(214,173,85,.7);
+    letter-spacing: 4px;
+}
+
+/* PARTICLES */
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    box-shadow: 0 0 10px var(--gold);
+    animation: float 1s ease-in-out infinite alternate;
+}
+
+.p1 { left: 16%; top: 32%; }
+.p2 { right: 17%; top: 43%; animation-delay: .2s; }
+.p3 { left: 28%; bottom: 24%; animation-delay: .4s; }
+.p4 { right: 30%; bottom: 28%; animation-delay: .1s; }
+
+@keyframes float {
+    to { transform: translateY(-15px); opacity: 1; }
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 600px) {
+    .logo-wrap {
+        width: 85px;
+        height: 85px;
+        margin-bottom: 20px;
     }
 
-    .progress-area{
-        margin-top:20px;
+    .welcome {
+        letter-spacing: 5px;
+        font-size: 14px;
     }
+
+    .main-title {
+        font-size: clamp(23px, 6.2vw, 34px);
+        line-height: 1.22;
+    }
+
+    .institute {
+        letter-spacing: 1px;
+        font-size: 8px;
+    }
+
+    .machine {
+        bottom: 17px;
+        transform: translateX(-50%) scale(.8);
+        transform-origin: bottom center;
+    }
+
+    .bg-gear.one { width: 160px; }
+    .bg-gear.two { width: 135px; }
+}
+
+@media (max-height: 600px) {
+    .logo-wrap {
+        width: 65px;
+        height: 65px;
+        margin-bottom: 10px;
+    }
+
+    .machine {
+        transform: translateX(-50%) scale(.7);
+        bottom: 3px;
+    }
+
+    .institute { margin-top: 6px; }
+    .divider { margin-top: 10px; }
+    .loading { margin-top: 12px; }
 }
 </style>
 </head>
 
 <body>
 
-<div class="preloader">
+<div class="intro">
 
-    <div class="animation-area">
+    <div class="grid"></div>
+    <div class="glow"></div>
 
-        <div class="orbit"></div>
-        <div class="orbit-two"></div>
-        <div class="orbit-three"></div>
-        <div class="tick-ring"></div>
+    <!-- BACKGROUND GEARS -->
+    <svg class="bg-gear one" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M43 2h14l3 10 8 3 9-6 10 10-6 9 3 8 10 3v14l-10 3-3 8 6 9-10 10-9-6-8 3-3 10H43l-3-10-8-3-9 6-10-10 6-9-3-8-10-3V39l10-3 3-8-6-9 10-10 9 6 8-3zM50 28a22 22 0 1 0 0 44 22 22 0 0 0 0-44zm0 10a12 12 0 1 1 0 24 12 12 0 0 1 0-24z"/>
+    </svg>
 
-        <div class="gear-core">
-            <img
-                src="./assets/alumni.png"
-                alt="Mechanical Alumni Association Logo"
-                class="main-gear"
-            >
+    <svg class="bg-gear two" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M43 2h14l3 10 8 3 9-6 10 10-6 9 3 8 10 3v14l-10 3-3 8 6 9-10 10-9-6-8 3-3 10H43l-3-10-8-3-9 6-10-10 6-9-3-8-10-3V39l10-3 3-8-6-9 10-10 9 6 8-3zM50 28a22 22 0 1 0 0 44 22 22 0 0 0 0-44zm0 10a12 12 0 1 1 0 24 12 12 0 0 1 0-24z"/>
+    </svg>
+
+    <svg class="bg-gear three" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M43 2h14l3 10 8 3 9-6 10 10-6 9 3 8 10 3v14l-10 3-3 8 6 9-10 10-9-6-8 3-3 10H43l-3-10-8-3-9 6-10-10 6-9-3-8-10-3V39l10-3 3-8-6-9 10-10 9 6 8-3zM50 28a22 22 0 1 0 0 44 22 22 0 0 0 0-44zm0 10a12 12 0 1 1 0 24 12 12 0 0 1 0-24z"/>
+    </svg>
+
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+        <div class="logo-wrap">
+            <img src="assets/alumni.png" alt="Mechanical Alumni Association Logo">
         </div>
 
-    </div>
+        <div class="welcome">WELCOME TO</div>
 
-    <div class="welcome-text">
-        <div class="welcome">Welcome to</div>
-        <h1>Mechanical Alumni Association</h1>
-        <p>Dhaka Govt. Polytechnic Institute</p>
-    </div>
+        <h1 class="main-title">
+            Mechanical Alumni<br>
+            <span>Association</span>
+        </h1>
 
-    <div class="progress-area">
-        <div class="progress-bar">
-            <div class="progress-fill"></div>
+        <p class="institute">
+            DHAKA GOVT. POLYTECHNIC INSTITUTE
+        </p>
+
+        <div class="divider"></div>
+
+        <div class="loading">
+            <div class="loading-track">
+                <div class="loading-fill"></div>
+            </div>
+            <div class="loading-label">LOADING</div>
         </div>
-        <div class="loading-text">PLEASE WAIT...</div>
+
+    </main>
+
+    <!-- BOTTOM MECHANICAL MACHINE -->
+    <div class="machine">
+
+        <div class="machine-line"></div>
+
+        <svg class="machine-gear gear-left" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M43 2h14l3 10 8 3 9-6 10 10-6 9 3 8 10 3v14l-10 3-3 8 6 9-10 10-9-6-8 3-3 10H43l-3-10-8-3-9 6-10-10 6-9-3-8-10-3V39l10-3 3-8-6-9 10-10 9 6 8-3zM50 28a22 22 0 1 0 0 44 22 22 0 0 0 0-44zm0 10a12 12 0 1 1 0 24 12 12 0 0 1 0-24z"/>
+        </svg>
+
+        <svg class="machine-gear gear-right" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M43 2h14l3 10 8 3 9-6 10 10-6 9 3 8 10 3v14l-10 3-3 8 6 9-10 10-9-6-8 3-3 10H43l-3-10-8-3-9 6-10-10 6-9-3-8-10-3V39l10-3 3-8-6-9 10-10 9 6 8-3zM50 28a22 22 0 1 0 0 44 22 22 0 0 0 0-44zm0 10a12 12 0 1 1 0 24 12 12 0 0 1 0-24z"/>
+        </svg>
+
+        <svg class="machine-gear gear-center" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M43 2h14l3 10 8 3 9-6 10 10-6 9 3 8 10 3v14l-10 3-3 8 6 9-10 10-9-6-8 3-3 10H43l-3-10-8-3-9 6-10-10 6-9-3-8-10-3V39l10-3 3-8-6-9 10-10 9 6 8-3zM50 28a22 22 0 1 0 0 44 22 22 0 0 0 0-44zm0 10a12 12 0 1 1 0 24 12 12 0 0 1 0-24z"/>
+        </svg>
+
+        <div class="crank"></div>
+        <div class="piston"></div>
+        <div class="chain"></div>
+
+        <div class="machine-label">MECHANICAL ENGINEERING</div>
+
     </div>
 
 </div>
 
 <script>
-setTimeout(function(){
-    window.location.href = "./";
-}, 2000);
+(() => {
+    const INTRO_DURATION = 1000;
+
+    setTimeout(() => {
+        sessionStorage.setItem("maaIntroDone", "1");
+        window.location.replace("./");
+    }, INTRO_DURATION);
+})();
 </script>
 
 </body>
