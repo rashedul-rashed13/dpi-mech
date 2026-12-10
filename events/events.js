@@ -1,0 +1,410 @@
+// প্রতিটি ইভেন্টে eventDate ("YYYY-MM-DD") দিলে আজকের তারিখের সাথে তুলনা করে
+// অটোমেটিক Upcoming নাকি Previous তা নির্ধারিত হবে।
+const eventsData = [
+  {
+    id: 1,
+    eventDate: "2026-12-25",
+    title: "Grand Alumni Reunion 2026",
+    category: "Reunion",
+    time: "10:00 AM - 05:00 PM",
+    location: "DPI Main Auditorium, Dhaka",
+    canJoin: true,
+    details: [
+      "Annual gathering for alumni across all batches to reconnect, network, and share memories.",
+      "Includes welcome session, batch introductions, cultural program, and lunch."
+    ]
+  },
+  {
+    id: 2,
+    eventDate: "2027-01-15",
+    title: "Career & Higher Study Seminar",
+    category: "Seminar",
+    time: "03:00 PM - 05:30 PM",
+    location: "Mechanical Dept. Seminar Room",
+    canJoin: true,
+    details: [
+      "Practical session on job preparation, internship pathways, and higher study opportunities.",
+      "Open Q&A with senior alumni mentors."
+    ]
+  },
+  {
+    id: 3,
+    eventDate: "2027-02-10",
+    title: "Annual Picnic & Cultural Night",
+    category: "Picnic",
+    time: "08:00 AM - 08:00 PM",
+    location: "Gazipur Resort & Park",
+    canJoin: true,
+    details: [
+      "Full-day outdoor picnic with morning breakfast, raffle draw, games, and evening cultural performance."
+    ]
+  },
+  {
+    id: 4,
+    eventDate: "2027-03-05",
+    title: "Alumni Cultural Sandhya",
+    category: "Cultural",
+    time: "05:30 PM - 09:00 PM",
+    location: "Central Shaheed Minar Stage, Campus",
+    canJoin: false,
+    details: [
+      "Evening music, poetry, and drama performances by current students and alumni members."
+    ]
+  },
+  {
+    id: 5,
+    eventDate: "2026-10-18",
+    title: "Freshers Reception & Orientation",
+    category: "Cultural",
+    time: "11:00 AM - 02:00 PM",
+    location: "DPI Campus Ground",
+    canJoin: false,
+    details: [
+      "Welcoming newly admitted students with department orientation and alumni guidance."
+    ]
+  },
+  {
+    id: 6,
+    eventDate: "2026-08-05",
+    title: "Industrial Automation Workshop",
+    category: "Workshop",
+    time: "02:00 PM - 05:00 PM",
+    location: "CAD/CAM Lab, DPI",
+    canJoin: false,
+    details: [
+      "Hands-on technical workshop covering PLC basics, sensors, and modern manufacturing practices."
+    ]
+  }
+];
+
+const MONTHS_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+function getTodayStart() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function parseEventDate(isoDateStr) {
+  const [year, month, day] = isoDateStr.split("-").map(Number);
+  return {
+    dateObj: new Date(year, month - 1, day),
+    dayStr: String(day).padStart(2, "0"),
+    monthStr: MONTHS_SHORT[month - 1] || "EVT",
+    yearStr: String(year)
+  };
+}
+
+function getEnrichedEvents() {
+  const today = getTodayStart();
+  return eventsData.map((item) => {
+    const parsed = parseEventDate(item.eventDate);
+    const isUpcoming = parsed.dateObj >= today;
+    return {
+      ...item,
+      day: parsed.dayStr,
+      month: parsed.monthStr,
+      year: parsed.yearStr,
+      dateObj: parsed.dateObj,
+      status: isUpcoming ? "upcoming" : "previous"
+    };
+  });
+}
+
+const homeSection = document.getElementById("home-events-section");
+const allEventsPage = document.getElementById("all-events-page");
+const marqueeViewport = document.getElementById("home-marquee-viewport");
+const marqueeTrack = document.getElementById("home-events-track");
+const upcomingCountLabel = document.getElementById("upcoming-count-label");
+const toggleScrollBtn = document.getElementById("toggle-scroll-btn");
+
+const allEventsList = document.getElementById("all-events-list");
+const viewMoreBtn = document.getElementById("view-more-btn");
+const backHomeBtn = document.getElementById("back-home-btn");
+const tabBtns = document.querySelectorAll(".tab-btn");
+const categorySelect = document.getElementById("category-filter");
+const searchInput = document.getElementById("event-search-input");
+const clearSearchBtn = document.getElementById("clear-search-btn");
+
+const detailsModal = document.getElementById("details-modal");
+const detailsTitle = document.getElementById("details-title");
+const detailsBody = document.getElementById("details-body");
+
+const joinModal = document.getElementById("join-modal");
+const joinTitle = document.getElementById("join-title");
+const joinEventSubtitle = document.getElementById("join-event-subtitle");
+const joinForm = document.getElementById("join-event-form");
+const joinSuccessBox = document.getElementById("join-success-box");
+const joinConfirmationText = document.getElementById("join-confirmation-text");
+
+let currentFilter = "all";
+let currentCategory = "all";
+let selectedJoinEvent = null;
+
+// স্লো আপওয়ার্ড মুভিং ভেরিয়েবল
+let scrollOffset = 0;
+let singleLoopHeight = 0;
+let isManuallyPaused = false;
+let isHoverPaused = false;
+let animationFrameId = null;
+const SCROLL_SPEED_PX_PER_FRAME = 0.42;
+
+function escapeHtml(text = "") {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function createEventCard(event) {
+  const joinButtonHtml = event.canJoin
+    ? `<button type="button" class="join-btn" data-action="join" data-id="${event.id}">Join Event</button>`
+    : "";
+
+  return `
+    <article class="event-card">
+      <div class="date-box">
+        <span class="date-day">${escapeHtml(event.day)}</span>
+        <span class="date-month">${escapeHtml(event.month)}</span>
+      </div>
+      <div class="event-content">
+        <div class="event-title-row">
+          <h3 class="event-title">${escapeHtml(event.title)}</h3>
+          <span class="category-tag">${escapeHtml(event.category)}</span>
+        </div>
+        <div class="event-meta">
+          <span>🕒 ${escapeHtml(event.time)}</span>
+          <span>📍 ${escapeHtml(event.location)}</span>
+        </div>
+        <div class="event-actions">
+          <div class="event-actions-left">${joinButtonHtml}</div>
+          <button type="button" class="details-link-btn" data-action="details" data-id="${event.id}">Details →</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function startMarqueeLoop() {
+  if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+  function step() {
+    if (!isManuallyPaused && !isHoverPaused && singleLoopHeight > 0 && !homeSection.classList.contains("hidden")) {
+      scrollOffset += SCROLL_SPEED_PX_PER_FRAME;
+      if (scrollOffset >= singleLoopHeight) {
+        scrollOffset = 0;
+      }
+      marqueeTrack.style.transform = `translateY(-${scrollOffset}px)`;
+    }
+    animationFrameId = requestAnimationFrame(step);
+  }
+
+  animationFrameId = requestAnimationFrame(step);
+}
+
+function renderHomeUpcomingMarquee() {
+  const upcomingEvents = getEnrichedEvents()
+    .filter((item) => item.status === "upcoming")
+    .sort((a, b) => a.dateObj - b.dateObj);
+
+  upcomingCountLabel.textContent = `Upcoming (${upcomingEvents.length})`;
+
+  if (!upcomingEvents.length) {
+    marqueeViewport.style.height = "auto";
+    marqueeTrack.innerHTML = `<div class="empty-state">No upcoming events scheduled from today.</div>`;
+    toggleScrollBtn.classList.add("hidden");
+    return;
+  }
+
+  const singleSetHtml = upcomingEvents.map(createEventCard).join("");
+
+  if (upcomingEvents.length <= 2) {
+    marqueeViewport.style.height = "auto";
+    marqueeTrack.innerHTML = singleSetHtml;
+    toggleScrollBtn.classList.add("hidden");
+    return;
+  }
+
+  marqueeTrack.innerHTML = singleSetHtml + singleSetHtml;
+  scrollOffset = 0;
+  requestAnimationFrame(() => {
+    singleLoopHeight = marqueeTrack.scrollHeight / 2;
+    startMarqueeLoop();
+  });
+}
+
+function renderAllEvents() {
+  const query = searchInput.value.trim().toLowerCase();
+  clearSearchBtn.classList.toggle("hidden", !query);
+
+  const enriched = getEnrichedEvents().sort((a, b) => b.dateObj - a.dateObj);
+
+  const filtered = enriched.filter((item) => {
+    const matchesStatus = currentFilter === "all" || item.status === currentFilter;
+    const matchesCategory = currentCategory === "all" || item.category === currentCategory;
+    const matchesQuery =
+      !query ||
+      item.title.toLowerCase().includes(query) ||
+      item.location.toLowerCase().includes(query) ||
+      item.month.toLowerCase().includes(query) ||
+      item.day.toLowerCase().includes(query) ||
+      item.category.toLowerCase().includes(query);
+
+    return matchesStatus && matchesCategory && matchesQuery;
+  });
+
+  if (!filtered.length) {
+    allEventsList.innerHTML = `<div class="empty-state">No matching events found.</div>`;
+    return;
+  }
+
+  allEventsList.innerHTML = filtered.map(createEventCard).join("");
+}
+
+function openDetailsModal(eventId) {
+  const event = getEnrichedEvents().find((item) => item.id === eventId);
+  if (!event) return;
+
+  detailsTitle.textContent = event.title;
+  const paragraphs = (event.details || [])
+    .map((para) => `<p>${escapeHtml(para)}</p>`)
+    .join("");
+
+  detailsBody.innerHTML = `
+    <div class="detail-meta-box">
+      <div><strong>Date:</strong> ${escapeHtml(event.day)} ${escapeHtml(event.month)} ${escapeHtml(event.year)}</div>
+      <div><strong>Category:</strong> ${escapeHtml(event.category)}</div>
+      <div><strong>Time:</strong> ${escapeHtml(event.time)}</div>
+      <div><strong>Location:</strong> ${escapeHtml(event.location)}</div>
+    </div>
+    <div class="detail-description">
+      ${paragraphs || "<p>Details will be updated soon.</p>"}
+    </div>
+  `;
+
+  detailsModal.classList.remove("hidden");
+  detailsModal.setAttribute("aria-hidden", "false");
+}
+
+function openJoinModal(eventId) {
+  const event = getEnrichedEvents().find((item) => item.id === eventId);
+  if (!event || !event.canJoin) return;
+
+  selectedJoinEvent = event;
+  joinTitle.textContent = `Join: ${event.title}`;
+  joinEventSubtitle.textContent = `${event.day} ${event.month} ${event.year} • ${event.time} • ${event.location}`;
+
+  joinForm.reset();
+  joinForm.classList.remove("hidden");
+  joinSuccessBox.classList.add("hidden");
+
+  joinModal.classList.remove("hidden");
+  joinModal.setAttribute("aria-hidden", "false");
+}
+
+function closeModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+function handleCardAction(e) {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+
+  const action = btn.getAttribute("data-action");
+  const eventId = Number(btn.getAttribute("data-id"));
+
+  if (action === "details") {
+    openDetailsModal(eventId);
+  } else if (action === "join") {
+    openJoinModal(eventId);
+  }
+}
+
+marqueeTrack.addEventListener("click", handleCardAction);
+allEventsList.addEventListener("click", handleCardAction);
+
+marqueeViewport.addEventListener("mouseenter", () => {
+  isHoverPaused = true;
+});
+marqueeViewport.addEventListener("mouseleave", () => {
+  isHoverPaused = false;
+});
+marqueeViewport.addEventListener("touchstart", () => {
+  isHoverPaused = true;
+}, { passive: true });
+marqueeViewport.addEventListener("touchend", () => {
+  setTimeout(() => {
+    isHoverPaused = false;
+  }, 1200);
+});
+
+toggleScrollBtn.addEventListener("click", () => {
+  isManuallyPaused = !isManuallyPaused;
+  toggleScrollBtn.textContent = isManuallyPaused ? "▶ Play" : "⏸ Pause";
+});
+
+viewMoreBtn.addEventListener("click", () => {
+  homeSection.classList.add("hidden");
+  allEventsPage.classList.remove("hidden");
+  renderAllEvents();
+});
+
+backHomeBtn.addEventListener("click", () => {
+  allEventsPage.classList.add("hidden");
+  homeSection.classList.remove("hidden");
+});
+
+tabBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    tabBtns.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.getAttribute("data-filter");
+    renderAllEvents();
+  });
+});
+
+categorySelect.addEventListener("change", () => {
+  currentCategory = categorySelect.value;
+  renderAllEvents();
+});
+
+searchInput.addEventListener("input", renderAllEvents);
+
+clearSearchBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  renderAllEvents();
+  searchInput.focus();
+});
+
+joinForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!selectedJoinEvent) return;
+
+  const name = document.getElementById("join-name").value.trim();
+  const batch = document.getElementById("join-batch").value.trim();
+  const guests = document.getElementById("join-guests").value || "0";
+
+  joinForm.classList.add("hidden");
+  joinSuccessBox.classList.remove("hidden");
+  joinConfirmationText.innerHTML = `
+    Thank you, <strong>${escapeHtml(name)}</strong> (${escapeHtml(batch)}).<br />
+    Your application for <strong>${escapeHtml(selectedJoinEvent.title)}</strong> with <strong>${escapeHtml(guests)}</strong> guest(s) has been recorded.
+  `;
+});
+
+document.addEventListener("click", (e) => {
+  const closeTrigger = e.target.closest("[data-close-modal]");
+  if (closeTrigger) {
+    closeModal(closeTrigger.getAttribute("data-close-modal"));
+    return;
+  }
+
+  if (e.target.classList.contains("modal-backdrop")) {
+    closeModal(e.target.id);
+  }
+});
+
+renderHomeUpcomingMarquee();
