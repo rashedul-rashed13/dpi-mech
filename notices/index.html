@@ -3,24 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alumni Association Notice Board</title>
+  <title>Notice Board</title>
   <link rel="stylesheet" href="notices.css" />
 </head>
 <body>
   <main class="board-wrap">
-    <header class="board-head">
-      <p class="board-eyebrow">Alumni Association</p>
-      <h1 class="board-title">Official Notice Board</h1>
-    </header>
+    <div class="top-nav">
+      <a href="index.html" id="backToHomeLink" class="back-home-link">&larr; Back to Home</a>
+    </div>
 
-    <!-- Three equal-width box tabs -->
-    <nav class="tab-row" aria-label="Notice filter tabs">
+    <!-- Three equal-width compact box tabs -->
+    <nav class="tab-row" aria-label="Notice filters">
       <button type="button" id="tabAll" class="tab-box is-active">
         All Notices
       </button>
 
       <div id="categoryBox" class="tab-box category-box">
-        <label for="categorySelect" class="sr-only">Category</label>
         <span class="category-label">Category</span>
         <select id="categorySelect" class="category-select" aria-label="Select notice category">
           <option value="ALL">All Categories</option>
@@ -36,32 +34,34 @@
       </button>
     </nav>
 
-    <!-- Search box directly below the tabs -->
-    <section class="search-wrap" aria-label="Search notices">
+    <!-- Search input directly below the tabs -->
+    <div class="search-wrap">
       <input
         type="search"
         id="searchInput"
         class="search-input"
-        placeholder="Search notices by title or keyword..."
+        placeholder="Search notices..."
         autocomplete="off"
       />
-    </section>
+    </div>
 
-    <!-- Notice list -->
+    <!-- Notice cards container -->
     <section id="noticeList" class="notice-list" aria-live="polite"></section>
   </main>
 
-  <!-- Notice Detail Modal -->
+  <!-- Detail Modal -->
   <div id="noticeModal" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-top">
-        <span id="modalCategory" class="modal-badge"></span>
-        <button type="button" id="closeModalBtn" class="modal-close" aria-label="Close notice">&times;</button>
+        <span id="modalCategory" class="modal-category"></span>
+        <button type="button" id="closeModalBtn" class="modal-close" aria-label="Close">&times;</button>
       </div>
+
       <h2 id="modalTitle" class="modal-title"></h2>
       <p id="modalDate" class="modal-date"></p>
       <div id="modalBody" class="modal-body"></div>
-      <div id="modalAttachment" class="modal-attachment" hidden></div>
+
+      <div id="modalFileBox" class="modal-file-box"></div>
     </div>
   </div>
 
