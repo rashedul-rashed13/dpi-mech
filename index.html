@@ -8,15 +8,6 @@
   <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./events/events.css">
-<script>
-(function () {
-    if (sessionStorage.getItem("maaIntroDone") !== "1") {
-        window.location.replace("./preloader.html");
-    } else {
-        sessionStorage.removeItem("maaIntroDone");
-    }
-})();
-</script>
 </head>
 
   <body>
@@ -65,7 +56,7 @@
 
       <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>
       <li><a href="./events/index.html">Events</a></li>
-      <li><a href="notices">Notices</a></li>
+      <li><a href="#notices">Notices</a></li>
 
       <li class="has-dropdown">
         <a href="#">More <span>▾</span></a>
@@ -146,16 +137,6 @@
       <p>Our goal is to maintain lifelong connections, promote mutual support, preserve memories and contribute to the development of our institution.</p>
       <a href="./about/index.html" class="read-more">Read More →</a>
     </div>
-  </div>
-</section>
-
-<section class="notice-section" id="notices">
-  <div class="section-title">
-    <h2>Notice Board</h2>
-    <p>Latest announcements and updates</p>
-  </div>
-  <div class="notice-box">
-    <p>No notices available at the moment.</p>
   </div>
 </section>
 
