@@ -1,312 +1,285 @@
-const alumniNotices = [
-  {
-    id: 1,
-    publishDate: "2026-12-11",
-    title: "Annual Alumni Reunion 2026 Registration Open",
-    category: "Registration",
-    deadline: "2026-12-22",
-    archiveAfter: "2027-01-05",
-    details: [
-      "Registration is now open for all former students and graduating batches for the Annual Alumni Reunion 2026.",
-      "Please complete your registration form along with guest details before the deadline so seat and meal arrangements can be finalized."
-    ],
-    attachments: [
-      { id: "att-101", name: "Reunion_Registration_Guidelines_2026.txt", size: "2.4 KB" },
-      { id: "att-102", name: "Batch_Coordinator_Checklist.csv", size: "1.1 KB" }
-    ]
-  },
-  {
-    id: 2,
-    publishDate: "2026-12-11",
-    title: "General Office Hours & Directory Update Notice",
-    category: "General",
-    details: [
-      "The Alumni Association secretariat office remains open Sunday through Thursday from 10:00 AM to 4:00 PM for member queries and record verification.",
-      "Members who recently changed their phone number, email address, or workplace are requested to update their profile information."
-    ],
-    attachments: []
-  },
-  {
-    id: 3,
-    publishDate: "2026-12-08",
-    title: "Alumni Merit & Need-Based Scholarship Application",
-    category: "Scholarship",
-    deadline: "2027-01-10",
-    archiveAfter: "2027-02-15",
-    details: [
-      "Applications are invited from eligible students for the Alumni Merit & Need-Based Scholarship support cycle.",
-      "Attached guidelines list required academic documents and submission instructions."
-    ],
-    attachments: [
-      { id: "att-201", name: "Scholarship_Eligibility_and_Form_Info.txt", size: "3.1 KB" }
-    ]
-  },
-  {
-    id: 4,
-    publishDate: "2026-12-04",
-    title: "Inter-Batch Football & Cricket Friendly Match Registration",
-    category: "Sports & Match",
-    deadline: "2026-12-09",
-    archiveAfter: "2026-12-20",
-    details: [
-      "Team rosters and player registrations were collected for the friendly exhibition football and cricket matches.",
-      "Match fixtures and reporting times have been shared with registered team captains."
-    ],
-    attachments: [
-      { id: "att-301", name: "Match_Fixture_Summary.txt", size: "1.8 KB" }
-    ]
-  },
-  {
-    id: 5,
-    publishDate: "2026-10-12",
-    title: "Executive Committee Annual Report & Circular",
-    category: "General",
-    archiveAfter: "2026-11-15",
-    details: [
-      "Annual activity summary and financial overview circulated to members following the general review meeting.",
-      "Archived here for future reference by alumni members."
-    ],
-    attachments: [
-      { id: "att-401", name: "Annual_Activity_Summary_2026.txt", size: "2.0 KB" }
-    ]
+(function () {
+  const SAMPLE_NOTICES = [
+    {
+      id: "n-1",
+      title: "Annual Alumni Reunion Registration Open",
+      category: "Registration",
+      publishedDate: "2026-12-01",
+      expiryDate: "2026-12-31",
+      archived: false,
+      summary: "Registration is open for all batches of Mechanical Engineering, DPI. Submit details before the deadline."
+    },
+    {
+      id: "n-2",
+      title: "Merit & Need-Based Alumni Scholarship Circular",
+      category: "Scholarship",
+      publishedDate: "2026-11-28",
+      expiryDate: "2026-12-25",
+      archived: false,
+      summary: "Applications are invited from deserving current students of the Mechanical Department."
+    },
+    {
+      id: "n-3",
+      title: "General Office & Association Desk Schedule",
+      category: "General",
+      publishedDate: "2026-11-15",
+      expiryDate: "2027-06-30",
+      archived: false,
+      summary: "Association desk remains open on scheduled working days for member verification and queries."
+    },
+    {
+      id: "n-4",
+      title: "Inter-Batch Football & Indoor Tournament Notice",
+      category: "Sports & Match",
+      publishedDate: "2026-11-10",
+      expiryDate: "2026-12-20",
+      archived: false,
+      summary: "Team captains can collect fixture details and reporting schedules from the sports desk."
+    },
+    {
+      id: "n-5",
+      title: "Autumn Meet Souvenir Submission Guidelines",
+      category: "Archive",
+      publishedDate: "2026-08-10",
+      expiryDate: "2026-09-15",
+      archived: true,
+      summary: "Archived notice regarding previous souvenir articles and batch photo submissions."
+    },
+    {
+      id: "n-6",
+      title: "Early Bird Pass Window (Closed)",
+      category: "Registration",
+      publishedDate: "2026-09-01",
+      expiryDate: "2026-10-01",
+      archived: false,
+      summary: "Early bird registration window has ended. Please check current active notices."
+    }
+  ];
+
+  const noticesData = Array.isArray(window.MAA_NOTICES) && window.MAA_NOTICES.length
+    ? window.MAA_NOTICES
+    : SAMPLE_NOTICES;
+
+  let manualPaused = false;
+  let pointerPaused = false;
+  let scrollOffset = 0;
+  let groupHeight = 0;
+  let rafId = null;
+  let lastTimestamp = null;
+
+  let activeTab = "all"; // "all" | "archive" | "expired"
+  let activeCategory = "all";
+  let searchQuery = "";
+
+  function isNoticeExpired(notice) {
+    if (!notice.expiryDate) return false;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    return notice.expiryDate < todayStr;
   }
-];
 
-const NOTICE_MONTH_FULL = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"
-];
+  function isNoticeArchived(notice) {
+    return Boolean(notice.archived);
+  }
 
-function parseNoticeLocalDate(isoStr) {
-  const [y, m, d] = isoStr.split("-").map(Number);
-  return new Date(y, m - 1, d, 0, 0, 0, 0);
-}
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+  }
 
-function getNoticeSystemToday() {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-}
-
-function formatNoticeDisplayDate(isoStr) {
-  const dt = parseNoticeLocalDate(isoStr);
-  return `${NOTICE_MONTH_FULL[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
-}
-
-function escapeNoticeHtml(str = "") {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-let noticeRefToday = getNoticeSystemToday();
-let isNoticeManuallyPaused = false;
-let isNoticePointerPaused = false;
-let noticeMarqueeScrollPos = 0;
-let noticeMarqueeGroupHeight = 0;
-let noticeLastFrameTime = null;
-const NOTICE_MARQUEE_SPEED = 22;
-
-function enrichHomeNotice(raw) {
-  const pubDate = parseNoticeLocalDate(raw.publishDate);
-  const hasDeadline = Boolean(raw.deadline && String(raw.deadline).trim());
-  const deadlineDate = hasDeadline ? parseNoticeLocalDate(raw.deadline) : null;
-  const isPublishedToday = pubDate.getTime() === noticeRefToday.getTime();
-  const isDeadlineExpired = deadlineDate ? deadlineDate.getTime() < noticeRefToday.getTime() : false;
-
-  return {
-    ...raw,
-    pubDateObj: pubDate,
-    hasDeadline,
-    isPublishedToday,
-    isDeadlineExpired,
-    fullDeadlineDate: hasDeadline ? formatNoticeDisplayDate(raw.deadline) : null,
-    attachments: Array.isArray(raw.attachments) ? raw.attachments : []
-  };
-}
-
-function buildHomeNoticeCard(raw) {
-  const n = enrichHomeNotice(raw);
-  const fileCount = n.attachments.length;
-
-  const todayBadge = n.isPublishedToday
-    ? `<span class="home-notice-today-tag">Today</span>`
-    : "";
-
-  const deadlineHtml = n.hasDeadline
-    ? `<div class="home-notice-deadline ${n.isDeadlineExpired ? "expired" : ""}">🕒 Deadline: ${escapeNoticeHtml(n.fullDeadlineDate)}</div>`
-    : "";
-
-  const fileHtml = fileCount > 0
-    ? `<span class="home-notice-files">📎 ${fileCount} ${fileCount === 1 ? "file" : "files"}</span>`
-    : `<span></span>`;
-
-  return `
-    <article class="home-notice-card">
-      <div class="home-notice-top">
-        <div style="min-width:0;">
-          <span class="home-notice-cat">${escapeNoticeHtml(n.category)}</span>
-          <h3 class="home-notice-title">${escapeNoticeHtml(n.title)}</h3>
+  function buildHomeCardHtml(notice) {
+    return `
+      <article class="notice-item-card">
+        <div class="notice-item-top">
+          <span class="notice-cat-pill">${escapeHtml(notice.category)}</span>
+          <span class="notice-date-label">${escapeHtml(notice.publishedDate)}</span>
         </div>
-        ${todayBadge}
-      </div>
-      ${deadlineHtml}
-      <div class="home-notice-footer">
-        ${fileHtml}
-        <a href="./notices/index.html" class="home-notice-readmore">Read More →</a>
-      </div>
-    </article>
-  `;
-}
+        <h3 class="notice-item-title">${escapeHtml(notice.title)}</h3>
+        <p class="notice-item-summary">${escapeHtml(notice.summary)}</p>
+      </article>
+    `;
+  }
 
-function setupHomeNoticesMarquee() {
-  const mainGroup = document.getElementById("marquee-group-main");
-  const dupGroup = document.getElementById("marquee-group-duplicate");
-  const track = document.getElementById("notices-marquee-track");
-  const viewport = document.getElementById("notices-marquee-viewport");
+  function updateScrollStatusUi() {
+    const dot = document.getElementById("notice-status-dot");
+    const text = document.getElementById("notice-status-text");
+    const icon = document.getElementById("notice-pause-icon");
+    const label = document.getElementById("notice-pause-label");
 
-  if (!mainGroup || !dupGroup || !track) return;
+    const isPaused = manualPaused || pointerPaused;
+    if (dot) dot.classList.toggle("is-paused", isPaused);
+    if (text) text.textContent = isPaused ? "Paused" : "Latest notices • Scrolling";
+    if (icon) icon.textContent = isPaused ? "▶" : "⏸";
+    if (label) label.textContent = isPaused ? "Resume" : "Pause";
+  }
 
-  const ordered = alumniNotices
-    .map(enrichHomeNotice)
-    .sort((a, b) => {
-      if (a.isPublishedToday !== b.isPublishedToday) {
-        return a.isPublishedToday ? -1 : 1;
+  function measureMarquee() {
+    const mainGroup = document.getElementById("marquee-group-main");
+    if (mainGroup) {
+      groupHeight = mainGroup.getBoundingClientRect().height;
+    }
+  }
+
+  function stepMarquee(timestamp) {
+    if (lastTimestamp === null) lastTimestamp = timestamp;
+    const deltaSec = (timestamp - lastTimestamp) / 1000;
+    lastTimestamp = timestamp;
+
+    const track = document.getElementById("notices-marquee-track");
+    if (track && groupHeight > 0 && !manualPaused && !pointerPaused) {
+      const speedPxPerSec = 28;
+      scrollOffset += speedPxPerSec * deltaSec;
+      if (scrollOffset >= groupHeight) {
+        scrollOffset = scrollOffset % groupHeight;
       }
-      return b.pubDateObj - a.pubDateObj;
-    });
-
-  if (!ordered.length) {
-    if (viewport) viewport.style.height = "auto";
-    mainGroup.innerHTML = `<p style="text-align:center; padding:18px; color:#6b7280; font-size:14px;">No notices available at the moment.</p>`;
-    dupGroup.innerHTML = "";
-    noticeMarqueeGroupHeight = 0;
-    return;
-  }
-
-  const cardsHtml = ordered.map(buildHomeNoticeCard).join("");
-  mainGroup.innerHTML = cardsHtml;
-  dupGroup.innerHTML = cardsHtml;
-
-  requestAnimationFrame(() => {
-    noticeMarqueeGroupHeight = mainGroup.getBoundingClientRect().height;
-    noticeMarqueeScrollPos = 0;
-    track.style.transform = "translate3d(0, 0, 0)";
-  });
-}
-
-function refreshNoticeScrollUi() {
-  const dot = document.getElementById("notice-status-dot");
-  const text = document.getElementById("notice-status-text");
-  const icon = document.getElementById("notice-pause-icon");
-  const label = document.getElementById("notice-pause-label");
-
-  if (!dot || !text || !icon || !label) return;
-
-  if (isNoticeManuallyPaused) {
-    dot.classList.add("paused");
-    text.textContent = "Paused";
-    icon.textContent = "▶";
-    label.textContent = "Play";
-  } else if (isNoticePointerPaused) {
-    dot.classList.add("paused");
-    text.textContent = "Paused on hover / touch";
-    icon.textContent = "⏸";
-    label.textContent = "Pause";
-  } else {
-    dot.classList.remove("paused");
-    text.textContent = "Latest notices • Scrolling";
-    icon.textContent = "⏸";
-    label.textContent = "Pause";
-  }
-}
-
-function toggleNoticeManualScroll() {
-  isNoticeManuallyPaused = !isNoticeManuallyPaused;
-  refreshNoticeScrollUi();
-}
-
-function setNoticePointerPaused(paused) {
-  isNoticePointerPaused = paused;
-  refreshNoticeScrollUi();
-}
-
-function animateHomeNoticeMarquee(timestamp) {
-  const track = document.getElementById("notices-marquee-track");
-  if (track && noticeLastFrameTime !== null && !isNoticeManuallyPaused && !isNoticePointerPaused && noticeMarqueeGroupHeight > 0) {
-    const deltaSec = Math.min((timestamp - noticeLastFrameTime) / 1000, 0.1);
-    noticeMarqueeScrollPos += NOTICE_MARQUEE_SPEED * deltaSec;
-    if (noticeMarqueeScrollPos >= noticeMarqueeGroupHeight) {
-      noticeMarqueeScrollPos -= noticeMarqueeGroupHeight;
+      track.style.transform = `translate3d(0, -${scrollOffset}px, 0)`;
     }
-    track.style.transform = `translate3d(0, ${-noticeMarqueeScrollPos}px, 0)`;
-  }
-  noticeLastFrameTime = timestamp;
-  requestAnimationFrame(animateHomeNoticeMarquee);
-}
 
-window.addEventListener("resize", () => {
-  const mainGroup = document.getElementById("marquee-group-main");
-  if (mainGroup) {
-    const h = mainGroup.getBoundingClientRect().height;
-    if (h > 0) {
-      noticeMarqueeGroupHeight = h;
-      noticeMarqueeScrollPos = noticeMarqueeScrollPos % noticeMarqueeGroupHeight;
-    }
-  }
-});
-
-setupHomeNoticesMarquee();
-refreshNoticeScrollUi();
-requestAnimationFrame(animateHomeNoticeMarquee);
-(function bindNoticeViewButtons() {
-  function showAllNoticesView(e) {
-    if (e) e.preventDefault();
-    const homeSec = document.getElementById("home-notices-section");
-    const allSec = document.getElementById("all-notices-page");
-    if (!homeSec || !allSec) return;
-
-    homeSec.classList.add("hidden");
-    allSec.classList.remove("hidden");
-    if (typeof renderFilteredNotices === "function") {
-      renderFilteredNotices();
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    rafId = requestAnimationFrame(stepMarquee);
   }
 
-  function showHomeNoticesView(e) {
-    if (e) e.preventDefault();
-    const homeSec = document.getElementById("home-notices-section");
-    const allSec = document.getElementById("all-notices-page");
-    if (!homeSec || !allSec) return;
+  function initHomeMarquee() {
+    const mainGroup = document.getElementById("marquee-group-main");
+    const dupGroup = document.getElementById("marquee-group-duplicate");
+    if (!mainGroup || !dupGroup) return;
 
-    allSec.classList.add("hidden");
-    homeSec.classList.remove("hidden");
+    const activeNotices = noticesData.filter((n) => !isNoticeArchived(n) && !isNoticeExpired(n));
+    const listForMarquee = activeNotices.length ? activeNotices : noticesData;
+    const html = listForMarquee.map(buildHomeCardHtml).join("");
+
+    mainGroup.innerHTML = html;
+    dupGroup.innerHTML = html;
+
     requestAnimationFrame(() => {
-      const mainGroup = document.getElementById("marquee-group-main");
-      if (mainGroup && typeof marqueeGroupHeight !== "undefined") {
-        marqueeGroupHeight = mainGroup.getBoundingClientRect().height;
+      measureMarquee();
+      updateScrollStatusUi();
+      if (!rafId) {
+        rafId = requestAnimationFrame(stepMarquee);
       }
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.addEventListener("resize", measureMarquee);
   }
 
-  function attachListeners() {
-    const viewMoreBtn = document.getElementById("view-more-btn");
-    const backHomeBtn = document.getElementById("back-home-btn");
+  window.toggleNoticeManualScroll = function () {
+    manualPaused = !manualPaused;
+    updateScrollStatusUi();
+  };
 
-    if (viewMoreBtn) {
-      viewMoreBtn.onclick = showAllNoticesView;
+  window.setNoticePointerPaused = function (paused) {
+    pointerPaused = Boolean(paused);
+    updateScrollStatusUi();
+  };
+
+  /* =======================================================================
+     FULL NOTICES VIEW FILTERING (All Notices | Category | Archive | Expired)
+     ======================================================================= */
+
+  function getFilteredNotices() {
+    return noticesData.filter((notice) => {
+      const expired = isNoticeExpired(notice);
+      const archived = isNoticeArchived(notice);
+
+      if (activeTab === "archive" && !archived) return false;
+      if (activeTab === "expired" && !expired) return false;
+      if (activeTab === "all" && (archived || expired)) return false;
+
+      if (activeCategory !== "all" && notice.category !== activeCategory) {
+        return false;
+      }
+
+      if (searchQuery.trim() !== "") {
+        const q = searchQuery.trim().toLowerCase();
+        const hay = `${notice.title} ${notice.category} ${notice.summary} ${notice.publishedDate}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      return true;
+    });
+  }
+
+  function renderFullNoticesList() {
+    const container = document.getElementById("full-notices-list");
+    const emptyBox = document.getElementById("empty-notices-box");
+    if (!container) return;
+
+    const items = getFilteredNotices();
+
+    if (!items.length) {
+      container.innerHTML = "";
+      if (emptyBox) emptyBox.style.display = "block";
+      return;
     }
-    if (backHomeBtn) {
-      backHomeBtn.onclick = showHomeNoticesView;
-    }
+
+    if (emptyBox) emptyBox.style.display = "none";
+
+    container.innerHTML = items.map((notice) => {
+      const expired = isNoticeExpired(notice);
+      const archived = isNoticeArchived(notice);
+      let badgeHtml = `<span class="notice-status-tag">Active</span>`;
+      if (archived) {
+        badgeHtml = `<span class="notice-status-tag is-archive">Archive</span>`;
+      } else if (expired) {
+        badgeHtml = `<span class="notice-status-tag is-expired">Expired</span>`;
+      }
+
+      return `
+        <article class="notice-full-card">
+          <div class="notice-item-top">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="notice-cat-pill">${escapeHtml(notice.category)}</span>
+              ${badgeHtml}
+            </div>
+            <span class="notice-date-label">Published: ${escapeHtml(notice.publishedDate)}</span>
+          </div>
+          <h3 class="notice-item-title">${escapeHtml(notice.title)}</h3>
+          <p class="notice-item-summary">${escapeHtml(notice.summary)}</p>
+        </article>
+      `;
+    }).join("");
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", attachListeners);
-  } else {
-    attachListeners();
+  function syncFilterButtonsUi() {
+    document.querySelectorAll("[data-notice-tab]").forEach((btn) => {
+      const tabVal = btn.getAttribute("data-notice-tab");
+      btn.classList.toggle("is-active", tabVal === activeTab);
+    });
   }
+
+  function initFullNoticesControls() {
+    const listEl = document.getElementById("full-notices-list");
+    if (!listEl) return;
+
+    document.querySelectorAll("[data-notice-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.getAttribute("data-notice-tab") || "all";
+        syncFilterButtonsUi();
+        renderFullNoticesList();
+      });
+    });
+
+    const catSelect = document.getElementById("notice-category-filter");
+    if (catSelect) {
+      catSelect.addEventListener("change", (e) => {
+        activeCategory = e.target.value || "all";
+        renderFullNoticesList();
+      });
+    }
+
+    const searchInput = document.getElementById("notice-search-input");
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value || "";
+        renderFullNoticesList();
+      });
+    }
+
+    syncFilterButtonsUi();
+    renderFullNoticesList();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initHomeMarquee();
+    initFullNoticesControls();
+  });
 })();
