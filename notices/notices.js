@@ -260,3 +260,53 @@ window.addEventListener("resize", () => {
 setupHomeNoticesMarquee();
 refreshNoticeScrollUi();
 requestAnimationFrame(animateHomeNoticeMarquee);
+(function bindNoticeViewButtons() {
+  function showAllNoticesView(e) {
+    if (e) e.preventDefault();
+    const homeSec = document.getElementById("home-notices-section");
+    const allSec = document.getElementById("all-notices-page");
+    if (!homeSec || !allSec) return;
+
+    homeSec.classList.add("hidden");
+    allSec.classList.remove("hidden");
+    if (typeof renderFilteredNotices === "function") {
+      renderFilteredNotices();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showHomeNoticesView(e) {
+    if (e) e.preventDefault();
+    const homeSec = document.getElementById("home-notices-section");
+    const allSec = document.getElementById("all-notices-page");
+    if (!homeSec || !allSec) return;
+
+    allSec.classList.add("hidden");
+    homeSec.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      const mainGroup = document.getElementById("marquee-group-main");
+      if (mainGroup && typeof marqueeGroupHeight !== "undefined") {
+        marqueeGroupHeight = mainGroup.getBoundingClientRect().height;
+      }
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function attachListeners() {
+    const viewMoreBtn = document.getElementById("view-more-btn");
+    const backHomeBtn = document.getElementById("back-home-btn");
+
+    if (viewMoreBtn) {
+      viewMoreBtn.onclick = showAllNoticesView;
+    }
+    if (backHomeBtn) {
+      backHomeBtn.onclick = showHomeNoticesView;
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachListeners);
+  } else {
+    attachListeners();
+  }
+})();
