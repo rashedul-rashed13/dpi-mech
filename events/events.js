@@ -1,5 +1,3 @@
-// প্রতিটি ইভেন্টে eventDate ("YYYY-MM-DD") দিলে আজকের তারিখের সাথে তুলনা করে
-// অটোমেটিক Upcoming নাকি Previous তা নির্ধারিত হবে।
 const eventsData = [
   {
     id: 1,
@@ -189,7 +187,8 @@ function startMarqueeLoop() {
   if (animationFrameId) cancelAnimationFrame(animationFrameId);
 
   function step() {
-    if (!isManuallyPaused && !isHoverPaused && singleLoopHeight > 0 && !homeSection.classList.contains("hidden")) {
+    const isHomeVisible = !homeSection || !homeSection.classList.contains("hidden");
+    if (!isManuallyPaused && !isHoverPaused && singleLoopHeight > 0 && isHomeVisible) {
       scrollOffset += SCROLL_SPEED_PX_PER_FRAME;
       if (scrollOffset >= singleLoopHeight) {
         scrollOffset = 0;
@@ -203,16 +202,20 @@ function startMarqueeLoop() {
 }
 
 function renderHomeUpcomingMarquee() {
+  if (!marqueeViewport || !marqueeTrack) return;
+
   const upcomingEvents = getEnrichedEvents()
     .filter((item) => item.status === "upcoming")
     .sort((a, b) => a.dateObj - b.dateObj);
 
-  upcomingCountLabel.textContent = `Upcoming (${upcomingEvents.length})`;
+  if (upcomingCountLabel) {
+    upcomingCountLabel.textContent = `Upcoming (${upcomingEvents.length})`;
+  }
 
   if (!upcomingEvents.length) {
     marqueeViewport.style.height = "auto";
     marqueeTrack.innerHTML = `<div class="empty-state">No upcoming events scheduled from today.</div>`;
-    toggleScrollBtn.classList.add("hidden");
+    if (toggleScrollBtn) toggleScrollBtn.classList.add("hidden");
     return;
   }
 
@@ -221,7 +224,7 @@ function renderHomeUpcomingMarquee() {
   if (upcomingEvents.length <= 2) {
     marqueeViewport.style.height = "auto";
     marqueeTrack.innerHTML = singleSetHtml;
-    toggleScrollBtn.classList.add("hidden");
+    if (toggleScrollBtn) toggleScrollBtn.classList.add("hidden");
     return;
   }
 
@@ -234,8 +237,12 @@ function renderHomeUpcomingMarquee() {
 }
 
 function renderAllEvents() {
+  if (!allEventsList || !searchInput) return;
+
   const query = searchInput.value.trim().toLowerCase();
-  clearSearchBtn.classList.toggle("hidden", !query);
+  if (clearSearchBtn) {
+    clearSearchBtn.classList.toggle("hidden", !query);
+  }
 
   const enriched = getEnrichedEvents().sort((a, b) => b.dateObj - a.dateObj);
 
@@ -262,6 +269,11 @@ function renderAllEvents() {
 }
 
 function openDetailsModal(eventId) {
+  if (!detailsModal || !detailsTitle || !detailsBody) {
+    window.location.href = "./events/";
+    return;
+  }
+
   const event = getEnrichedEvents().find((item) => item.id === eventId);
   if (!event) return;
 
@@ -287,6 +299,11 @@ function openDetailsModal(eventId) {
 }
 
 function openJoinModal(eventId) {
+  if (!joinModal || !joinTitle || !joinEventSubtitle || !joinForm || !joinSuccessBox) {
+    window.location.href = "./events/";
+    return;
+  }
+
   const event = getEnrichedEvents().find((item) => item.id === eventId);
   if (!event || !event.canJoin) return;
 
@@ -323,77 +340,102 @@ function handleCardAction(e) {
   }
 }
 
-marqueeTrack.addEventListener("click", handleCardAction);
-allEventsList.addEventListener("click", handleCardAction);
+if (marqueeTrack) {
+  marqueeTrack.addEventListener("click", handleCardAction);
+}
 
-marqueeViewport.addEventListener("mouseenter", () => {
-  isHoverPaused = true;
-});
-marqueeViewport.addEventListener("mouseleave", () => {
-  isHoverPaused = false;
-});
-marqueeViewport.addEventListener("touchstart", () => {
-  isHoverPaused = true;
-}, { passive: true });
-marqueeViewport.addEventListener("touchend", () => {
-  setTimeout(() => {
+if (allEventsList) {
+  allEventsList.addEventListener("click", handleCardAction);
+}
+
+if (marqueeViewport) {
+  marqueeViewport.addEventListener("mouseenter", () => {
+    isHoverPaused = true;
+  });
+  marqueeViewport.addEventListener("mouseleave", () => {
     isHoverPaused = false;
-  }, 1200);
-});
+  });
+  marqueeViewport.addEventListener("touchstart", () => {
+    isHoverPaused = true;
+  }, { passive: true });
+  marqueeViewport.addEventListener("touchend", () => {
+    setTimeout(() => {
+      isHoverPaused = false;
+    }, 1200);
+  });
+}
 
-toggleScrollBtn.addEventListener("click", () => {
-  isManuallyPaused = !isManuallyPaused;
-  toggleScrollBtn.textContent = isManuallyPaused ? "▶ Play" : "⏸ Pause";
-});
+if (toggleScrollBtn) {
+  toggleScrollBtn.addEventListener("click", () => {
+    isManuallyPaused = !isManuallyPaused;
+    toggleScrollBtn.textContent = isManuallyPaused ? "▶ Play" : "⏸ Pause";
+  });
+}
 
-viewMoreBtn.addEventListener("click", () => {
-  homeSection.classList.add("hidden");
-  allEventsPage.classList.remove("hidden");
-  renderAllEvents();
-});
-
-backHomeBtn.addEventListener("click", () => {
-  allEventsPage.classList.add("hidden");
-  homeSection.classList.remove("hidden");
-});
-
-tabBtns.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    tabBtns.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentFilter = btn.getAttribute("data-filter");
+if (viewMoreBtn && homeSection && allEventsPage) {
+  viewMoreBtn.addEventListener("click", (e) => {
+    if (viewMoreBtn.tagName === "A") return;
+    e.preventDefault();
+    homeSection.classList.add("hidden");
+    allEventsPage.classList.remove("hidden");
     renderAllEvents();
   });
-});
+}
 
-categorySelect.addEventListener("change", () => {
-  currentCategory = categorySelect.value;
-  renderAllEvents();
-});
+if (backHomeBtn && allEventsPage && homeSection) {
+  backHomeBtn.addEventListener("click", () => {
+    allEventsPage.classList.add("hidden");
+    homeSection.classList.remove("hidden");
+  });
+}
 
-searchInput.addEventListener("input", renderAllEvents);
+if (tabBtns.length) {
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tabBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.getAttribute("data-filter");
+      renderAllEvents();
+    });
+  });
+}
 
-clearSearchBtn.addEventListener("click", () => {
-  searchInput.value = "";
-  renderAllEvents();
-  searchInput.focus();
-});
+if (categorySelect) {
+  categorySelect.addEventListener("change", () => {
+    currentCategory = categorySelect.value;
+    renderAllEvents();
+  });
+}
 
-joinForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (!selectedJoinEvent) return;
+if (searchInput) {
+  searchInput.addEventListener("input", renderAllEvents);
+}
 
-  const name = document.getElementById("join-name").value.trim();
-  const batch = document.getElementById("join-batch").value.trim();
-  const guests = document.getElementById("join-guests").value || "0";
+if (clearSearchBtn && searchInput) {
+  clearSearchBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    renderAllEvents();
+    searchInput.focus();
+  });
+}
 
-  joinForm.classList.add("hidden");
-  joinSuccessBox.classList.remove("hidden");
-  joinConfirmationText.innerHTML = `
-    Thank you, <strong>${escapeHtml(name)}</strong> (${escapeHtml(batch)}).<br />
-    Your application for <strong>${escapeHtml(selectedJoinEvent.title)}</strong> with <strong>${escapeHtml(guests)}</strong> guest(s) has been recorded.
-  `;
-});
+if (joinForm && joinSuccessBox && joinConfirmationText) {
+  joinForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!selectedJoinEvent) return;
+
+    const name = document.getElementById("join-name").value.trim();
+    const batch = document.getElementById("join-batch").value.trim();
+    const guests = document.getElementById("join-guests").value || "0";
+
+    joinForm.classList.add("hidden");
+    joinSuccessBox.classList.remove("hidden");
+    joinConfirmationText.innerHTML = `
+      Thank you, <strong>${escapeHtml(name)}</strong> (${escapeHtml(batch)}).<br />
+      Your application for <strong>${escapeHtml(selectedJoinEvent.title)}</strong> with <strong>${escapeHtml(guests)}</strong> guest(s) has been recorded.
+    `;
+  });
+}
 
 document.addEventListener("click", (e) => {
   const closeTrigger = e.target.closest("[data-close-modal]");
