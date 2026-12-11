@@ -154,8 +154,37 @@
     <h2>Notice Board</h2>
     <p>Latest announcements and updates</p>
   </div>
-  <div class="notice-box">
-    <p>No notices available at the moment.</p>
+
+  <div class="notice-box home-notices-wrapper">
+    <div class="notice-marquee-controls">
+      <span id="notice-scroll-status" class="notice-status-badge">
+        <span id="notice-status-dot" class="notice-dot"></span>
+        <span id="notice-status-text">Latest notices • Scrolling</span>
+      </span>
+
+      <button type="button" id="notice-pause-play-btn" class="notice-pause-btn" onclick="toggleNoticeManualScroll()">
+        <span id="notice-pause-icon">⏸</span>
+        <span id="notice-pause-label">Pause</span>
+      </button>
+    </div>
+
+    <div
+      id="notices-marquee-viewport"
+      class="notices-marquee-frame"
+      onmouseenter="setNoticePointerPaused(true)"
+      onmouseleave="setNoticePointerPaused(false)"
+      ontouchstart="setNoticePointerPaused(true)"
+      ontouchend="setNoticePointerPaused(false)"
+    >
+      <div id="notices-marquee-track" class="notices-marquee-track">
+        <div id="marquee-group-main" class="notices-marquee-group"></div>
+        <div id="marquee-group-duplicate" class="notices-marquee-group" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="notice-view-more-wrap">
+      <a href="./notices/" class="notice-view-more-btn">View All Notices →</a>
+    </div>
   </div>
 </section>
 
