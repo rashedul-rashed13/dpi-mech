@@ -7,6 +7,7 @@
   <title>Mechanical Alumni Association</title>
   <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./events/events.css">
 <script>
 (function () {
     if (sessionStorage.getItem("maaIntroDone") !== "1") {
@@ -158,14 +159,25 @@
   </div>
 </section>
 
-<section class="events-section" id="events">
+<section class="events-section home-events-section" id="home-events-section">
   <div class="section-title">
     <h2>Upcoming Events</h2>
     <p>Stay connected with our activities</p>
   </div>
-  <div class="event-box">
-    <div id="homeEventsSlider" class="events-slider"></div>
-    <a href="./events/index.html">View All Events →</a>
+
+  <div class="home-events-wrapper">
+    <div class="marquee-controls">
+      <span id="upcoming-count-label" class="upcoming-badge">Upcoming Events</span>
+      <button type="button" id="toggle-scroll-btn" class="pause-toggle-btn">⏸ Pause</button>
+    </div>
+
+    <div id="home-marquee-viewport" class="marquee-viewport">
+      <div id="home-events-track" class="marquee-track"></div>
+    </div>
+
+    <div class="view-more-wrapper">
+      <a href="./events/index.html" id="view-more-btn" class="view-more-btn">View All Events →</a>
+    </div>
   </div>
 </section>
 
@@ -587,6 +599,9 @@
 
 <!-- SUPABASE CONFIG -->
 <script src="./admin/assets/js/supabase-config.js"></script>
+
+<!-- EVENTS SCRIPT -->
+<script src="./events/events.js"></script>
 
 <!-- HOMEPAGE SCRIPT -->
 <script src="./script.js"></script>
