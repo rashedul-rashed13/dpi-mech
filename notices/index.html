@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alumni Notice Board — Live Preview</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Custom Notice Board Styles -->
+  <link rel="stylesheet" href="./notices.css" />
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-[#133827] selection:text-white min-h-screen flex flex-col">
+
+  <!-- Top Context & Real-Time Date Bar -->
+  <header class="bg-[#133827] text-white text-xs py-2.5 px-4 border-b border-white/10 sticky top-0 z-30">
+    <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-medium truncate">
+        <span class="w-2 h-2 rounded-full bg-[#D4AF37] shrink-0"></span>
+        <span id="context-status-label" class="truncate">Students Alumni Association • Notice Board</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="reference-date-picker" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/15 px-2.5 py-1 rounded-md text-[11px] font-semibold text-white cursor-pointer transition-colors" title="Defaults to your real system date. Change to test archive and expiry.">
+          <i class="fa-regular fa-calendar-check text-[#D4AF37]"></i>
+          <span>Today:</span>
+          <input
+            type="date"
+            id="reference-date-picker"
+            onchange="handleReferenceDateChange()"
+            class="bg-transparent text-[#D4AF37] font-bold outline-none cursor-pointer text-[11px]"
+          />
+        </label>
+        <button
+          type="button"
+          id="reset-today-btn"
+          onclick="resetToRealToday()"
+          class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-[#D4AF37] text-[#133827] hover:brightness-105 cursor-pointer"
+        >
+          Reset Today
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 py-8 sm:py-12 px-4 sm:px-6 bg-white">
+
+    <!-- =====================================================================
+         1. HOME VIEW ("Notice Board" Continuous Upward Loop, Today First)
+         ===================================================================== -->
+    <section id="home-notices-section" class="max-w-2xl mx-auto animate-view">
+      <div class="text-center mb-6 sm:mb-7">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#133827] tracking-tight">
+          Notice Board
+        </h2>
+        <div class="w-16 h-1 bg-[#D4AF37] rounded-full mx-auto my-2.5"></div>
+        <p class="text-slate-500 text-xs sm:text-sm font-medium">
+          Official circulars, registration deadlines, and important announcements
+        </p>
+      </div>
+
+      <!-- Pause / Play Control Row -->
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <span id="scroll-status-indicator" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+          <span id="scroll-status-dot" class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+          <span id="scroll-status-text">Today's notices on top • Scrolling continuously</span>
+        </span>
+
+        <button
+          type="button"
+          id="pause-play-btn"
+          onclick="toggleManualScroll()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-[#133827] text-xs font-bold border border-slate-200 shadow-2xs transition-all cursor-pointer"
+        >
+          <i id="pause-play-icon" class="fa-solid fa-pause text-[#D4AF37] text-[11px]"></i>
+          <span id="pause-play-label">Pause</span>
+        </button>
+      </div>
+
+      <!-- Continuous Upward Scrolling Viewport -->
+      <div
+        id="notices-marquee-viewport"
+        class="notices-marquee-frame"
+        onmouseenter="setPointerPaused(true)"
+        onmouseleave="setPointerPaused(false)"
+        ontouchstart="setPointerPaused(true)"
+        ontouchend="setPointerPaused(false)"
+        ontouchcancel="setPointerPaused(false)"
+      >
+        <div id="notices-marquee-track" class="notices-marquee-track">
+          <div id="marquee-group-main" class="notices-marquee-group"></div>
+          <div id="marquee-group-duplicate" class="notices-marquee-group" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- View More -> Button -->
+      <div class="mt-6 text-center">
+        <button
+          type="button"
+          id="view-more-btn"
+          onclick="openFullNoticesView()"
+          class="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-[#133827] hover:bg-[#0d271b] text-white font-bold text-sm shadow-xs border border-[#D4AF37]/45 transition-all duration-200 cursor-pointer"
+        >
+          <span>View More</span>
+          <span class="text-[#D4AF37] transition-transform duration-200 group-hover:translate-x-1">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         2. FULL NOTICES PAGE (OPENED VIA "VIEW MORE ->")
+         ===================================================================== -->
+    <section id="all-notices-page" class="max-w-2xl mx-auto hidden animate-view">
+      <div class="mb-4">
+        <button
+          type="button"
+          id="back-home-btn"
+          onclick="returnToHomeSection()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#133827] text-xs sm:text-sm font-bold border border-slate-200 shadow-2xs transition-all cursor-pointer"
+        >
+          <span>← Back</span>
+        </button>
+      </div>
+
+      <div class="text-center mb-6">
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#133827] tracking-tight">
+          All Notices
+        </h1>
+        <div class="w-16 h-1 bg-[#D4AF37] rounded-full mx-auto mt-2.5"></div>
+      </div>
+
+      <!-- Single-Line Control Row: All Notices | Category | Archive | Expired -->
+      <div class="single-line-controls mb-3.5" role="tablist" aria-label="Filter notices">
+        <button
+          type="button"
+          id="filter-tab-all"
+          onclick="setActiveFilter('all')"
+          class="control-tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer bg-[#133827] text-white shadow-2xs"
+        >
+          All Notices
+        </button>
+
+        <div class="inline-category-wrap">
+          <label for="notice-category-select" class="sr-only">Category</label>
+          <select
+            id="notice-category-select"
+            onchange="handleCategoryChange()"
+            class="inline-category-select"
+          >
+            <option value="All Categories">Category</option>
+            <option value="General">General</option>
+            <option value="Registration">Registration</option>
+            <option value="Scholarship">Scholarship</option>
+            <option value="Sports & Match">Sports &amp; Match</option>
+          </select>
+          <i class="fa-solid fa-chevron-down text-[9px] text-[#133827] pointer-events-none absolute right-2"></i>
+        </div>
+
+        <button
+          type="button"
+          id="filter-tab-archive"
+          onclick="setActiveFilter('archive')"
+          class="control-tab-btn control-right-group px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-[#133827] hover:bg-white border border-transparent hover:border-slate-200"
+        >
+          Archive
+        </button>
+
+        <button
+          type="button"
+          id="filter-tab-expired"
+          onclick="setActiveFilter('expired')"
+          class="control-tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-[#133827] hover:bg-white border border-transparent hover:border-slate-200"
+        >
+          Expired
+        </button>
+      </div>
+
+      <!-- Full-Width Sharp-Edged Boxed Search Bar -->
+      <div class="mb-5">
+        <div class="boxed-search-card">
+          <span class="boxed-search-badge" aria-hidden="true">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input
+            type="text"
+            id="notices-search-input"
+            oninput="handleSearchInput()"
+            placeholder="Search notices by title, deadline, or category..."
+            class="boxed-search-input"
+          />
+          <button
+            type="button"
+            id="search-clear-btn"
+            onclick="clearSearchQuery()"
+            aria-label="Clear search text"
+            class="hidden px-3.5 py-2 text-slate-400 hover:text-[#133827] transition-colors cursor-pointer font-bold text-sm"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 px-1">
+          <p id="filtered-count-text" class="text-xs font-medium text-slate-500">
+            Showing notices
+          </p>
+          <div class="flex items-center gap-1.5">
+            <span id="current-category-badge" class="text-[11px] font-bold text-[#133827] bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
+              All Categories
+            </span>
+            <span id="current-filter-badge" class="text-[11px] font-bold text-[#133827] bg-[#F4EBD0] px-2.5 py-0.5 rounded-full">
+              All Notices
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtered Notices Cards Container -->
+      <div id="full-notices-list" class="space-y-3.5 sm:space-y-4"></div>
+
+      <!-- Empty State -->
+      <div id="empty-notices-box" class="hidden bg-white rounded-xl p-8 text-center border border-slate-200">
+        <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i class="fa-regular fa-file-lines text-lg"></i>
+        </div>
+        <p class="text-sm font-bold text-[#133827]">No matching notices found</p>
+        <p class="text-xs text-slate-500 mt-1">
+          Try another keyword, change category, or switch filter tabs.
+        </p>
+        <button
+          type="button"
+          onclick="resetSearchAndFilter()"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#133827] hover:bg-[#0d271b] text-white text-xs font-bold cursor-pointer"
+        >
+          <span>Reset Filters</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       3. NOTICE DETAILS MODAL (WITH ATTACHED FILES)
+       ===================================================================== -->
+  <div id="details-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-2xs p-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[88vh] animate-view">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#133827] via-[#D4AF37] to-[#133827]"></div>
+
+      <div class="p-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="modal-detail-category" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F4EBD0] text-[#133827]">
+              General
+            </span>
+            <span id="modal-detail-state-pill" class="hidden inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <h3 id="modal-detail-title" class="text-lg font-extrabold text-[#133827] mt-1.5 leading-snug">
+            Notice Title
+          </h3>
+          <p id="modal-detail-published" class="text-[11px] font-medium text-slate-400 mt-1"></p>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeDetailsModal()"
+          aria-label="Close notice details modal"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto modal-body-scroll space-y-4">
+        <!-- Shown ONLY when the notice has a deadline set -->
+        <div id="modal-detail-deadline-box" class="hidden bg-[#F8FAFC] px-3.5 py-2.5 rounded-xl border border-slate-200/80 text-xs sm:text-sm text-slate-700 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-regular fa-clock text-[#D4AF37] w-4 text-center"></i>
+            <span id="modal-detail-deadline" class="font-semibold text-[#133827]"></span>
+          </div>
+          <span id="modal-detail-deadline-status" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"></span>
+        </div>
+
+        <!-- Full Notice Body -->
+        <div id="modal-detail-paragraphs" class="text-sm text-slate-600 leading-relaxed space-y-3"></div>
+
+        <!-- Attached Files Section (shown only when attachments exist) -->
+        <div id="modal-attachments-section" class="hidden pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#133827] mb-2.5">
+            <i class="fa-solid fa-paperclip text-[#D4AF37]"></i>
+            <span>Attached Files</span>
+          </div>
+          <div id="modal-attachments-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:px-5 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+        <button
+          type="button"
+          onclick="closeDetailsModal()"
+          class="px-5 py-2 rounded-lg bg-[#133827] hover:bg-[#0d271b] text-white text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. FILE PREVIEW MODAL
+       ===================================================================== -->
+  <div id="file-preview-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/75 backdrop-blur-2xs p-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[88vh] animate-view">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#133827] via-[#D4AF37] to-[#133827]"></div>
+
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#133827] bg-[#F4EBD0] px-2 py-0.5 rounded-full">
+            File Preview
+          </span>
+          <h4 id="file-preview-name" class="text-sm sm:text-base font-extrabold text-[#133827] mt-1 truncate">
+            Document.pdf
+          </h4>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeFilePreviewModal()"
+          aria-label="Close file preview"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div id="file-preview-body" class="p-5 overflow-y-auto modal-body-scroll bg-slate-50 text-xs sm:text-sm text-slate-700"></div>
+
+      <div class="px-5 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onclick="closeFilePreviewModal()"
+          class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          Back to Notice
+        </button>
+
+        <button
+          type="button"
+          id="file-preview-download-btn"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#133827] hover:bg-[#0d271b] text-white text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          <i class="fa-solid fa-download text-[#D4AF37] text-xs"></i>
+          <span>Download</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Notice Board Logic -->
+  <script src="./notices.js"></script>
+</body>
+</html>
