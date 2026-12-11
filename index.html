@@ -1,202 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head> 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#062e24">
   <title>Mechanical Alumni Association</title>
   <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./events/events.css">
-
-  <style>
-    .home-notice-widget-wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-
-    .home-notice-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: #475569;
-    }
-
-    .home-notice-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-    }
-
-    .home-notice-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #16a34a;
-      display: inline-block;
-    }
-
-    .home-notice-pause-btn {
-      background: #ffffff;
-      color: #0F3D2E;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .home-notice-pause-btn:hover {
-      border-color: #C89D3C;
-      background: #fdfaf0;
-    }
-
-    .home-notice-viewport {
-      position: relative;
-      height: 225px;
-      overflow: hidden;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-top: 3px solid #C89D3C;
-      border-radius: 10px;
-      box-shadow: 0 4px 14px rgba(15, 61, 46, 0.06);
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        #000000 8%,
-        #000000 92%,
-        transparent 100%
-      );
-      mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        #000000 8%,
-        #000000 92%,
-        transparent 100%
-      );
-    }
-
-    .home-notice-track {
-      display: flex;
-      flex-direction: column;
-      will-change: transform;
-    }
-
-    .home-notice-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px;
-    }
-
-    .home-notice-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 9px 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-left: 3px solid #0F3D2E;
-      border-radius: 8px;
-      text-decoration: none;
-      color: inherit;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .home-notice-item:hover {
-      background: #fdfaf0;
-      border-color: #C89D3C;
-      border-left-color: #C89D3C;
-    }
-
-    .home-notice-item-main {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .home-notice-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #9c741e;
-      margin-bottom: 2px;
-    }
-
-    .home-notice-today-tag {
-      background: #0F3D2E;
-      color: #f4ebd0;
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 9px;
-    }
-
-    .home-notice-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 700;
-      color: #0F3D2E;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .home-notice-arrow {
-      color: #0F3D2E;
-      font-weight: 700;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    .home-notice-footer {
-      margin-top: 12px;
-      text-align: center;
-    }
-
-    .home-notice-view-all {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 18px;
-      background: #0F3D2E;
-      color: #ffffff;
-      border: 1px solid #C89D3C;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      transition: background-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .home-notice-view-all:hover {
-      background: #09291e;
-      transform: translateY(-1px);
-    }
-  </style>
-
-  <script>
-    (function () {
-      if (sessionStorage.getItem("maaIntroDone") !== "1") {
+<script>
+(function () {
+    if (sessionStorage.getItem("maaIntroDone") !== "1") {
         window.location.replace("./preloader.html");
-      } else {
+    } else {
         sessionStorage.removeItem("maaIntroDone");
-      }
-    })();
-  </script>
+    }
+})();
+</script>
 </head>
 
-<body>
+  <body>
 
 <div class="site-header">
   <header class="header">
@@ -242,7 +64,7 @@
 
       <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>
       <li><a href="./events/index.html">Events</a></li>
-      <li><a href="./Notices/index.html">Notices</a></li>
+      <li><a href="#notices">Notices</a></li>
 
       <li class="has-dropdown">
         <a href="#">More <span>▾</span></a>
@@ -331,55 +153,19 @@
     <h2>Notice Board</h2>
     <p>Latest announcements and updates</p>
   </div>
-
-  <div class="home-notice-widget-wrap">
-    <div class="home-notice-toolbar">
-      <span class="home-notice-status">
-        <span class="home-notice-dot" id="homeNoticeDot"></span>
-        <span id="homeNoticeStatusText">Scrolling notices</span>
-      </span>
-      <button type="button" class="home-notice-pause-btn" id="homeNoticePauseBtn">⏸ Pause</button>
-    </div>
-
-    <div
-      class="home-notice-viewport"
-      id="homeNoticeViewport"
-      onmouseenter="setHomeNoticeHoverPause(true)"
-      onmouseleave="setHomeNoticeHoverPause(false)"
-      ontouchstart="setHomeNoticeHoverPause(true)"
-      ontouchend="setHomeNoticeHoverPause(false)"
-    >
-      <div class="home-notice-track" id="homeNoticeTrack">
-        <div class="home-notice-group" id="homeNoticeGroupA"></div>
-        <div class="home-notice-group" id="homeNoticeGroupB" aria-hidden="true"></div>
-      </div>
-    </div>
-
-    <div class="home-notice-footer">
-      <a href="./Notices/index.html" class="home-notice-view-all">View All Notices →</a>
-    </div>
+  <div class="notice-box">
+    <p>No notices available at the moment.</p>
   </div>
 </section>
 
-<section class="events-section home-events-section" id="home-events-section">
+<section class="events-section" id="events">
   <div class="section-title">
     <h2>Upcoming Events</h2>
     <p>Stay connected with our activities</p>
   </div>
-
-  <div class="home-events-wrapper">
-    <div class="marquee-controls">
-      <span id="upcoming-count-label" class="upcoming-badge">Upcoming Events</span>
-      <button type="button" id="toggle-scroll-btn" class="pause-toggle-btn">⏸ Pause</button>
-    </div>
-
-    <div id="home-marquee-viewport" class="marquee-viewport">
-      <div id="home-events-track" class="marquee-track"></div>
-    </div>
-
-    <div class="view-more-wrapper">
-      <a href="./events/index.html" id="view-more-btn" class="view-more-btn">View All Events →</a>
-    </div>
+  <div class="event-box">
+    <p>Upcoming events will be published here.</p>
+    <a href="./events/index.html">View All Events →</a>
   </div>
 </section>
 
@@ -412,6 +198,7 @@
   <a href="./contact/index.html">Contact Details →</a>
 </section>
 
+
 <!-- =========================================
      MECHANICAL ALUMNI ASSOCIATION FOOTER
 ========================================= -->
@@ -439,7 +226,6 @@
         </div>
 
       </div>
-
       <!-- FACEBOOK LINKS -->
       <div class="mech-footer-social-links" aria-label="Social media links">
 
@@ -514,6 +300,7 @@
 
     </div>
 
+
     <!-- NAVIGATION -->
     <div class="mech-footer-column mech-footer-navigation">
 
@@ -537,6 +324,7 @@
       </a>
 
     </div>
+
 
     <!-- MEMBERSHIP -->
     <div class="mech-footer-column mech-footer-membership">
@@ -563,13 +351,17 @@
         </li>
       </ul>
 
+      <!-- Future BTEB / TECHEDU links can be added here -->
+
     </div>
+
 
     <!-- OFFICIAL CAMPUS PORTAL -->
     <div class="mech-footer-column mech-footer-campus">
 
       <h3>Official Campus Portal</h3>
 
+      <!-- CAMPUS ADDRESS -->
       <div class="mech-footer-info">
 
         <span class="mech-footer-info-icon" aria-hidden="true">
@@ -581,11 +373,14 @@
 
         <p>
           <strong>Dhaka Govt. Polytechnic Institute</strong>
-          <span></span>
+          <span>
+            
+          </span>
         </p>
 
       </div>
 
+      <!-- OFFICIAL WEBSITE -->
       <div class="mech-footer-info">
 
         <span class="mech-footer-info-icon" aria-hidden="true">
@@ -607,6 +402,7 @@
 
       </div>
 
+      <!-- CAMPUS FACEBOOK -->
       <div class="mech-footer-info">
 
         <span class="mech-footer-info-icon" aria-hidden="true">
@@ -641,6 +437,7 @@
 
   </div>
 
+
   <!-- FOOTER BOTTOM -->
   <div class="mech-footer-bottom">
 
@@ -662,6 +459,7 @@
   </div>
 
 </footer>
+
 
 <!-- REGISTER POPUP -->
 <div class="register-modal" id="registerModal" aria-hidden="true">
@@ -697,6 +495,7 @@
     <p class="register-modal-footer">Mechanical Alumni Association</p>
   </div>
 </div>
+
 
 <!-- LOGIN POPUP -->
 <div class="login-modal" id="loginModal" aria-hidden="true">
@@ -742,6 +541,7 @@
   </div>
 </div>
 
+
 <!-- PROFILE PANEL -->
 <div id="profilePanel" class="profile-panel" hidden>
   <div class="profile-panel-header">
@@ -781,133 +581,12 @@
 
 <div id="authNoticeToast" role="status" aria-live="polite">প্রথমে Login করুন</div>
 
-<script>
-  (function () {
-    const homeNotices = [
-      { id: 1, title: "Annual Reunion Registration Open", category: "Registration", publishDate: "2026-12-11" },
-      { id: 2, title: "Office Hours & Member Directory Update", category: "General", publishDate: "2026-12-11" },
-      { id: 3, title: "Merit & Need-Based Scholarship Notice", category: "Scholarship", publishDate: "2026-12-08" },
-      { id: 4, title: "Friendly Football & Cricket Match Registration", category: "Sports & Match", publishDate: "2026-12-04" },
-      { id: 5, title: "Annual Committee Summary Circular", category: "General", publishDate: "2026-10-12" }
-    ];
-
-    function getTodayIso() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    const todayIso = getTodayIso();
-    const sorted = [...homeNotices].sort((a, b) => {
-      const aToday = a.publishDate === todayIso ? 1 : 0;
-      const bToday = b.publishDate === todayIso ? 1 : 0;
-      if (aToday !== bToday) return bToday - aToday;
-      return b.publishDate.localeCompare(a.publishDate);
-    });
-
-    const groupA = document.getElementById("homeNoticeGroupA");
-    const groupB = document.getElementById("homeNoticeGroupB");
-    const track = document.getElementById("homeNoticeTrack");
-    const pauseBtn = document.getElementById("homeNoticePauseBtn");
-    const statusText = document.getElementById("homeNoticeStatusText");
-    const dot = document.getElementById("homeNoticeDot");
-
-    if (!groupA || !groupB || !track) return;
-
-    const htmlItems = sorted.map((n) => {
-      const isToday = n.publishDate === todayIso;
-      return `
-        <a href="./Notices/index.html" class="home-notice-item">
-          <div class="home-notice-item-main">
-            <div class="home-notice-meta">
-              <span>${n.category}</span>
-              ${isToday ? '<span class="home-notice-today-tag">Today</span>' : ""}
-            </div>
-            <p class="home-notice-title">${n.title}</p>
-          </div>
-          <span class="home-notice-arrow" aria-hidden="true">→</span>
-        </a>
-      `;
-    }).join("");
-
-    groupA.innerHTML = htmlItems;
-    groupB.innerHTML = htmlItems;
-
-    let manualPaused = false;
-    let hoverPaused = false;
-    let pos = 0;
-    let groupHeight = 0;
-    let lastTime = null;
-    const speedPxPerSec = 18;
-
-    function measureGroup() {
-      groupHeight = groupA.getBoundingClientRect().height;
-      if (groupHeight > 0) {
-        pos = pos % groupHeight;
-      }
-    }
-
-    function updateUi() {
-      if (manualPaused) {
-        pauseBtn.textContent = "▶ Play";
-        statusText.textContent = "Paused";
-        dot.style.background = "#d97706";
-      } else if (hoverPaused) {
-        pauseBtn.textContent = "⏸ Pause";
-        statusText.textContent = "Paused on hover";
-        dot.style.background = "#C89D3C";
-      } else {
-        pauseBtn.textContent = "⏸ Pause";
-        statusText.textContent = "Scrolling notices";
-        dot.style.background = "#16a34a";
-      }
-    }
-
-    window.setHomeNoticeHoverPause = function (paused) {
-      hoverPaused = Boolean(paused);
-      updateUi();
-    };
-
-    if (pauseBtn) {
-      pauseBtn.addEventListener("click", function () {
-        manualPaused = !manualPaused;
-        updateUi();
-      });
-    }
-
-    function step(timestamp) {
-      if (lastTime !== null && !manualPaused && !hoverPaused && groupHeight > 0) {
-        const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
-        pos += speedPxPerSec * dt;
-        if (pos >= groupHeight) {
-          pos -= groupHeight;
-        }
-        track.style.transform = `translate3d(0, ${-pos}px, 0)`;
-      }
-      lastTime = timestamp;
-      requestAnimationFrame(step);
-    }
-
-    window.addEventListener("load", measureGroup);
-    window.addEventListener("resize", measureGroup);
-    requestAnimationFrame(() => {
-      measureGroup();
-      updateUi();
-      requestAnimationFrame(step);
-    });
-  })();
-</script>
 
 <!-- SUPABASE SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- SUPABASE CONFIG -->
 <script src="./admin/assets/js/supabase-config.js"></script>
-
-<!-- EVENTS SCRIPT -->
-<script src="./events/events.js"></script>
 
 <!-- HOMEPAGE SCRIPT -->
 <script src="./script.js"></script>
