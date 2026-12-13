@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
@@ -549,7 +548,8 @@ document.addEventListener("DOMContentLoaded", function () {
   ========================================= */
 
   if (menuToggle && navMenu) {
-    menuToggle.addEventListener("click", function () {
+    menuToggle.addEventListener("click", function (event) {
+      event.stopPropagation();
       const isOpen = navMenu.classList.toggle("active");
 
       menuToggle.setAttribute(
@@ -563,17 +563,33 @@ document.addEventListener("DOMContentLoaded", function () {
     link.addEventListener("click", function (event) {
       if (window.innerWidth <= 950) {
         event.preventDefault();
+        event.stopPropagation();
 
-        link.parentElement.classList.toggle("open");
+        const currentItem = link.parentElement;
+
+        document.querySelectorAll(".has-dropdown.open").forEach(function (item) {
+          if (item !== currentItem) {
+            item.classList.remove("open");
+          }
+        });
+
+        currentItem.classList.toggle("open");
       }
     });
   });
 
   document.querySelectorAll(".nav-menu a").forEach(function (link) {
+    if (link.parentElement?.classList.contains("has-dropdown")) {
+      return;
+    }
+
     link.addEventListener("click", function () {
       if (window.innerWidth <= 950) {
         navMenu?.classList.remove("active");
         menuToggle?.setAttribute("aria-expanded", "false");
+        document.querySelectorAll(".has-dropdown.open").forEach(function (item) {
+          item.classList.remove("open");
+        });
       }
     });
   });
