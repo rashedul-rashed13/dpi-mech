@@ -55,7 +55,7 @@ function createNoticeCard(notice) {
 
   return `
     <article class="notice-card" data-notice-id="${escapeHtml(notice.id)}">
-      <div class="notice-card-main">
+      <div>
         <h3 class="notice-card-title">${escapeHtml(notice.title)}</h3>
         <p class="notice-published-text">Notice Published: ${escapeHtml(notice.publishedDate)}</p>
       </div>
@@ -117,7 +117,6 @@ function initHomeTicker() {
   const track = document.createElement("div");
   track.className = "notice-ticker-track";
 
-  // Duplicate list once for seamless bottom-to-top loop
   const looped = [...ALL_NOTICES, ...ALL_NOTICES];
   track.innerHTML = looped.map(createNoticeCard).join("");
   tickerBox.appendChild(track);
@@ -125,7 +124,7 @@ function initHomeTicker() {
   let paused = false;
   let hoverPaused = false;
   let offset = 0;
-  const speed = 0.45; // px per frame
+  const speed = 0.45;
 
   const toggleBtn = document.getElementById("toggleTickerBtn");
   if (toggleBtn) {
@@ -168,7 +167,6 @@ function initArchivePage() {
 
   if (!listEl) return;
 
-  // Populate unique archive dates (YYYY-MM)
   if (archiveEl) {
     const months = [...new Set(ALL_NOTICES.map((n) => n.publishedDate.slice(0, 7)))];
     months.forEach((ym) => {
