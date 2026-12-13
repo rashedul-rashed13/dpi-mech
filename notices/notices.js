@@ -1,279 +1,227 @@
-const STORAGE_KEY = "alumni_notices_data_v1";
+// Future Google Sheet integration hook
+const GOOGLE_SHEET_NOTICE_URL = "";
 
-const INITIAL_NOTICES = [
+const ALL_NOTICES = [
   {
-    id: "n-1",
-    title: "Annual Alumni Reunion Registration Open",
-    publishDate: "2026-12-05",
-    category: "Registration",
-    archived: false,
-    body: "Registration is now open for the Annual Alumni Reunion. Please complete your profile details and confirm your attendance.",
-    file: {
-      name: "reunion-registration-form.txt",
-      type: "Text Document (.txt)",
-      size: "1.2 KB",
-      content: "Annual Alumni Reunion Registration\nFull Name:\nBatch / Graduation Year:\nContact Number:\nAttendance Status: Confirmed"
-    }
+    id: "n-101",
+    title: "Annual General Meeting & Reunion Schedule",
+    publishedDate: "2026-12-10",
+    category: "Events",
+    summary: "Venue, reporting time, and agenda for the upcoming alumni assembly.",
+    fileUrl: "agm-schedule.pdf",
+    fileName: "agm-schedule.pdf"
   },
   {
-    id: "n-2",
-    title: "Alumni Scholarship Fund Application Notice",
-    publishDate: "2026-12-01",
-    category: "Scholarship",
-    archived: false,
-    body: "Eligible students may apply for the Alumni Scholarship Fund with supporting academic records and a brief statement of need.",
-    file: {
-      name: "scholarship-checklist.txt",
-      type: "Text Document (.txt)",
-      size: "860 B",
-      content: "Scholarship Application Checklist\n1. Latest academic transcript copy\n2. Student ID summary\n3. Short financial statement"
-    }
+    id: "n-102",
+    title: "Semester Exam Routine & Room Allocation",
+    publishedDate: "2026-12-05",
+    category: "Academic",
+    summary: "Updated examination dates and invigilation instructions for all batches.",
+    fileUrl: "",
+    fileName: ""
   },
   {
-    id: "n-3",
-    title: "Inter-Batch Football & Cricket Friendly Match",
-    publishDate: "2026-11-26",
-    category: "Sports & Match",
-    archived: false,
-    body: "Friendly football and cricket matches between alumni batches will be held on the campus field. Team lists should be submitted to the sports coordinator.",
-    file: null
+    id: "n-103",
+    title: "Substation Equipment Maintenance Circular",
+    publishedDate: "2026-11-28",
+    category: "Admin",
+    summary: "Scheduled inspection and safety compliance checklist for technical staff.",
+    fileUrl: "substation-circular.pdf",
+    fileName: "substation-circular.pdf"
   },
   {
-    id: "n-4",
-    title: "Executive Committee General Notice",
-    publishDate: "2026-11-18",
-    category: "General",
-    archived: false,
-    body: "General announcements regarding member directory updates and upcoming association activities are available for all registered alumni.",
-    file: null
-  },
-  {
-    id: "n-5",
-    title: "Previous Year Get-Together & Cultural Program",
-    publishDate: "2025-12-20",
-    category: "General",
-    archived: true,
-    body: "This notice has been moved to the archive.",
-    file: {
-      name: "previous-program-summary.txt",
-      type: "Text Document (.txt)",
-      size: "640 B",
-      content: "Previous Year Get-Together Summary\nVenue: Main Auditorium\nStatus: Completed & Archived"
-    }
+    id: "n-104",
+    title: "Scholarship & Merit Grant Application Notice",
+    publishedDate: "2026-11-18",
+    category: "Academic",
+    summary: "Submission deadline and required documents for student grant applicants.",
+    fileUrl: "scholarship-form.pdf",
+    fileName: "scholarship-form.pdf"
   }
 ];
 
-function getNotices() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_NOTICES));
-      return [...INITIAL_NOTICES];
-    }
-    const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) ? parsed : [...INITIAL_NOTICES];
-  } catch {
-    return [...INITIAL_NOTICES];
-  }
+function escapeHtml(value = "") {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
-const state = {
-  notices: getNotices(),
-  tab: "ALL", // "ALL" | "CATEGORY" | "ARCHIVE"
-  category: "ALL",
-  search: ""
-};
+function createNoticeCard(notice) {
+  const downloadBtn = notice.fileUrl
+    ? `<a class="notice-btn notice-btn-ghost" href="${escapeHtml(notice.fileUrl)}" download="${escapeHtml(notice.fileName || "notice-file")}">Download</a>`
+    : "";
 
-let activeBlobUrl = null;
-
-const tabAll = document.getElementById("tabAll");
-const categoryBox = document.getElementById("categoryBox");
-const categorySelect = document.getElementById("categorySelect");
-const tabArchive = document.getElementById("tabArchive");
-const searchInput = document.getElementById("searchInput");
-const noticeList = document.getElementById("noticeList");
-
-const modal = document.getElementById("noticeModal");
-const closeModalBtn = document.getElementById("closeModalBtn");
-const modalCategory = document.getElementById("modalCategory");
-const modalTitle = document.getElementById("modalTitle");
-const modalDate = document.getElementById("modalDate");
-const modalBody = document.getElementById("modalBody");
-const modalFileBox = document.getElementById("modalFileBox");
-
-function updateTabs() {
-  tabAll.classList.toggle("is-active", state.tab === "ALL");
-  categoryBox.classList.toggle("is-active", state.tab === "CATEGORY");
-  tabArchive.classList.toggle("is-active", state.tab === "ARCHIVE");
+  return `
+    <article class="notice-card" data-notice-id="${escapeHtml(notice.id)}">
+      <div class="notice-card-main">
+        <h3 class="notice-card-title">${escapeHtml(notice.title)}</h3>
+        <p class="notice-published-text">Notice Published: ${escapeHtml(notice.publishedDate)}</p>
+      </div>
+      <div class="notice-card-right">
+        ${downloadBtn}
+        <button type="button" class="notice-btn notice-btn-primary" data-read-more="${escapeHtml(notice.id)}">Read More</button>
+      </div>
+    </article>
+  `;
 }
 
-function getFiltered() {
-  const query = state.search.trim().toLowerCase();
+function openNoticeModal(noticeId) {
+  const modal = document.getElementById("noticeModal");
+  if (!modal) return;
 
-  return state.notices.filter((item) => {
-    const isArchived = Boolean(item.archived);
+  const item = ALL_NOTICES.find((n) => n.id === noticeId);
+  if (!item) return;
 
-    if (state.tab === "ARCHIVE") {
-      if (!isArchived) return false;
-    } else {
-      if (isArchived) return false;
-      if (
-        state.tab === "CATEGORY" &&
-        state.category !== "ALL" &&
-        item.category !== state.category
-      ) {
-        return false;
-      }
-    }
+  document.getElementById("modalNoticeTitle").textContent = item.title;
+  document.getElementById("modalNoticePublished").textContent = `Notice Published: ${item.publishedDate}`;
+  document.getElementById("modalNoticeBody").textContent = item.summary;
 
-    if (!query) return true;
-    const text = `${item.title} ${item.category} ${item.publishDate} ${item.body}`.toLowerCase();
-    return text.includes(query);
-  });
-}
+  const actions = document.getElementById("modalNoticeActions");
+  actions.innerHTML = item.fileUrl
+    ? `<a class="notice-btn notice-btn-primary" href="${escapeHtml(item.fileUrl)}" download="${escapeHtml(item.fileName || "notice-file")}">Download</a>`
+    : "";
 
-function renderList() {
-  updateTabs();
-  const list = getFiltered();
-  noticeList.innerHTML = "";
-
-  if (!list.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty-box";
-    empty.textContent = "No notices found.";
-    noticeList.appendChild(empty);
-    return;
-  }
-
-  for (const notice of list) {
-    const card = document.createElement("article");
-    card.className = `notice-card${notice.archived ? " is-archived" : ""}`;
-
-    const title = document.createElement("h2");
-    title.className = "notice-title";
-    title.textContent = notice.title;
-
-    const footer = document.createElement("div");
-    footer.className = "notice-footer";
-
-    const dateEl = document.createElement("span");
-    dateEl.className = "notice-date";
-    dateEl.textContent = `Publish Date: ${notice.publishDate}`;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "read-more-btn";
-    btn.textContent = "Read More ->";
-    btn.addEventListener("click", () => openDetailModal(notice));
-
-    footer.append(dateEl, btn);
-    card.append(title, footer);
-    noticeList.appendChild(card);
-  }
-}
-
-function renderFileSection(file) {
-  if (activeBlobUrl) {
-    URL.revokeObjectURL(activeBlobUrl);
-    activeBlobUrl = null;
-  }
-
-  modalFileBox.innerHTML = "";
-
-  const metaWrap = document.createElement("div");
-  metaWrap.className = "file-meta";
-
-  if (!file || !file.name) {
-    const label = document.createElement("span");
-    label.className = "file-name";
-    label.textContent = "Attached File: None";
-
-    const info = document.createElement("span");
-    info.className = "file-info";
-    info.textContent = "No file is attached to this notice.";
-
-    metaWrap.append(label, info);
-    modalFileBox.appendChild(metaWrap);
-    return;
-  }
-
-  const label = document.createElement("span");
-  label.className = "file-name";
-  label.textContent = `Attached File: ${file.name}`;
-
-  const info = document.createElement("span");
-  info.className = "file-info";
-  info.textContent = `${file.type || "File"} · ${file.size || ""}`.trim();
-
-  const blob = new Blob([file.content || ""], { type: "text/plain;charset=utf-8" });
-  activeBlobUrl = URL.createObjectURL(blob);
-
-  const downloadLink = document.createElement("a");
-  downloadLink.className = "download-btn";
-  downloadLink.href = activeBlobUrl;
-  downloadLink.download = file.name;
-  downloadLink.textContent = "Download File";
-
-  metaWrap.append(label, info);
-  modalFileBox.append(metaWrap, downloadLink);
-}
-
-function openDetailModal(notice) {
-  modalCategory.textContent = notice.archived
-    ? `${notice.category} · Archived`
-    : notice.category;
-  modalTitle.textContent = notice.title;
-  modalDate.textContent = `Publish Date: ${notice.publishDate}`;
-  modalBody.textContent = notice.body;
-
-  renderFileSection(notice.file);
   modal.hidden = false;
 }
 
-function closeDetailModal() {
-  modal.hidden = true;
-  if (activeBlobUrl) {
-    URL.revokeObjectURL(activeBlobUrl);
-    activeBlobUrl = null;
+function initModalEvents() {
+  const modal = document.getElementById("noticeModal");
+  const closeBtn = document.getElementById("closeNoticeModalBtn");
+
+  document.addEventListener("click", (event) => {
+    const readBtn = event.target.closest("[data-read-more]");
+    if (readBtn) {
+      openNoticeModal(readBtn.getAttribute("data-read-more"));
+    }
+  });
+
+  if (closeBtn && modal) {
+    closeBtn.addEventListener("click", () => {
+      modal.hidden = true;
+    });
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        modal.hidden = true;
+      }
+    });
   }
 }
 
-tabAll.addEventListener("click", () => {
-  state.tab = "ALL";
-  renderList();
-});
+function initHomeTicker() {
+  const tickerBox = document.getElementById("homeNoticeTicker");
+  if (!tickerBox || !ALL_NOTICES.length) return;
 
-categoryBox.addEventListener("click", (e) => {
-  if (e.target !== categorySelect) {
-    state.tab = "CATEGORY";
-    renderList();
+  const track = document.createElement("div");
+  track.className = "notice-ticker-track";
+
+  // Duplicate list once for seamless bottom-to-top loop
+  const looped = [...ALL_NOTICES, ...ALL_NOTICES];
+  track.innerHTML = looped.map(createNoticeCard).join("");
+  tickerBox.appendChild(track);
+
+  let paused = false;
+  let hoverPaused = false;
+  let offset = 0;
+  const speed = 0.45; // px per frame
+
+  const toggleBtn = document.getElementById("toggleTickerBtn");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      paused = !paused;
+      toggleBtn.textContent = paused ? "Resume" : "Pause";
+    });
   }
+
+  tickerBox.addEventListener("mouseenter", () => {
+    hoverPaused = true;
+  });
+
+  tickerBox.addEventListener("mouseleave", () => {
+    hoverPaused = false;
+  });
+
+  function step() {
+    if (!paused && !hoverPaused) {
+      const halfHeight = track.scrollHeight / 2;
+      offset += speed;
+      if (halfHeight > 0 && offset >= halfHeight) {
+        offset = 0;
+      }
+      track.style.transform = `translateY(-${offset}px)`;
+    }
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+}
+
+function initArchivePage() {
+  const listEl = document.getElementById("allNoticesList");
+  const categoryEl = document.getElementById("categoryFilter");
+  const archiveEl = document.getElementById("archiveFilter");
+  const searchForm = document.getElementById("noticeSearchForm");
+  const searchInput = document.getElementById("noticeSearchInput");
+  const resetBtn = document.getElementById("resetNoticeFiltersBtn");
+
+  if (!listEl) return;
+
+  // Populate unique archive dates (YYYY-MM)
+  if (archiveEl) {
+    const months = [...new Set(ALL_NOTICES.map((n) => n.publishedDate.slice(0, 7)))];
+    months.forEach((ym) => {
+      const opt = document.createElement("option");
+      opt.value = ym;
+      opt.textContent = `Archive: ${ym}`;
+      archiveEl.appendChild(opt);
+    });
+  }
+
+  function renderFiltered() {
+    const cat = categoryEl ? categoryEl.value : "all";
+    const arch = archiveEl ? archiveEl.value : "all";
+    const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+
+    const filtered = ALL_NOTICES.filter((n) => {
+      const matchesCat = cat === "all" || n.category === cat;
+      const matchesArch = arch === "all" || n.publishedDate.startsWith(arch);
+      const haystack = `${n.title} ${n.summary} ${n.category} ${n.publishedDate}`.toLowerCase();
+      const matchesQuery = !query || haystack.includes(query);
+      return matchesCat && matchesArch && matchesQuery;
+    });
+
+    listEl.innerHTML = filtered.length
+      ? filtered.map(createNoticeCard).join("")
+      : `<p class="notice-published-text">No matching notices found.</p>`;
+  }
+
+  if (categoryEl) categoryEl.addEventListener("change", renderFiltered);
+  if (archiveEl) archiveEl.addEventListener("change", renderFiltered);
+  if (searchInput) searchInput.addEventListener("input", renderFiltered);
+
+  if (searchForm) {
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderFiltered();
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      if (categoryEl) categoryEl.value = "all";
+      if (archiveEl) archiveEl.value = "all";
+      if (searchInput) searchInput.value = "";
+      renderFiltered();
+    });
+  }
+
+  renderFiltered();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initModalEvents();
+  initHomeTicker();
+  initArchivePage();
 });
-
-categorySelect.addEventListener("change", (e) => {
-  state.category = e.target.value;
-  state.tab = "CATEGORY";
-  renderList();
-});
-
-tabArchive.addEventListener("click", () => {
-  state.tab = "ARCHIVE";
-  renderList();
-});
-
-searchInput.addEventListener("input", (e) => {
-  state.search = e.target.value;
-  renderList();
-});
-
-closeModalBtn.addEventListener("click", closeDetailModal);
-
-modal.addEventListener("click", (e) => {
-  if (e.target === modal) closeDetailModal();
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !modal.hidden) closeDetailModal();
-});
-
-renderList();
