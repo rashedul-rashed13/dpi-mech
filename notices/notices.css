@@ -1,6 +1,6 @@
 :root {
-  --nb-primary: #133827;
-  --nb-primary-hover: #0d271b;
+  --nb-primary: #103e35;
+  --nb-primary-hover: #092c26;
   --nb-gold: #c9a646;
   --nb-gold-dark: #a68419;
   --nb-bg: #ffffff;
@@ -19,11 +19,11 @@
   white-space: nowrap;
 }
 
-/* Homepage notice section aligned with home-events-section */
+/* Homepage 270px notice section aligned with home-events-section */
 .home-notice-wrap.notice-section {
   max-width: 740px;
   margin: 0 auto;
-  padding: 36px 14px 44px;
+  padding: 40px 14px 44px;
   background: transparent;
   font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
@@ -43,7 +43,7 @@
   margin-left: auto;
 }
 
-/* Compact 270px height scrolling box matching events marquee */
+/* Strictly 270px height scrolling box matching events marquee */
 .notice-ticker-box {
   position: relative;
   height: 270px;
@@ -105,12 +105,32 @@
   border-top: 1px solid #f1f5f9;
 }
 
-/* View All Notices button placed slightly lower like view-more-wrapper */
-.home-notice-wrap .notice-btn-primary[href*="notices"] {
+/* View All Notices button placed slightly lower inside full-width bar */
+.notice-view-all-wrap {
   margin-top: 18px;
-  padding: 9px 16px;
-  font-size: 13.5px;
-  border-radius: 8px;
+  background-color: var(--nb-surface);
+  border: 1px solid var(--nb-border);
+  border-radius: 10px;
+  padding: 11px;
+  text-align: center;
+}
+
+.notice-view-all-wrap .notice-btn-primary {
+  display: inline-flex;
+  width: 100%;
+  height: auto;
+  padding: 3px 12px;
+  background: transparent;
+  border: none;
+  color: var(--nb-primary);
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 0;
+}
+
+.notice-view-all-wrap .notice-btn-primary:hover {
+  background: transparent;
+  color: var(--nb-gold-dark);
 }
 
 /* Archive page layout */
@@ -168,7 +188,7 @@
   border-radius: 6px;
   padding: 7px 10px;
   margin-bottom: 18px;
-  box-shadow: 0 3px 10px rgba(19, 56, 39, 0.07);
+  box-shadow: 0 3px 10px rgba(16, 62, 53, 0.07);
 }
 
 .notice-search-input {
