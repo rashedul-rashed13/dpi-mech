@@ -1,7 +1,7 @@
 :root {
   --nb-primary: #133827;
   --nb-primary-hover: #0d271b;
-  --nb-gold: #d4af37;
+  --nb-gold: #c9a646;
   --nb-gold-dark: #a68419;
   --nb-bg: #ffffff;
   --nb-surface: #f8faf9;
@@ -19,12 +19,13 @@
   white-space: nowrap;
 }
 
-/* Homepage 270px notice section aligned with home-events-section */
+/* Homepage notice section aligned with home-events-section */
 .home-notice-wrap.notice-section {
   max-width: 740px;
   margin: 0 auto;
-  padding: 28px 14px 36px;
+  padding: 36px 14px 44px;
   background: transparent;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 .home-notice-top {
@@ -42,7 +43,7 @@
   margin-left: auto;
 }
 
-/* Strictly 270px height scrolling box matching events marquee style */
+/* Compact 270px height scrolling box matching events marquee */
 .notice-ticker-box {
   position: relative;
   height: 270px;
@@ -51,7 +52,6 @@
   border-radius: 12px;
   background: var(--nb-surface);
   padding: 8px 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .notice-ticker-track {
@@ -61,32 +61,37 @@
   will-change: transform;
 }
 
-/* Card matching event-card look: title + published date + bottom Download & Read More */
+/* Compact notice card matching event-card */
 .notice-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   background: var(--nb-bg);
   border: 1px solid var(--nb-border);
   border-left: 4px solid var(--nb-primary);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 8px 11px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 .notice-card-title {
   color: var(--nb-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.3;
-  margin: 0 0 3px;
+  margin: 0 0 2px;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 .notice-published-text {
   color: var(--nb-muted);
-  font-size: 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
   margin: 0;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 /* Bottom row: Download + Read More */
@@ -95,15 +100,25 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 6px;
+  margin-top: 4px;
+  padding-top: 5px;
   border-top: 1px solid #f1f5f9;
 }
 
-/* Archive page layout matching events-container */
+/* View All Notices button placed slightly lower like view-more-wrapper */
+.home-notice-wrap .notice-btn-primary[href*="notices"] {
+  margin-top: 18px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+  border-radius: 8px;
+}
+
+/* Archive page layout */
 .notice-page {
   max-width: 740px;
   margin: 0 auto;
   padding: 24px 14px 44px;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 .notice-toolbar-row {
@@ -122,6 +137,7 @@
   font-size: 22px;
   font-weight: 700;
   margin: 0;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 .notice-filter-group {
@@ -139,9 +155,9 @@
   color: var(--nb-primary);
   font-size: 12px;
   font-weight: 600;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
-/* Search bar matching search-box-container */
 .notice-search-row {
   display: flex;
   align-items: center;
@@ -163,12 +179,13 @@
   font-size: 13.5px;
   color: var(--nb-text);
   background: transparent;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 .notice-archive-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 /* Buttons matching event card & controls */
@@ -177,12 +194,13 @@
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
+  padding: 4px 10px;
+  font-size: 11.5px;
   font-weight: 600;
   text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 .notice-btn-primary {
@@ -204,15 +222,6 @@
   border-color: var(--nb-primary);
 }
 
-.notice-view-all-wrap {
-  margin-top: 12px;
-  background: var(--nb-surface);
-  border: 1px solid var(--nb-border);
-  border-radius: 10px;
-  padding: 10px;
-  text-align: center;
-}
-
 /* Modal */
 .notice-modal-backdrop[hidden] {
   display: none;
@@ -227,6 +236,7 @@
   justify-content: center;
   padding: 16px;
   z-index: 2000;
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
 .notice-modal-card {
