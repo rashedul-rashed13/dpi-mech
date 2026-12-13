@@ -191,7 +191,7 @@ body {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
 .form-group {
@@ -341,7 +341,7 @@ textarea {
 .checkbox-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -561,16 +561,12 @@ textarea {
 }
 
 @media (max-width: 680px) {
-  .form-grid {
-    grid-template-columns: 1fr;
+  .registration-container {
+    padding: 0 10px;
   }
 
-  .checkbox-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .header-content {
-    flex-direction: column;
-    text-align: center;
+  .page-heading,
+  .form-section {
+    padding: 16px;
   }
 }
