@@ -1,584 +1,589 @@
-document.addEventListener("DOMContentLoaded", () => {
-  "use strict";
+(function () {
+  const CURRENT_YEAR = new Date().getFullYear();
 
-  const db = window.supabaseClient;
-  const form = document.getElementById("registrationForm");
-  const $ = id => document.getElementById(id);
+  const CITY_CORPORATIONS = [
+    "Dhaka North City Corporation",
+    "Dhaka South City Corporation",
+    "Chattogram City Corporation",
+    "Rajshahi City Corporation",
+    "Khulna City Corporation",
+    "Sylhet City Corporation",
+    "Barishal City Corporation",
+    "Rangpur City Corporation",
+    "Narayanganj City Corporation",
+    "Cumilla City Corporation",
+    "Gazipur City Corporation",
+    "Mymensingh City Corporation"
+  ];
 
-  if (!form) {
-    console.error("registrationForm not found.");
-    return;
-  }
-
-  if (!db) {
-    alert("Supabase connection failed. Check script loading order.");
-    return;
-  }
-
-  let currentUser = null;
-  let submitting = false;
-
-  // -----------------------------------------
-  // MESSAGE
-  // -----------------------------------------
-
-  function message(text, type = "info") {
-    let box = $("formMessage");
-
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "formMessage";
-      box.setAttribute("role", "alert");
-      form.prepend(box);
+  const BANGLADESH_GEO = {
+    Dhaka: {
+      Dhaka: ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],
+      Gazipur: ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
+      Narayanganj: ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"]
+    },
+    Chattogram: {
+      Chattogram: ["Anwara", "Banshkhali", "Boalkhali", "Fatikchhari", "Hathazari", "Rangunia", "Sitakunda"],
+      "Cox's Bazar": ["Chakaria", "Cox's Bazar Sadar", "Kutubdia", "Maheshkhali", "Teknaf", "Ukhia"],
+      Cumilla: ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Daudkandi", "Laksam", "Muradnagar"]
+    },
+    Rajshahi: {
+      Rajshahi: ["Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"],
+      Bogura: ["Adamdighi", "Bogura Sadar", "Dhunat", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Sherpur", "Shibganj"],
+      Pabna: ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Sujanagar"]
+    },
+    Khulna: {
+      Khulna: ["Batiaghata", "Dacope", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada"],
+      Jashore: ["Abhaynagar", "Bagherpara", "Chaugachha", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],
+      Kushtia: ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"]
+    },
+    Sylhet: {
+      Sylhet: ["Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat"],
+      Moulvibazar: ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"],
+      Habiganj: ["Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat", "Habiganj Sadar", "Madhabpur", "Nabiganj"]
+    },
+    Barishal: {
+      Barishal: ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],
+      Bhola: ["Bhola Sadar", "Burhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],
+      Patuakhali: ["Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar"]
+    },
+    Rangpur: {
+      Rangpur: ["Badarganj", "Gangachara", "Kaunia", "Mithapukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"],
+      Dinajpur: ["Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],
+      Kurigram: ["Bhurungamari", "Char Rajibpur", "Chilmari", "Fulbari", "Kurigram Sadar", "Nageshwari", "Rajarhat", "Raomari", "Ulipur"]
+    },
+    Mymensingh: {
+      Mymensingh: ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Phulpur", "Trishal"],
+      Jamalpur: ["Bakshiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"],
+      Netrokona: ["Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"]
     }
+  };
 
-    const colors = {
-      error: ["#fde8e8", "#a11"],
-      success: ["#e5f6eb", "#176b35"],
-      info: ["#e8f1ff", "#174b83"]
+  const DHAKA_POLY_DEPTS = [
+    "71 - Power Technology",
+    "72 - Refrigeration & Air-Conditioning (RAC) Technology",
+    "62 - Automobile Technology"
+  ];
+
+  const ALLIED_EXTRA_DEPTS = [
+    ...DHAKA_POLY_DEPTS,
+    "92 - Mechatronics Technology"
+  ];
+
+  const MONTHS = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  const addressState = {
+    present: { mode: null },
+    permanent: { mode: null }
+  };
+
+  // Populate DOB dropdowns
+  const dobDay = document.getElementById("dobDay");
+  const dobMonth = document.getElementById("dobMonth");
+  const dobYear = document.getElementById("dobYear");
+
+  for (let d = 1; d <= 31; d++) {
+    const opt = document.createElement("option");
+    const val = String(d).padStart(2, "0");
+    opt.value = val;
+    opt.textContent = val;
+    dobDay.appendChild(opt);
+  }
+
+  MONTHS.forEach((m, idx) => {
+    const opt = document.createElement("option");
+    opt.value = String(idx + 1).padStart(2, "0");
+    opt.textContent = m;
+    dobMonth.appendChild(opt);
+  });
+
+  for (let y = CURRENT_YEAR; y >= 1930; y--) {
+    const opt = document.createElement("option");
+    opt.value = String(y);
+    opt.textContent = String(y);
+    dobYear.appendChild(opt);
+  }
+
+  // Populate Session (CURRENT_YEAR-next down to 1955-56 + Other)
+  const diplomaSession = document.getElementById("diplomaSession");
+  for (let y = CURRENT_YEAR; y >= 1955; y--) {
+    const nextTwo = String(y + 1).slice(-2);
+    const label = `${y}-${nextTwo}`;
+    const opt = document.createElement("option");
+    opt.value = label;
+    opt.textContent = label;
+    diplomaSession.appendChild(opt);
+  }
+  const otherSessionOpt = document.createElement("option");
+  otherSessionOpt.value = "Other";
+  otherSessionOpt.textContent = "Other";
+  diplomaSession.appendChild(otherSessionOpt);
+
+  // Populate Passing Years (CURRENT_YEAR down to 1955)
+  ["diplomaPassingYear", "alliedPassingYear", "makeupPassingYear"].forEach((id) => {
+    const sel = document.getElementById(id);
+    for (let y = CURRENT_YEAR; y >= 1955; y--) {
+      const opt = document.createElement("option");
+      opt.value = String(y);
+      opt.textContent = String(y);
+      sel.appendChild(opt);
+    }
+  });
+
+  // Photo Upload Preview
+  const photoInput = document.getElementById("photoInput");
+  const photoPreviewImg = document.getElementById("photoPreviewImg");
+  const photoPlaceholder = document.getElementById("photoPlaceholder");
+  const fileNameLabel = document.getElementById("fileNameLabel");
+
+  photoInput.addEventListener("change", () => {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) {
+      photoPreviewImg.hidden = true;
+      photoPlaceholder.hidden = false;
+      fileNameLabel.textContent = "No file chosen";
+      return;
+    }
+    fileNameLabel.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      photoPreviewImg.src = e.target.result;
+      photoPreviewImg.hidden = false;
+      photoPlaceholder.hidden = true;
     };
-
-    const color = colors[type] || colors.info;
-
-    box.textContent = text;
-    box.style.cssText =
-      `display:block;padding:13px;margin:12px 0;border-radius:8px;` +
-      `background:${color[0]};color:${color[1]};line-height:1.6;`;
-
-    box.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  function val(name) {
-    const element = form.elements.namedItem(name);
-    return element ? String(element.value || "").trim() : "";
-  }
-
-  function checked(name) {
-    const element = form.querySelector(
-      `[name="${name}"]:checked`
-    );
-    return element ? element.value : "";
-  }
-
-  function selectedText(id) {
-    const element = $(id);
-    if (!element || element.selectedIndex < 0) return "";
-
-    return element.options[element.selectedIndex].text.trim();
-  }
-
-  // -----------------------------------------
-  // DATE DROPDOWNS
-  // -----------------------------------------
-
-  function setOptions(select, items, placeholder) {
-    if (!select) return;
-
-    const previous = select.value;
-    select.innerHTML = "";
-
-    const first = document.createElement("option");
-    first.value = "";
-    first.textContent = placeholder;
-    select.appendChild(first);
-
-    items.forEach(item => {
-      const option = document.createElement("option");
-      option.value = item.value;
-      option.textContent = item.label;
-      select.appendChild(option);
-    });
-
-    if ([...select.options].some(o => o.value === previous)) {
-      select.value = previous;
-    }
-  }
-
-  function initializeDates() {
-    setOptions(
-      $("dobDay"),
-      Array.from({ length: 31 }, (_, i) => {
-        const n = String(i + 1).padStart(2, "0");
-        return { value: n, label: n };
-      }),
-      "Day"
-    );
-
-    const months = [
-      "January", "February", "March", "April",
-      "May", "June", "July", "August",
-      "September", "October", "November", "December"
-    ];
-
-    setOptions(
-      $("dobMonth"),
-      months.map((name, i) => ({
-        value: String(i + 1).padStart(2, "0"),
-        label: name
-      })),
-      "Month"
-    );
-
-    const year = new Date().getFullYear();
-
-    setOptions(
-      $("dobYear"),
-      Array.from({ length: year - 1929 }, (_, i) => ({
-        value: String(year - i),
-        label: String(year - i)
-      })),
-      "Year"
-    );
-  }
-
-  // -----------------------------------------
-  // CONDITIONAL SECTIONS
-  // -----------------------------------------
-
-  function showSection(id, visible) {
-    const element = $(id);
-    if (!element) return;
-
-    element.style.display = visible ? "" : "none";
-
-    element.querySelectorAll("input,select,textarea").forEach(input => {
-      input.disabled = !visible;
-    });
-  }
-
-  function bindSection(checkId, sectionId) {
-    const checkbox = $(checkId);
-    if (!checkbox) return;
-
-    const update = () => {
-      showSection(sectionId, checkbox.checked);
-    };
-
-    checkbox.addEventListener("change", update);
-    update();
-  }
-
-  bindSection("diplomaCheck", "diplomaFields");
-  bindSection("alliedCheck", "alliedFields");
-  bindSection("higherStudiesCheck", "higherStudiesFields");
-  bindSection("jobCheck", "jobFields");
-  bindSection("businessCheck", "businessFields");
-  bindSection("otherStatusCheck", "otherStatusFields");
-
-  // -----------------------------------------
-  // CONTACT VISIBILITY
-  // -----------------------------------------
-
-  function updateSocialFields() {
-    const visible = checked("contactVisibility") === "yes";
-    showSection("socialFields", visible);
-  }
-
-  form.querySelectorAll('[name="contactVisibility"]').forEach(el => {
-    el.addEventListener("change", updateSocialFields);
+    reader.readAsDataURL(file);
   });
 
-  updateSocialFields();
+  // Build Address Markup
+  function renderAddressFields(prefix, mode) {
+    const container = document.getElementById(`${prefix}AddressDynamic`);
+    addressState[prefix].mode = mode;
+    container.hidden = false;
 
-  // -----------------------------------------
-  // ADDRESS TYPE
-  // -----------------------------------------
+    if (mode === "city") {
+      const cityOptions = CITY_CORPORATIONS.map(
+        (c) => `<option value="${c}">${c}</option>`
+      ).join("");
 
-  function updateAddress(prefix) {
-    const type = val(`${prefix}AddressType`);
+      const wordOptions = Array.from({ length: 99 }, (_, i) => {
+        const w = `Word - ${String(i + 1).padStart(2, "0")}`;
+        return `<option value="${w}">${w}</option>`;
+      }).join("");
 
-    const section = form.querySelector(
-      `[name="${prefix}AddressType"]`
-    )?.closest(".form-section");
+      container.innerHTML = `
+        <div class="grid-2">
+          <div class="field">
+            <label for="${prefix}CityCorp">City Corporation</label>
+            <select id="${prefix}CityCorp">
+              <option value="">Select City Corporation</option>
+              ${cityOptions}
+            </select>
+          </div>
+          <div class="field">
+            <label for="${prefix}CityWord">Ward</label>
+            <select id="${prefix}CityWord">
+              <option value="">Select Ward</option>
+              ${wordOptions}
+              <option value="Others">Others</option>
+            </select>
+            <div id="${prefix}CityWordOtherWrap" class="nested-input" hidden>
+              <input type="text" id="${prefix}CityWordOther" placeholder="Enter Ward" />
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="${prefix}PostOffice">Post Office</label>
+            <input type="text" id="${prefix}PostOffice" />
+          </div>
+          <div class="field">
+            <label for="${prefix}PostCode">Post Code</label>
+            <input type="text" id="${prefix}PostCode" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="${prefix}StreetAddress">Address (House, Area, City)</label>
+            <input type="text" id="${prefix}StreetAddress" />
+          </div>
+          <div class="field empty-slot"></div>
+        </div>
+      `;
 
-    if (!section) return;
+      const cityWord = document.getElementById(`${prefix}CityWord`);
+      const cityWordOtherWrap = document.getElementById(`${prefix}CityWordOtherWrap`);
+      cityWord.addEventListener("change", () => {
+        cityWordOtherWrap.hidden = cityWord.value !== "Others";
+      });
+    } else if (mode === "district") {
+      const divOptions = Object.keys(BANGLADESH_GEO)
+        .map((d) => `<option value="${d}">${d}</option>`)
+        .join("");
 
-    section.querySelectorAll(".city-field").forEach(el => {
-      el.style.display = type === "city" ? "" : "none";
-    });
+      const ward15Options = Array.from({ length: 15 }, (_, i) => {
+        const w = `Word - ${String(i + 1).padStart(2, "0")}`;
+        return `<option value="${w}">${w}</option>`;
+      }).join("");
 
-    section.querySelectorAll(".district-field").forEach(el => {
-      el.style.display = type === "district" ? "" : "none";
-    });
-  }
+      container.innerHTML = `
+        <div class="grid-2">
+          <div class="field">
+            <label for="${prefix}Division">Division</label>
+            <select id="${prefix}Division">
+              <option value="">Select Division</option>
+              ${divOptions}
+            </select>
+          </div>
+          <div class="field">
+            <label for="${prefix}District">District</label>
+            <select id="${prefix}District">
+              <option value="">Select District</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="${prefix}Upazila">Upazila</label>
+            <select id="${prefix}Upazila">
+              <option value="">Select Upazila</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="${prefix}Union">Union / Municipality</label>
+            <input type="text" id="${prefix}Union" placeholder="Enter Union / Municipality" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="${prefix}DistWard">Ward</label>
+            <select id="${prefix}DistWard">
+              <option value="">Select Ward</option>
+              ${ward15Options}
+            </select>
+          </div>
+          <div class="field">
+            <label for="${prefix}PostCode">Post Code</label>
+            <input type="text" id="${prefix}PostCode" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="${prefix}StreetAddress">Address (House, Area, City)</label>
+            <input type="text" id="${prefix}StreetAddress" />
+          </div>
+          <div class="field">
+            <label for="${prefix}PostOffice">Post Office</label>
+            <input type="text" id="${prefix}PostOffice" />
+          </div>
+        </div>
+      `;
 
-  ["present", "permanent"].forEach(prefix => {
-    const select = $(`${prefix}AddressType`);
+      const divSel = document.getElementById(`${prefix}Division`);
+      const distSel = document.getElementById(`${prefix}District`);
+      const upzSel = document.getElementById(`${prefix}Upazila`);
 
-    if (select) {
-      select.addEventListener("change", () => updateAddress(prefix));
-      updateAddress(prefix);
-    }
-  });
-
-  // -----------------------------------------
-  // SAME ADDRESS
-  // -----------------------------------------
-
-  const sameAddress = $("sameAddress");
-
-  function copyAddress() {
-    const fields = [
-      "AddressType",
-      "City",
-      "CityWard",
-      "CityWardOther",
-      "Division",
-      "District",
-      "Upazila",
-      "UnionMunicipality",
-      "MunicipalityWard",
-      "MunicipalityWardOther",
-      "PostOffice",
-      "PostCode",
-      "Address"
-    ];
-
-    fields.forEach(suffix => {
-      const source = $(`present${suffix}`);
-      const target = $(`permanent${suffix}`);
-
-      if (source && target) {
-        target.value = source.value;
-        target.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    });
-
-    updateAddress("permanent");
-  }
-
-  if (sameAddress) {
-    sameAddress.addEventListener("change", () => {
-      const wrapper = $("permanentAddressFields");
-
-      if (wrapper) {
-        wrapper.style.display = sameAddress.checked ? "none" : "";
-      }
-
-      if (sameAddress.checked) copyAddress();
-    });
-
-    if (sameAddress.checked) {
-      const wrapper = $("permanentAddressFields");
-      if (wrapper) wrapper.style.display = "none";
-    }
-  }
-
-  // Keep copied address synchronized if the user edits present address.
-  [
-    "presentAddressType", "presentCity", "presentCityWard",
-    "presentCityWardOther", "presentDivision", "presentDistrict",
-    "presentUpazila", "presentUnionMunicipality",
-    "presentMunicipalityWard", "presentMunicipalityWardOther",
-    "presentPostOffice", "presentPostCode", "presentAddress"
-  ].forEach(id => {
-    $(id)?.addEventListener("change", () => {
-      if (sameAddress?.checked) copyAddress();
-    });
-  });
-
-  // -----------------------------------------
-  // WARD OTHER FIELDS
-  // -----------------------------------------
-
-  [
-    ["presentCityWard", "presentCityWardOther"],
-    ["permanentCityWard", "permanentCityWardOther"],
-    ["presentMunicipalityWard", "presentMunicipalityWardOther"],
-    ["permanentMunicipalityWard", "permanentMunicipalityWardOther"]
-  ].forEach(([selectId, otherId]) => {
-    const select = $(selectId);
-    const other = $(otherId);
-
-    if (!select || !other) return;
-
-    const update = () => {
-      const visible = select.value === "Others";
-      other.style.display = visible ? "" : "none";
-      other.disabled = !visible;
-    };
-
-    select.addEventListener("change", update);
-    update();
-  });
-
-  // -----------------------------------------
-  // DIPLOMA DEPARTMENT VALIDATION
-  // -----------------------------------------
-
-  $("diplomaDepartment")?.addEventListener("change", event => {
-    const warning = $("departmentWarning");
-    const invalid = event.target.value && event.target.value !== "70";
-
-    if (warning) warning.style.display = invalid ? "block" : "none";
-  });
-
-  // -----------------------------------------
-  // ADDRESS TEXT
-  // -----------------------------------------
-
-  function makeAddress(prefix) {
-    const type = val(`${prefix}AddressType`);
-    let parts = [];
-
-    if (type === "city") {
-      parts = [
-        val(`${prefix}City`),
-        val(`${prefix}CityWard`),
-        val(`${prefix}CityWardOther`)
-      ];
-    } else {
-      parts = [
-        val(`${prefix}Division`),
-        val(`${prefix}District`),
-        val(`${prefix}Upazila`),
-        val(`${prefix}UnionMunicipality`),
-        val(`${prefix}MunicipalityWard`),
-        val(`${prefix}MunicipalityWardOther`)
-      ];
-    }
-
-    parts.push(
-      val(`${prefix}PostOffice`),
-      val(`${prefix}PostCode`),
-      val(`${prefix}Address`)
-    );
-
-    return parts.filter(Boolean).join(", ");
-  }
-
-  // -----------------------------------------
-  // COLLECT ALL PROFILE FIELDS
-  // -----------------------------------------
-
-  function collectProfile() {
-    const profile = {};
-
-    for (const [key, raw] of new FormData(form).entries()) {
-      if (raw instanceof File) continue;
-      if (/password/i.test(key)) continue;
-
-      if (Object.prototype.hasOwnProperty.call(profile, key)) {
-        if (!Array.isArray(profile[key])) {
-          profile[key] = [profile[key]];
+      divSel.addEventListener("change", () => {
+        distSel.innerHTML = `<option value="">Select District</option>`;
+        upzSel.innerHTML = `<option value="">Select Upazila</option>`;
+        const districts = BANGLADESH_GEO[divSel.value];
+        if (districts) {
+          Object.keys(districts).forEach((dist) => {
+            const opt = document.createElement("option");
+            opt.value = dist;
+            opt.textContent = dist;
+            distSel.appendChild(opt);
+          });
         }
-        profile[key].push(String(raw).trim());
-      } else {
-        profile[key] = String(raw).trim();
-      }
-    }
-
-    profile.date_of_birth =
-      val("dobYear") && val("dobMonth") && val("dobDay")
-        ? `${val("dobYear")}-${val("dobMonth")}-${val("dobDay")}`
-        : null;
-
-    profile.present_address_text = makeAddress("present");
-
-    profile.permanent_address_text = sameAddress?.checked
-      ? makeAddress("present")
-      : makeAddress("permanent");
-
-    profile.contact_visibility = checked("contactVisibility") || "no";
-
-    return profile;
-  }
-
-  // -----------------------------------------
-  // PHOTO UPLOAD
-  // -----------------------------------------
-
-  async function uploadPhoto(file) {
-    const body = new FormData();
-    body.append("file", file);
-
-    const { data, error } = await db.functions.invoke(
-      "upload-alumni-photo",
-      { body }
-    );
-
-    if (error) throw error;
-
-    if (!data?.success || !data?.image_url) {
-      throw new Error(data?.message || "Photo upload failed.");
-    }
-
-    return data.image_url;
-  }
-
-  // -----------------------------------------
-  // AUTHENTICATION
-  // -----------------------------------------
-
-  async function getLoggedInUser() {
-    const { data, error } = await db.auth.getUser();
-
-    if (error) throw error;
-    if (!data?.user) {
-      throw new Error("Please login with your Alumni account first.");
-    }
-
-    return data.user;
-  }
-
-  // -----------------------------------------
-  // SUBMIT
-  // -----------------------------------------
-
-  async function submitForm(event) {
-    event.preventDefault();
-
-    if (submitting) return;
-
-    if (!form.reportValidity()) return;
-
-    const photo = form.querySelector('[name="photo"]')?.files?.[0];
-
-    if (!photo) {
-      message("Please select your profile photo.", "error");
-      return;
-    }
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
-      message("Only JPG, PNG and WEBP images are allowed.", "error");
-      return;
-    }
-
-    if (photo.size > 2 * 1024 * 1024) {
-      message("Photo size must not exceed 2MB.", "error");
-      return;
-    }
-
-    if ($("diplomaCheck")?.checked &&
-        val("diplomaDepartment") !== "70") {
-      message("Only 70 - Mechanical Technology is allowed.", "error");
-      return;
-    }
-
-    if (!$("diplomaCheck")?.checked && !$("alliedCheck")?.checked) {
-      message("Select Diploma or Allied Group.", "error");
-      return;
-    }
-
-    submitting = true;
-
-    const button = form.querySelector(
-      'button[type="submit"],input[type="submit"],.submit-btn'
-    );
-
-    const oldText = button
-      ? (button.tagName === "INPUT" ? button.value : button.textContent)
-      : "";
-
-    if (button) {
-      button.disabled = true;
-      if (button.tagName === "INPUT") button.value = "Submitting...";
-      else button.textContent = "Submitting...";
-    }
-
-    try {
-      message("Checking your Alumni account...", "info");
-
-      currentUser = await getLoggedInUser();
-
-      const { data: alumni, error: findError } = await db
-        .from("alumni")
-        .select("id,user_id")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-
-      if (findError) throw findError;
-
-      if (!alumni) {
-        throw new Error(
-          "Alumni record not found. Ask the administrator to link your account."
-        );
-      }
-
-      const profile = collectProfile();
-
-      const update = {
-        full_name: val("fullName"),
-        email: currentUser.email || val("email"),
-        phone: val("phone"),
-        father_name: val("fatherName") || null,
-        mother_name: val("motherName") || null,
-        date_of_birth: profile.date_of_birth,
-        blood_group: val("bloodGroup") || null,
-        present_address: profile.present_address_text,
-        permanent_address: profile.permanent_address_text,
-        profile_data: profile
-      };
-
-      message("Saving profile information...", "info");
-
-      const { error: saveError } = await db
-        .from("alumni")
-        .update(update)
-        .eq("user_id", currentUser.id);
-
-      if (saveError) throw saveError;
-
-      message("Uploading profile photo...", "info");
-
-      const imageUrl = await uploadPhoto(photo);
-
-      const { error: photoError } = await db
-        .from("alumni")
-        .update({
-          profile_image_url: imageUrl,
-          profile_completed: true
-        })
-        .eq("user_id", currentUser.id);
-
-      if (photoError) throw photoError;
-
-      message(
-        "Your Alumni profile has been submitted successfully!",
-        "success"
-      );
-
-      form.querySelectorAll("input,select,textarea,button").forEach(el => {
-        el.disabled = true;
       });
 
-    } catch (error) {
-      console.error("Registration error:", error);
-
-      message(
-        error.message || "Submission failed. Please try again.",
-        "error"
-      );
-
-      if (button) {
-        button.disabled = false;
-        if (button.tagName === "INPUT") button.value = oldText;
-        else button.textContent = oldText;
-      }
-    } finally {
-      submitting = false;
+      distSel.addEventListener("change", () => {
+        upzSel.innerHTML = `<option value="">Select Upazila</option>`;
+        const upazilas = (BANGLADESH_GEO[divSel.value] || {})[distSel.value];
+        if (upazilas) {
+          upazilas.forEach((upz) => {
+            const opt = document.createElement("option");
+            opt.value = upz;
+            opt.textContent = upz;
+            upzSel.appendChild(opt);
+          });
+        }
+      });
     }
   }
 
-  // -----------------------------------------
-  // INITIALIZE
-  // -----------------------------------------
+  // Address With Pill Buttons
+  document.querySelectorAll(".pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.target;
+      const type = btn.dataset.type;
 
-  initializeDates();
+      document
+        .querySelectorAll(`.pill-btn[data-target="${target}"]`)
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
 
-  form.addEventListener("submit", submitForm);
+      if (target === "permanent") {
+        document.getElementById("sameAsPresent").checked = false;
+      }
 
-  db.auth.getUser().then(({ data, error }) => {
-    if (error || !data?.user) {
-      message("Please login before completing your Alumni profile.", "error");
-      return;
-    }
+      renderAddressFields(target, type);
+    });
+  });
 
-    currentUser = data.user;
-
-    const emailInput = $("email");
-    if (emailInput && !emailInput.value) {
-      emailInput.value = currentUser.email || "";
+  // Same as Present Address
+  const sameAsPresent = document.getElementById("sameAsPresent");
+  sameAsPresent.addEventListener("change", () => {
+    const permBox = document.getElementById("permanentAddressDynamic");
+    if (sameAsPresent.checked) {
+      document
+        .querySelectorAll(`.pill-btn[data-target="permanent"]`)
+        .forEach((b) => b.classList.remove("active"));
+      permBox.hidden = true;
+      permBox.innerHTML = "";
+      addressState.permanent.mode = null;
     }
   });
-});
+
+  // Academic Information Conditional Logic
+  const examDiploma = document.getElementById("examDiploma");
+  const examAllied = document.getElementById("examAllied");
+  const diplomaSection = document.getElementById("diplomaSection");
+  const alliedSection = document.getElementById("alliedSection");
+
+  examDiploma.addEventListener("change", () => {
+    diplomaSection.hidden = !examDiploma.checked;
+  });
+
+  examAllied.addEventListener("change", () => {
+    alliedSection.hidden = !examAllied.checked;
+  });
+
+  const diplomaDept = document.getElementById("diplomaDept");
+  const diplomaDeptWarning = document.getElementById("diplomaDeptWarning");
+  const diplomaDeptOtherWrap = document.getElementById("diplomaDeptOtherWrap");
+
+  diplomaDept.addEventListener("change", () => {
+    const val = diplomaDept.value;
+    diplomaDeptOtherWrap.hidden = val !== "Other";
+    diplomaDeptWarning.hidden =
+      val === "" || val === "70 - Mechanical Technology";
+  });
+
+  diplomaSession.addEventListener("change", () => {
+    document.getElementById("diplomaSessionOtherWrap").hidden =
+      diplomaSession.value !== "Other";
+  });
+
+  // Allied Polytechnic & Department Conditional Logic
+  const alliedPolytechnic = document.getElementById("alliedPolytechnic");
+  const alliedPolytechnicOtherWrap = document.getElementById("alliedPolytechnicOtherWrap");
+  const alliedDepartment = document.getElementById("alliedDepartment");
+
+  function populateAlliedDepartments(polyVal) {
+    alliedDepartment.innerHTML = `<option value="">Select Department</option>`;
+    const list =
+      polyVal === "Dhaka Polytechnic Institute"
+        ? DHAKA_POLY_DEPTS
+        : polyVal === "Others"
+        ? ALLIED_EXTRA_DEPTS
+        : [];
+
+    list.forEach((dept) => {
+      const opt = document.createElement("option");
+      opt.value = dept;
+      opt.textContent = dept;
+      alliedDepartment.appendChild(opt);
+    });
+  }
+
+  alliedPolytechnic.addEventListener("change", () => {
+    const val = alliedPolytechnic.value;
+    alliedPolytechnicOtherWrap.hidden = val !== "Others";
+    populateAlliedDepartments(val);
+  });
+
+  // Current Status Conditional Logic
+  const statusChecks = document.querySelectorAll(".status-check");
+  const higherStudiesBox = document.getElementById("higherStudiesBox");
+  const jobHolderBox = document.getElementById("jobHolderBox");
+  const entrepreneurBox = document.getElementById("entrepreneurBox");
+  const otherStatusBox = document.getElementById("otherStatusBox");
+
+  function syncCurrentStatus() {
+    const selected = Array.from(statusChecks)
+      .filter((c) => c.checked)
+      .map((c) => c.value);
+
+    higherStudiesBox.hidden = !selected.includes("Higher Studies");
+    jobHolderBox.hidden = !selected.includes("Job Holder");
+    entrepreneurBox.hidden = !selected.includes("Entrepreneur / Business");
+    otherStatusBox.hidden = !selected.includes("Others");
+  }
+
+  statusChecks.forEach((chk) => chk.addEventListener("change", syncCurrentStatus));
+
+  const jobSector = document.getElementById("jobSector");
+  const govJobFields = document.getElementById("govJobFields");
+  const privateJobFields = document.getElementById("privateJobFields");
+
+  jobSector.addEventListener("change", () => {
+    govJobFields.hidden = jobSector.value !== "Government Service";
+    privateJobFields.hidden = jobSector.value !== "Private";
+  });
+
+  // Contact Display Conditional Logic
+  const contactDisplayFields = document.getElementById("contactDisplayFields");
+  document.querySelectorAll('input[name="showContact"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      contactDisplayFields.hidden = radio.value !== "yes";
+    });
+  });
+
+  // Collect Summary for Modal
+  function collectSummaryEntries() {
+    const entries = [];
+    const add = (label, value) => {
+      if (value && String(value).trim() !== "") {
+        entries.push({ label, value: String(value).trim() });
+      }
+    };
+
+    add("Name (as per Certificate)", document.getElementById("fullName").value);
+    add("Father Name", document.getElementById("fatherName").value);
+    add("Mother Name", document.getElementById("motherName").value);
+
+    const d = dobDay.value;
+    const m = dobMonth.options[dobMonth.selectedIndex]?.text || "";
+    const y = dobYear.value;
+    if (d && dobMonth.value && y) {
+      add("Date of Birth", `${d} - ${m} - ${y}`);
+    }
+
+    add("Blood Group", document.getElementById("bloodGroup").value);
+    add("Contact Number", document.getElementById("contactNumber").value);
+    add("Email", document.getElementById("emailAddress").value);
+
+    if (sameAsPresent.checked) {
+      add("Permanent Address", "Same as Present Address");
+    }
+
+    const exams = [];
+    if (examDiploma.checked) exams.push("Diploma in Engineering");
+    if (examAllied.checked) exams.push("Allied Group Make-up Course");
+    if (exams.length) add("Selected Examination", exams.join(", "));
+
+    if (examDiploma.checked) {
+      const deptVal =
+        diplomaDept.value === "Other"
+          ? `Other (${document.getElementById("diplomaDeptOther").value})`
+          : diplomaDept.value;
+      const sessVal =
+        diplomaSession.value === "Other"
+          ? document.getElementById("diplomaSessionOther").value
+          : diplomaSession.value;
+      add("Diploma Department", deptVal);
+      add("Diploma Session", sessVal);
+      add("Diploma Roll", document.getElementById("diplomaRoll").value);
+      add("Diploma Reg", document.getElementById("diplomaReg").value);
+      add("Diploma CGPA", document.getElementById("diplomaCgpa").value);
+      add("Diploma Passing Year", document.getElementById("diplomaPassingYear").value);
+    }
+
+    if (examAllied.checked) {
+      const polyVal =
+        alliedPolytechnic.value === "Others"
+          ? `Others (${document.getElementById("alliedPolytechnicOther").value})`
+          : alliedPolytechnic.value;
+      add("Allied Polytechnic", polyVal);
+      add("Allied Department", alliedDepartment.value);
+      add("Diploma Board Roll", document.getElementById("alliedBoardRoll").value);
+      add("Diploma Board Reg", document.getElementById("alliedBoardReg").value);
+      add("Allied CGPA", document.getElementById("alliedCgpa").value);
+      add("Allied Passing Year", document.getElementById("alliedPassingYear").value);
+      add("Make-up Roll No", document.getElementById("makeupRoll").value);
+      add("Make-up Registration No", document.getElementById("makeupReg").value);
+      add("Make-up Passing Year", document.getElementById("makeupPassingYear").value);
+    }
+
+    const statuses = Array.from(statusChecks)
+      .filter((c) => c.checked)
+      .map((c) => c.value);
+    if (statuses.length) add("Current Status", statuses.join(", "));
+
+    add("Suggestions", document.getElementById("suggestions").value);
+
+    const showContactVal =
+      document.querySelector('input[name="showContact"]:checked')?.value || "no";
+    add(
+      "Display Contact Details",
+      showContactVal === "yes" ? "Yes, show my contact details" : "No, keep them private"
+    );
+
+    if (showContactVal === "yes") {
+      add("WhatsApp", document.getElementById("whatsappNumber").value);
+      add("Public Email", document.getElementById("publicEmail").value);
+      add("Facebook", document.getElementById("facebookUrl").value);
+      add("LinkedIn", document.getElementById("linkedinUrl").value);
+    }
+
+    return entries;
+  }
+
+  // Modal Controls
+  const previewModal = document.getElementById("previewModal");
+  const previewContent = document.getElementById("previewContent");
+  const previewBtn = document.getElementById("previewBtn");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const editBtn = document.getElementById("editBtn");
+  const confirmBtn = document.getElementById("confirmBtn");
+  const toastBanner = document.getElementById("toastBanner");
+
+  function openPreviewModal() {
+    const entries = collectSummaryEntries();
+    if (!entries.length) {
+      previewContent.innerHTML = `<p class="help-text">No information entered yet.</p>`;
+    } else {
+      previewContent.innerHTML = entries
+        .map(
+          (item) =>
+            `<div class="preview-item"><strong>${item.label}</strong><span>${item.value}</span></div>`
+        )
+        .join("");
+    }
+    previewModal.hidden = false;
+  }
+
+  function closePreviewModal() {
+    previewModal.hidden = true;
+  }
+
+  function showToast(message) {
+    toastBanner.textContent = message;
+    toastBanner.hidden = false;
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => {
+      toastBanner.hidden = true;
+    }, 3200);
+  }
+
+  previewBtn.addEventListener("click", openPreviewModal);
+  closeModalBtn.addEventListener("click", closePreviewModal);
+  editBtn.addEventListener("click", closePreviewModal);
+
+  previewModal.addEventListener("click", (e) => {
+    if (e.target === previewModal) closePreviewModal();
+  });
+
+  confirmBtn.addEventListener("click", () => {
+    closePreviewModal();
+    showToast("Registration confirmed successfully.");
+  });
+
+  document.getElementById("membershipForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    openPreviewModal();
+  });
+})();
