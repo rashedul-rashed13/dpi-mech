@@ -1,6 +1,6 @@
 /* =========================================
    MECHANICAL ALUMNI ASSOCIATION
-   TEACHER REGISTRATION - FULL JS
+   TEACHER REGISTRATION - SCRIPT.JS
 ========================================= */
 
 (function () {
@@ -441,9 +441,9 @@
     const yesRadio = document.querySelector('input[name="showContactDetails"][value="yes"]');
     yesRadio.checked = true;
     handleContactVisibilityChange();
-    document.getElementById("showMobile").checked = true;
-    document.getElementById("showWhatsappCheck").checked = true;
     document.getElementById("whatsappNumber").value = "01711223344";
+    document.getElementById("facebookUrl").value = "https://facebook.com/rashedul.dpi";
+    document.getElementById("linkedinUrl").value = "https://linkedin.com/in/rashedul-dpi";
     document.getElementById("publicEmail").value = "rashedul.dpi@gmail.com";
   }
 
@@ -507,7 +507,33 @@
       const fYear = document.getElementById("transferred_from_year").value || "—";
       const tYear = document.getElementById("transferred_to_year").value || "—";
       const curStatus = document.getElementById("transferred_current_status").value || "—";
-      serviceDetails = `Transferred | Last Designation: ${finalDesig} | Tech: ${tech} | Period: ${fYear}-${tYear} | Now: ${curStatus}`;
+      let extraStatus = "";
+      if (curStatus === "Working at another Govt./Private Institute") {
+        const instName = document.getElementById("transferred_institute_name").value.trim() || "—";
+        const instDesig = document.getElementById("transferred_institute_designation").value.trim() || "—";
+        extraStatus = ` (${instName} — ${instDesig})`;
+      } else if (curStatus === "Others") {
+        const otherStat = document.getElementById("transferred_other_status").value.trim() || "—";
+        extraStatus = ` (${otherStat})`;
+      }
+      serviceDetails = `Transferred | Last Designation: ${finalDesig} | Tech: ${tech} | Period: ${fYear}-${tYear} | Now: ${curStatus}${extraStatus}`;
+    }
+
+    const showContactChoice = document.querySelector('input[name="showContactDetails"]:checked');
+    let publicContactSummary = "Not selected";
+    if (showContactChoice && showContactChoice.value === "no") {
+      publicContactSummary = "Private (Hidden)";
+    } else if (showContactChoice && showContactChoice.value === "yes") {
+      const wa = document.getElementById("whatsappNumber").value.trim();
+      const fb = document.getElementById("facebookUrl").value.trim();
+      const li = document.getElementById("linkedinUrl").value.trim();
+      const em = document.getElementById("publicEmail").value.trim();
+      const filled = [];
+      if (wa) filled.push(`WhatsApp: ${wa}`);
+      if (fb) filled.push(`Facebook: ${fb}`);
+      if (li) filled.push(`LinkedIn: ${li}`);
+      if (em) filled.push(`Email: ${em}`);
+      publicContactSummary = filled.length ? filled.join(" | ") : "Yes (No details entered)";
     }
 
     const items = [
@@ -518,6 +544,7 @@
       ["Present Address", formatAddressSummary("present")],
       ["Permanent Address", document.getElementById("sameAddress").checked ? "Same as Present Address" : formatAddressSummary("permanent")],
       ["DPI Service Status", serviceDetails],
+      ["Public Contact Details", publicContactSummary],
       ["Suggestions", document.getElementById("associationSuggestions").value.trim() || "—"]
     ];
 
