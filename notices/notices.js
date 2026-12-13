@@ -51,7 +51,7 @@ function escapeHtml(value = "") {
 function createNoticeCard(notice) {
   const downloadBtn = notice.fileUrl
     ? `<a class="notice-btn notice-btn-ghost" href="${escapeHtml(notice.fileUrl)}" download="${escapeHtml(notice.fileName || "notice-file")}">Download</a>`
-    : "";
+    : `<span></span>`;
 
   return `
     <article class="notice-card" data-notice-id="${escapeHtml(notice.id)}">
@@ -59,7 +59,7 @@ function createNoticeCard(notice) {
         <h3 class="notice-card-title">${escapeHtml(notice.title)}</h3>
         <p class="notice-published-text">Notice Published: ${escapeHtml(notice.publishedDate)}</p>
       </div>
-      <div class="notice-card-right">
+      <div class="notice-card-actions">
         ${downloadBtn}
         <button type="button" class="notice-btn notice-btn-primary" data-read-more="${escapeHtml(notice.id)}">Read More</button>
       </div>
