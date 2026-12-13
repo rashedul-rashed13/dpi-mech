@@ -1,123 +1,42 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#073b2d">
-  <meta name="description" content="Alumni Profile Registration - Mechanical Alumni Association">
-
-  <title>Alumni Registration | Mechanical Alumni Association</title>
-
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Member Registration Form</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-
 <body>
+  <main class="page-shell">
+    <header class="form-header">
+      <h1>Member Registration Form</h1>
+    </header>
 
-  <!-- MAIN HEADER -->
-  <header class="site-header">
+    <form id="membershipForm" class="form-stack" novalidate>
+      <!-- Personal & Contact Information -->
+      <section class="card">
+        <div class="card-title">Personal &amp; Contact Information</div>
 
-    <!-- SMALL HEADER LINKS -->
-    <div class="header-top-links">
-
-      <a href="../../index.html" class="back-home">
-        <svg xmlns="http://www.w3.org/2000/svg"
-             width="15" height="15"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="2"
-             stroke-linecap="round"
-             stroke-linejoin="round">
-          <path d="m3 10 9-7 9 7"></path>
-          <path d="M5 9v12h14V9"></path>
-          <path d="M9 21v-7h6v7"></path>
-        </svg>
-        Back to Home
-      </a>
-
-      <a href="../../index.html?openLogin=1" class="login-link">
-        Login
-      </a>
-
-    </div>
-
-    <!-- LOGO AND ASSOCIATION NAME -->
-    <div class="header-content">
-
-      <img
-        src="../../assets/alumni.png"
-        alt="Mechanical Alumni Association Logo"
-        class="header-logo"
-      >
-
-      <div class="header-title">
-        <h1>MECHANICAL ALUMNI ASSOCIATION</h1>
-        <p>Dhaka Govt. Polytechnic Institute</p>
-      </div>
-
-    </div>
-
-  </header>
-
-
-  <!-- MAIN REGISTRATION -->
-  <main class="registration-container">
-
-    <div class="page-heading">
-      <h2>Alumni Registration Form</h2>
-      <p>Join the Mechanical Alumni Association Community</p>
-    </div>
-
-
-    <form id="registrationForm" enctype="multipart/form-data">
-
-      <!-- PERSONAL INFORMATION -->
-      <section class="form-section">
-
-        <h3>Personal &amp; Contact Information</h3>
-
-        <div class="form-grid">
-
-          <div class="form-group full-width">
-            <label>Photo Upload *</label>
-            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+        <div class="photo-row">
+          <div class="photo-box" id="photoPreviewBox">
+            <img id="photoPreviewImg" alt="Photo Preview" hidden />
+            <span id="photoPlaceholder">Photo</span>
           </div>
-
-          <div class="form-group full-width">
-            <label>Name as per Certificate *</label>
-            <input type="text" name="fullName"
-                   placeholder="e.g. RASHEDUL ISLAM" required>
+          <div class="photo-controls">
+            <label for="photoInput" class="file-btn">Choose File</label>
+            <input type="file" id="photoInput" accept="image/*" hidden />
+            <span id="fileNameLabel" class="file-name">No file chosen</span>
           </div>
+        </div>
 
-          <div class="form-group">
-            <label>Father Name *</label>
-            <input type="text" name="fatherName" required>
+        <div class="grid-2">
+          <div class="field">
+            <label for="fullName">Name (as per Certificate) <span class="req">*</span></label>
+            <input type="text" id="fullName" name="fullName" placeholder="e.g. RASHEDUL ISLAM" required />
           </div>
-
-          <div class="form-group">
-            <label>Mother Name *</label>
-            <input type="text" name="motherName" required>
-          </div>
-
-          <div class="form-group">
-            <label>Date of Birth *</label>
-            <div class="three-columns">
-              <select name="dobDay" id="dobDay" required>
-                <option value="">Day</option>
-              </select>
-              <select name="dobMonth" id="dobMonth" required>
-                <option value="">Month</option>
-              </select>
-              <select name="dobYear" id="dobYear" required>
-                <option value="">Year</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Blood Group *</label>
-            <select name="bloodGroup" required>
+          <div class="field">
+            <label for="bloodGroup">Blood Group <span class="req">*</span></label>
+            <select id="bloodGroup" name="bloodGroup" required>
               <option value="">Select Blood Group</option>
               <option value="A+">A+</option>
               <option value="A-">A-</option>
@@ -129,678 +48,437 @@
               <option value="AB-">AB-</option>
             </select>
           </div>
+        </div>
 
-          <div class="form-group">
-            <label>Contact Number *</label>
-            <input type="tel" name="phone"
-                   placeholder="01XXXXXXXXX" required>
+        <div class="grid-2">
+          <div class="field">
+            <label for="fatherName">Father Name <span class="req">*</span></label>
+            <input type="text" id="fatherName" name="fatherName" required />
           </div>
-
-          <div class="form-group">
-            <label>Email Address *</label>
-            <input type="email" name="email"
-                   placeholder="name@example.com" required>
+          <div class="field">
+            <label for="motherName">Mother Name <span class="req">*</span></label>
+            <input type="text" id="motherName" name="motherName" required />
           </div>
+        </div>
 
+        <div class="grid-2">
+          <div class="field">
+            <label>Date of Birth (D - M - Year) <span class="req">*</span></label>
+            <div class="dob-grid">
+              <select id="dobDay" name="dobDay" aria-label="Day" required>
+                <option value="">Day</option>
+              </select>
+              <select id="dobMonth" name="dobMonth" aria-label="Month" required>
+                <option value="">Month</option>
+              </select>
+              <select id="dobYear" name="dobYear" aria-label="Year" required>
+                <option value="">Year</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="contactNumber">Contact Number <span class="req">*</span></label>
+            <input type="tel" id="contactNumber" name="contactNumber" placeholder="01XXXXXXXXX" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="emailAddress">Email <span class="req">*</span></label>
+            <input type="email" id="emailAddress" name="emailAddress" placeholder="name@example.com" required />
+          </div>
+          <div class="field empty-slot"></div>
         </div>
       </section>
 
-
-      <!-- PRESENT ADDRESS -->
-      <section class="form-section">
-
-        <h3>Present Address</h3>
-
-        <div class="form-grid">
-
-          <div class="form-group full-width">
-            <label>Address Type (City Corporation / District) *</label>
-            <select name="presentAddressType" class="address-type" required>
-              <option value="">Select City Corporation / District</option>
-              <option value="city">City Corporation</option>
-              <option value="district">District</option>
-            </select>
+      <!-- Present Address -->
+      <section class="card">
+        <div class="address-top-bar">
+          <div class="card-title inline-title">Present Address</div>
+          <div class="address-with-group">
+            <span class="address-with-label">Address With</span>
+            <div class="choice-pills">
+              <button type="button" class="pill-btn" data-target="present" data-type="city">City Corporation</button>
+              <button type="button" class="pill-btn" data-target="present" data-type="district">District</button>
+            </div>
           </div>
-
-          <!-- CITY CORPORATION FIELDS -->
-          <div class="form-group city-field" style="display:none;">
-            <label>City Corporation *</label>
-            <select name="presentCity">
-              <option value="">Select City Corporation</option>
-            </select>
-          </div>
-
-          <div class="form-group city-field" style="display:none;">
-            <label>Ward *</label>
-            <select name="presentCityWard">
-              <option value="">Select Ward</option>
-            </select>
-            <input type="text" name="presentCityWardOther"
-                   class="other-input"
-                   placeholder="Enter Ward Name / No"
-                   style="display:none;">
-          </div>
-
-          <!-- DISTRICT FIELDS -->
-          <div class="form-group district-field" style="display:none;">
-            <label>Division *</label>
-            <select name="presentDivision">
-              <option value="">Select Division</option>
-            </select>
-          </div>
-
-          <div class="form-group district-field" style="display:none;">
-            <label>District *</label>
-            <select name="presentDistrict">
-              <option value="">Select District</option>
-            </select>
-          </div>
-
-          <div class="form-group district-field" style="display:none;">
-            <label>Upazila *</label>
-            <select name="presentUpazila">
-              <option value="">Select Upazila</option>
-            </select>
-          </div>
-
-          <div class="form-group district-field" style="display:none;">
-            <label>Union / Municipality *</label>
-            <select name="presentUnionMunicipality">
-              <option value="">Select Union / Municipality</option>
-            </select>
-          </div>
-
-          <div class="form-group municipality-ward-field full-width"
-               style="display:none;">
-            <label>Municipality Ward (Ward - 01 to Ward 15) *</label>
-            <select name="presentMunicipalityWard">
-              <option value="">Select Ward</option>
-            </select>
-            <input type="text" name="presentMunicipalityWardOther"
-                   class="other-input"
-                   placeholder="Enter Ward Name / No"
-                   style="display:none;">
-          </div>
-
-          <!-- COMMON ADDRESS FIELDS -->
-          <div class="form-group">
-            <label>Post Office</label>
-            <input type="text" name="presentPostOffice"
-                   placeholder="Enter Post Office">
-          </div>
-
-          <div class="form-group">
-            <label>Post Code</label>
-            <input type="text" name="presentPostCode"
-                   placeholder="e.g. 1208">
-          </div>
-
-          <div class="form-group full-width">
-            <label>Address (House, Area, City) *</label>
-            <textarea name="presentAddress"
-                      placeholder="Enter your full present address (House, Road, Area, City)"
-                      required></textarea>
-          </div>
-
         </div>
+        <div id="presentAddressDynamic" class="conditional-box" hidden></div>
       </section>
 
+      <!-- Permanent Address -->
+      <section class="card">
+        <div class="address-top-bar">
+          <div class="card-title inline-title">Permanent Address</div>
+          <div class="address-with-group">
+            <span class="address-with-label">Address With</span>
+            <div class="choice-pills">
+              <button type="button" class="pill-btn" data-target="permanent" data-type="city">City Corporation</button>
+              <button type="button" class="pill-btn" data-target="permanent" data-type="district">District</button>
+            </div>
+          </div>
+        </div>
 
-      <!-- PERMANENT ADDRESS -->
-      <section class="form-section">
-
-        <h3>Permanent Address</h3>
-
-        <label class="checkbox-card">
-          <input type="checkbox" id="sameAddress">
-          Present Address &amp; Permanent Address একই হলে টিক দিন
+        <label class="checkbox-card compact-check">
+          <input type="checkbox" id="sameAsPresent" />
+          <span>Present Address &amp; Permanent Address same</span>
         </label>
 
-        <div class="form-grid" id="permanentAddressFields">
-
-          <div class="form-group full-width">
-            <label>Address Type (City Corporation / District) *</label>
-            <select name="permanentAddressType" class="address-type">
-              <option value="">Select City Corporation / District</option>
-              <option value="city">City Corporation</option>
-              <option value="district">District</option>
-            </select>
-          </div>
-
-          <!-- CITY CORPORATION FIELDS -->
-          <div class="form-group city-field" style="display:none;">
-            <label>City Corporation *</label>
-            <select name="permanentCity">
-              <option value="">Select City Corporation</option>
-            </select>
-          </div>
-
-          <div class="form-group city-field" style="display:none;">
-            <label>Ward *</label>
-            <select name="permanentCityWard">
-              <option value="">Select Ward</option>
-            </select>
-            <input type="text" name="permanentCityWardOther"
-                   class="other-input"
-                   placeholder="Enter Ward Name / No"
-                   style="display:none;">
-          </div>
-
-          <!-- DISTRICT FIELDS -->
-          <div class="form-group district-field" style="display:none;">
-            <label>Division *</label>
-            <select name="permanentDivision">
-              <option value="">Select Division</option>
-            </select>
-          </div>
-
-          <div class="form-group district-field" style="display:none;">
-            <label>District *</label>
-            <select name="permanentDistrict">
-              <option value="">Select District</option>
-            </select>
-          </div>
-
-          <div class="form-group district-field" style="display:none;">
-            <label>Upazila *</label>
-            <select name="permanentUpazila">
-              <option value="">Select Upazila</option>
-            </select>
-          </div>
-
-          <div class="form-group district-field" style="display:none;">
-            <label>Union / Municipality *</label>
-            <select name="permanentUnionMunicipality">
-              <option value="">Select Union / Municipality</option>
-            </select>
-          </div>
-
-          <div class="form-group municipality-ward-field full-width"
-               style="display:none;">
-            <label>Municipality Ward (Ward - 01 to Ward 15) *</label>
-            <select name="permanentMunicipalityWard">
-              <option value="">Select Ward</option>
-            </select>
-            <input type="text" name="permanentMunicipalityWardOther"
-                   class="other-input"
-                   placeholder="Enter Ward Name / No"
-                   style="display:none;">
-          </div>
-
-          <!-- COMMON ADDRESS FIELDS -->
-          <div class="form-group">
-            <label>Post Office</label>
-            <input type="text" name="permanentPostOffice"
-                   placeholder="Enter Post Office">
-          </div>
-
-          <div class="form-group">
-            <label>Post Code</label>
-            <input type="text" name="permanentPostCode"
-                   placeholder="e.g. 1208">
-          </div>
-
-          <div class="form-group full-width">
-            <label>Address (House, Area, City) *</label>
-            <textarea name="permanentAddress"
-                      placeholder="Enter your full permanent address (House, Road, Area, City)"></textarea>
-          </div>
-
-        </div>
+        <div id="permanentAddressDynamic" class="conditional-box" hidden></div>
       </section>
 
+      <!-- Academic Information -->
+      <section class="card">
+        <div class="card-title">Academic Information</div>
+        <p class="sub-question">Which was your last exam at DPI? Select one or both options below:</p>
 
-      <!-- ACADEMIC INFORMATION -->
-      <section class="form-section">
-
-        <h3>Academic Information</h3>
-
-        <p class="section-description">
-          Which was your last examination at DPI?
-        </p>
-
-        <div class="checkbox-grid">
-
+        <div class="grid-2">
           <label class="checkbox-card">
-            <input type="checkbox" id="diplomaCheck">
-            Diploma in Engineering
+            <input type="checkbox" id="examDiploma" name="examType" value="Diploma in Engineering" />
+            <span>Diploma in Engineering</span>
           </label>
-
           <label class="checkbox-card">
-            <input type="checkbox" id="alliedCheck">
-            Allied Group Make-up Course
+            <input type="checkbox" id="examAllied" name="examType" value="Allied Group Make-up Course" />
+            <span>Allied Group Make-up Course</span>
           </label>
-
         </div>
 
-
-        <!-- DIPLOMA -->
-        <div class="conditional-section" id="diplomaFields">
-
-          <h4>Diploma in Engineering</h4>
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label>Department *</label>
-              <select name="diplomaDepartment" id="diplomaDepartment">
+        <!-- Diploma in Engineering Block -->
+        <div id="diplomaSection" class="conditional-box" hidden>
+          <div class="sub-heading">Diploma in Engineering Details</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="diplomaDept">Department</label>
+              <select id="diplomaDept" name="diplomaDept">
                 <option value="">Select Department</option>
-                <option value="67">67 - Electrical Technology</option>
-                <option value="64">64 - Civil Technology</option>
-                <option value="70">70 - Mechanical Technology</option>
-                <option value="85">85 - Computer Science &amp; Technology</option>
-                <option value="71">71 - Power Technology</option>
-                <option value="68">68 - Electronics Technology</option>
-                <option value="61">61 - Architecture Technology</option>
-                <option value="69">69 - Food Technology</option>
-                <option value="63">63 - Chemical Technology</option>
-                <option value="72">72 - Refrigeration &amp; Air-Conditioning Technology</option>
-                <option value="62">62 - Automobile Technology</option>
-                <option value="90">90 - Environmental Technology</option>
-                <option value="other">Other</option>
+                <option value="67 - Electrical Technology">67 - Electrical Technology</option>
+                <option value="64 - Civil Technology">64 - Civil Technology</option>
+                <option value="70 - Mechanical Technology">70 - Mechanical Technology</option>
+                <option value="85 - Computer Science & Technology">85 - Computer Science &amp; Technology</option>
+                <option value="71 - Power Technology">71 - Power Technology</option>
+                <option value="68 - Electronics Technology">68 - Electronics Technology</option>
+                <option value="61 - Architecture Technology">61 - Architecture Technology</option>
+                <option value="69 - Food Technology">69 - Food Technology</option>
+                <option value="63 - Chemical Technology">63 - Chemical Technology</option>
+                <option value="72 - Refrigeration & Air-Conditioning (RAC) Technology">72 - Refrigeration &amp; Air-Conditioning (RAC) Technology</option>
+                <option value="62 - Automobile Technology">62 - Automobile Technology</option>
+                <option value="90 - Environmental Technology">90 - Environmental Technology</option>
+                <option value="Other">Other</option>
               </select>
+              <div id="diplomaDeptWarning" class="alert-error" hidden>Other Departments are not allowed</div>
+              <div id="diplomaDeptOtherWrap" class="nested-input" hidden>
+                <input type="text" id="diplomaDeptOther" placeholder="Specify Department" />
+              </div>
             </div>
 
-            <div class="form-group">
-              <label>Session *</label>
-              <select name="diplomaSession" id="diplomaSession">
+            <div class="field">
+              <label for="diplomaSession">Session</label>
+              <select id="diplomaSession" name="diplomaSession">
                 <option value="">Select Session</option>
               </select>
+              <div id="diplomaSessionOtherWrap" class="nested-input" hidden>
+                <input type="text" id="diplomaSessionOther" placeholder="Enter Session (e.g. 2020-21)" />
+              </div>
             </div>
-
-            <div class="form-group">
-              <label>Diploma Roll *</label>
-              <input type="text" name="diplomaRoll">
-            </div>
-
-            <div class="form-group">
-              <label>Diploma Registration *</label>
-              <input type="text" name="diplomaReg">
-            </div>
-
-            <div class="form-group">
-              <label>CGPA *</label>
-              <input type="number" name="diplomaCGPA"
-                     min="0" max="4" step="0.01">
-            </div>
-
-            <div class="form-group">
-              <label>Passing Year *</label>
-              <select name="diplomaPassingYear" id="diplomaPassingYear">
-                <option value="">Select Year</option>
-              </select>
-            </div>
-
           </div>
 
-          <p class="warning-message" id="departmentWarning">
-            Other Departments are not allowed.
-          </p>
+          <div class="grid-2">
+            <div class="field">
+              <label for="diplomaRoll">Diploma Roll</label>
+              <input type="text" id="diplomaRoll" name="diplomaRoll" />
+            </div>
+            <div class="field">
+              <label for="diplomaReg">Diploma Reg</label>
+              <input type="text" id="diplomaReg" name="diplomaReg" />
+            </div>
+          </div>
 
+          <div class="grid-2">
+            <div class="field">
+              <label for="diplomaCgpa">CGPA</label>
+              <input type="text" id="diplomaCgpa" name="diplomaCgpa" placeholder="e.g. 3.75" />
+            </div>
+            <div class="field">
+              <label for="diplomaPassingYear">Passing Year</label>
+              <select id="diplomaPassingYear" name="diplomaPassingYear">
+                <option value="">Select Passing Year</option>
+              </select>
+            </div>
+          </div>
         </div>
 
+        <!-- Allied Group Make-up Course Block -->
+        <div id="alliedSection" class="conditional-box" hidden>
+          <div class="sub-heading">Allied Group Make-up Course Details</div>
 
-        <!-- ALLIED GROUP -->
-        <div class="conditional-section" id="alliedFields">
-
-          <h4>Allied Group Make-up Course</h4>
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label>Polytechnic Name *</label>
-
-              <select name="alliedPolytechnic"
-                      id="alliedPolytechnic">
-                <option value="Dhaka Govt. Polytechnic Institute">
-                  Dhaka Govt. Polytechnic Institute
-                </option>
-                <option value="other">Other</option>
+          <div class="grid-2">
+            <div class="field">
+              <label for="alliedPolytechnic">Polytechnic Name</label>
+              <select id="alliedPolytechnic" name="alliedPolytechnic">
+                <option value="">Select Polytechnic</option>
+                <option value="Dhaka Polytechnic Institute">Dhaka Polytechnic Institute</option>
+                <option value="Others">Others</option>
               </select>
-
-              <input type="text"
-                     name="alliedPolytechnicOther"
-                     id="alliedPolytechnicOther"
-                     placeholder="Enter Polytechnic Name"
-                     class="other-input"
-                     style="display:none;">
+              <div id="alliedPolytechnicOtherWrap" class="nested-input" hidden>
+                <input type="text" id="alliedPolytechnicOther" placeholder="Write Polytechnic Name" />
+              </div>
             </div>
 
-            <div class="form-group">
-              <label>Department *</label>
-              <select name="alliedDepartment">
+            <div class="field">
+              <label for="alliedDepartment">Department</label>
+              <select id="alliedDepartment" name="alliedDepartment">
                 <option value="">Select Department</option>
-                <option value="71">71 - Power Technology</option>
-                <option value="72">72 - Refrigeration &amp; Air-Conditioning Technology</option>
-                <option value="62">62 - Automobile Technology</option>
-                <option value="92">92 - Mechatronics Technology</option>
               </select>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label>Diploma Board Roll *</label>
-              <input type="text" name="boardRoll">
+          <div class="grid-2">
+            <div class="field">
+              <label for="alliedBoardRoll">Diploma Board Roll</label>
+              <input type="text" id="alliedBoardRoll" name="alliedBoardRoll" />
             </div>
-
-            <div class="form-group">
-              <label>Diploma Board Registration *</label>
-              <input type="text" name="boardReg">
+            <div class="field">
+              <label for="alliedBoardReg">Diploma Board Reg</label>
+              <input type="text" id="alliedBoardReg" name="alliedBoardReg" />
             </div>
+          </div>
 
-            <div class="form-group">
-              <label>CGPA *</label>
-              <input type="number" name="alliedCGPA"
-                     min="0" max="4" step="0.01">
+          <div class="grid-2">
+            <div class="field">
+              <label for="alliedCgpa">CGPA</label>
+              <input type="text" id="alliedCgpa" name="alliedCgpa" placeholder="e.g. 3.65" />
             </div>
-
-            <div class="form-group">
-              <label>Passing Year *</label>
-              <select name="alliedPassingYear" id="alliedPassingYear">
-                <option value="">Select Year</option>
+            <div class="field">
+              <label for="alliedPassingYear">Passing Year</label>
+              <select id="alliedPassingYear" name="alliedPassingYear">
+                <option value="">Select Passing Year</option>
               </select>
             </div>
-
           </div>
 
-          <h4>Make-Up Course Details</h4>
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label>Roll No *</label>
-              <input type="text" name="makeupRoll">
+          <div class="sub-heading">Make-up Course Details</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="makeupRoll">Roll No</label>
+              <input type="text" id="makeupRoll" name="makeupRoll" />
             </div>
-
-            <div class="form-group">
-              <label>Registration No *</label>
-              <input type="text" name="makeupReg">
+            <div class="field">
+              <label for="makeupReg">Registration No</label>
+              <input type="text" id="makeupReg" name="makeupReg" />
             </div>
+          </div>
 
-            <div class="form-group">
-              <label>Passing Year *</label>
-              <select name="makeupPassingYear" id="makeupPassingYear">
-                <option value="">Select Year</option>
+          <div class="grid-2">
+            <div class="field">
+              <label for="makeupPassingYear">Passing Year</label>
+              <select id="makeupPassingYear" name="makeupPassingYear">
+                <option value="">Select Passing Year</option>
               </select>
             </div>
-
+            <div class="field empty-slot"></div>
           </div>
-
         </div>
-
       </section>
 
-
-      <!-- CURRENT STATUS -->
-      <section class="form-section">
-
-        <h3>Current Status</h3>
-
-        <div class="checkbox-grid">
-
+      <!-- Current Status -->
+      <section class="card">
+        <div class="card-title">Current Status</div>
+        <div class="grid-2">
           <label class="checkbox-card">
-            <input type="checkbox" id="higherStudiesCheck">
-            Higher Studies
+            <input type="checkbox" class="status-check" value="Higher Studies" />
+            <span>Higher Studies</span>
           </label>
-
           <label class="checkbox-card">
-            <input type="checkbox" id="jobCheck">
-            Job Holder
+            <input type="checkbox" class="status-check" value="Job Holder" />
+            <span>Job Holder</span>
           </label>
-
           <label class="checkbox-card">
-            <input type="checkbox" id="businessCheck">
-            Entrepreneur / Business
+            <input type="checkbox" class="status-check" value="Entrepreneur / Business" />
+            <span>Entrepreneur / Business</span>
           </label>
-
           <label class="checkbox-card">
-            <input type="checkbox" id="otherStatusCheck">
-            Others
+            <input type="checkbox" class="status-check" value="Others" />
+            <span>Others</span>
           </label>
-
         </div>
 
-        <div class="conditional-section" id="higherStudiesFields">
-          <h4>Higher Studies Information</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Institute Name</label>
-              <input type="text" name="instituteName">
+        <div id="higherStudiesBox" class="conditional-box" hidden>
+          <div class="sub-heading">Higher Studies Details</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="instituteName">Institute Name (University or College)</label>
+              <input type="text" id="instituteName" />
             </div>
-            <div class="form-group">
-              <label>Department</label>
-              <input type="text" name="higherStudiesDepartment">
+            <div class="field">
+              <label for="higherDept">Department</label>
+              <input type="text" id="higherDept" />
             </div>
           </div>
         </div>
 
-        <div class="conditional-section" id="jobFields">
-          <h4>Employment Information</h4>
-
-          <div class="form-group" style="margin-bottom:15px;">
-            <label>Service Type</label>
-            <select name="serviceType" id="serviceType">
-              <option value="">Select Service Type</option>
-              <option value="private">Private Service</option>
-              <option value="government">Government Service</option>
-            </select>
+        <div id="jobHolderBox" class="conditional-box" hidden>
+          <div class="sub-heading">Job Holder Details</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="jobSector">Job Type</label>
+              <select id="jobSector">
+                <option value="">Select Job Type</option>
+                <option value="Government Service">Government Service</option>
+                <option value="Private">Private</option>
+              </select>
+            </div>
+            <div class="field empty-slot"></div>
           </div>
 
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Organization / Company Name</label>
-              <input type="text" name="organizationName">
+          <div id="govJobFields" class="nested-panel" hidden>
+            <div class="grid-2">
+              <div class="field">
+                <label for="govOrg">Organization Name</label>
+                <input type="text" id="govOrg" />
+              </div>
+              <div class="field">
+                <label for="govDesignation">Designation</label>
+                <input type="text" id="govDesignation" />
+              </div>
             </div>
-            <div class="form-group">
-              <label>Designation</label>
-              <input type="text" name="designation">
+            <div class="grid-2">
+              <div class="field">
+                <label for="govDept">Department</label>
+                <input type="text" id="govDept" />
+              </div>
+              <div class="field">
+                <label for="govLocation">Location</label>
+                <input type="text" id="govLocation" />
+              </div>
             </div>
-            <div class="form-group">
-              <label>Department</label>
-              <input type="text" name="jobDepartment">
+          </div>
+
+          <div id="privateJobFields" class="nested-panel" hidden>
+            <div class="grid-2">
+              <div class="field">
+                <label for="pvtOrg">Organization/Company</label>
+                <input type="text" id="pvtOrg" />
+              </div>
+              <div class="field">
+                <label for="pvtDesignation">Designation</label>
+                <input type="text" id="pvtDesignation" />
+              </div>
             </div>
-            <div class="form-group">
-              <label>Location</label>
-              <input type="text" name="jobLocation">
+            <div class="grid-2">
+              <div class="field">
+                <label for="pvtDept">Department</label>
+                <input type="text" id="pvtDept" />
+              </div>
+              <div class="field">
+                <label for="pvtLocation">Location</label>
+                <input type="text" id="pvtLocation" />
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="conditional-section" id="businessFields">
-          <h4>Business Information</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Business Name</label>
-              <input type="text" name="businessName">
+        <div id="entrepreneurBox" class="conditional-box" hidden>
+          <div class="sub-heading">Entrepreneur / Business Details</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="businessName">Business / Venture Name</label>
+              <input type="text" id="businessName" />
             </div>
-            <div class="form-group">
-              <label>Business Type</label>
-              <input type="text" name="businessType">
+            <div class="field">
+              <label for="businessLocation">Location</label>
+              <input type="text" id="businessLocation" />
             </div>
           </div>
         </div>
 
-        <div class="conditional-section" id="otherStatusFields">
-          <h4>Other Information</h4>
-          <div class="form-group">
-            <label>Please Specify</label>
-            <input type="text" name="otherStatus">
+        <div id="otherStatusBox" class="conditional-box" hidden>
+          <div class="sub-heading">Other Status Details</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="otherStatusNote">Specify Current Status</label>
+              <input type="text" id="otherStatusNote" />
+            </div>
+            <div class="field empty-slot"></div>
           </div>
         </div>
-
       </section>
 
+      <!-- Association Details -->
+      <section class="card">
+        <div class="card-title">Association Details</div>
 
-      <!-- ASSOCIATION DETAILS -->
-      <section class="form-section">
-
-        <h3>Association Details</h3>
-
-        <div class="form-group">
-          <label>
-            Please tell us suggestions regarding the Mechanical Alumni Association of DPI *
-          </label>
-          <textarea name="suggestions" rows="5"
-                    placeholder="Write your suggestions here..."
-                    required></textarea>
+        <div class="field">
+          <label for="suggestions">Please tell us suggestions regarding the Mechanical Alumni Association of DPI <span class="req">*</span></label>
+          <textarea id="suggestions" rows="3" placeholder="Write your suggestions here..." required></textarea>
         </div>
 
-      </section>
-
-
-      <!-- CONTACT VISIBILITY -->
-      <section class="form-section">
-
-        <h3>Contact Visibility</h3>
-
-        <p class="section-description">
-          Do you want to display your contact details to others?
-        </p>
-
-        <p class="helper-text">
-          Allowing this makes it easier for your friends, seniors, juniors,
-          and teachers to reach you. You can choose to show your mobile
-          number, WhatsApp, email, Facebook, and LinkedIn.
-        </p>
-
-        <div class="checkbox-grid">
-
-          <label class="checkbox-card">
-            <input type="radio" name="contactVisibility"
-                   value="yes" id="visibilityYes">
-            Yes, show my contact details
-          </label>
-
-          <label class="checkbox-card">
-            <input type="radio" name="contactVisibility"
-                   value="no" id="visibilityNo" checked>
-            No, keep them private
-          </label>
-
-        </div>
-
-        <div class="conditional-section" id="socialFields">
-
-          <h4>Contact Details to Display</h4>
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label>WhatsApp</label>
-              <input type="text" name="whatsapp">
-            </div>
-
-            <div class="form-group">
-              <label>Email</label>
-              <input type="email" name="publicEmail">
-            </div>
-
-            <div class="form-group">
-              <label>Facebook Profile</label>
-              <input type="url" name="facebook">
-            </div>
-
-            <div class="form-group">
-              <label>LinkedIn Profile</label>
-              <input type="url" name="linkedin">
-            </div>
-
-            <div class="form-group">
-              <label>Instagram Profile</label>
-              <input type="url" name="instagram">
-            </div>
-
-          </div>
-        </div>
-
-      </section>
-
-
-      <!-- ACCOUNT REGISTRATION -->
-      <section class="form-section">
-
-        <h3>Account Registration</h3>
-
-        <p class="section-description">
-          Your account will be used for future login.
-        </p>
-
-        <div class="form-group">
-          <label>Registration Type *</label>
-          <select name="registrationType" id="registrationType" required>
-            <option value="">Select Registration Type</option>
-            <option value="google">Google Sign-in</option>
-            <option value="email">Email / Mobile</option>
-          </select>
-        </div>
-
-        <div class="conditional-section" id="accountFields">
-
-          <div class="form-grid">
-
-            <div class="form-group full-width">
-              <label>Email / Mobile *</label>
-              <input type="text" name="accountIdentity">
-            </div>
-
-            <div class="form-group">
-              <label>Password *</label>
-              <input type="password" name="password"
-                     id="password" autocomplete="new-password">
-            </div>
-
-            <div class="form-group">
-              <label>Confirm Password *</label>
-              <input type="password" name="confirmPassword"
-                     id="confirmPassword" autocomplete="new-password">
-            </div>
-
-          </div>
-
-          <p class="warning-message" id="passwordWarning">
-            Passwords do not match.
+        <div class="privacy-block">
+          <div class="field-label">Do you want to display your contact details to others?</div>
+          <p class="help-text">
+            Allowing this makes it easier for your friends, seniors, juniors, and teachers to reach you. You can choose to show your mobile number, WhatsApp, email, Facebook, and LinkedIn.
           </p>
 
+          <div class="grid-2">
+            <label class="radio-card">
+              <input type="radio" name="showContact" value="yes" />
+              <span>Yes, show my contact details</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="showContact" value="no" checked />
+              <span>No, keep them private</span>
+            </label>
+          </div>
         </div>
 
-        <div class="google-info" id="googleInfo">
-          Google Sign-in requires a configured authentication service.
+        <div id="contactDisplayFields" class="conditional-box" hidden>
+          <div class="grid-2">
+            <div class="field">
+              <label for="whatsappNumber">WhatsApp</label>
+              <input type="text" id="whatsappNumber" placeholder="+8801XXXXXXXXX" />
+            </div>
+            <div class="field">
+              <label for="publicEmail">Email</label>
+              <input type="email" id="publicEmail" placeholder="public@example.com" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="facebookUrl">Facebook</label>
+              <input type="text" id="facebookUrl" placeholder="https://facebook.com/username" />
+            </div>
+            <div class="field">
+              <label for="linkedinUrl">LinkedIn</label>
+              <input type="text" id="linkedinUrl" placeholder="https://linkedin.com/in/username" />
+            </div>
+          </div>
         </div>
-
       </section>
 
-
-      <!-- SUBMIT BUTTON -->
-      <div class="form-submit">
-        <button type="submit" class="submit-btn">
-          Submit Registration →
-        </button>
+      <!-- Action Buttons -->
+      <div class="action-bar">
+        <button type="button" id="previewBtn" class="btn btn-secondary">Preview</button>
+        <button type="submit" id="submitBtn" class="btn btn-primary">Submit Data</button>
       </div>
-
     </form>
-
   </main>
 
+  <!-- Preview Modal -->
+  <div id="previewModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Registration Preview</h2>
+        <button type="button" id="closeModalBtn" class="close-x" aria-label="Close">&times;</button>
+      </div>
+      <div id="previewContent" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="editBtn" class="btn btn-secondary">Edit</button>
+        <button type="button" id="confirmBtn" class="btn btn-primary">Confirm Registration</button>
+      </div>
+    </div>
+  </div>
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <p>
-      © Mechanical Alumni Association |
-      Dhaka Govt. Polytechnic Institute
-    </p>
-  </footer>
+  <div id="toastBanner" class="toast" hidden></div>
 
-
-  <!-- SUPABASE JAVASCRIPT LIBRARY -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- SHARED SUPABASE CONFIGURATION -->
-  <script src="../../admin/assets/js/supabase-config.js"></script>
-
-  <!-- REGISTRATION JAVASCRIPT -->
   <script src="script.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../../admin/assets/js/supabase-config.js"></script>
-<script src="script.js"></script>
-  
 </body>
 </html>
