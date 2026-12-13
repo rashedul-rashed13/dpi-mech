@@ -9,6 +9,7 @@
   <meta name="description" content="Mechanical Alumni Association, Dhaka Govt. Polytechnic Institute">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./events/events.css">
+  <link rel="stylesheet" href="./notices/notices.css">
 </head>
 
   <body>
@@ -57,7 +58,7 @@
 
       <li><a href="./alumni-directory/index.html">Alumni Directory</a></li>
       <li><a href="./events/index.html">Events</a></li>
-      <li><a href="notices">Notices</a></li>
+      <li><a href="./notices/index.html">Notices</a></li>
 
       <li class="has-dropdown">
         <a href="#">More <span>▾</span></a>
@@ -124,14 +125,21 @@
   </div>
 </section>
 
-<section class="notice-section" id="notices">
+<section class="notice-section home-notice-wrap" id="notices" aria-label="Notice Board">
   <div class="section-title">
     <h2>Notice Board</h2>
     <p>Latest announcements and updates</p>
   </div>
-  <div class="notice-box">
-    <p>No notices available at the moment.</p>
+
+  <div class="home-notice-top">
+    <span class="notice-published-text">Latest Notices</span>
+    <div class="home-notice-controls">
+      <button type="button" id="toggleTickerBtn" class="notice-btn notice-btn-ghost">Pause</button>
+      <a href="./notices/index.html" class="notice-btn notice-btn-primary">View All Notices →</a>
+    </div>
   </div>
+
+  <div id="homeNoticeTicker" class="notice-ticker-box" data-notice-ticker></div>
 </section>
 
 <section class="events-section home-events-section" id="home-events-section">
@@ -577,6 +585,9 @@
 
 <!-- EVENTS SCRIPT -->
 <script src="./events/events.js"></script>
+
+<!-- NOTICES SCRIPT -->
+<script src="./notices/notices.js" defer></script>
 
 <!-- HOMEPAGE SCRIPT -->
 <script src="./script.js"></script>
