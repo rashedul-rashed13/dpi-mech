@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Teacher Registration — Mechanical Alumni Association (DPI)</title>
-  <link rel="stylesheet" href="teacher.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="site-header">
@@ -447,7 +447,7 @@
 
         <p class="section-description">Do you want to display your contact details to others?</p>
         <p class="helper-text">
-          Allowing this makes it easier for your friends, seniors, juniors, and teachers to reach you. You can choose to show your mobile number, WhatsApp, email, Facebook, and LinkedIn.
+          Allowing this makes it easier for your friends, seniors, juniors, and teachers to reach you. You can choose to show your WhatsApp, Facebook, LinkedIn, and Email.
         </p>
 
         <div class="status-radio-row" role="radiogroup" aria-label="Contact Visibility">
@@ -462,46 +462,22 @@
         </div>
 
         <div class="conditional-section" id="contactDetailsFields">
-          <h4>Public Contact Channels</h4>
-          <div class="checkbox-grid">
-            <label class="checkbox-card" for="showMobile">
-              <input type="checkbox" id="showMobile" name="showMobile" />
-              <span>Mobile Number</span>
-            </label>
-            <label class="checkbox-card" for="showWhatsappCheck">
-              <input type="checkbox" id="showWhatsappCheck" name="showWhatsappCheck" />
-              <span>WhatsApp</span>
-            </label>
-            <label class="checkbox-card" for="showEmailCheck">
-              <input type="checkbox" id="showEmailCheck" name="showEmailCheck" />
-              <span>Email</span>
-            </label>
-            <label class="checkbox-card" for="showFacebookCheck">
-              <input type="checkbox" id="showFacebookCheck" name="showFacebookCheck" />
-              <span>Facebook</span>
-            </label>
-            <label class="checkbox-card full-width" for="showLinkedinCheck">
-              <input type="checkbox" id="showLinkedinCheck" name="showLinkedinCheck" />
-              <span>LinkedIn</span>
-            </label>
-          </div>
-
           <div class="form-grid">
             <div class="form-group">
               <label for="whatsappNumber">WhatsApp</label>
-              <input type="text" id="whatsappNumber" name="whatsappNumber" placeholder="01XXXXXXXXX" />
-            </div>
-            <div class="form-group">
-              <label for="publicEmail">Email</label>
-              <input type="email" id="publicEmail" name="publicEmail" placeholder="name@example.com" />
+              <input type="text" id="whatsappNumber" name="whatsappNumber" placeholder="WhatsApp Number (01XXXXXXXXX)" />
             </div>
             <div class="form-group">
               <label for="facebookUrl">Facebook</label>
-              <input type="url" id="facebookUrl" name="facebookUrl" placeholder="https://facebook.com/username" />
+              <input type="url" id="facebookUrl" name="facebookUrl" placeholder="Facebook Link (https://facebook.com/username)" />
             </div>
             <div class="form-group">
               <label for="linkedinUrl">LinkedIn</label>
-              <input type="url" id="linkedinUrl" name="linkedinUrl" placeholder="https://linkedin.com/in/username" />
+              <input type="url" id="linkedinUrl" name="linkedinUrl" placeholder="LinkedIn Link (https://linkedin.com/in/username)" />
+            </div>
+            <div class="form-group">
+              <label for="publicEmail">Email</label>
+              <input type="email" id="publicEmail" name="publicEmail" placeholder="Email Address (name@example.com)" />
             </div>
           </div>
         </div>
@@ -528,6 +504,6 @@
     <p>&copy; 2026 All Rights Reserved.</p>
   </footer>
 
-  <script src="teacher.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
