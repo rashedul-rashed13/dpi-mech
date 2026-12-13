@@ -3,68 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notice Board</title>
+  <title>All Notices</title>
   <link rel="stylesheet" href="notices.css" />
 </head>
 <body>
-  <main class="board-wrap">
-    <div class="top-nav">
-      <a href="index.html" id="backToHomeLink" class="back-home-link">&larr; Back to Home</a>
-    </div>
+  <main class="notice-page">
+    <!-- Single horizontal row: All Notices + Category Dropdown + Archive Date -->
+    <header class="notice-toolbar-row">
+      <h1 class="notice-page-title">All Notices</h1>
 
-    <!-- Three equal-width compact box tabs -->
-    <nav class="tab-row" aria-label="Notice filters">
-      <button type="button" id="tabAll" class="tab-box is-active">
-        All Notices
-      </button>
+      <div class="notice-filter-group">
+        <label for="categoryFilter" class="sr-only">Category</label>
+        <select id="categoryFilter" class="notice-select" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="Academic">Academic</option>
+          <option value="Events">Events</option>
+          <option value="Admin">Admin</option>
+        </select>
 
-      <div id="categoryBox" class="tab-box category-box">
-        <span class="category-label">Category</span>
-        <select id="categorySelect" class="category-select" aria-label="Select notice category">
-          <option value="ALL">All Categories</option>
-          <option value="Registration">Registration</option>
-          <option value="General">General</option>
-          <option value="Scholarship">Scholarship</option>
-          <option value="Sports & Match">Sports &amp; Match</option>
+        <label for="archiveFilter" class="sr-only">Archive</label>
+        <select id="archiveFilter" class="notice-select" aria-label="Filter by archive date">
+          <option value="all">Archive: All Dates</option>
         </select>
       </div>
+    </header>
 
-      <button type="button" id="tabArchive" class="tab-box">
-        Archive
-      </button>
-    </nav>
-
-    <!-- Search input directly below the tabs -->
-    <div class="search-wrap">
+    <!-- Keyword search input + Search button -->
+    <form id="noticeSearchForm" class="notice-search-row">
       <input
         type="search"
-        id="searchInput"
-        class="search-input"
-        placeholder="Search notices..."
-        autocomplete="off"
+        id="noticeSearchInput"
+        class="notice-search-input"
+        placeholder="Search notices by any keyword..."
+        aria-label="Search notices by keyword"
       />
-    </div>
+      <button type="submit" class="notice-btn notice-btn-primary">Search</button>
+      <button type="button" id="resetNoticeFiltersBtn" class="notice-btn notice-btn-ghost">Reset</button>
+    </form>
 
-    <!-- Notice cards container -->
-    <section id="noticeList" class="notice-list" aria-live="polite"></section>
+    <!-- Filtered notice list -->
+    <section id="allNoticesList" class="notice-archive-list" aria-live="polite"></section>
   </main>
 
-  <!-- Detail Modal -->
-  <div id="noticeModal" class="modal-backdrop" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-top">
-        <span id="modalCategory" class="modal-category"></span>
-        <button type="button" id="closeModalBtn" class="modal-close" aria-label="Close">&times;</button>
+  <!-- Notice Detail Modal -->
+  <div id="noticeModal" class="notice-modal-backdrop" hidden>
+    <div class="notice-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalNoticeTitle">
+      <div class="notice-modal-head">
+        <h2 id="modalNoticeTitle" class="notice-modal-title"></h2>
+        <button type="button" id="closeNoticeModalBtn" class="notice-modal-close" aria-label="Close">×</button>
       </div>
-
-      <h2 id="modalTitle" class="modal-title"></h2>
-      <p id="modalDate" class="modal-date"></p>
-      <div id="modalBody" class="modal-body"></div>
-
-      <div id="modalFileBox" class="modal-file-box"></div>
+      <p id="modalNoticePublished" class="notice-published-text"></p>
+      <p id="modalNoticeBody" class="notice-modal-body"></p>
+      <div id="modalNoticeActions" class="notice-modal-actions"></div>
     </div>
   </div>
 
-  <script src="notices.js"></script>
+  <script src="notices.js" defer></script>
 </body>
 </html>
