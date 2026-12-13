@@ -3,12 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All Notices</title>
+  <meta name="theme-color" content="#062e24" />
+  <title>All Notices - Mechanical Alumni Association</title>
+  <link rel="icon" type="image/jpeg" href="../assets/favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
   <link rel="stylesheet" href="notices.css" />
 </head>
 <body>
+  <div class="site-header">
+    <header class="header">
+      <div class="header-logo">
+        <img src="../assets/alumni.png" alt="Mechanical Alumni Logo" />
+      </div>
+      <div class="header-title">
+        <h1>Mechanical Alumni Association</h1>
+        <p>Dhaka Govt. Polytechnic Institute</p>
+        <span>94,Shaheed Tajuddin Ahammed Avenue, Tejgaon I/A, Dhaka-1208</span>
+      </div>
+      <div class="header-logo">
+        <img src="../assets/dpi.png" alt="DPI Institute Logo" />
+      </div>
+    </header>
+
+    <nav class="navbar">
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about/index.html">About Us</a></li>
+        <li><a href="../alumni-directory/index.html">Alumni Directory</a></li>
+        <li><a href="../events/index.html">Events</a></li>
+        <li><a href="./index.html">Notices</a></li>
+        <li><a href="../contact/index.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+
   <main class="notice-page">
-    <!-- Single horizontal row: All Notices + Category Dropdown + Archive Date -->
     <header class="notice-toolbar-row">
       <h1 class="notice-page-title">All Notices</h1>
 
@@ -28,33 +57,32 @@
       </div>
     </header>
 
-    <!-- Keyword search input + Search button -->
     <form id="noticeSearchForm" class="notice-search-row">
       <input
         type="search"
         id="noticeSearchInput"
         class="notice-search-input"
-        placeholder="Search notices by any keyword..."
+        placeholder="Search notices by keyword..."
         aria-label="Search notices by keyword"
       />
       <button type="submit" class="notice-btn notice-btn-primary">Search</button>
       <button type="button" id="resetNoticeFiltersBtn" class="notice-btn notice-btn-ghost">Reset</button>
     </form>
 
-    <!-- Filtered notice list -->
     <section id="allNoticesList" class="notice-archive-list" aria-live="polite"></section>
   </main>
 
-  <!-- Notice Detail Modal -->
   <div id="noticeModal" class="notice-modal-backdrop" hidden>
     <div class="notice-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalNoticeTitle">
       <div class="notice-modal-head">
         <h2 id="modalNoticeTitle" class="notice-modal-title"></h2>
         <button type="button" id="closeNoticeModalBtn" class="notice-modal-close" aria-label="Close">×</button>
       </div>
-      <p id="modalNoticePublished" class="notice-published-text"></p>
-      <p id="modalNoticeBody" class="notice-modal-body"></p>
-      <div id="modalNoticeActions" class="notice-modal-actions"></div>
+      <div class="notice-modal-body-wrap">
+        <p id="modalNoticePublished" class="notice-published-text"></p>
+        <p id="modalNoticeBody" class="notice-modal-body"></p>
+        <div id="modalNoticeActions" class="notice-modal-actions"></div>
+      </div>
     </div>
   </div>
 
