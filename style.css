@@ -33,7 +33,7 @@ button{font-family:inherit;cursor:pointer}
 .nav-menu li a:hover,.nav-menu li button:hover{color:var(--gold-light);background:rgba(255,255,255,.08)}
 .menu-toggle{display:none;background:transparent;color:#fff;border:0;font-size:28px;padding:5px 10px;line-height:1}
 .has-dropdown{position:relative}
-.has-dropdown>a span{font-size:11px;margin-left:4px;display:inline-block;transition:.3s}
+.has-dropdown>a span{font-size:11px;margin-left:4px;display:inline-block;transition:.3s;pointer-events:none}
 .dropdown-menu{display:none;position:absolute;top:100%;left:0;min-width:220px;list-style:none;background:var(--green-dark);padding:7px 0;border-top:3px solid var(--gold);box-shadow:0 8px 20px rgba(0,0,0,.2);z-index:1500}
 .dropdown-menu li{width:100%}
 .nav-menu .dropdown-menu li a{display:block;padding:11px 17px;font-size:12px;color:#fff;border-bottom:1px solid rgba(255,255,255,.07)}
@@ -384,12 +384,7 @@ section:not(.hero){padding:65px 7%}
   transform:translateX(4px);
 }
 
-/* MEMBERSHIP
-   HTML ORDER:
-   Become a Member
-   Alumni Directory
-   Committee
-*/
+/* MEMBERSHIP */
 
 .mech-footer-membership ul{
   display:flex;
@@ -1014,7 +1009,7 @@ section:not(.hero){padding:65px 7%}
   .header-title span{font-size:10px}
   .navbar{min-height:55px}
   .menu-toggle{display:block;margin-left:auto}
-  .nav-menu{display:none;position:absolute;top:100%;right:0;width:100%;max-height:75vh;overflow-y:auto;background:var(--green);flex-direction:column;align-items:stretch;gap:0;box-shadow:0 5px 12px rgba(0,0,0,.15)}
+  .nav-menu{display:none;position:absolute;top:100%;right:0;width:100%;max-height:75vh;overflow-y:auto;background:var(--green);flex-direction:column;align-items:stretch;gap:0;box-shadow:0 5px 12px rgba(0,0,0,.15);z-index:1600}
   .nav-menu.active{display:flex}
   .nav-menu li{width:100%}
   .nav-menu li a,.nav-menu li button{width:100%;text-align:left;padding:13px 22px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.08)}
