@@ -1,0 +1,535 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Registration — Mechanical Alumni Association (DPI)</title>
+  <link rel="stylesheet" href="teacher.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-top-links">
+      <a href="#top" class="back-home" id="homeLink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+        </svg>
+        <span>Home</span>
+      </a>
+      <button type="button" class="login-link" id="fillDemoBtn">Fill Sample Data</button>
+    </div>
+
+    <div class="header-content">
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Bangladesh_Technical_Education_Board_logo.svg/240px-Bangladesh_Technical_Education_Board_logo.svg.png"
+        alt="DPI Logo"
+        class="header-logo"
+        onerror="this.style.display='none'"
+      />
+      <div class="header-title">
+        <h1>MECHANICAL ALUMNI ASSOCIATION</h1>
+        <p>Dhaka Polytechnic Institute (DPI) — Teacher Registration</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="registration-container" id="top">
+    <div class="page-heading">
+      <h2>Teacher Registration Form</h2>
+      <p>Register your personal profile, address details, DPI service status, and alumni preferences</p>
+    </div>
+
+    <form id="teacherRegistrationForm" novalidate>
+      <!-- PERSONAL INFORMATION -->
+      <section class="form-section">
+        <h3>Personal Information</h3>
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="photoUpload">Photo Upload</label>
+            <div class="photo-upload-box">
+              <div class="photo-thumb" id="photoThumbBox">
+                <span id="photoPlaceholderText">Photo</span>
+                <img id="photoPreviewImg" alt="Uploaded photo preview" />
+              </div>
+              <input type="file" id="photoUpload" name="photoUpload" accept="image/*" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="fullNameEn">Full Name (in English)</label>
+            <input type="text" id="fullNameEn" name="fullNameEn" placeholder="e.g., Khondokar Mohammed Rashedul Islam" required />
+          </div>
+
+          <div class="form-group">
+            <label for="fullNameBn">Full Name (বাংলায়) <span class="optional">(ঐচ্ছিক)</span></label>
+            <input type="text" id="fullNameBn" name="fullNameBn" placeholder="বাংলায় পূর্ণ নাম লিখুন" />
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="bloodGroup">Blood Group</label>
+            <select id="bloodGroup" name="bloodGroup" required>
+              <option value="">Select Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="contactNumber">Contact</label>
+            <input type="tel" id="contactNumber" name="contactNumber" placeholder="01XXXXXXXXX" required />
+          </div>
+
+          <div class="form-group">
+            <label for="emailAddress">Email Address</label>
+            <input type="email" id="emailAddress" name="emailAddress" placeholder="example@gmail.com / yahoo.com" required />
+          </div>
+        </div>
+      </section>
+
+      <!-- PRESENT ADDRESS -->
+      <section class="form-section" id="presentAddressSection">
+        <h3>Present Address</h3>
+
+        <div class="address-with-bar">
+          <span class="address-with-label">Address With</span>
+          <div class="address-with-buttons" role="group" aria-label="Present Address With">
+            <button type="button" class="address-type-btn" data-prefix="present" data-type="city">City Corporation</button>
+            <button type="button" class="address-type-btn" data-prefix="present" data-type="district">District</button>
+          </div>
+        </div>
+        <input type="hidden" id="presentAddressType" name="presentAddressType" value="" />
+
+        <div class="address-panel" id="present_city_panel">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="present_city_corp">City Corporation</label>
+              <select id="present_city_corp" name="present_city_corp"></select>
+            </div>
+            <div class="form-group">
+              <label for="present_city_ward">Ward</label>
+              <select id="present_city_ward" name="present_city_ward"></select>
+            </div>
+            <div class="form-group">
+              <label for="present_city_po">Post Office</label>
+              <input type="text" id="present_city_po" name="present_city_po" placeholder="Post Office name" />
+            </div>
+            <div class="form-group">
+              <label for="present_city_pc">Post Code</label>
+              <input type="text" id="present_city_pc" name="present_city_pc" placeholder="e.g., 1207" />
+            </div>
+            <div class="form-group full-width">
+              <label for="present_city_addr">Address (House, Area, City)</label>
+              <input type="text" id="present_city_addr" name="present_city_addr" placeholder="House no., Road/Area, City" />
+            </div>
+          </div>
+        </div>
+
+        <div class="address-panel" id="present_district_panel">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="present_division">Division</label>
+              <select id="present_division" name="present_division"></select>
+            </div>
+            <div class="form-group">
+              <label for="present_district">District</label>
+              <select id="present_district" name="present_district"></select>
+            </div>
+            <div class="form-group">
+              <label for="present_upazila">Upazila</label>
+              <select id="present_upazila" name="present_upazila"></select>
+            </div>
+            <div class="form-group">
+              <label for="present_union_muni">Union / Municipality</label>
+              <input type="text" id="present_union_muni" name="present_union_muni" placeholder="Write Union or Municipality name" />
+            </div>
+            <div class="form-group full-width">
+              <label for="present_dist_ward">Ward</label>
+              <select id="present_dist_ward" name="present_dist_ward"></select>
+            </div>
+            <div class="form-group">
+              <label for="present_dist_po">Post Office</label>
+              <input type="text" id="present_dist_po" name="present_dist_po" placeholder="Post Office name" />
+            </div>
+            <div class="form-group">
+              <label for="present_dist_pc">Post Code</label>
+              <input type="text" id="present_dist_pc" name="present_dist_pc" placeholder="e.g., 6000" />
+            </div>
+            <div class="form-group full-width">
+              <label for="present_dist_addr">Address (House, Area, City)</label>
+              <input type="text" id="present_dist_addr" name="present_dist_addr" placeholder="House no., Village/Area, Town" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PERMANENT ADDRESS -->
+      <section class="form-section" id="permanentAddressSection">
+        <h3>Permanent Address</h3>
+
+        <div class="checkbox-grid" style="grid-template-columns: 1fr; margin-bottom: 15px;">
+          <label class="checkbox-card" for="sameAddress">
+            <input type="checkbox" id="sameAddress" name="sameAddress" />
+            <span>Present Address &amp; Permanent Address একই হলে টিক দিন</span>
+          </label>
+        </div>
+
+        <div id="permanentAddressFields">
+          <div class="address-with-bar">
+            <span class="address-with-label">Address With</span>
+            <div class="address-with-buttons" role="group" aria-label="Permanent Address With">
+              <button type="button" class="address-type-btn" data-prefix="permanent" data-type="city">City Corporation</button>
+              <button type="button" class="address-type-btn" data-prefix="permanent" data-type="district">District</button>
+            </div>
+          </div>
+          <input type="hidden" id="permanentAddressType" name="permanentAddressType" value="" />
+
+          <div class="address-panel" id="permanent_city_panel">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="permanent_city_corp">City Corporation</label>
+                <select id="permanent_city_corp" name="permanent_city_corp"></select>
+              </div>
+              <div class="form-group">
+                <label for="permanent_city_ward">Ward</label>
+                <select id="permanent_city_ward" name="permanent_city_ward"></select>
+              </div>
+              <div class="form-group">
+                <label for="permanent_city_po">Post Office</label>
+                <input type="text" id="permanent_city_po" name="permanent_city_po" placeholder="Post Office name" />
+              </div>
+              <div class="form-group">
+                <label for="permanent_city_pc">Post Code</label>
+                <input type="text" id="permanent_city_pc" name="permanent_city_pc" placeholder="e.g., 1207" />
+              </div>
+              <div class="form-group full-width">
+                <label for="permanent_city_addr">Address (House, Area, City)</label>
+                <input type="text" id="permanent_city_addr" name="permanent_city_addr" placeholder="House no., Road/Area, City" />
+              </div>
+            </div>
+          </div>
+
+          <div class="address-panel" id="permanent_district_panel">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="permanent_division">Division</label>
+                <select id="permanent_division" name="permanent_division"></select>
+              </div>
+              <div class="form-group">
+                <label for="permanent_district">District</label>
+                <select id="permanent_district" name="permanent_district"></select>
+              </div>
+              <div class="form-group">
+                <label for="permanent_upazila">Upazila</label>
+                <select id="permanent_upazila" name="permanent_upazila"></select>
+              </div>
+              <div class="form-group">
+                <label for="permanent_union_muni">Union / Municipality</label>
+                <input type="text" id="permanent_union_muni" name="permanent_union_muni" placeholder="Write Union or Municipality name" />
+              </div>
+              <div class="form-group full-width">
+                <label for="permanent_dist_ward">Ward</label>
+                <select id="permanent_dist_ward" name="permanent_dist_ward"></select>
+              </div>
+              <div class="form-group">
+                <label for="permanent_dist_po">Post Office</label>
+                <input type="text" id="permanent_dist_po" name="permanent_dist_po" placeholder="Post Office name" />
+              </div>
+              <div class="form-group">
+                <label for="permanent_dist_pc">Post Code</label>
+                <input type="text" id="permanent_dist_pc" name="permanent_dist_pc" placeholder="e.g., 6000" />
+              </div>
+              <div class="form-group full-width">
+                <label for="permanent_dist_addr">Address (House, Area, City)</label>
+                <input type="text" id="permanent_dist_addr" name="permanent_dist_addr" placeholder="House no., Village/Area, Town" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVICE & TEACHING STATUS AT DPI -->
+      <section class="form-section" id="serviceStatusSection">
+        <h3>Service &amp; Teaching Status at DPI</h3>
+
+        <div class="status-radio-row" role="radiogroup" aria-label="Current Status at DPI">
+          <label class="status-radio-card" data-status-card="working">
+            <input type="radio" name="dpiStatus" value="working" />
+            <span>Currently Working</span>
+          </label>
+          <label class="status-radio-card" data-status-card="retired">
+            <input type="radio" name="dpiStatus" value="retired" />
+            <span>Retired</span>
+          </label>
+          <label class="status-radio-card" data-status-card="transferred">
+            <input type="radio" name="dpiStatus" value="transferred" />
+            <span>Transferred</span>
+          </label>
+        </div>
+
+        <!-- CURRENTLY WORKING -->
+        <div class="conditional-section" id="workingSection">
+          <h4>Currently Working at DPI</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="working_designation">Designation (বর্তমান পদবি)</label>
+              <select id="working_designation" name="working_designation">
+                <option value="">Select Designation</option>
+                <option value="Principal">Principal</option>
+                <option value="Vice-Principal">Vice-Principal</option>
+                <option value="Chief Instructor">Chief Instructor</option>
+                <option value="Instructor">Instructor</option>
+                <option value="Junior Instructor">Junior Instructor</option>
+                <option value="Workshop Super">Workshop Super</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="working_other_designation_group">
+              <label for="working_other_designation">Specify Designation (লিখুন)</label>
+              <input type="text" id="working_other_designation" name="working_other_designation" placeholder="Write designation" />
+            </div>
+
+            <div class="form-group" id="working_technology_group">
+              <label for="working_technology">Technology (Department)</label>
+              <select id="working_technology" name="working_technology"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="working_joining_month">Joining Date at DPI (Month &amp; Year)</label>
+              <input type="month" id="working_joining_month" name="working_joining_month" max="2026-12" />
+            </div>
+          </div>
+          <div class="warning-message" id="working_dept_warning">
+            Other Departments are not allowed. Only 70 - Mechanical Technology is permitted for department-assigned faculty.
+          </div>
+        </div>
+
+        <!-- RETIRED -->
+        <div class="conditional-section" id="retiredSection">
+          <h4>Retired from DPI</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="retired_designation">Last Designation at DPI</label>
+              <select id="retired_designation" name="retired_designation">
+                <option value="">Select Last Designation</option>
+                <option value="Principal">Principal</option>
+                <option value="Vice-Principal">Vice-Principal</option>
+                <option value="Chief Instructor">Chief Instructor</option>
+                <option value="Instructor">Instructor</option>
+                <option value="Junior Instructor">Junior Instructor</option>
+                <option value="Workshop Super">Workshop Super</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="retired_other_designation_group">
+              <label for="retired_other_designation">Specify Last Designation (লিখুন)</label>
+              <input type="text" id="retired_other_designation" name="retired_other_designation" placeholder="Write last designation" />
+            </div>
+
+            <div class="form-group" id="retired_technology_group">
+              <label for="retired_technology">Technology</label>
+              <select id="retired_technology" name="retired_technology"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="retired_joining_year">Joining Year at DPI</label>
+              <select id="retired_joining_year" name="retired_joining_year"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="retired_retirement_year">Retirement Year</label>
+              <select id="retired_retirement_year" name="retired_retirement_year"></select>
+            </div>
+          </div>
+          <div class="warning-message" id="retired_dept_warning">
+            Other Departments are not allowed. Only 70 - Mechanical Technology is permitted for department-assigned faculty.
+          </div>
+        </div>
+
+        <!-- TRANSFERRED -->
+        <div class="conditional-section" id="transferredSection">
+          <h4>Transferred from DPI</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="transferred_designation">Last Designation at DPI</label>
+              <select id="transferred_designation" name="transferred_designation">
+                <option value="">Select Last Designation</option>
+                <option value="Principal">Principal</option>
+                <option value="Vice-Principal">Vice-Principal</option>
+                <option value="Chief Instructor">Chief Instructor</option>
+                <option value="Instructor">Instructor</option>
+                <option value="Junior Instructor">Junior Instructor</option>
+                <option value="Workshop Super">Workshop Super</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="transferred_other_designation_group">
+              <label for="transferred_other_designation">Specify Last Designation (লিখুন)</label>
+              <input type="text" id="transferred_other_designation" name="transferred_other_designation" placeholder="Write last designation" />
+            </div>
+
+            <div class="form-group" id="transferred_technology_group">
+              <label for="transferred_technology">Technology</label>
+              <select id="transferred_technology" name="transferred_technology"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="transferred_from_year">Service Period at DPI — From Year</label>
+              <select id="transferred_from_year" name="transferred_from_year"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="transferred_to_year">Service Period at DPI — To Year</label>
+              <select id="transferred_to_year" name="transferred_to_year"></select>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="transferred_current_status">Current Status (বর্তমানে কোথায় আছেন)</label>
+              <select id="transferred_current_status" name="transferred_current_status">
+                <option value="">Select Current Status</option>
+                <option value="Working at another Govt./Private Institute">Working at another Govt./Private Institute</option>
+                <option value="Higher Studies / Abroad">Higher Studies / Abroad</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="transferred_institute_name_group">
+              <label for="transferred_institute_name">Institute Name (প্রতিষ্ঠানের নাম)</label>
+              <input type="text" id="transferred_institute_name" name="transferred_institute_name" placeholder="Write institute name" />
+            </div>
+
+            <div class="form-group hidden" id="transferred_institute_designation_group">
+              <label for="transferred_institute_designation">Current Designation (বর্তমান পদবি)</label>
+              <input type="text" id="transferred_institute_designation" name="transferred_institute_designation" placeholder="Write current designation" />
+            </div>
+
+            <div class="form-group full-width hidden" id="transferred_other_status_group">
+              <label for="transferred_other_status">Current Status Details</label>
+              <input type="text" id="transferred_other_status" name="transferred_other_status" placeholder="Write current status" />
+            </div>
+          </div>
+          <div class="warning-message" id="transferred_dept_warning">
+            Other Departments are not allowed. Only 70 - Mechanical Technology is permitted for department-assigned faculty.
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSOCIATION DETAILS -->
+      <section class="form-section">
+        <h3>Association Details</h3>
+
+        <div class="form-group full-width" style="margin-bottom: 18px;">
+          <label for="associationSuggestions">Suggestions regarding the Mechanical Alumni Association of DPI</label>
+          <textarea
+            id="associationSuggestions"
+            name="associationSuggestions"
+            placeholder="Share your suggestions, advice, or expectations for the Mechanical Alumni Association of DPI..."
+          ></textarea>
+        </div>
+
+        <p class="section-description">Do you want to display your contact details to others?</p>
+        <p class="helper-text">
+          Allowing this makes it easier for your friends, seniors, juniors, and teachers to reach you. You can choose to show your mobile number, WhatsApp, email, Facebook, and LinkedIn.
+        </p>
+
+        <div class="status-radio-row" role="radiogroup" aria-label="Contact Visibility">
+          <label class="status-radio-card" data-visibility-card="yes">
+            <input type="radio" name="showContactDetails" value="yes" />
+            <span>Yes, show my contact details</span>
+          </label>
+          <label class="status-radio-card" data-visibility-card="no">
+            <input type="radio" name="showContactDetails" value="no" />
+            <span>No, keep them private</span>
+          </label>
+        </div>
+
+        <div class="conditional-section" id="contactDetailsFields">
+          <h4>Public Contact Channels</h4>
+          <div class="checkbox-grid">
+            <label class="checkbox-card" for="showMobile">
+              <input type="checkbox" id="showMobile" name="showMobile" />
+              <span>Mobile Number</span>
+            </label>
+            <label class="checkbox-card" for="showWhatsappCheck">
+              <input type="checkbox" id="showWhatsappCheck" name="showWhatsappCheck" />
+              <span>WhatsApp</span>
+            </label>
+            <label class="checkbox-card" for="showEmailCheck">
+              <input type="checkbox" id="showEmailCheck" name="showEmailCheck" />
+              <span>Email</span>
+            </label>
+            <label class="checkbox-card" for="showFacebookCheck">
+              <input type="checkbox" id="showFacebookCheck" name="showFacebookCheck" />
+              <span>Facebook</span>
+            </label>
+            <label class="checkbox-card full-width" for="showLinkedinCheck">
+              <input type="checkbox" id="showLinkedinCheck" name="showLinkedinCheck" />
+              <span>LinkedIn</span>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="whatsappNumber">WhatsApp</label>
+              <input type="text" id="whatsappNumber" name="whatsappNumber" placeholder="01XXXXXXXXX" />
+            </div>
+            <div class="form-group">
+              <label for="publicEmail">Email</label>
+              <input type="email" id="publicEmail" name="publicEmail" placeholder="name@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="facebookUrl">Facebook</label>
+              <input type="url" id="facebookUrl" name="facebookUrl" placeholder="https://facebook.com/username" />
+            </div>
+            <div class="form-group">
+              <label for="linkedinUrl">LinkedIn</label>
+              <input type="url" id="linkedinUrl" name="linkedinUrl" placeholder="https://linkedin.com/in/username" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="form-submit">
+        <button type="submit" class="submit-btn">Submit Registration</button>
+      </div>
+    </form>
+  </main>
+
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Registration Summary</h3>
+        <button type="button" class="modal-close" id="closeModalBtn">Close</button>
+      </div>
+      <div class="summary-list" id="summaryContent"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Mechanical Alumni Association — Dhaka Polytechnic Institute (DPI)</p>
+    <p>&copy; 2026 All Rights Reserved.</p>
+  </footer>
+
+  <script src="teacher.js"></script>
+</body>
+</html>
+```
