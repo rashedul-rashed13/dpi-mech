@@ -16,46 +16,194 @@
     "Mymensingh City Corporation"
   ];
 
+  // All 8 Divisions, 64 Districts, and Upazilas of Bangladesh
   const BANGLADESH_GEO = {
     Dhaka: {
       Dhaka: ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],
+      Faridpur: [
+        "Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan",
+        "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"
+      ],
       Gazipur: ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
-      Narayanganj: ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"]
+      Gopalganj: ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],
+      Kishoreganj: [
+        "Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj",
+        "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"
+      ],
+      Madaripur: ["Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"],
+      Manikganj: ["Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shibalaya", "Singair"],
+      Munshiganj: ["Gazaria", "Lohajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"],
+      Narayanganj: ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"],
+      Narsingdi: ["Belabo", "Manohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"],
+      Rajbari: ["Baliakandi", "Goalanda", "Kalukhali", "Pangsha", "Rajbari Sadar"],
+      Shariatpur: ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"],
+      Tangail: [
+        "Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur",
+        "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"
+      ]
     },
     Chattogram: {
-      Chattogram: ["Anwara", "Banshkhali", "Boalkhali", "Fatikchhari", "Hathazari", "Rangunia", "Sitakunda"],
-      "Cox's Bazar": ["Chakaria", "Cox's Bazar Sadar", "Kutubdia", "Maheshkhali", "Teknaf", "Ukhia"],
-      Cumilla: ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Daudkandi", "Laksam", "Muradnagar"]
+      Bandarban: ["Ali Kadam", "Bandarban Sadar", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"],
+      Brahmanbaria: [
+        "Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Brahmanbaria Sadar",
+        "Kasba", "Nabinagar", "Nasirnagar", "Sarail"
+      ],
+      Chandpur: [
+        "Chandpur Sadar", "Faridganj", "Haimchar", "Hajiganj",
+        "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"
+      ],
+      Chattogram: [
+        "Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari",
+        "Hathazari", "Karnaphuli", "Lohagara", "Mirsharai", "Patiya", "Rangunia",
+        "Raozan", "Sandwip", "Satkania", "Sitakunda"
+      ],
+      Cumilla: [
+        "Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram",
+        "Cumilla Adarsha Sadar", "Cumilla Sadar Dakshin", "Daudkandi", "Debidwar",
+        "Homna", "Laksam", "Lalmai", "Meghna", "Monohorgonj", "Muradnagar", "Nangalkot", "Titas"
+      ],
+      "Cox's Bazar": [
+        "Chakaria", "Cox's Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali",
+        "Pekua", "Ramu", "Teknaf", "Ukhia"
+      ],
+      Feni: ["Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parshuram", "Sonagazi"],
+      Khagrachhari: [
+        "Dighinala", "Khagrachhari Sadar", "Lakshmichhari", "Mahalchhari",
+        "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"
+      ],
+      Lakshmipur: ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],
+      Noakhali: [
+        "Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat",
+        "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"
+      ],
+      Rangamati: [
+        "Bagaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai",
+        "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"
+      ]
     },
     Rajshahi: {
-      Rajshahi: ["Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"],
-      Bogura: ["Adamdighi", "Bogura Sadar", "Dhunat", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Sherpur", "Shibganj"],
-      Pabna: ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Sujanagar"]
+      Bogura: [
+        "Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo",
+        "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"
+      ],
+      Chapainawabganj: ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],
+      Joypurhat: ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"],
+      Naogaon: [
+        "Atrai", "Badalgachhi", "Dhamoirhat", "Mahadebpur", "Manda",
+        "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"
+      ],
+      Natore: ["Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"],
+      Pabna: [
+        "Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur",
+        "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"
+      ],
+      Rajshahi: [
+        "Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari",
+        "Mohanpur", "Paba", "Puthia", "Tanore"
+      ],
+      Sirajganj: [
+        "Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj",
+        "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullahpara"
+      ]
     },
     Khulna: {
-      Khulna: ["Batiaghata", "Dacope", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada"],
-      Jashore: ["Abhaynagar", "Bagherpara", "Chaugachha", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],
-      Kushtia: ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"]
+      Bagerhat: [
+        "Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua",
+        "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sharankhola"
+      ],
+      Chuadanga: ["Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"],
+      Jashore: [
+        "Abhaynagar", "Bagherpara", "Chaugachha", "Jashore Sadar",
+        "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"
+      ],
+      Jhenaidah: ["Harinakundu", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
+      Khulna: [
+        "Batiaghata", "Dacope", "Dumuria", "Koyra",
+        "Paikgachha", "Phultala", "Rupsha", "Terokhada"
+      ],
+      Kushtia: ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"],
+      Magura: ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],
+      Meherpur: ["Gangni", "Meherpur Sadar", "Mujibnagar"],
+      Narail: ["Kalia", "Lohagara", "Narail Sadar"],
+      Satkhira: ["Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"]
     },
     Sylhet: {
-      Sylhet: ["Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat"],
-      Moulvibazar: ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"],
-      Habiganj: ["Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat", "Habiganj Sadar", "Madhabpur", "Nabiganj"]
+      Habiganj: [
+        "Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat",
+        "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shaistaganj"
+      ],
+      Moulvibazar: [
+        "Barlekha", "Juri", "Kamalganj", "Kulaura",
+        "Moulvibazar Sadar", "Rajnagar", "Sreemangal"
+      ],
+      Sunamganj: [
+        "Bishwamvarpur", "Chhatak", "Derai", "Dharamapasha", "Dowarabazar",
+        "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Sunamganj Sadar", "Tahirpur"
+      ],
+      Sylhet: [
+        "Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma",
+        "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat",
+        "Osmani Nagar", "Sylhet Sadar", "Zakiganj"
+      ]
     },
     Barishal: {
-      Barishal: ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],
-      Bhola: ["Bhola Sadar", "Burhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],
-      Patuakhali: ["Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar"]
+      Barguna: ["Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"],
+      Barishal: [
+        "Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar",
+        "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"
+      ],
+      Bhola: [
+        "Bhola Sadar", "Burhanuddin", "Char Fasson", "Daulatkhan",
+        "Lalmohan", "Manpura", "Tazumuddin"
+      ],
+      Jhalokathi: ["Jhalokathi Sadar", "Kathalia", "Nalchity", "Rajapur"],
+      Patuakhali: [
+        "Bauphal", "Dashmina", "Dumki", "Galachipa",
+        "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"
+      ],
+      Pirojpur: [
+        "Bhandaria", "Indurkani", "Kawkhali", "Mathbaria",
+        "Nazirpur", "Nesarabad (Swarupkathi)", "Pirojpur Sadar"
+      ]
     },
     Rangpur: {
-      Rangpur: ["Badarganj", "Gangachara", "Kaunia", "Mithapukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"],
-      Dinajpur: ["Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],
-      Kurigram: ["Bhurungamari", "Char Rajibpur", "Chilmari", "Fulbari", "Kurigram Sadar", "Nageshwari", "Rajarhat", "Raomari", "Ulipur"]
+      Dinajpur: [
+        "Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar",
+        "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole",
+        "Khansama", "Nawabganj", "Parbatipur"
+      ],
+      Gaibandha: [
+        "Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari",
+        "Sadullapur", "Saghata", "Sundarganj"
+      ],
+      Kurigram: [
+        "Bhurungamari", "Char Rajibpur", "Chilmari", "Fulbari",
+        "Kurigram Sadar", "Nageshwari", "Rajarhat", "Raomari", "Ulipur"
+      ],
+      Lalmonirhat: ["Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"],
+      Nilphamari: ["Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"],
+      Panchagarh: ["Atwari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"],
+      Rangpur: [
+        "Badarganj", "Gangachara", "Kaunia", "Mithapukur",
+        "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"
+      ],
+      Thakurgaon: ["Baliadangi", "Haripur", "Pirganj", "Ranisankail", "Thakurgaon Sadar"]
     },
     Mymensingh: {
-      Mymensingh: ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Phulpur", "Trishal"],
-      Jamalpur: ["Bakshiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"],
-      Netrokona: ["Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"]
+      Jamalpur: [
+        "Bakshiganj", "Dewanganj", "Islampur", "Jamalpur Sadar",
+        "Madarganj", "Melandaha", "Sarishabari"
+      ],
+      Mymensingh: [
+        "Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur",
+        "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar",
+        "Nandail", "Phulpur", "Tara Khanda", "Trishal"
+      ],
+      Netrokona: [
+        "Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua",
+        "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"
+      ],
+      Sherpur: ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"]
     }
   };
 
@@ -169,7 +317,7 @@
       ).join("");
 
       const wordOptions = Array.from({ length: 99 }, (_, i) => {
-        const w = `Word - ${String(i + 1).padStart(2, "0")}`;
+        const w = `Ward - ${String(i + 1).padStart(2, "0")}`;
         return `<option value="${w}">${w}</option>`;
       }).join("");
 
@@ -224,7 +372,7 @@
         .join("");
 
       const ward15Options = Array.from({ length: 15 }, (_, i) => {
-        const w = `Word - ${String(i + 1).padStart(2, "0")}`;
+        const w = `Ward - ${String(i + 1).padStart(2, "0")}`;
         return `<option value="${w}">${w}</option>`;
       }).join("");
 
@@ -312,6 +460,46 @@
         }
       });
     }
+  }
+
+  function formatAddressSummary(prefix) {
+    const mode = addressState[prefix].mode;
+    if (!mode) return "";
+
+    const parts = [];
+    const street = document.getElementById(`${prefix}StreetAddress`)?.value.trim();
+    const po = document.getElementById(`${prefix}PostOffice`)?.value.trim();
+    const pc = document.getElementById(`${prefix}PostCode`)?.value.trim();
+
+    if (mode === "city") {
+      const cityCorp = document.getElementById(`${prefix}CityCorp`)?.value;
+      const wordSel = document.getElementById(`${prefix}CityWord`)?.value;
+      const wordOther = document.getElementById(`${prefix}CityWordOther`)?.value.trim();
+      const ward = wordSel === "Others" ? wordOther : wordSel;
+
+      if (street) parts.push(street);
+      if (ward) parts.push(ward);
+      if (po) parts.push(`PO: ${po}`);
+      if (pc) parts.push(`Code: ${pc}`);
+      if (cityCorp) parts.push(cityCorp);
+    } else if (mode === "district") {
+      const div = document.getElementById(`${prefix}Division`)?.value;
+      const dist = document.getElementById(`${prefix}District`)?.value;
+      const upz = document.getElementById(`${prefix}Upazila`)?.value;
+      const union = document.getElementById(`${prefix}Union`)?.value.trim();
+      const ward = document.getElementById(`${prefix}DistWard`)?.value;
+
+      if (street) parts.push(street);
+      if (union) parts.push(union);
+      if (ward) parts.push(ward);
+      if (upz) parts.push(`${upz} Upazila`);
+      if (po) parts.push(`PO: ${po}`);
+      if (pc) parts.push(`Code: ${pc}`);
+      if (dist) parts.push(`${dist} District`);
+      if (div) parts.push(`${div} Division`);
+    }
+
+    return parts.join(", ");
   }
 
   // Address With Pill Buttons
@@ -466,8 +654,12 @@
     add("Contact Number", document.getElementById("contactNumber").value);
     add("Email", document.getElementById("emailAddress").value);
 
+    add("Present Address", formatAddressSummary("present"));
+
     if (sameAsPresent.checked) {
       add("Permanent Address", "Same as Present Address");
+    } else {
+      add("Permanent Address", formatAddressSummary("permanent"));
     }
 
     const exams = [];
