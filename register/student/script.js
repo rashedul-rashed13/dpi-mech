@@ -16,7 +16,6 @@
     "Mymensingh City Corporation"
   ];
 
-  // All 8 Divisions, 64 Districts, and Upazilas of Bangladesh
   const BANGLADESH_GEO = {
     Dhaka: {
       Dhaka: ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],
@@ -228,74 +227,70 @@
     permanent: { mode: null }
   };
 
+  const form = document.getElementById("membershipForm");
+  const formWorkspace = document.getElementById("formWorkspace");
+  const submittedSummaryView = document.getElementById("submittedSummaryView");
+  const submittedSummaryBody = document.getElementById("submittedSummaryBody");
+  const registerAnotherBtn = document.getElementById("registerAnotherBtn");
+
   // Populate DOB dropdowns
   const dobDay = document.getElementById("dobDay");
   const dobMonth = document.getElementById("dobMonth");
   const dobYear = document.getElementById("dobYear");
 
   for (let d = 1; d <= 31; d++) {
-    const opt = document.createElement("option");
     const val = String(d).padStart(2, "0");
-    opt.value = val;
-    opt.textContent = val;
-    dobDay.appendChild(opt);
+    dobDay.add(new Option(val, val));
   }
 
   MONTHS.forEach((m, idx) => {
-    const opt = document.createElement("option");
-    opt.value = String(idx + 1).padStart(2, "0");
-    opt.textContent = m;
-    dobMonth.appendChild(opt);
+    dobMonth.add(new Option(m, String(idx + 1).padStart(2, "0")));
   });
 
   for (let y = CURRENT_YEAR; y >= 1930; y--) {
-    const opt = document.createElement("option");
-    opt.value = String(y);
-    opt.textContent = String(y);
-    dobYear.appendChild(opt);
+    dobYear.add(new Option(String(y), String(y)));
   }
 
-  // Populate Session (CURRENT_YEAR-next down to 1955-56 + Other)
+  // Populate Session & Passing Years
   const diplomaSession = document.getElementById("diplomaSession");
   for (let y = CURRENT_YEAR; y >= 1955; y--) {
     const nextTwo = String(y + 1).slice(-2);
     const label = `${y}-${nextTwo}`;
-    const opt = document.createElement("option");
-    opt.value = label;
-    opt.textContent = label;
-    diplomaSession.appendChild(opt);
+    diplomaSession.add(new Option(label, label));
   }
-  const otherSessionOpt = document.createElement("option");
-  otherSessionOpt.value = "Other";
-  otherSessionOpt.textContent = "Other";
-  diplomaSession.appendChild(otherSessionOpt);
+  diplomaSession.add(new Option("Other", "Other"));
 
-  // Populate Passing Years (CURRENT_YEAR down to 1955)
   ["diplomaPassingYear", "alliedPassingYear", "makeupPassingYear"].forEach((id) => {
     const sel = document.getElementById(id);
     for (let y = CURRENT_YEAR; y >= 1955; y--) {
-      const opt = document.createElement("option");
-      opt.value = String(y);
-      opt.textContent = String(y);
-      sel.appendChild(opt);
+      sel.add(new Option(String(y), String(y)));
     }
   });
 
-  // Photo Upload Preview
+  // Photo Upload Preview & Remove
   const photoInput = document.getElementById("photoInput");
   const photoPreviewImg = document.getElementById("photoPreviewImg");
   const photoPlaceholder = document.getElementById("photoPlaceholder");
   const fileNameLabel = document.getElementById("fileNameLabel");
+  const removePhotoBtn = document.getElementById("removePhotoBtn");
+
+  function resetPhotoPreview() {
+    photoInput.value = "";
+    photoPreviewImg.src = "";
+    photoPreviewImg.hidden = true;
+    photoPlaceholder.hidden = false;
+    removePhotoBtn.hidden = true;
+    fileNameLabel.textContent = "No file chosen";
+  }
 
   photoInput.addEventListener("change", () => {
     const file = photoInput.files && photoInput.files[0];
     if (!file) {
-      photoPreviewImg.hidden = true;
-      photoPlaceholder.hidden = false;
-      fileNameLabel.textContent = "No file chosen";
+      resetPhotoPreview();
       return;
     }
     fileNameLabel.textContent = file.name;
+    removePhotoBtn.hidden = false;
     const reader = new FileReader();
     reader.onload = (e) => {
       photoPreviewImg.src = e.target.result;
@@ -305,18 +300,17 @@
     reader.readAsDataURL(file);
   });
 
-  // Build Address Markup
+  removePhotoBtn.addEventListener("click", resetPhotoPreview);
+
+  // Address Markup
   function renderAddressFields(prefix, mode) {
     const container = document.getElementById(`${prefix}AddressDynamic`);
     addressState[prefix].mode = mode;
     container.hidden = false;
 
     if (mode === "city") {
-      const cityOptions = CITY_CORPORATIONS.map(
-        (c) => `<option value="${c}">${c}</option>`
-      ).join("");
-
-      const wordOptions = Array.from({ length: 99 }, (_, i) => {
+      const cityOptions = CITY_CORPORATIONS.map((c) => `<option value="${c}">${c}</option>`).join("");
+      const wardOptions = Array.from({ length: 99 }, (_, i) => {
         const w = `Ward - ${String(i + 1).padStart(2, "0")}`;
         return `<option value="${w}">${w}</option>`;
       }).join("");
@@ -334,28 +328,28 @@
             <label for="${prefix}CityWord">Ward</label>
             <select id="${prefix}CityWord">
               <option value="">Select Ward</option>
-              ${wordOptions}
+              ${wardOptions}
               <option value="Others">Others</option>
             </select>
             <div id="${prefix}CityWordOtherWrap" class="nested-input" hidden>
-              <input type="text" id="${prefix}CityWordOther" placeholder="Enter Ward" />
+              <input type="text" id="${prefix}CityWordOther" placeholder="Enter your ward" />
             </div>
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
             <label for="${prefix}PostOffice">Post Office</label>
-            <input type="text" id="${prefix}PostOffice" />
+            <input type="text" id="${prefix}PostOffice" placeholder="Enter your post office" />
           </div>
           <div class="field">
             <label for="${prefix}PostCode">Post Code</label>
-            <input type="text" id="${prefix}PostCode" />
+            <input type="text" id="${prefix}PostCode" placeholder="Enter your post code" />
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
             <label for="${prefix}StreetAddress">Address (House, Area, City)</label>
-            <input type="text" id="${prefix}StreetAddress" />
+            <input type="text" id="${prefix}StreetAddress" placeholder="Enter your house, area, and city" />
           </div>
           <div class="field empty-slot"></div>
         </div>
@@ -401,7 +395,7 @@
           </div>
           <div class="field">
             <label for="${prefix}Union">Union / Municipality</label>
-            <input type="text" id="${prefix}Union" placeholder="Enter Union / Municipality" />
+            <input type="text" id="${prefix}Union" placeholder="Enter your union or municipality" />
           </div>
         </div>
         <div class="grid-2">
@@ -414,17 +408,17 @@
           </div>
           <div class="field">
             <label for="${prefix}PostCode">Post Code</label>
-            <input type="text" id="${prefix}PostCode" />
+            <input type="text" id="${prefix}PostCode" placeholder="Enter your post code" />
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
             <label for="${prefix}StreetAddress">Address (House, Area, City)</label>
-            <input type="text" id="${prefix}StreetAddress" />
+            <input type="text" id="${prefix}StreetAddress" placeholder="Enter your house, area, and city" />
           </div>
           <div class="field">
             <label for="${prefix}PostOffice">Post Office</label>
-            <input type="text" id="${prefix}PostOffice" />
+            <input type="text" id="${prefix}PostOffice" placeholder="Enter your post office" />
           </div>
         </div>
       `;
@@ -439,10 +433,7 @@
         const districts = BANGLADESH_GEO[divSel.value];
         if (districts) {
           Object.keys(districts).forEach((dist) => {
-            const opt = document.createElement("option");
-            opt.value = dist;
-            opt.textContent = dist;
-            distSel.appendChild(opt);
+            distSel.add(new Option(dist, dist));
           });
         }
       });
@@ -452,10 +443,7 @@
         const upazilas = (BANGLADESH_GEO[divSel.value] || {})[distSel.value];
         if (upazilas) {
           upazilas.forEach((upz) => {
-            const opt = document.createElement("option");
-            opt.value = upz;
-            opt.textContent = upz;
-            upzSel.appendChild(opt);
+            upzSel.add(new Option(upz, upz));
           });
         }
       });
@@ -556,13 +544,11 @@
   diplomaDept.addEventListener("change", () => {
     const val = diplomaDept.value;
     diplomaDeptOtherWrap.hidden = val !== "Other";
-    diplomaDeptWarning.hidden =
-      val === "" || val === "70 - Mechanical Technology";
+    diplomaDeptWarning.hidden = val === "" || val === "70 - Mechanical Technology";
   });
 
   diplomaSession.addEventListener("change", () => {
-    document.getElementById("diplomaSessionOtherWrap").hidden =
-      diplomaSession.value !== "Other";
+    document.getElementById("diplomaSessionOtherWrap").hidden = diplomaSession.value !== "Other";
   });
 
   // Allied Polytechnic & Department Conditional Logic
@@ -580,10 +566,7 @@
         : [];
 
     list.forEach((dept) => {
-      const opt = document.createElement("option");
-      opt.value = dept;
-      opt.textContent = dept;
-      alliedDepartment.appendChild(opt);
+      alliedDepartment.add(new Option(dept, dept));
     });
   }
 
@@ -613,6 +596,12 @@
 
   statusChecks.forEach((chk) => chk.addEventListener("change", syncCurrentStatus));
 
+  const universitySelect = document.getElementById("universitySelect");
+  const universityOtherWrap = document.getElementById("universityOtherWrap");
+  universitySelect.addEventListener("change", () => {
+    universityOtherWrap.hidden = universitySelect.value !== "Others";
+  });
+
   const jobSector = document.getElementById("jobSector");
   const govJobFields = document.getElementById("govJobFields");
   const privateJobFields = document.getElementById("privateJobFields");
@@ -630,7 +619,15 @@
     });
   });
 
-  // Collect Summary for Modal
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Collect Summary for Modal & Submitted View
   function collectSummaryEntries() {
     const entries = [];
     const add = (label, value) => {
@@ -705,6 +702,39 @@
       .map((c) => c.value);
     if (statuses.length) add("Current Status", statuses.join(", "));
 
+    if (statuses.includes("Higher Studies")) {
+      const uniVal =
+        universitySelect.value === "Others"
+          ? document.getElementById("universityOtherInput").value
+          : universitySelect.value;
+      add("University", uniVal);
+      add("Higher Studies Department", document.getElementById("higherDept").value);
+    }
+
+    if (statuses.includes("Job Holder")) {
+      add("Job Type", jobSector.value);
+      if (jobSector.value === "Government Service") {
+        add("Organization Name", document.getElementById("govOrg").value);
+        add("Designation", document.getElementById("govDesignation").value);
+        add("Job Department", document.getElementById("govDept").value);
+        add("Job Location", document.getElementById("govLocation").value);
+      } else if (jobSector.value === "Private") {
+        add("Organization/Company", document.getElementById("pvtOrg").value);
+        add("Designation", document.getElementById("pvtDesignation").value);
+        add("Job Department", document.getElementById("pvtDept").value);
+        add("Job Location", document.getElementById("pvtLocation").value);
+      }
+    }
+
+    if (statuses.includes("Entrepreneur / Business")) {
+      add("Business / Venture Name", document.getElementById("businessName").value);
+      add("Business Location", document.getElementById("businessLocation").value);
+    }
+
+    if (statuses.includes("Others")) {
+      add("Other Status", document.getElementById("otherStatusNote").value);
+    }
+
     add("Suggestions", document.getElementById("suggestions").value);
 
     const showContactVal =
@@ -724,27 +754,31 @@
     return entries;
   }
 
-  // Modal Controls
+  function buildSummaryHtml(entries) {
+    if (!entries.length) {
+      return `<p class="help-text">No information entered yet.</p>`;
+    }
+    return entries
+      .map(
+        (item) =>
+          `<div class="preview-item"><strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.value)}</span></div>`
+      )
+      .join("");
+  }
+
+  // Modal & Confirmation Controls
   const previewModal = document.getElementById("previewModal");
   const previewContent = document.getElementById("previewContent");
-  const previewBtn = document.getElementById("previewBtn");
   const closeModalBtn = document.getElementById("closeModalBtn");
-  const editBtn = document.getElementById("editBtn");
+  const backToEditBtn = document.getElementById("backToEditBtn");
   const confirmBtn = document.getElementById("confirmBtn");
   const toastBanner = document.getElementById("toastBanner");
 
+  let latestEntries = [];
+
   function openPreviewModal() {
-    const entries = collectSummaryEntries();
-    if (!entries.length) {
-      previewContent.innerHTML = `<p class="help-text">No information entered yet.</p>`;
-    } else {
-      previewContent.innerHTML = entries
-        .map(
-          (item) =>
-            `<div class="preview-item"><strong>${item.label}</strong><span>${item.value}</span></div>`
-        )
-        .join("");
-    }
+    latestEntries = collectSummaryEntries();
+    previewContent.innerHTML = buildSummaryHtml(latestEntries);
     previewModal.hidden = false;
   }
 
@@ -761,9 +795,8 @@
     }, 3200);
   }
 
-  previewBtn.addEventListener("click", openPreviewModal);
   closeModalBtn.addEventListener("click", closePreviewModal);
-  editBtn.addEventListener("click", closePreviewModal);
+  backToEditBtn.addEventListener("click", closePreviewModal);
 
   previewModal.addEventListener("click", (e) => {
     if (e.target === previewModal) closePreviewModal();
@@ -771,10 +804,44 @@
 
   confirmBtn.addEventListener("click", () => {
     closePreviewModal();
+    submittedSummaryBody.innerHTML = buildSummaryHtml(latestEntries);
+    formWorkspace.hidden = true;
+    submittedSummaryView.hidden = false;
     showToast("Registration confirmed successfully.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  document.getElementById("membershipForm").addEventListener("submit", (e) => {
+  registerAnotherBtn.addEventListener("click", () => {
+    form.reset();
+    resetPhotoPreview();
+    addressState.present.mode = null;
+    addressState.permanent.mode = null;
+    document.getElementById("presentAddressDynamic").hidden = true;
+    document.getElementById("presentAddressDynamic").innerHTML = "";
+    document.getElementById("permanentAddressDynamic").hidden = true;
+    document.getElementById("permanentAddressDynamic").innerHTML = "";
+    document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+
+    diplomaSection.hidden = true;
+    alliedSection.hidden = true;
+    diplomaDeptWarning.hidden = true;
+    diplomaDeptOtherWrap.hidden = true;
+    document.getElementById("diplomaSessionOtherWrap").hidden = true;
+    alliedPolytechnicOtherWrap.hidden = true;
+    populateAlliedDepartments("");
+
+    syncCurrentStatus();
+    universityOtherWrap.hidden = true;
+    govJobFields.hidden = true;
+    privateJobFields.hidden = true;
+    contactDisplayFields.hidden = true;
+
+    submittedSummaryView.hidden = true;
+    formWorkspace.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
     openPreviewModal();
   });
