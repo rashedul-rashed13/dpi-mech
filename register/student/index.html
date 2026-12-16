@@ -3,464 +3,505 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Member Registration Form</title>
+  <title>Mechanical Alumni Association Student Registration Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="page-shell">
-    <header class="form-header">
-      <h1>Member Registration Form</h1>
+  <div class="page-wrap">
+    <nav class="top-nav" aria-label="Primary Navigation">
+      <a href="#home" class="nav-link" id="backToHomeLink">Back to Home</a>
+      <a href="#directory" class="nav-link" id="alumniDirectoryLink">Alumni Directory</a>
+    </nav>
+
+    <header class="page-header">
+      <h1>Mechanical Alumni Association Student Registration Form</h1>
+      <p>Complete your personal, address, academic, status, and association details below.</p>
     </header>
 
-    <form id="membershipForm" class="form-stack" novalidate>
-      <!-- Personal & Contact Information -->
-      <section class="card">
-        <div class="card-title">Personal &amp; Contact Information</div>
+    <main id="formWorkspace">
+      <form id="membershipForm" class="form-stack" novalidate>
+        <!-- Personal & Contact Information -->
+        <section class="card">
+          <div class="card-title">Personal &amp; Contact Information</div>
 
-        <div class="photo-row">
-          <div class="photo-box" id="photoPreviewBox">
-            <img id="photoPreviewImg" alt="Photo Preview" hidden />
-            <span id="photoPlaceholder">Photo</span>
+          <div class="photo-row">
+            <div class="photo-box" id="photoPreviewBox">
+              <img id="photoPreviewImg" alt="Photo Preview" hidden />
+              <span id="photoPlaceholder">Photo</span>
+            </div>
+            <div class="photo-controls">
+              <label for="photoInput" class="file-btn">Choose File</label>
+              <input type="file" id="photoInput" accept="image/*" hidden />
+              <span id="fileNameLabel" class="file-name">No file chosen</span>
+              <button type="button" id="removePhotoBtn" class="link-danger" hidden>Remove</button>
+            </div>
           </div>
-          <div class="photo-controls">
-            <label for="photoInput" class="file-btn">Choose File</label>
-            <input type="file" id="photoInput" accept="image/*" hidden />
-            <span id="fileNameLabel" class="file-name">No file chosen</span>
-          </div>
-        </div>
 
-        <div class="grid-2">
           <div class="field">
             <label for="fullName">Name (as per Certificate) <span class="req">*</span></label>
-            <input type="text" id="fullName" name="fullName" placeholder="e.g. RASHEDUL ISLAM" required />
+            <input type="text" id="fullName" name="fullName" placeholder="Enter your full name as per certificate" required />
           </div>
-          <div class="field">
-            <label for="bloodGroup">Blood Group <span class="req">*</span></label>
-            <select id="bloodGroup" name="bloodGroup" required>
-              <option value="">Select Blood Group</option>
-              <option value="A+">A+</option>
-              <option value="A-">A-</option>
-              <option value="B+">B+</option>
-              <option value="B-">B-</option>
-              <option value="O+">O+</option>
-              <option value="O-">O-</option>
-              <option value="AB+">AB+</option>
-              <option value="AB-">AB-</option>
-            </select>
-          </div>
-        </div>
 
-        <div class="grid-2">
           <div class="field">
             <label for="fatherName">Father Name <span class="req">*</span></label>
-            <input type="text" id="fatherName" name="fatherName" required />
+            <input type="text" id="fatherName" name="fatherName" placeholder="Enter your father name" required />
           </div>
+
           <div class="field">
             <label for="motherName">Mother Name <span class="req">*</span></label>
-            <input type="text" id="motherName" name="motherName" required />
+            <input type="text" id="motherName" name="motherName" placeholder="Enter your mother name" required />
           </div>
-        </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label>Date of Birth (D - M - Year) <span class="req">*</span></label>
-            <div class="dob-grid">
-              <select id="dobDay" name="dobDay" aria-label="Day" required>
-                <option value="">Day</option>
-              </select>
-              <select id="dobMonth" name="dobMonth" aria-label="Month" required>
-                <option value="">Month</option>
-              </select>
-              <select id="dobYear" name="dobYear" aria-label="Year" required>
-                <option value="">Year</option>
+          <div class="grid-2">
+            <div class="field">
+              <label>Date of Birth (D - M - Year) <span class="req">*</span></label>
+              <div class="dob-grid">
+                <select id="dobDay" name="dobDay" aria-label="Day" required>
+                  <option value="">Day</option>
+                </select>
+                <select id="dobMonth" name="dobMonth" aria-label="Month" required>
+                  <option value="">Month</option>
+                </select>
+                <select id="dobYear" name="dobYear" aria-label="Year" required>
+                  <option value="">Year</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="bloodGroup">Blood Group <span class="req">*</span></label>
+              <select id="bloodGroup" name="bloodGroup" required>
+                <option value="">Select Blood Group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
               </select>
             </div>
           </div>
-          <div class="field">
-            <label for="contactNumber">Contact Number <span class="req">*</span></label>
-            <input type="tel" id="contactNumber" name="contactNumber" placeholder="01XXXXXXXXX" required />
-          </div>
-        </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="emailAddress">Email <span class="req">*</span></label>
-            <input type="email" id="emailAddress" name="emailAddress" placeholder="name@example.com" required />
-          </div>
-          <div class="field empty-slot"></div>
-        </div>
-      </section>
+          <div class="grid-2">
+            <div class="field">
+              <label for="contactNumber">Contact Number <span class="req">*</span></label>
+              <input type="tel" id="contactNumber" name="contactNumber" placeholder="Enter your contact number" required />
+            </div>
 
-      <!-- Present Address -->
-      <section class="card">
-        <div class="address-top-bar">
-          <div class="card-title inline-title">Present Address</div>
-          <div class="address-with-group">
-            <span class="address-with-label">Address With</span>
-            <div class="choice-pills">
-              <button type="button" class="pill-btn" data-target="present" data-type="city">City Corporation</button>
-              <button type="button" class="pill-btn" data-target="present" data-type="district">District</button>
+            <div class="field">
+              <label for="emailAddress">Email <span class="req">*</span></label>
+              <input type="email" id="emailAddress" name="emailAddress" placeholder="Enter your email address" required />
             </div>
           </div>
-        </div>
-        <div id="presentAddressDynamic" class="conditional-box" hidden></div>
-      </section>
+        </section>
 
-      <!-- Permanent Address -->
-      <section class="card">
-        <div class="address-top-bar">
-          <div class="card-title inline-title">Permanent Address</div>
-          <div class="address-with-group">
-            <span class="address-with-label">Address With</span>
-            <div class="choice-pills">
-              <button type="button" class="pill-btn" data-target="permanent" data-type="city">City Corporation</button>
-              <button type="button" class="pill-btn" data-target="permanent" data-type="district">District</button>
+        <!-- Present Address -->
+        <section class="card">
+          <div class="address-top-bar">
+            <div class="card-title inline-title">Present Address</div>
+            <div class="address-with-group">
+              <span class="address-with-label">Address With</span>
+              <div class="choice-pills">
+                <button type="button" class="pill-btn" data-target="present" data-type="city">City Corporation</button>
+                <button type="button" class="pill-btn" data-target="present" data-type="district">District</button>
+              </div>
             </div>
           </div>
-        </div>
+          <div id="presentAddressDynamic" class="conditional-box" hidden></div>
+        </section>
 
-        <label class="checkbox-card compact-check">
-          <input type="checkbox" id="sameAsPresent" />
-          <span>Present Address &amp; Permanent Address same</span>
-        </label>
+        <!-- Permanent Address -->
+        <section class="card">
+          <div class="address-top-bar">
+            <div class="card-title inline-title">Permanent Address</div>
+            <div class="address-with-group">
+              <span class="address-with-label">Address With</span>
+              <div class="choice-pills">
+                <button type="button" class="pill-btn" data-target="permanent" data-type="city">City Corporation</button>
+                <button type="button" class="pill-btn" data-target="permanent" data-type="district">District</button>
+              </div>
+            </div>
+          </div>
 
-        <div id="permanentAddressDynamic" class="conditional-box" hidden></div>
-      </section>
-
-      <!-- Academic Information -->
-      <section class="card">
-        <div class="card-title">Academic Information</div>
-        <p class="sub-question">Which was your last exam at DPI? Select one or both options below:</p>
-
-        <div class="grid-2">
-          <label class="checkbox-card">
-            <input type="checkbox" id="examDiploma" name="examType" value="Diploma in Engineering" />
-            <span>Diploma in Engineering</span>
+          <label class="checkbox-card compact-check">
+            <input type="checkbox" id="sameAsPresent" />
+            <span>Present Address &amp; Permanent Address same</span>
           </label>
-          <label class="checkbox-card">
-            <input type="checkbox" id="examAllied" name="examType" value="Allied Group Make-up Course" />
-            <span>Allied Group Make-up Course</span>
-          </label>
-        </div>
 
-        <!-- Diploma in Engineering Block -->
-        <div id="diplomaSection" class="conditional-box" hidden>
-          <div class="sub-heading">Diploma in Engineering Details</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="diplomaDept">Department</label>
-              <select id="diplomaDept" name="diplomaDept">
-                <option value="">Select Department</option>
-                <option value="67 - Electrical Technology">67 - Electrical Technology</option>
-                <option value="64 - Civil Technology">64 - Civil Technology</option>
-                <option value="70 - Mechanical Technology">70 - Mechanical Technology</option>
-                <option value="85 - Computer Science & Technology">85 - Computer Science &amp; Technology</option>
-                <option value="71 - Power Technology">71 - Power Technology</option>
-                <option value="68 - Electronics Technology">68 - Electronics Technology</option>
-                <option value="61 - Architecture Technology">61 - Architecture Technology</option>
-                <option value="69 - Food Technology">69 - Food Technology</option>
-                <option value="63 - Chemical Technology">63 - Chemical Technology</option>
-                <option value="72 - Refrigeration & Air-Conditioning (RAC) Technology">72 - Refrigeration &amp; Air-Conditioning (RAC) Technology</option>
-                <option value="62 - Automobile Technology">62 - Automobile Technology</option>
-                <option value="90 - Environmental Technology">90 - Environmental Technology</option>
-                <option value="Other">Other</option>
-              </select>
-              <div id="diplomaDeptWarning" class="alert-error" hidden>Other Departments are not allowed</div>
-              <div id="diplomaDeptOtherWrap" class="nested-input" hidden>
-                <input type="text" id="diplomaDeptOther" placeholder="Specify Department" />
-              </div>
-            </div>
+          <div id="permanentAddressDynamic" class="conditional-box" hidden></div>
+        </section>
 
-            <div class="field">
-              <label for="diplomaSession">Session</label>
-              <select id="diplomaSession" name="diplomaSession">
-                <option value="">Select Session</option>
-              </select>
-              <div id="diplomaSessionOtherWrap" class="nested-input" hidden>
-                <input type="text" id="diplomaSessionOther" placeholder="Enter Session (e.g. 2020-21)" />
-              </div>
-            </div>
-          </div>
+        <!-- Academic Information -->
+        <section class="card">
+          <div class="card-title">Academic Information</div>
+          <p class="sub-question">Which was your last exam at DPI? Select one or both options below:</p>
 
           <div class="grid-2">
-            <div class="field">
-              <label for="diplomaRoll">Diploma Roll</label>
-              <input type="text" id="diplomaRoll" name="diplomaRoll" />
-            </div>
-            <div class="field">
-              <label for="diplomaReg">Diploma Reg</label>
-              <input type="text" id="diplomaReg" name="diplomaReg" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="diplomaCgpa">CGPA</label>
-              <input type="text" id="diplomaCgpa" name="diplomaCgpa" placeholder="e.g. 3.75" />
-            </div>
-            <div class="field">
-              <label for="diplomaPassingYear">Passing Year</label>
-              <select id="diplomaPassingYear" name="diplomaPassingYear">
-                <option value="">Select Passing Year</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Allied Group Make-up Course Block -->
-        <div id="alliedSection" class="conditional-box" hidden>
-          <div class="sub-heading">Allied Group Make-up Course Details</div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="alliedPolytechnic">Polytechnic Name</label>
-              <select id="alliedPolytechnic" name="alliedPolytechnic">
-                <option value="">Select Polytechnic</option>
-                <option value="Dhaka Polytechnic Institute">Dhaka Polytechnic Institute</option>
-                <option value="Others">Others</option>
-              </select>
-              <div id="alliedPolytechnicOtherWrap" class="nested-input" hidden>
-                <input type="text" id="alliedPolytechnicOther" placeholder="Write Polytechnic Name" />
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="alliedDepartment">Department</label>
-              <select id="alliedDepartment" name="alliedDepartment">
-                <option value="">Select Department</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="alliedBoardRoll">Diploma Board Roll</label>
-              <input type="text" id="alliedBoardRoll" name="alliedBoardRoll" />
-            </div>
-            <div class="field">
-              <label for="alliedBoardReg">Diploma Board Reg</label>
-              <input type="text" id="alliedBoardReg" name="alliedBoardReg" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="alliedCgpa">CGPA</label>
-              <input type="text" id="alliedCgpa" name="alliedCgpa" placeholder="e.g. 3.65" />
-            </div>
-            <div class="field">
-              <label for="alliedPassingYear">Passing Year</label>
-              <select id="alliedPassingYear" name="alliedPassingYear">
-                <option value="">Select Passing Year</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="sub-heading">Make-up Course Details</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="makeupRoll">Roll No</label>
-              <input type="text" id="makeupRoll" name="makeupRoll" />
-            </div>
-            <div class="field">
-              <label for="makeupReg">Registration No</label>
-              <input type="text" id="makeupReg" name="makeupReg" />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="makeupPassingYear">Passing Year</label>
-              <select id="makeupPassingYear" name="makeupPassingYear">
-                <option value="">Select Passing Year</option>
-              </select>
-            </div>
-            <div class="field empty-slot"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Current Status -->
-      <section class="card">
-        <div class="card-title">Current Status</div>
-        <div class="grid-2">
-          <label class="checkbox-card">
-            <input type="checkbox" class="status-check" value="Higher Studies" />
-            <span>Higher Studies</span>
-          </label>
-          <label class="checkbox-card">
-            <input type="checkbox" class="status-check" value="Job Holder" />
-            <span>Job Holder</span>
-          </label>
-          <label class="checkbox-card">
-            <input type="checkbox" class="status-check" value="Entrepreneur / Business" />
-            <span>Entrepreneur / Business</span>
-          </label>
-          <label class="checkbox-card">
-            <input type="checkbox" class="status-check" value="Others" />
-            <span>Others</span>
-          </label>
-        </div>
-
-        <div id="higherStudiesBox" class="conditional-box" hidden>
-          <div class="sub-heading">Higher Studies Details</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="instituteName">Institute Name (University or College)</label>
-              <input type="text" id="instituteName" />
-            </div>
-            <div class="field">
-              <label for="higherDept">Department</label>
-              <input type="text" id="higherDept" />
-            </div>
-          </div>
-        </div>
-
-        <div id="jobHolderBox" class="conditional-box" hidden>
-          <div class="sub-heading">Job Holder Details</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="jobSector">Job Type</label>
-              <select id="jobSector">
-                <option value="">Select Job Type</option>
-                <option value="Government Service">Government Service</option>
-                <option value="Private">Private</option>
-              </select>
-            </div>
-            <div class="field empty-slot"></div>
-          </div>
-
-          <div id="govJobFields" class="nested-panel" hidden>
-            <div class="grid-2">
-              <div class="field">
-                <label for="govOrg">Organization Name</label>
-                <input type="text" id="govOrg" />
-              </div>
-              <div class="field">
-                <label for="govDesignation">Designation</label>
-                <input type="text" id="govDesignation" />
-              </div>
-            </div>
-            <div class="grid-2">
-              <div class="field">
-                <label for="govDept">Department</label>
-                <input type="text" id="govDept" />
-              </div>
-              <div class="field">
-                <label for="govLocation">Location</label>
-                <input type="text" id="govLocation" />
-              </div>
-            </div>
-          </div>
-
-          <div id="privateJobFields" class="nested-panel" hidden>
-            <div class="grid-2">
-              <div class="field">
-                <label for="pvtOrg">Organization/Company</label>
-                <input type="text" id="pvtOrg" />
-              </div>
-              <div class="field">
-                <label for="pvtDesignation">Designation</label>
-                <input type="text" id="pvtDesignation" />
-              </div>
-            </div>
-            <div class="grid-2">
-              <div class="field">
-                <label for="pvtDept">Department</label>
-                <input type="text" id="pvtDept" />
-              </div>
-              <div class="field">
-                <label for="pvtLocation">Location</label>
-                <input type="text" id="pvtLocation" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="entrepreneurBox" class="conditional-box" hidden>
-          <div class="sub-heading">Entrepreneur / Business Details</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="businessName">Business / Venture Name</label>
-              <input type="text" id="businessName" />
-            </div>
-            <div class="field">
-              <label for="businessLocation">Location</label>
-              <input type="text" id="businessLocation" />
-            </div>
-          </div>
-        </div>
-
-        <div id="otherStatusBox" class="conditional-box" hidden>
-          <div class="sub-heading">Other Status Details</div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="otherStatusNote">Specify Current Status</label>
-              <input type="text" id="otherStatusNote" />
-            </div>
-            <div class="field empty-slot"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Association Details -->
-      <section class="card">
-        <div class="card-title">Association Details</div>
-
-        <div class="field">
-          <label for="suggestions">Please tell us suggestions regarding the Mechanical Alumni Association of DPI <span class="req">*</span></label>
-          <textarea id="suggestions" rows="3" placeholder="Write your suggestions here..." required></textarea>
-        </div>
-
-        <div class="privacy-block">
-          <div class="field-label">Do you want to display your contact details to others?</div>
-          <p class="help-text">
-            Allowing this makes it easier for your friends, seniors, juniors, and teachers to reach you. You can choose to show your mobile number, WhatsApp, email, Facebook, and LinkedIn.
-          </p>
-
-          <div class="grid-2">
-            <label class="radio-card">
-              <input type="radio" name="showContact" value="yes" />
-              <span>Yes, show my contact details</span>
+            <label class="checkbox-card">
+              <input type="checkbox" id="examDiploma" name="examType" value="Diploma in Engineering" />
+              <span>Diploma in Engineering</span>
             </label>
-            <label class="radio-card">
-              <input type="radio" name="showContact" value="no" checked />
-              <span>No, keep them private</span>
+            <label class="checkbox-card">
+              <input type="checkbox" id="examAllied" name="examType" value="Allied Group Make-up Course" />
+              <span>Allied Group Make-up Course</span>
             </label>
           </div>
-        </div>
 
-        <div id="contactDisplayFields" class="conditional-box" hidden>
-          <div class="grid-2">
-            <div class="field">
-              <label for="whatsappNumber">WhatsApp</label>
-              <input type="text" id="whatsappNumber" placeholder="+8801XXXXXXXXX" />
+          <!-- Diploma in Engineering Block -->
+          <div id="diplomaSection" class="conditional-box" hidden>
+            <div class="sub-heading">Diploma in Engineering Details</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="diplomaDept">Department</label>
+                <select id="diplomaDept" name="diplomaDept">
+                  <option value="">Select Department</option>
+                  <option value="67 - Electrical Technology">67 - Electrical Technology</option>
+                  <option value="64 - Civil Technology">64 - Civil Technology</option>
+                  <option value="70 - Mechanical Technology">70 - Mechanical Technology</option>
+                  <option value="85 - Computer Science & Technology">85 - Computer Science &amp; Technology</option>
+                  <option value="71 - Power Technology">71 - Power Technology</option>
+                  <option value="68 - Electronics Technology">68 - Electronics Technology</option>
+                  <option value="61 - Architecture Technology">61 - Architecture Technology</option>
+                  <option value="69 - Food Technology">69 - Food Technology</option>
+                  <option value="63 - Chemical Technology">63 - Chemical Technology</option>
+                  <option value="72 - Refrigeration & Air-Conditioning (RAC) Technology">72 - Refrigeration &amp; Air-Conditioning (RAC) Technology</option>
+                  <option value="62 - Automobile Technology">62 - Automobile Technology</option>
+                  <option value="90 - Environmental Technology">90 - Environmental Technology</option>
+                  <option value="Other">Other</option>
+                </select>
+                <div id="diplomaDeptWarning" class="alert-error" hidden>Other Departments are not allowed</div>
+                <div id="diplomaDeptOtherWrap" class="nested-input" hidden>
+                  <input type="text" id="diplomaDeptOther" placeholder="Enter your department name" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="diplomaSession">Session</label>
+                <select id="diplomaSession" name="diplomaSession">
+                  <option value="">Select Session</option>
+                </select>
+                <div id="diplomaSessionOtherWrap" class="nested-input" hidden>
+                  <input type="text" id="diplomaSessionOther" placeholder="Enter your session" />
+                </div>
+              </div>
             </div>
-            <div class="field">
-              <label for="publicEmail">Email</label>
-              <input type="email" id="publicEmail" placeholder="public@example.com" />
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="diplomaRoll">Diploma Roll</label>
+                <input type="text" id="diplomaRoll" name="diplomaRoll" placeholder="Enter your diploma roll number" />
+              </div>
+              <div class="field">
+                <label for="diplomaReg">Diploma Reg</label>
+                <input type="text" id="diplomaReg" name="diplomaReg" placeholder="Enter your diploma registration number" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="diplomaCgpa">CGPA</label>
+                <input type="text" id="diplomaCgpa" name="diplomaCgpa" placeholder="Enter your CGPA" />
+              </div>
+              <div class="field">
+                <label for="diplomaPassingYear">Passing Year</label>
+                <select id="diplomaPassingYear" name="diplomaPassingYear">
+                  <option value="">Select Passing Year</option>
+                </select>
+              </div>
             </div>
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="facebookUrl">Facebook</label>
-              <input type="text" id="facebookUrl" placeholder="https://facebook.com/username" />
+
+          <!-- Allied Group Make-up Course Block -->
+          <div id="alliedSection" class="conditional-box" hidden>
+            <div class="sub-heading">Allied Group Make-up Course Details</div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="alliedPolytechnic">Polytechnic Name</label>
+                <select id="alliedPolytechnic" name="alliedPolytechnic">
+                  <option value="">Select Polytechnic</option>
+                  <option value="Dhaka Polytechnic Institute">Dhaka Polytechnic Institute</option>
+                  <option value="Others">Others</option>
+                </select>
+                <div id="alliedPolytechnicOtherWrap" class="nested-input" hidden>
+                  <input type="text" id="alliedPolytechnicOther" placeholder="Enter your polytechnic name" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="alliedDepartment">Department</label>
+                <select id="alliedDepartment" name="alliedDepartment">
+                  <option value="">Select Department</option>
+                </select>
+              </div>
             </div>
-            <div class="field">
-              <label for="linkedinUrl">LinkedIn</label>
-              <input type="text" id="linkedinUrl" placeholder="https://linkedin.com/in/username" />
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="alliedBoardRoll">Diploma Board Roll</label>
+                <input type="text" id="alliedBoardRoll" name="alliedBoardRoll" placeholder="Enter your diploma board roll number" />
+              </div>
+              <div class="field">
+                <label for="alliedBoardReg">Diploma Board Reg</label>
+                <input type="text" id="alliedBoardReg" name="alliedBoardReg" placeholder="Enter your diploma board registration number" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="alliedCgpa">CGPA</label>
+                <input type="text" id="alliedCgpa" name="alliedCgpa" placeholder="Enter your CGPA" />
+              </div>
+              <div class="field">
+                <label for="alliedPassingYear">Passing Year</label>
+                <select id="alliedPassingYear" name="alliedPassingYear">
+                  <option value="">Select Passing Year</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sub-heading">Make-up Course Details</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="makeupRoll">Roll No</label>
+                <input type="text" id="makeupRoll" name="makeupRoll" placeholder="Enter your make-up course roll number" />
+              </div>
+              <div class="field">
+                <label for="makeupReg">Registration No</label>
+                <input type="text" id="makeupReg" name="makeupReg" placeholder="Enter your make-up course registration number" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="makeupPassingYear">Passing Year</label>
+                <select id="makeupPassingYear" name="makeupPassingYear">
+                  <option value="">Select Passing Year</option>
+                </select>
+              </div>
+              <div class="field empty-slot"></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Action Buttons -->
+        <!-- Current Status -->
+        <section class="card">
+          <div class="card-title">Current Status</div>
+          <div class="grid-2">
+            <label class="checkbox-card">
+              <input type="checkbox" class="status-check" value="Higher Studies" />
+              <span>Higher Studies</span>
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" class="status-check" value="Job Holder" />
+              <span>Job Holder</span>
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" class="status-check" value="Entrepreneur / Business" />
+              <span>Entrepreneur / Business</span>
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" class="status-check" value="Others" />
+              <span>Others</span>
+            </label>
+          </div>
+
+          <div id="higherStudiesBox" class="conditional-box" hidden>
+            <div class="sub-heading">Higher Studies Details</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="universitySelect">University</label>
+                <select id="universitySelect" name="universitySelect">
+                  <option value="">Select University</option>
+                  <option value="Dhaka University of Engineering & Technology (DUET)">Dhaka University of Engineering &amp; Technology (DUET)</option>
+                  <option value="Islamic University of Technology (IUT)">Islamic University of Technology (IUT)</option>
+                  <option value="Ahsanullah University of Science and Technology (AUST)">Ahsanullah University of Science and Technology (AUST)</option>
+                  <option value="International University of Business Agriculture and Technology (IUBAT)">International University of Business Agriculture and Technology (IUBAT)</option>
+                  <option value="Bangladesh Army University of Science and Technology (BAUST)">Bangladesh Army University of Science and Technology (BAUST)</option>
+                  <option value="Bangladesh Army University of Engineering & Technology (BAUET)">Bangladesh Army University of Engineering &amp; Technology (BAUET)</option>
+                  <option value="City University">City University</option>
+                  <option value="World University of Bangladesh (WUB)">World University of Bangladesh (WUB)</option>
+                  <option value="Sonargaon University (SU)">Sonargaon University (SU)</option>
+                  <option value="European University of Bangladesh (EUB)">European University of Bangladesh (EUB)</option>
+                  <option value="Northern University Bangladesh (NUB)">Northern University Bangladesh (NUB)</option>
+                  <option value="Others">Others</option>
+                </select>
+                <div id="universityOtherWrap" class="nested-input" hidden>
+                  <input type="text" id="universityOtherInput" placeholder="Enter your university" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="higherDept">Department</label>
+                <input type="text" id="higherDept" placeholder="Enter your department name" />
+              </div>
+            </div>
+          </div>
+
+          <div id="jobHolderBox" class="conditional-box" hidden>
+            <div class="sub-heading">Job Holder Details</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="jobSector">Job Type</label>
+                <select id="jobSector">
+                  <option value="">Select Job Type</option>
+                  <option value="Government Service">Government Service</option>
+                  <option value="Private">Private</option>
+                </select>
+              </div>
+              <div class="field empty-slot"></div>
+            </div>
+
+            <div id="govJobFields" class="nested-panel" hidden>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="govOrg">Organization Name</label>
+                  <input type="text" id="govOrg" placeholder="Enter your organization name" />
+                </div>
+                <div class="field">
+                  <label for="govDesignation">Designation</label>
+                  <input type="text" id="govDesignation" placeholder="Enter your designation" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="govDept">Department</label>
+                  <input type="text" id="govDept" placeholder="Enter your department name" />
+                </div>
+                <div class="field">
+                  <label for="govLocation">Location</label>
+                  <input type="text" id="govLocation" placeholder="Enter your work location" />
+                </div>
+              </div>
+            </div>
+
+            <div id="privateJobFields" class="nested-panel" hidden>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="pvtOrg">Organization/Company</label>
+                  <input type="text" id="pvtOrg" placeholder="Enter your organization or company name" />
+                </div>
+                <div class="field">
+                  <label for="pvtDesignation">Designation</label>
+                  <input type="text" id="pvtDesignation" placeholder="Enter your designation" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="pvtDept">Department</label>
+                  <input type="text" id="pvtDept" placeholder="Enter your department name" />
+                </div>
+                <div class="field">
+                  <label for="pvtLocation">Location</label>
+                  <input type="text" id="pvtLocation" placeholder="Enter your work location" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="entrepreneurBox" class="conditional-box" hidden>
+            <div class="sub-heading">Entrepreneur / Business Details</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="businessName">Business / Venture Name</label>
+                <input type="text" id="businessName" placeholder="Enter your business or venture name" />
+              </div>
+              <div class="field">
+                <label for="businessLocation">Location</label>
+                <input type="text" id="businessLocation" placeholder="Enter your business location" />
+              </div>
+            </div>
+          </div>
+
+          <div id="otherStatusBox" class="conditional-box" hidden>
+            <div class="sub-heading">Other Status Details</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="otherStatusNote">Specify Current Status</label>
+                <input type="text" id="otherStatusNote" placeholder="Enter your current status" />
+              </div>
+              <div class="field empty-slot"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Association Details -->
+        <section class="card">
+          <div class="card-title">Association Details</div>
+
+          <div class="field">
+            <label for="suggestions">Please tell us suggestions regarding the Mechanical Alumni Association of DPI <span class="req">*</span></label>
+            <textarea id="suggestions" rows="3" placeholder="Enter your suggestions for the association" required></textarea>
+          </div>
+
+          <div class="privacy-block">
+            <div class="field-label">Do you want to display your contact details to others?</div>
+            <p class="help-text">
+              Allowing this makes it easier for your friends, seniors, juniors, and teachers to reach you. You can choose to show your mobile number, WhatsApp, email, Facebook, and LinkedIn.
+            </p>
+
+            <div class="grid-2">
+              <label class="radio-card">
+                <input type="radio" name="showContact" value="yes" />
+                <span>Yes, show my contact details</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="showContact" value="no" checked />
+                <span>No, keep them private</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="contactDisplayFields" class="conditional-box" hidden>
+            <div class="grid-2">
+              <div class="field">
+                <label for="whatsappNumber">WhatsApp</label>
+                <input type="text" id="whatsappNumber" placeholder="Enter your WhatsApp number" />
+              </div>
+              <div class="field">
+                <label for="publicEmail">Email</label>
+                <input type="email" id="publicEmail" placeholder="Enter your public email address" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="facebookUrl">Facebook</label>
+                <input type="text" id="facebookUrl" placeholder="Enter your Facebook profile URL" />
+              </div>
+              <div class="field">
+                <label for="linkedinUrl">LinkedIn</label>
+                <input type="text" id="linkedinUrl" placeholder="Enter your LinkedIn profile URL" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Single Submit Button -->
+        <div class="action-bar">
+          <button type="submit" id="submitBtn" class="btn btn-primary">Submit</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Submitted Registration Summary View -->
+    <section id="submittedSummaryView" class="card submitted-view" hidden>
+      <div class="submitted-badge">Registration Confirmed</div>
+      <h2 class="submitted-title">Submitted Registration Summary</h2>
+      <p class="help-text">Your registration details have been recorded for review.</p>
+      <div id="submittedSummaryBody" class="summary-list"></div>
       <div class="action-bar">
-        <button type="button" id="previewBtn" class="btn btn-secondary">Preview</button>
-        <button type="submit" id="submitBtn" class="btn btn-primary">Submit Data</button>
+        <button type="button" id="registerAnotherBtn" class="btn btn-primary">Register Another Member</button>
       </div>
-    </form>
-  </main>
+    </section>
+  </div>
 
   <!-- Preview Modal -->
   <div id="previewModal" class="modal-backdrop" hidden>
@@ -471,7 +512,7 @@
       </div>
       <div id="previewContent" class="modal-body"></div>
       <div class="modal-footer">
-        <button type="button" id="editBtn" class="btn btn-secondary">Edit</button>
+        <button type="button" id="backToEditBtn" class="btn btn-secondary">Back to Edit</button>
         <button type="button" id="confirmBtn" class="btn btn-primary">Confirm Registration</button>
       </div>
     </div>
