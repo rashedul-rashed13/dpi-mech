@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login Required — Mechanical Alumni Association</title>
+
+<title>Login Required — Mechanical Alumni Association Of DPI</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +27,15 @@
 
 body {
   font-family: 'Poppins', sans-serif;
-  background: transparent;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(201,166,70,0.14) 0%, transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(23,96,82,0.55) 0%, transparent 50%),
+    linear-gradient(145deg, #06211b 0%, #092c26 55%, #103e35 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
   color: #1f2925;
 }
 
@@ -36,12 +45,11 @@ body {
   position: relative;
   width: 100%;
   max-width: 400px;
-  margin: 0 auto;
   padding: 30px 24px 26px;
   background: #ffffff;
   border-top: 5px solid var(--gold);
   border-radius: 18px;
-  box-shadow: 0 15px 45px rgba(0,0,0,0.16);
+  box-shadow: 0 20px 55px rgba(0,0,0,0.28);
   text-align: center;
   animation: popupEnter 0.3s ease;
 }
