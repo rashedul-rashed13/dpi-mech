@@ -122,8 +122,6 @@ section:not(.hero){padding:65px 7%}
   min-width:0;
 }
 
-/* BRAND HEADER */
-
 .mech-footer-brand-header{
   display:flex;
   align-items:center;
@@ -191,8 +189,6 @@ section:not(.hero){padding:65px 7%}
   line-height:1.5;
 }
 
-/* DESCRIPTION */
-
 .mech-footer-description{
   max-width:450px;
   color:#d0e0d7;
@@ -200,8 +196,6 @@ section:not(.hero){padding:65px 7%}
   line-height:1.9;
   margin-bottom:19px;
 }
-
-/* FACEBOOK PAGE AND GROUP */
 
 .mech-footer-social-links{
   display:flex;
@@ -254,8 +248,6 @@ section:not(.hero){padding:65px 7%}
   color:var(--mf-gold);
   transform:translateX(4px);
 }
-
-/* EMAIL US */
 
 .mech-footer-email{
   max-width:400px;
@@ -329,8 +321,6 @@ section:not(.hero){padding:65px 7%}
   font-size:11px;
 }
 
-/* FOOTER COLUMNS */
-
 .mech-footer-column{
   min-width:0;
 }
@@ -385,8 +375,6 @@ section:not(.hero){padding:65px 7%}
   transform:translateX(4px);
 }
 
-/* MEMBERSHIP */
-
 .mech-footer-membership ul{
   display:flex;
   flex-direction:column;
@@ -395,8 +383,6 @@ section:not(.hero){padding:65px 7%}
 .mech-footer-membership ul li:nth-child(1){order:1}
 .mech-footer-membership ul li:nth-child(2){order:2}
 .mech-footer-membership ul li:nth-child(3){order:3}
-
-/* FUTURE QUICK LINKS */
 
 .mech-footer-quick-links{
   margin-top:25px;
@@ -440,8 +426,6 @@ section:not(.hero){padding:65px 7%}
   transform:translateX(4px);
 }
 
-/* REPRESENTATIVES BUTTON */
-
 .maa-representatives-trigger{
   width:100%;
   min-height:62px;
@@ -483,8 +467,6 @@ section:not(.hero){padding:65px 7%}
   border-radius:6px;
   font-size:21px;
 }
-
-/* CAMPUS INFORMATION */
 
 .mech-footer-campus{
   min-width:0;
@@ -552,13 +534,9 @@ section:not(.hero){padding:65px 7%}
   color:#fff;
 }
 
-/* HIDE JOIN ALUMNI NETWORK */
-
 .mech-footer-join{
   display:none!important;
 }
-
-/* FOOTER BOTTOM */
 
 .mech-footer-bottom{
   position:relative;
@@ -663,8 +641,6 @@ section:not(.hero){padding:65px 7%}
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 
-/* MODAL HEADER */
-
 .maa-rep-header{
   position:relative;
   display:flex;
@@ -718,8 +694,6 @@ section:not(.hero){padding:65px 7%}
   background:#D6B34A;
 }
 
-/* MODAL TABS */
-
 .maa-rep-tabs{
   display:flex;
   gap:5px;
@@ -747,8 +721,6 @@ section:not(.hero){padding:65px 7%}
   color:#073B2D;
   border-bottom-color:#D6B34A;
 }
-
-/* MODAL PANELS */
 
 .maa-rep-panel{
   min-height:0;
@@ -797,8 +769,6 @@ section:not(.hero){padding:65px 7%}
   font-size:11px;
   margin-top:2px;
 }
-
-/* REPRESENTATIVE CARDS */
 
 .maa-rep-card-grid{
   display:grid;
@@ -873,8 +843,6 @@ section:not(.hero){padding:65px 7%}
   font-size:10px;
   margin-top:4px;
 }
-
-/* BATCH SEARCH */
 
 .maa-batch-toolbar{
   display:flex;
@@ -1023,8 +991,6 @@ section:not(.hero){padding:65px 7%}
   #profileNavItem>button{padding:13px 22px;text-align:left}
   .profile-panel{top:145px;right:12px}
 
-  /* FOOTER TABLET */
-
   .mech-footer{
     padding:45px 5% 0;
   }
@@ -1099,8 +1065,6 @@ section:not(.hero){padding:65px 7%}
   .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .gallery-grid img{height:135px}
   .membership-btn{display:block;max-width:250px;margin:10px auto}
-
-  /* FOOTER MOBILE */
 
   .mech-footer{
     padding:36px 18px 0;
@@ -1255,8 +1219,6 @@ section:not(.hero){padding:65px 7%}
   .mech-footer-tagline{
     font-size:10px!important;
   }
-
-  /* REPRESENTATIVES MODAL MOBILE */
 
   .maa-rep-modal{
     padding:10px;
@@ -1541,8 +1503,9 @@ body.maa-rep-open{
 
 .login-required-actions {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
 }
 
 .login-required-login-btn,
@@ -1550,11 +1513,14 @@ body.maa-rep-open{
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
+  min-width: 0;
   min-height: 48px;
-  padding: 12px 20px;
+  padding: 12px 10px;
   border-radius: 7px;
   font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
   transition: .25s;
 }
 
@@ -1633,6 +1599,7 @@ body.maa-rep-open{
   .login-required-signup-btn {
     min-height: 45px;
     font-size: 12px;
+    padding: 11px 8px;
   }
 }
 
@@ -1649,5 +1616,15 @@ body.maa-rep-open{
 
   .login-required-content > p {
     font-size: 11px;
+  }
+
+  .login-required-actions {
+    gap: 7px;
+  }
+
+  .login-required-login-btn,
+  .login-required-signup-btn {
+    font-size: 11px;
+    padding: 10px 5px;
   }
 }
