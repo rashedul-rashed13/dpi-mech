@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
@@ -21,6 +20,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const loginModal = document.getElementById("loginModal");
   const registerModal = document.getElementById("registerModal");
+
+  /* LOGIN REQUIRED POPUP */
+
+  const loginRequiredModal = document.getElementById("loginRequiredModal");
+  const loginRequiredOverlay = document.getElementById("loginRequiredOverlay");
+  const closeLoginRequiredModal = document.getElementById("closeLoginRequiredModal");
+  const loginRequiredLoginBtn = document.getElementById("loginRequiredLoginBtn");
 
   const profileNavItem = document.getElementById("profileNavItem");
   const profileToggle = document.getElementById("profileToggle");
@@ -139,6 +145,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function openLoginModal() {
     closeModals();
+    closeLoginRequiredPopup();
 
     if (!loginModal) {
       showNotice("Login option is unavailable.");
@@ -152,6 +159,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function openRegisterModal() {
     closeModals();
+    closeLoginRequiredPopup();
 
     if (!registerModal) {
       showNotice("Registration option is unavailable.");
@@ -161,6 +169,63 @@ document.addEventListener("DOMContentLoaded", function () {
     registerModal.classList.add("active");
     registerModal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
+  }
+
+  /* =========================================
+     6A. LOGIN REQUIRED POPUP
+  ========================================= */
+
+  function closeLoginRequiredPopup() {
+    if (loginRequiredModal) {
+      loginRequiredModal.classList.remove("active");
+      loginRequiredModal.setAttribute("aria-hidden", "true");
+    }
+
+    document.body.classList.remove("modal-open");
+  }
+
+  function openLoginRequiredPopup() {
+    closeModals();
+    closeProfile();
+
+    if (!loginRequiredModal) {
+      showNotice("Please login to continue.");
+      return;
+    }
+
+    loginRequiredModal.classList.add("active");
+    loginRequiredModal.setAttribute("aria-hidden", "false");
+
+    document.body.classList.add("modal-open");
+  }
+
+  /* Close button */
+
+  if (closeLoginRequiredModal) {
+    closeLoginRequiredModal.addEventListener(
+      "click",
+      closeLoginRequiredPopup
+    );
+  }
+
+  /* Overlay click */
+
+  if (loginRequiredOverlay) {
+    loginRequiredOverlay.addEventListener(
+      "click",
+      closeLoginRequiredPopup
+    );
+  }
+
+  /* Login Now button */
+
+  if (loginRequiredLoginBtn) {
+    loginRequiredLoginBtn.addEventListener("click", function (event) {
+      event.preventDefault();
+
+      closeLoginRequiredPopup();
+      openLoginModal();
+    });
   }
 
   /* =========================================
@@ -267,6 +332,7 @@ document.addEventListener("DOMContentLoaded", function () {
         clearPendingAction();
         closeProfile();
         closeModals();
+        closeLoginRequiredPopup();
         showNotice("You have been logged out.");
       }
     });
@@ -321,8 +387,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (await waitForAuth()) {
         openRegisterModal();
       } else {
-        savePendingAction("register");
-        window.location.href = "./login-required/index.html?action=community";
+        openLoginRequiredPopup();
       }
     });
   }
@@ -338,8 +403,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (await waitForAuth()) {
         openRegisterModal();
       } else {
-        savePendingAction("register");
-        window.location.href = "./login-required/index.html?action=community";
+        openLoginRequiredPopup();
       }
     });
   });
@@ -358,10 +422,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       event.preventDefault();
 
-      savePendingAction("directory");
-
-      window.location.href =
-        "./login-required/index.html?action=directory";
+      openLoginRequiredPopup();
     });
   });
 
@@ -537,6 +598,7 @@ document.addEventListener("DOMContentLoaded", function () {
         renderAuthUI(null);
         closeProfile();
         closeModals();
+        closeLoginRequiredPopup();
 
       } catch (error) {
         showNotice(error.message || "Logout failed.");
@@ -620,6 +682,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       closeModals();
+      closeLoginRequiredPopup();
       closeProfile();
 
       navMenu?.classList.remove("active");
