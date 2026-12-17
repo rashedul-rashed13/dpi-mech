@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
@@ -101,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       sessionStorage.removeItem(PENDING_ACTION_KEY);
     } catch (error) {
-      console.warn("Could not clear pending action:", error);
+      // Ignore storage errors
     }
   }
 
@@ -321,7 +322,7 @@ document.addEventListener("DOMContentLoaded", function () {
         openRegisterModal();
       } else {
         savePendingAction("register");
-        openLoginModal();
+        window.location.href = "./login-required/index.html?action=community";
       }
     });
   }
@@ -338,7 +339,7 @@ document.addEventListener("DOMContentLoaded", function () {
         openRegisterModal();
       } else {
         savePendingAction("register");
-        openLoginModal();
+        window.location.href = "./login-required/index.html?action=community";
       }
     });
   });
@@ -358,7 +359,9 @@ document.addEventListener("DOMContentLoaded", function () {
       event.preventDefault();
 
       savePendingAction("directory");
-      openLoginModal();
+
+      window.location.href =
+        "./login-required/index.html?action=directory";
     });
   });
 
