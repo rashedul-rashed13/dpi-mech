@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#062e24" />
+  <title>Welcome — Mechanical Alumni Association Of DPI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #103e35;
+      --green-dark: #092c26;
+      --green-light: #176052;
+      --gold: #c9a646;
+      --gold-light: #e5cf82;
+      --white: #ffffff;
+      --light: #f5f7f6;
+      --gray: #5b6863;
+      --dark: #1d2623;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #072620 0%, #103e35 55%, #092c26 100%);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    /* PAGE DEMO CONTROLS (TOP BAR) */
+    .preview-toolbar {
+      position: relative;
+      z-index: 10;
+      max-width: 780px;
+      margin: 24px auto 0;
+      padding: 14px 18px;
+      background: rgba(9, 44, 38, 0.88);
+      border: 1px solid rgba(201, 166, 70, 0.45);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .trigger-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .trigger-btn {
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1.5px solid var(--gold);
+      background: transparent;
+      color: #fff;
+      transition: all 0.22s ease;
+    }
+
+    .trigger-btn:hover,
+    .trigger-btn.active {
+      background: var(--gold);
+      color: var(--green-dark);
+    }
+
+    .auth-sim-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(229, 207, 130, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold-light);
+      transition: all 0.22s ease;
+    }
+
+    .auth-sim-btn.logged-in {
+      background: #176052;
+      color: #fff;
+      border-color: #6ce5c5;
+    }
+
+    /* ACCESS PROMPT MODAL */
+    .access-prompt-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .access-prompt-modal.active {
+      display: flex;
+    }
+
+    .access-prompt-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 26, 22, 0.76);
+      backdrop-filter: blur(6px);
+    }
+
+    .access-prompt-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 28px 24px;
+      background: var(--white);
+      border-top: 5px solid var(--gold);
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      animation: popupShow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popupShow {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .access-prompt-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--light);
+      color: var(--green);
+      font-size: 24px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .access-prompt-close:hover {
+      background: var(--green);
+      color: var(--gold-light);
+    }
+
+    .access-prompt-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #edf4f1;
+      border: 2px solid var(--gold);
+      color: var(--green);
+    }
+
+    .access-prompt-icon svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .access-prompt-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: #fbf4d9;
+      border: 1px solid rgba(201, 166, 70, 0.55);
+      color: #8b6910;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .access-prompt-content h2 {
+      color: var(--green);
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .access-prompt-content > p {
+      color: var(--gray);
+      font-size: 13.5px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .access-prompt-content > p strong {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* SIDE-BY-SIDE BUTTONS */
+    .access-prompt-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .access-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: all 0.22s ease;
+    }
+
+    .access-btn-login {
+      background: var(--green);
+      color: var(--white);
+      border: 2px solid var(--green);
+    }
+
+    .access-btn-login:hover {
+      background: var(--green-light);
+      border-color: var(--green-light);
+      transform: translateY(-1px);
+    }
+
+    .access-btn-signup {
+      background: var(--white);
+      color: var(--green);
+      border: 2px solid var(--gold);
+    }
+
+    .access-btn-signup:hover {
+      background: var(--gold);
+      color: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .access-prompt-footer {
+      margin: 22px 0 0 !important;
+      padding-top: 14px;
+      border-top: 1px solid #e8ecea;
+      color: #8c9994 !important;
+      font-size: 11.5px !important;
+      font-weight: 500;
+    }
+
+    /* TOAST */
+    .welcome-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 4000;
+      max-width: 92vw;
+      padding: 11px 18px;
+      border-radius: 10px;
+      background: var(--green-dark);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .welcome-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .access-prompt-content {
+        padding: 32px 18px 20px;
+      }
+
+      .access-prompt-content h2 {
+        font-size: 19px;
+      }
+
+      .access-prompt-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive Demo Switcher (Optional for standalone testing) -->
+  <div class="preview-toolbar">
+    <div class="trigger-buttons">
+      <button type="button" class="trigger-btn active" id="openJoinPromptBtn">
+        Join Our Community
+      </button>
+      <button type="button" class="trigger-btn" id="openDirectoryPromptBtn">
+        Alumni Directory
+      </button>
+    </div>
+    <button type="button" class="auth-sim-btn" id="toggleAuthSimBtn">
+      Status: Logged Out
+    </button>
+  </div>
+
+  <!-- ACCESS PROMPT MODAL -->
+  <div class="access-prompt-modal active" id="accessPromptModal" aria-hidden="false">
+    <div class="access-prompt-overlay" data-close-access="true"></div>
+
+    <div class="access-prompt-content" role="dialog" aria-modal="true" aria-labelledby="accessPromptTitle">
+      <button type="button" class="access-prompt-close" id="closeAccessPrompt" aria-label="Close">&times;</button>
+
+      <div class="access-prompt-icon" id="accessPromptIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </div>
+
+      <span class="access-prompt-badge" id="accessPromptBadge">Login Required</span>
+      <h2 id="accessPromptTitle">Join Our Community</h2>
+      <p id="accessPromptMessage">
+        To become a part of our community, you must be signed in to your account first. Please log in to continue, or create a new account if you don't have one yet.
+      </p>
+
+      <div class="access-prompt-actions">
+        <button type="button" class="access-btn access-btn-login" id="accessPromptLoginBtn">
+          Login
+        </button>
+        <a href="./sign-up/" class="access-btn access-btn-signup" id="accessPromptSignupBtn">
+          Create Account
+        </a>
+      </div>
+
+      <p class="access-prompt-footer">Mechanical Alumni Association &bull; DPI</p>
+    </div>
+  </div>
+
+  <div class="welcome-toast" id="welcomeToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PROMPT_CONFIG = {
+        community: {
+          badge: "Login Required",
+          title: "Join Our Community",
+          message:
+            "To become a part of our community, you must be signed in to your account first. Please log in to continue, or create a new account if you don't have one yet.",
+          redirectUrl: "./register/"
+        },
+        directory: {
+          badge: "Login Required",
+          title: "Alumni Directory",
+          message:
+            "To browse the Alumni Directory and connect with fellow graduates and teachers, please log in to your account first. Don't have an account? Create one to get started.",
+          redirectUrl: "./alumni-directory/index.html"
+        }
+      };
+
+      const modal = document.getElementById("accessPromptModal");
+      const badgeEl = document.getElementById("accessPromptBadge");
+      const titleEl = document.getElementById("accessPromptTitle");
+      const messageEl = document.getElementById("accessPromptMessage");
+      const closeBtn = document.getElementById("closeAccessPrompt");
+      const loginBtn = document.getElementById("accessPromptLoginBtn");
+      const signupBtn = document.getElementById("accessPromptSignupBtn");
+      const toastEl = document.getElementById("welcomeToast");
+
+      const openJoinBtn = document.getElementById("openJoinPromptBtn");
+      const openDirBtn = document.getElementById("openDirectoryPromptBtn");
+      const authSimBtn = document.getElementById("toggleAuthSimBtn");
+
+      let currentAction = "community";
+      let isSimulatedLoggedIn = false;
+      let toastTimer = null;
+
+      function showToast(text) {
+        if (!toastEl) return;
+        toastEl.textContent = text;
+        toastEl.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("visible"), 2800);
+      }
+
+      function closeModal() {
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      function handleActionRequest(actionKey) {
+        const cfg = PROMPT_CONFIG[actionKey] || PROMPT_CONFIG.community;
+        currentAction = actionKey;
+
+        openJoinBtn.classList.toggle("active", actionKey === "community");
+        openDirBtn.classList.toggle("active", actionKey === "directory");
+
+        // If logged in, bypass the prompt popup completely
+        if (isSimulatedLoggedIn) {
+          closeModal();
+          showToast(
+            actionKey === "directory"
+              ? "Logged in: Redirecting to Alumni Directory..."
+              : "Logged in: Opening Community Registration..."
+          );
+          return;
+        }
+
+        badgeEl.textContent = cfg.badge;
+        titleEl.textContent = cfg.title;
+        messageEl.innerHTML = cfg.message;
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      openJoinBtn.addEventListener("click", () => handleActionRequest("community"));
+      openDirBtn.addEventListener("click", () => handleActionRequest("directory"));
+
+      authSimBtn.addEventListener("click", function () {
+        isSimulatedLoggedIn = !isSimulatedLoggedIn;
+        authSimBtn.classList.toggle("logged-in", isSimulatedLoggedIn);
+        authSimBtn.textContent = isSimulatedLoggedIn
+          ? "Status: Logged In"
+          : "Status: Logged Out";
+
+        if (isSimulatedLoggedIn) {
+          closeModal();
+          showToast("Logged in mode active — popups will be skipped.");
+        } else {
+          handleActionRequest(currentAction);
+          showToast("Logged out mode active — login prompt shown.");
+        }
+      });
+
+      loginBtn.addEventListener("click", function () {
+        showToast("Opening Login modal for: " + PROMPT_CONFIG[currentAction].title);
+      });
+
+      signupBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        showToast("Navigating to ./sign-up/ ...");
+      });
+
+      closeBtn.addEventListener("click", closeModal);
+
+      modal.querySelectorAll('[data-close-access="true"]').forEach((el) => {
+        el.addEventListener("click", closeModal);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modal.classList.contains("active")) {
+          closeModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
