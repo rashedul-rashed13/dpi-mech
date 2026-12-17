@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
 :root {
@@ -1415,4 +1416,238 @@ a:focus-visible,button:focus-visible{
 
 body.maa-rep-open{
   overflow:hidden;
+}
+
+/* =========================================
+   LOGIN REQUIRED POPUP
+   Homepage Overlay — Green & Gold Theme
+========================================= */
+
+.login-required-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-required-modal.active {
+  display: flex;
+}
+
+/* HOMEPAGE OVERLAY */
+
+.login-required-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 35, 27, .48);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+/* POPUP CONTENT */
+
+.login-required-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 430px;
+  padding: 38px 30px 25px;
+  background: #fff;
+  border: 1px solid rgba(201, 166, 70, .45);
+  border-top: 5px solid var(--gold);
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .28);
+  animation: loginRequiredShow .25s ease;
+}
+
+/* POPUP ANIMATION */
+
+@keyframes loginRequiredShow {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* CLOSE BUTTON */
+
+.login-required-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e5eae7;
+  border-radius: 50%;
+  background: var(--light);
+  color: var(--green);
+  font-size: 26px;
+  line-height: 1;
+  transition: .25s;
+}
+
+.login-required-close:hover {
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+  transform: rotate(90deg);
+}
+
+/* ICON */
+
+.login-required-icon {
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 17px;
+  background: #edf4f1;
+  border: 1px solid rgba(201, 166, 70, .45);
+  border-radius: 50%;
+  font-size: 32px;
+}
+
+/* TITLE */
+
+.login-required-content h2 {
+  color: var(--green);
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+/* MESSAGE */
+
+.login-required-content > p {
+  color: var(--gray);
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 23px;
+}
+
+/* ACTION BUTTONS */
+
+.login-required-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-required-login-btn,
+.login-required-signup-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .25s;
+}
+
+/* LOGIN NOW */
+
+.login-required-login-btn {
+  color: #fff;
+  background: var(--green);
+  border: 1px solid var(--green);
+  box-shadow: 0 4px 12px rgba(16, 62, 53, .15);
+}
+
+.login-required-login-btn:hover {
+  background: var(--green-dark);
+  border-color: var(--green-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(16, 62, 53, .2);
+}
+
+/* CREATE ACCOUNT */
+
+.login-required-signup-btn {
+  color: var(--green);
+  background: #fff;
+  border: 1px solid var(--gold);
+}
+
+.login-required-signup-btn:hover {
+  color: var(--green);
+  background: #faf6e8;
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+/* POPUP FOOTER */
+
+.login-required-content .login-required-footer {
+  margin: 22px 0 0;
+  padding-top: 15px;
+  border-top: 1px solid #e9eee9;
+  color: #999;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 650px) {
+  .login-required-modal {
+    padding: 15px;
+  }
+
+  .login-required-content {
+    max-width: 380px;
+    padding: 34px 20px 22px;
+    border-radius: 12px;
+  }
+
+  .login-required-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 28px;
+    margin-bottom: 14px;
+  }
+
+  .login-required-content h2 {
+    font-size: 20px;
+  }
+
+  .login-required-content > p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .login-required-login-btn,
+  .login-required-signup-btn {
+    min-height: 45px;
+    font-size: 12px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .login-required-content {
+    padding: 32px 16px 20px;
+  }
+
+  .login-required-content h2 {
+    font-size: 18px;
+  }
+
+  .login-required-content > p {
+    font-size: 11px;
+  }
 }
