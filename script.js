@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
@@ -27,6 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const loginRequiredOverlay = document.getElementById("loginRequiredOverlay");
   const closeLoginRequiredModal = document.getElementById("closeLoginRequiredModal");
   const loginRequiredLoginBtn = document.getElementById("loginRequiredLoginBtn");
+  const loginRequiredContext = document.getElementById("loginRequiredContext");
 
   const profileNavItem = document.getElementById("profileNavItem");
   const profileToggle = document.getElementById("profileToggle");
@@ -184,13 +186,18 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.classList.remove("modal-open");
   }
 
-  function openLoginRequiredPopup() {
+  function openLoginRequiredPopup(context) {
     closeModals();
     closeProfile();
 
     if (!loginRequiredModal) {
       showNotice("Please login to continue.");
       return;
+    }
+
+    if (loginRequiredContext) {
+      loginRequiredContext.textContent =
+        context || "JOIN OUR COMMUNITY";
     }
 
     loginRequiredModal.classList.add("active");
@@ -387,7 +394,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (await waitForAuth()) {
         openRegisterModal();
       } else {
-        openLoginRequiredPopup();
+        openLoginRequiredPopup("JOIN OUR COMMUNITY");
       }
     });
   }
@@ -403,7 +410,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (await waitForAuth()) {
         openRegisterModal();
       } else {
-        openLoginRequiredPopup();
+        openLoginRequiredPopup("JOIN OUR COMMUNITY");
       }
     });
   });
@@ -422,7 +429,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       event.preventDefault();
 
-      openLoginRequiredPopup();
+      openLoginRequiredPopup("ALUMNI DIRECTORY");
     });
   });
 
