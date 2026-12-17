@@ -80,13 +80,22 @@
         <a href="#" class="login-trigger">Login</a>
       </li>
 
-      <li id="profileNavItem" style="display:none;">
-        <button type="button" id="profileToggle" aria-label="Open profile menu" title="Profile" aria-expanded="false">
+      <!-- PROFILE NAVIGATION -->
+      <li id="profileNavItem" style="display:none;" class="profile-nav-item">
+        <button
+          type="button"
+          id="profileToggle"
+          aria-label="Open profile menu"
+          title="Profile"
+          aria-expanded="false">
+
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="8" r="4"/>
             <path d="M4 21a8 8 0 0 1 16 0"/>
           </svg>
         </button>
+
+        <span id="profileNavName" class="profile-nav-name">Member</span>
       </li>
     </ul>
   </nav>
