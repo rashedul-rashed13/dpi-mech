@@ -1363,8 +1363,41 @@ a:focus-visible,button:focus-visible{
 .header-icon-item{display:flex;align-items:center}
 .nav-menu li .header-icon{width:36px;height:36px;padding:7px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:50%;color:#fff;background:rgba(255,255,255,.06);opacity:.72}
 .header-icon svg,#profileNavItem>button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#profileNavItem>button{width:38px;height:38px;padding:8px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%}
+
+/* PROFILE ICON + USER NAME */
+
+#profileNavItem{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+#profileNavItem>button{
+  width:38px;
+  height:38px;
+  padding:8px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  border:1px solid var(--gold);
+  border-radius:50%;
+}
+
 #profileNavItem>button svg{width:20px;height:20px}
+
+.profile-nav-name{
+  display:inline-block;
+  max-width:130px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#fff;
+  font-size:12px;
+  font-weight:600;
+  line-height:1.4;
+}
+
 .profile-action small{float:right;color:#999;font-size:10px;font-weight:400}
 .profile-action:disabled{opacity:.58;cursor:not-allowed}
 
@@ -1372,6 +1405,8 @@ a:focus-visible,button:focus-visible{
   .header-icon-item{padding:4px 14px}
   .nav-menu li .header-icon{width:34px;height:34px}
   #profileNavItem>button{margin:5px 14px}
+  .profile-nav-name{display:none}
+  #profileNavItem{display:flex;align-items:center}
 }
 
 /* REPRESENTATIVES MODAL BODY LOCK */
