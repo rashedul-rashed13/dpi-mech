@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head> 
@@ -81,21 +80,36 @@
       </li>
 
       <!-- PROFILE NAVIGATION -->
-      <li id="profileNavItem" style="display:none;" class="profile-nav-item">
+      <li id="profileNavItem" style="display:none;" class="profile-nav-item has-dropdown">
         <button
           type="button"
           id="profileToggle"
+          class="profile-trigger"
           aria-label="Open profile menu"
           title="Profile"
-          aria-expanded="false">
-
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+          aria-expanded="false"
+          aria-controls="profileDropdownMenu">
+          <svg class="profile-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="8" r="4"/>
             <path d="M4 21a8 8 0 0 1 16 0"/>
           </svg>
+          <span id="profileNavName" class="profile-nav-name">Member</span>
+          <span class="profile-caret" aria-hidden="true">▾</span>
         </button>
 
-        <span id="profileNavName" class="profile-nav-name">Member</span>
+        <div id="profileDropdownMenu" class="profile-dropdown" role="menu" hidden>
+          <div class="profile-dropdown-header">
+            <strong id="dropdownProfileName">Member</strong>
+            <small id="dropdownProfileEmail"></small>
+          </div>
+          <button type="button" class="profile-action" role="menuitem" disabled>✎ Edit Profile <small>Coming soon</small></button>
+          <button type="button" class="profile-action" role="menuitem" disabled>▧ Change Photo <small>Coming soon</small></button>
+          <button type="button" class="profile-action" role="menuitem" disabled>↗ Share Profile <small>Coming soon</small></button>
+          <button type="button" class="profile-action" role="menuitem" disabled>⧉ Copy Profile Link <small>Coming soon</small></button>
+          <button type="button" class="profile-action" role="menuitem" disabled>◉ Privacy Settings <small>Coming soon</small></button>
+          <button type="button" id="dropdownShowPasswordForm" class="profile-action" role="menuitem">🔒 Change Password</button>
+          <button type="button" id="dropdownLogoutButton" class="profile-logout" role="menuitem">Logout</button>
+        </div>
       </li>
     </ul>
   </nav>
