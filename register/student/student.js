@@ -158,7 +158,6 @@
     "Sylhet|Sylhet Sadar": ["Jalalabad", "Khadimnagar", "Khadimpara", "Moglabazar", "Tukerbazar", "Tulatikar"]
   };
 
-  // Complete English BD_MUNICIPALITIES covering all 64 districts (332 municipalities)
   const BD_MUNICIPALITIES = {
     "Kishoreganj": ["Kishoreganj", "Bhairab", "Katiadi", "Karimganj", "Kuliarchar", "Bajitpur", "Hossainpur", "Pakundia"],
     "Gazipur": ["Kaliakair", "Sreepur", "Kaliganj"],
@@ -578,22 +577,14 @@
 
     document.querySelectorAll("select.searchable-target").forEach((sel) => createSearchableSelect(sel));
 
-    document.getElementById("homeNavLink").addEventListener("click", (e) => {
-      e.preventDefault();
-      document.getElementById("submittedSummaryView").hidden = true;
-      document.getElementById("formWorkspace").hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    document.getElementById("directoryNavLink").addEventListener("click", (e) => {
-      e.preventDefault();
-      if (latestEntries.length > 0) {
-        document.getElementById("formWorkspace").hidden = true;
-        document.getElementById("submittedSummaryView").hidden = false;
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        showToast("Submit a registration first to view the summary.");
-      }
+    // Emergency Relationship "Other" toggle
+    const emergencyRelationship = document.getElementById("emergencyRelationship");
+    const emergencyRelationshipOtherWrap = document.getElementById("emergencyRelationshipOtherWrap");
+    const emergencyRelationshipOther = document.getElementById("emergencyRelationshipOther");
+    emergencyRelationship.addEventListener("change", () => {
+      const isOther = emergencyRelationship.value === "Other";
+      emergencyRelationshipOtherWrap.hidden = !isOther;
+      if (!isOther) emergencyRelationshipOther.value = "";
     });
 
     // Photo Preview
@@ -660,16 +651,16 @@
               <input type="text" id="${key}WardManual" class="nested-input" hidden disabled style="display:none;" />
             </div>
             <div class="field">
-              <label for="${key}Details">Address (House, Road, Block) <span class="req">*</span></label>
-              <input type="text" id="${key}Details" placeholder="House, Road, Block" />
-            </div>
-            <div class="field">
               <label for="${key}PostOffice">Post Office <span class="req">*</span></label>
               <input type="text" id="${key}PostOffice" placeholder="Enter post office" />
             </div>
             <div class="field">
               <label for="${key}PostCode">Post Code <span class="req">*</span></label>
               <input type="text" id="${key}PostCode" placeholder="Enter post code" />
+            </div>
+            <div class="field">
+              <label for="${key}Details">Address (House, Road, Block) <span class="req">*</span></label>
+              <input type="text" id="${key}Details" placeholder="House, Road, Block" />
             </div>
           </div>
         `;
@@ -1024,7 +1015,9 @@
     statusChecks.forEach((chk) => chk.addEventListener("change", syncCurrentStatus));
 
     document.getElementById("universitySelect").addEventListener("change", (e) => {
-      document.getElementById("universityOtherWrap").hidden = e.target.value !== "Others";
+      const isOthers = e.target.value === "Others (Manual Entry)";
+      document.getElementById("universityOtherWrap").hidden = !isOthers;
+      if (!isOthers) document.getElementById("universityOther").value = "";
     });
 
     document.getElementById("jobSector").addEventListener("change", (e) => {
@@ -1063,6 +1056,7 @@
         ["fullName", "Name is required."],
         ["fatherName", "Father Name is required."],
         ["motherName", "Mother Name is required."],
+        ["nidBrcNumber", "NID/BRC Number is required."],
         ["dobDay", "Day is required."],
         ["dobMonth", "Month is required."],
         ["dobYear", "Year is required."],
@@ -1070,11 +1064,17 @@
         ["bloodGroup", "Blood Group is required."],
         ["contactNumber", "Contact Number is required."],
         ["emailAddress", "Email is required."],
+        ["emergencyContact", "Emergency Contact is required."],
+        ["emergencyRelationship", "Relationship is required."],
         ["suggestions", "Suggestions are required."]
       ].forEach(([id, msg]) => {
         const el = document.getElementById(id);
         if (!el.value.trim()) invalid.push(markInvalid(el, msg));
       });
+
+      if (emergencyRelationship.value === "Other" && !emergencyRelationshipOther.value.trim()) {
+        invalid.push(markInvalid(emergencyRelationshipOther, "Please specify the relationship."));
+      }
 
       if (!examDiploma.checked && !examAllied.checked) {
         examSelectionError.hidden = false;
@@ -1123,11 +1123,17 @@
       add("Name (as per Certificate)", document.getElementById("fullName").value);
       add("Father Name", document.getElementById("fatherName").value);
       add("Mother Name", document.getElementById("motherName").value);
+      add("NID/BRC Number", document.getElementById("nidBrcNumber").value);
       add("Date of Birth", [dobDay.value, dobMonth.options[dobMonth.selectedIndex]?.text, dobYear.value].filter(Boolean).join(" - "));
       add("Gender", document.getElementById("gender").value);
       add("Blood Group", document.getElementById("bloodGroup").value);
       add("Contact Number", document.getElementById("contactNumber").value);
       add("Email", document.getElementById("emailAddress").value);
+      add("Emergency Contact", document.getElementById("emergencyContact").value);
+      const rel = emergencyRelationship.value === "Other"
+        ? (emergencyRelationshipOther.value.trim() ? `Other (${emergencyRelationshipOther.value.trim()})` : "Other")
+        : emergencyRelationship.value;
+      add("Emergency Relationship", rel);
       add("Present Address", formatAddressSummary("present"));
       add("Permanent Address", sameAsPresent.checked ? `${formatAddressSummary("present")} (Same as Present)` : formatAddressSummary("permanent"));
       const exams = [examDiploma.checked ? examDiploma.value : "", examAllied.checked ? examAllied.value : ""].filter(Boolean);
@@ -1158,6 +1164,14 @@
       }
       const statuses = Array.from(statusChecks).filter((c) => c.checked).map((c) => c.value);
       if (statuses.length) add("Current Status", statuses.join(", "));
+      if (statuses.includes("Higher Study")) {
+        const uniVal = document.getElementById("universitySelect").value;
+        const uni = uniVal === "Others (Manual Entry)"
+          ? (document.getElementById("universityOther").value.trim() || "Others (Manual Entry)")
+          : uniVal;
+        add("University / Institute", uni);
+        add("Program / Degree", document.getElementById("studyProgram").value);
+      }
       add("Suggestions", document.getElementById("suggestions").value);
       const sc = document.querySelector('input[name="showContact"]:checked')?.value;
       if (sc) add("Display Contact Details", sc === "yes" ? "Yes" : "No");
@@ -1204,6 +1218,8 @@
     document.getElementById("registerAnotherBtn").onclick = () => {
       document.getElementById("membershipForm").reset();
       clearValidationErrors();
+      emergencyRelationshipOtherWrap.hidden = true;
+      document.getElementById("universityOtherWrap").hidden = true;
       photoPreviewImg.src = "";
       photoPreviewImg.hidden = true;
       photoPlaceholder.hidden = false;
