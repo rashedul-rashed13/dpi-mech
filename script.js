@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const profileNavItem = document.getElementById("profileNavItem");
   const profileToggle = document.getElementById("profileToggle");
+  const profileDropdownMenu = document.getElementById("profileDropdownMenu");
   const profilePanel = document.getElementById("profilePanel");
   const closeProfilePanel = document.getElementById("closeProfilePanel");
 
@@ -43,6 +44,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const passwordForm = document.getElementById("changePasswordForm");
   const passwordMessage = document.getElementById("passwordMessage");
   const showPasswordForm = document.getElementById("showPasswordForm");
+  const dropdownShowPasswordForm = document.getElementById("dropdownShowPasswordForm");
 
   let currentSession = null;
   let authReady = Promise.resolve();
@@ -241,7 +243,23 @@ document.addEventListener("DOMContentLoaded", function () {
      7. PROFILE HELPERS
   ========================================= */
 
+  function closeProfileDropdown() {
+    if (profileDropdownMenu) {
+      profileDropdownMenu.hidden = true;
+    }
+
+    if (profileNavItem) {
+      profileNavItem.classList.remove("open");
+    }
+
+    if (profileToggle) {
+      profileToggle.setAttribute("aria-expanded", "false");
+    }
+  }
+
   function closeProfile() {
+    closeProfileDropdown();
+
     if (profilePanel) {
       profilePanel.hidden = true;
     }
@@ -282,16 +300,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (loggedIn) {
       const displayName = getDisplayName(user);
+      const email = user.email || "";
 
       const nameElement = document.getElementById("profileName");
       const emailElement = document.getElementById("profileEmail");
+      const dropdownNameElement = document.getElementById("dropdownProfileName");
+      const dropdownEmailElement = document.getElementById("dropdownProfileEmail");
 
       if (nameElement) {
         nameElement.textContent = displayName;
       }
 
       if (emailElement) {
-        emailElement.textContent = user.email || "";
+        emailElement.textContent = email;
+      }
+
+      if (dropdownNameElement) {
+        dropdownNameElement.textContent = displayName;
+      }
+
+      if (dropdownEmailElement) {
+        dropdownEmailElement.textContent = email;
       }
 
       /* SHOW NAME BESIDE PROFILE ICON */
@@ -308,6 +337,17 @@ document.addEventListener("DOMContentLoaded", function () {
       if (profileNavName) {
         profileNavName.textContent = "";
         profileNavName.removeAttribute("title");
+      }
+
+      const dropdownNameElement = document.getElementById("dropdownProfileName");
+      const dropdownEmailElement = document.getElementById("dropdownProfileEmail");
+
+      if (dropdownNameElement) {
+        dropdownNameElement.textContent = "Member";
+      }
+
+      if (dropdownEmailElement) {
+        dropdownEmailElement.textContent = "";
       }
 
       closeProfile();
@@ -473,21 +513,26 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   /* =========================================
-     15. PROFILE MENU
+     15. PROFILE MENU & DROPDOWN
   ========================================= */
 
-  if (profileToggle && profilePanel) {
+  if (profileToggle && profileDropdownMenu) {
     profileToggle.addEventListener("click", async function (event) {
       event.preventDefault();
+      event.stopPropagation();
 
       if (!(await waitForAuth())) {
         openLoginModal();
         return;
       }
 
-      const willOpen = profilePanel.hidden;
+      const willOpen = profileDropdownMenu.hidden;
 
-      profilePanel.hidden = !willOpen;
+      profileDropdownMenu.hidden = !willOpen;
+
+      if (profileNavItem) {
+        profileNavItem.classList.toggle("open", willOpen);
+      }
 
       profileToggle.setAttribute(
         "aria-expanded",
@@ -501,6 +546,16 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   document.addEventListener("click", function (event) {
+    if (
+      profileDropdownMenu &&
+      profileToggle &&
+      !profileDropdownMenu.hidden &&
+      !profileDropdownMenu.contains(event.target) &&
+      !profileToggle.contains(event.target)
+    ) {
+      closeProfileDropdown();
+    }
+
     if (
       profilePanel &&
       profileToggle &&
@@ -516,6 +571,19 @@ document.addEventListener("DOMContentLoaded", function () {
      16. CHANGE PASSWORD FORM TOGGLE
   ========================================= */
 
+  function openChangePasswordPanel() {
+    closeProfileDropdown();
+
+    if (profilePanel) {
+      profilePanel.hidden = false;
+    }
+
+    if (passwordForm) {
+      passwordForm.hidden = false;
+      document.getElementById("newPassword")?.focus();
+    }
+  }
+
   if (showPasswordForm && passwordForm) {
     showPasswordForm.addEventListener("click", function () {
       passwordForm.hidden = !passwordForm.hidden;
@@ -523,6 +591,13 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!passwordForm.hidden) {
         document.getElementById("newPassword")?.focus();
       }
+    });
+  }
+
+  if (dropdownShowPasswordForm) {
+    dropdownShowPasswordForm.addEventListener("click", function (event) {
+      event.preventDefault();
+      openChangePasswordPanel();
     });
   }
 
@@ -606,32 +681,48 @@ document.addEventListener("DOMContentLoaded", function () {
      18. LOGOUT
   ========================================= */
 
+  async function handleLogout(buttonEl) {
+    if (!sb) return;
+
+    if (buttonEl) {
+      buttonEl.disabled = true;
+    }
+
+    try {
+      const { error } = await sb.auth.signOut();
+
+      if (error) throw error;
+
+      currentSession = null;
+      clearPendingAction();
+
+      renderAuthUI(null);
+      closeProfile();
+      closeModals();
+      closeLoginRequiredPopup();
+
+    } catch (error) {
+      showNotice(error.message || "Logout failed.");
+    } finally {
+      if (buttonEl) {
+        buttonEl.disabled = false;
+      }
+    }
+  }
+
   const logoutButton = document.getElementById("logoutButton");
+  const dropdownLogoutButton = document.getElementById("dropdownLogoutButton");
 
   if (logoutButton) {
-    logoutButton.addEventListener("click", async function () {
-      if (!sb) return;
+    logoutButton.addEventListener("click", function () {
+      handleLogout(logoutButton);
+    });
+  }
 
-      logoutButton.disabled = true;
-
-      try {
-        const { error } = await sb.auth.signOut();
-
-        if (error) throw error;
-
-        currentSession = null;
-        clearPendingAction();
-
-        renderAuthUI(null);
-        closeProfile();
-        closeModals();
-        closeLoginRequiredPopup();
-
-      } catch (error) {
-        showNotice(error.message || "Logout failed.");
-      } finally {
-        logoutButton.disabled = false;
-      }
+  if (dropdownLogoutButton) {
+    dropdownLogoutButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      handleLogout(dropdownLogoutButton);
     });
   }
 
