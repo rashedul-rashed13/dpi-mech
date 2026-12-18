@@ -69,7 +69,15 @@
       </li>
 
       <li><a href="./contact/index.html">Contact</a></li>
-      <li><button id="languageToggle" type="button">BN / EN</button></li>
+
+      <!-- LANGUAGE DROPDOWN -->
+      <li class="has-dropdown lang-nav-item notranslate" translate="no">
+        <a href="#" id="languageToggle" aria-haspopup="true" aria-expanded="false">Language <span>▾</span></a>
+        <ul class="dropdown-menu lang-dropdown-menu" id="languageDropdownMenu">
+          <li><button type="button" class="lang-option" data-lang="en">English</button></li>
+          <li><button type="button" class="lang-option" data-lang="bn">বাংলা</button></li>
+        </ul>
+      </li>
 
       <li id="signupNavItem">
         <a href="./sign-up/">Signup</a>
