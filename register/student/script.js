@@ -1,209 +1,229 @@
 (function () {
   const CURRENT_YEAR = new Date().getFullYear();
 
-  const CITY_CORPORATIONS = [
-    "Dhaka North City Corporation",
-    "Dhaka South City Corporation",
-    "Chattogram City Corporation",
-    "Rajshahi City Corporation",
-    "Khulna City Corporation",
-    "Sylhet City Corporation",
-    "Barishal City Corporation",
-    "Rangpur City Corporation",
-    "Narayanganj City Corporation",
-    "Cumilla City Corporation",
-    "Gazipur City Corporation",
-    "Mymensingh City Corporation"
-  ];
+  // 13 City Corporations & Thanas (NO Zone entries)
+  const ALL_CITY_CORPS = {
+    "Dhaka North City Corporation": [
+      "Adabor", "Badda", "Banani", "Bhashantek", "Bhatara", "Cantonment",
+      "Dakshinkhan", "Darus Salam", "Gulshan", "Hatirjheel", "Kafrul",
+      "Khilkhet", "Mirpur", "Mohammadpur", "Pallabi", "Rampura", "Rupnagar",
+      "Shah Ali", "Sher-e-Bangla Nagar", "Tejgaon", "Tejgaon Industrial Area",
+      "Turag", "Uttara East", "Uttara West", "Uttarkhan"
+    ],
+    "Dhaka South City Corporation": [
+      "Bangshal", "Chawkbazar", "Demra", "Dhanmondi", "Gendaria", "Hazaribagh",
+      "Jatrabari", "Kadamtali", "Kalabagan", "Kamrangirchar", "Khilgaon",
+      "Kotwali", "Lalbagh", "Motijheel", "Mugda", "New Market", "Paltan",
+      "Ramna", "Sabujbagh", "Shahbagh", "Shahjahanpur", "Shyampur", "Sutrapur", "Wari"
+    ],
+    "Chattogram City Corporation": [
+      "Akbar Shah", "Bakalia", "Bandar", "Bayezid Bostami", "Chandgaon",
+      "Chawkbazar", "Double Mooring", "EPZ", "Halishahar", "Karnaphuli",
+      "Khulshi", "Kotwali", "Pahartali", "Panchlaish", "Patenga", "Sadarghat"
+    ],
+    "Rajshahi City Corporation": [
+      "Boalia", "Chandrima", "Damkura", "Kashiadanga", "Katakhali",
+      "Mahishbathan", "Motihar", "Rajpara", "Shah Makhdum", "Sopura"
+    ],
+    "Khulna City Corporation": [
+      "Aranghata", "Daulatpur", "Harintana", "Khalishpur", "Khan Jahan Ali",
+      "Khulna Sadar", "Labanchora", "Sonadanga"
+    ],
+    "Sylhet City Corporation": [
+      "Airport", "Jalalabad", "Kotwali", "Moglabazar", "Shah Paran", "South Surma"
+    ],
+    "Barishal City Corporation": [
+      "Airport", "Bandar", "Kawnia", "Kotwali"
+    ],
+    "Rangpur City Corporation": [
+      "Haragachh", "Hazirhat", "Kotwali", "Mahiganj", "Parshuram", "Tajhat"
+    ],
+    "Narayanganj City Corporation": [
+      "Bandar", "Fatullah", "Narayanganj Sadar", "Siddhirganj"
+    ],
+    "Cumilla City Corporation": [
+      "Cumilla Kotwali", "Cumilla Sadar South"
+    ],
+    "Gazipur City Corporation": [
+      "Basan", "Gachha", "Gazipur Sadar", "Kashimpur", "Konabari",
+      "Pubail", "Tongi East", "Tongi West"
+    ],
+    "Mymensingh City Corporation": [
+      "Kotwali", "Mymensingh Sadar"
+    ],
+    "Bogura City Corporation": [
+      "Bogura Sadar", "Shahjahanpur", "Shibganj"
+    ]
+  };
 
-  const BANGLADESH_GEO = {
-    Dhaka: {
-      Dhaka: ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],
-      Faridpur: [
-        "Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan",
-        "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"
-      ],
-      Gazipur: ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
-      Gopalganj: ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],
-      Kishoreganj: [
-        "Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj",
-        "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"
-      ],
-      Madaripur: ["Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"],
-      Manikganj: ["Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shibalaya", "Singair"],
-      Munshiganj: ["Gazaria", "Lohajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"],
-      Narayanganj: ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"],
-      Narsingdi: ["Belabo", "Manohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"],
-      Rajbari: ["Baliakandi", "Goalanda", "Kalukhali", "Pangsha", "Rajbari Sadar"],
-      Shariatpur: ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"],
-      Tangail: [
-        "Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur",
-        "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"
-      ]
-    },
-    Chattogram: {
-      Bandarban: ["Ali Kadam", "Bandarban Sadar", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"],
-      Brahmanbaria: [
-        "Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Brahmanbaria Sadar",
-        "Kasba", "Nabinagar", "Nasirnagar", "Sarail"
-      ],
-      Chandpur: [
-        "Chandpur Sadar", "Faridganj", "Haimchar", "Hajiganj",
-        "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"
-      ],
-      Chattogram: [
-        "Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari",
-        "Hathazari", "Karnaphuli", "Lohagara", "Mirsharai", "Patiya", "Rangunia",
-        "Raozan", "Sandwip", "Satkania", "Sitakunda"
-      ],
-      Cumilla: [
-        "Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram",
-        "Cumilla Adarsha Sadar", "Cumilla Sadar Dakshin", "Daudkandi", "Debidwar",
-        "Homna", "Laksam", "Lalmai", "Meghna", "Monohorgonj", "Muradnagar", "Nangalkot", "Titas"
-      ],
-      "Cox's Bazar": [
-        "Chakaria", "Cox's Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali",
-        "Pekua", "Ramu", "Teknaf", "Ukhia"
-      ],
-      Feni: ["Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parshuram", "Sonagazi"],
-      Khagrachhari: [
-        "Dighinala", "Khagrachhari Sadar", "Lakshmichhari", "Mahalchhari",
-        "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"
-      ],
-      Lakshmipur: ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],
-      Noakhali: [
-        "Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat",
-        "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"
-      ],
-      Rangamati: [
-        "Bagaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai",
-        "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"
-      ]
-    },
-    Rajshahi: {
-      Bogura: [
-        "Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo",
-        "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"
-      ],
-      Chapainawabganj: ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],
-      Joypurhat: ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"],
-      Naogaon: [
-        "Atrai", "Badalgachhi", "Dhamoirhat", "Mahadebpur", "Manda",
-        "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"
-      ],
-      Natore: ["Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"],
-      Pabna: [
-        "Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur",
-        "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"
-      ],
-      Rajshahi: [
-        "Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari",
-        "Mohanpur", "Paba", "Puthia", "Tanore"
-      ],
-      Sirajganj: [
-        "Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj",
-        "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullahpara"
-      ]
-    },
-    Khulna: {
-      Bagerhat: [
-        "Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua",
-        "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sharankhola"
-      ],
-      Chuadanga: ["Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"],
-      Jashore: [
-        "Abhaynagar", "Bagherpara", "Chaugachha", "Jashore Sadar",
-        "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"
-      ],
-      Jhenaidah: ["Harinakundu", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
-      Khulna: [
-        "Batiaghata", "Dacope", "Dumuria", "Koyra",
-        "Paikgachha", "Phultala", "Rupsha", "Terokhada"
-      ],
-      Kushtia: ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"],
-      Magura: ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],
-      Meherpur: ["Gangni", "Meherpur Sadar", "Mujibnagar"],
-      Narail: ["Kalia", "Lohagara", "Narail Sadar"],
-      Satkhira: ["Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"]
-    },
-    Sylhet: {
-      Habiganj: [
-        "Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat",
-        "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shaistaganj"
-      ],
-      Moulvibazar: [
-        "Barlekha", "Juri", "Kamalganj", "Kulaura",
-        "Moulvibazar Sadar", "Rajnagar", "Sreemangal"
-      ],
-      Sunamganj: [
-        "Bishwamvarpur", "Chhatak", "Derai", "Dharamapasha", "Dowarabazar",
-        "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Sunamganj Sadar", "Tahirpur"
-      ],
-      Sylhet: [
-        "Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma",
-        "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat",
-        "Osmani Nagar", "Sylhet Sadar", "Zakiganj"
-      ]
-    },
-    Barishal: {
-      Barguna: ["Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"],
-      Barishal: [
-        "Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar",
-        "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"
-      ],
-      Bhola: [
-        "Bhola Sadar", "Burhanuddin", "Char Fasson", "Daulatkhan",
-        "Lalmohan", "Manpura", "Tazumuddin"
-      ],
-      Jhalokathi: ["Jhalokathi Sadar", "Kathalia", "Nalchity", "Rajapur"],
-      Patuakhali: [
-        "Bauphal", "Dashmina", "Dumki", "Galachipa",
-        "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"
-      ],
-      Pirojpur: [
-        "Bhandaria", "Indurkani", "Kawkhali", "Mathbaria",
-        "Nazirpur", "Nesarabad (Swarupkathi)", "Pirojpur Sadar"
-      ]
-    },
-    Rangpur: {
-      Dinajpur: [
-        "Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar",
-        "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole",
-        "Khansama", "Nawabganj", "Parbatipur"
-      ],
-      Gaibandha: [
-        "Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari",
-        "Sadullapur", "Saghata", "Sundarganj"
-      ],
-      Kurigram: [
-        "Bhurungamari", "Char Rajibpur", "Chilmari", "Fulbari",
-        "Kurigram Sadar", "Nageshwari", "Rajarhat", "Raomari", "Ulipur"
-      ],
-      Lalmonirhat: ["Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"],
-      Nilphamari: ["Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"],
-      Panchagarh: ["Atwari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"],
-      Rangpur: [
-        "Badarganj", "Gangachara", "Kaunia", "Mithapukur",
-        "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"
-      ],
-      Thakurgaon: ["Baliadangi", "Haripur", "Pirganj", "Ranisankail", "Thakurgaon Sadar"]
-    },
-    Mymensingh: {
-      Jamalpur: [
-        "Bakshiganj", "Dewanganj", "Islampur", "Jamalpur Sadar",
-        "Madarganj", "Melandaha", "Sarishabari"
-      ],
-      Mymensingh: [
-        "Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur",
-        "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar",
-        "Nandail", "Phulpur", "Tara Khanda", "Trishal"
-      ],
-      Netrokona: [
-        "Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua",
-        "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"
-      ],
-      Sherpur: ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"]
-    }
+  const CITY_CORP_WARD_MAX = {
+    "Dhaka North City Corporation": 99,
+    "Dhaka South City Corporation": 99,
+    "Chattogram City Corporation": 99,
+    "Rajshahi City Corporation": 99,
+    "Khulna City Corporation": 99,
+    "Sylhet City Corporation": 99,
+    "Barishal City Corporation": 99,
+    "Rangpur City Corporation": 99,
+    "Narayanganj City Corporation": 99,
+    "Cumilla City Corporation": 99,
+    "Gazipur City Corporation": 99,
+    "Mymensingh City Corporation": 99,
+    "Bogura City Corporation": 99
+  };
+
+  const BD_DIVISIONS_DISTRICTS = {
+    Dhaka: ["Dhaka", "Faridpur", "Gazipur", "Gopalganj", "Kishoreganj", "Madaripur", "Manikganj", "Munshiganj", "Narayanganj", "Narsingdi", "Rajbari", "Shariatpur", "Tangail"],
+    Chattogram: ["Bandarban", "Brahmanbaria", "Chandpur", "Chattogram", "Cumilla", "Cox's Bazar", "Feni", "Khagrachhari", "Lakshmipur", "Noakhali", "Rangamati"],
+    Rajshahi: ["Bogura", "Chapainawabganj", "Joypurhat", "Naogaon", "Natore", "Pabna", "Rajshahi", "Sirajganj"],
+    Khulna: ["Bagerhat", "Chuadanga", "Jashore", "Jhenaidah", "Khulna", "Kushtia", "Magura", "Meherpur", "Narail", "Satkhira"],
+    Sylhet: ["Habiganj", "Moulvibazar", "Sunamganj", "Sylhet"],
+    Barishal: ["Barguna", "Barishal", "Bhola", "Jhalokathi", "Patuakhali", "Pirojpur"],
+    Rangpur: ["Dinajpur", "Gaibandha", "Kurigram", "Lalmonirhat", "Nilphamari", "Panchagarh", "Rangpur", "Thakurgaon"],
+    Mymensingh: ["Jamalpur", "Mymensingh", "Netrokona", "Sherpur"]
+  };
+
+  const BD_UPAZILAS = {
+    Dhaka: ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],
+    Faridpur: ["Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan", "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"],
+    Gazipur: ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
+    Gopalganj: ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],
+    Kishoreganj: ["Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj", "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"],
+    Madaripur: ["Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"],
+    Manikganj: ["Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shibalaya", "Singair"],
+    Munshiganj: ["Gazaria", "Lohajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"],
+    Narayanganj: ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"],
+    Narsingdi: ["Belabo", "Manohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"],
+    Rajbari: ["Baliakandi", "Goalanda", "Kalukhali", "Pangsha", "Rajbari Sadar"],
+    Shariatpur: ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"],
+    Tangail: ["Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"],
+    Bandarban: ["Ali Kadam", "Bandarban Sadar", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"],
+    Brahmanbaria: ["Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Brahmanbaria Sadar", "Kasba", "Nabinagar", "Nasirnagar", "Sarail"],
+    Chandpur: ["Chandpur Sadar", "Faridganj", "Haimchar", "Hajiganj", "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"],
+    Chattogram: ["Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Karnaphuli", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda"],
+    Cumilla: ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Cumilla Adarsha Sadar", "Cumilla Sadar Dakshin", "Daudkandi", "Debidwar", "Homna", "Laksam", "Lalmai", "Meghna", "Monohorgonj", "Muradnagar", "Nangalkot", "Titas"],
+    "Cox's Bazar": ["Chakaria", "Cox's Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali", "Pekua", "Ramu", "Teknaf", "Ukhia"],
+    Feni: ["Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parshuram", "Sonagazi"],
+    Khagrachhari: ["Dighinala", "Khagrachhari Sadar", "Lakshmichhari", "Mahalchhari", "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"],
+    Lakshmipur: ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],
+    Noakhali: ["Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"],
+    Rangamati: ["Bagaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"],
+    Bogura: ["Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"],
+    Chapainawabganj: ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],
+    Joypurhat: ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"],
+    Naogaon: ["Atrai", "Badalgachhi", "Dhamoirhat", "Mahadebpur", "Manda", "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"],
+    Natore: ["Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"],
+    Pabna: ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"],
+    Rajshahi: ["Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"],
+    Sirajganj: ["Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj", "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullahpara"],
+    Bagerhat: ["Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua", "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sharankhola"],
+    Chuadanga: ["Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"],
+    Jashore: ["Abhaynagar", "Bagherpara", "Chaugachha", "Jashore Sadar", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],
+    Jhenaidah: ["Harinakundu", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
+    Khulna: ["Batiaghata", "Dacope", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada"],
+    Kushtia: ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"],
+    Magura: ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],
+    Meherpur: ["Gangni", "Meherpur Sadar", "Mujibnagar"],
+    Narail: ["Kalia", "Lohagara", "Narail Sadar"],
+    Satkhira: ["Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"],
+    Habiganj: ["Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat", "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shaistaganj"],
+    Moulvibazar: ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"],
+    Sunamganj: ["Bishwamvarpur", "Chhatak", "Derai", "Dharamapasha", "Dowarabazar", "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Sunamganj Sadar", "Tahirpur"],
+    Sylhet: ["Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat", "Osmani Nagar", "Sylhet Sadar", "Zakiganj"],
+    Barguna: ["Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"],
+    Barishal: ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],
+    Bhola: ["Bhola Sadar", "Burhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],
+    Jhalokathi: ["Jhalokathi Sadar", "Kathalia", "Nalchity", "Rajapur"],
+    Patuakhali: ["Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"],
+    Pirojpur: ["Bhandaria", "Indurkani", "Kawkhali", "Mathbaria", "Nazirpur", "Nesarabad (Swarupkathi)", "Pirojpur Sadar"],
+    Dinajpur: ["Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],
+    Gaibandha: ["Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari", "Sadullapur", "Saghata", "Sundarganj"],
+    Kurigram: ["Bhurungamari", "Char Rajibpur", "Chilmari", "Fulbari", "Kurigram Sadar", "Nageshwari", "Rajarhat", "Raomari", "Ulipur"],
+    Lalmonirhat: ["Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"],
+    Nilphamari: ["Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"],
+    Panchagarh: ["Atwari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"],
+    Rangpur: ["Badarganj", "Gangachara", "Kaunia", "Mithapukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"],
+    Thakurgaon: ["Baliadangi", "Haripur", "Pirganj", "Ranisankail", "Thakurgaon Sadar"],
+    Jamalpur: ["Bakshiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"],
+    Mymensingh: ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Phulpur", "Tara Khanda", "Trishal"],
+    Netrokona: ["Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"],
+    Sherpur: ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"]
+  };
+
+  const BD_UNIONS = {
+    "Rajshahi|Bagmara": ["Abhayashwar", "Auliapara", "Barabihanal", "Basupara", "Bhawaniganj", "Gobindapara", "Goalkandi", "Hamirkutsa", "Jogipara", "Kachikata", "Madhnagar", "Mariamnagar", "Narayanpara", "Shubhadanga", "Sonadanga", "Sreepur"],
+    "Rajshahi|Paba": ["Baragachhi", "Damkura", "Darshanpara", "Harian", "Hujuripara", "Naohata", "Parila", "Ramchandrapur"],
+    "Dhaka|Savar": ["Aminbazar", "Ashulia", "Banagram", "Bhakurta", "Birulia", "Dhamsona", "Kaundia", "Pathalia", "Shimulia", "Tetuljhora", "Yearpur"],
+    "Chattogram|Hathazari": ["Burishchar", "Chhibatali", "Chikdandi", "Dhalai", "Fatehpur", "Fathabad", "Garduara", "Madarsha", "Meherghona", "Mirzapur", "North Madarsha"],
+    "Sylhet|Sylhet Sadar": ["Jalalabad", "Khadimnagar", "Khadimpara", "Moglabazar", "Tukerbazar", "Tulatikar"]
+  };
+
+  // Complete English BD_MUNICIPALITIES covering all 64 districts (332 municipalities)
+  const BD_MUNICIPALITIES = {
+    "Kishoreganj": ["Kishoreganj", "Bhairab", "Katiadi", "Karimganj", "Kuliarchar", "Bajitpur", "Hossainpur", "Pakundia"],
+    "Gazipur": ["Kaliakair", "Sreepur", "Kaliganj"],
+    "Gopalganj": ["Gopalganj", "Tungipara", "Kotalipara", "Muksudpur"],
+    "Tangail": ["Gopalpur", "Ghatail", "Tangail", "Madhupur", "Sakhipur", "Kalihati", "Dhanbari", "Basail", "Bhuapur", "Mirzapur", "Elenga"],
+    "Dhaka": ["Dohar", "Dhamrai", "Savar"],
+    "Narsingdi": ["Ghorashal", "Narsingdi", "Madhabdi", "Monohardi", "Raipura", "Shibpur"],
+    "Narayanganj": ["Tarabo", "Araihazar", "Kanchan", "Gopaldi", "Sonargaon"],
+    "Faridpur": ["Faridpur", "Boalmari", "Alfadanga", "Madhukhali", "Bhanga", "Nagarkanda"],
+    "Madaripur": ["Madaripur", "Kalkini", "Rajoir", "Shibchar"],
+    "Manikganj": ["Manikganj", "Singair"],
+    "Munshiganj": ["Mirkadim", "Munshiganj"],
+    "Rajbari": ["Rajbari", "Pangsha", "Goalanda"],
+    "Shariatpur": ["Shariatpur", "Zajira", "Bhedarganj", "Gosairhat", "Damudya", "Naria"],
+    "Cox's Bazar": ["Cox's Bazar", "Chakaria", "Teknaf", "Maheshkhali"],
+    "Cumilla": ["Chauddagram", "Nangalkot", "Laksam", "Barura", "Chandina", "Daudkandi", "Debidwar", "Homna", "Burichang"],
+    "Chattogram": ["Patiya", "Dohazari", "Baraiyarhat", "Mirsharai", "Rangunia", "Raozan", "Banshkhali", "Satkania", "Sitakunda", "Chandanaish", "Fatikchhari", "Hathazari", "Nazirhat", "Sandwip", "Boalkhali"],
+    "Chandpur": ["Chandpur", "Hajiganj", "Matlab", "Chengarchar", "Kachua", "Shahrasti", "Faridganj", "Narayanpur"],
+    "Noakhali": ["Chatkhil", "Chowmuhani", "Noakhali", "Bashurhat", "Sonaimuri", "Kabirhat", "Senbagh", "Hatiya"],
+    "Feni": ["Chhagalnaiya", "Daganbhuiyan", "Feni", "Parshuram", "Sonagazi"],
+    "Brahmanbaria": ["Akhaura", "Nabinagar", "Brahmanbaria", "Kasba", "Bancharampur"],
+    "Khagrachhari": ["Khagrachhari", "Matiranga", "Ramgarh"],
+    "Rangamati": ["Rangamati", "Baghaichhari"],
+    "Bandarban": ["Bandarban", "Lama"],
+    "Lakshmipur": ["Lakshmipur", "Raipur", "Ramganj", "Ramgati"],
+    "Bogura": ["Nandigram", "Dhunat", "Sherpur", "Gabtali", "Dhupchanchia", "Sonatala", "Mohasthan", "Santahar", "Sariakandi", "Shibganj", "Kahaloo", "Talora"],
+    "Joypurhat": ["Akkelpur", "Kalai", "Joypurhat", "Panchbibi", "Khetlal"],
+    "Naogaon": ["Naogaon", "Nazipur", "Dhamoirhat"],
+    "Natore": ["Gurudaspur", "Natore", "Bonpara", "Singra", "Naldanga", "Baraigram", "Gopalpur", "Bagatipara"],
+    "Chapainawabganj": ["Chapainawabganj", "Rohanpur", "Shibganj", "Nachole"],
+    "Pabna": ["Ishwardi", "Pabna", "Faridpur", "Bera", "Bhangura", "Santhia", "Sujanagar", "Chatmohar", "Atgharia"],
+    "Rajshahi": ["Kakanhat", "Godagari", "Taherpur", "Naohata", "Bagha", "Charghat", "Bhawaniganj", "Arani", "Katakhali", "Keshorhat", "Durgapur", "Puthia", "Mundumala", "Tanore"],
+    "Sirajganj": ["Ullahpara", "Belkuchi", "Shahjadpur", "Sirajganj", "Kazipur", "Raiganj", "Tarash"],
+    "Khulna": ["Paikgachha", "Chalna"],
+    "Jashore": ["Keshabpur", "Noapara", "Benapole", "Jashore", "Chaugachha", "Jhikargachha", "Manirampur", "Bagherpara"],
+    "Satkhira": ["Satkhira", "Kalaroa", "Shyamnagar"],
+    "Bagerhat": ["Bagerhat", "Mongla Port", "Morrelganj"],
+    "Chuadanga": ["Alamdanga", "Chuadanga", "Jibannagar", "Darshana"],
+    "Jhenaidah": ["Kaliganj", "Kotchandpur", "Jhenaidah", "Maheshpur", "Shailkupa", "Harinakundu"],
+    "Kushtia": ["Kumarkhali", "Kushtia", "Bheramara", "Mirpur", "Khoksa"],
+    "Magura": ["Magura"],
+    "Meherpur": ["Meherpur", "Gangni"],
+    "Narail": ["Narail", "Kalia", "Lohagara"],
+    "Barishal": ["Gaurnadi", "Bakerganj", "Muladi", "Banaripara", "Mehendiganj", "Wazirpur"],
+    "Patuakhali": ["Patuakhali", "Galachipa", "Kalapara", "Bauphal", "Kuakata"],
+    "Bhola": ["Bhola", "Burhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan"],
+    "Pirojpur": ["Pirojpur", "Mathbaria", "Swarupkathi", "Bhandaria"],
+    "Barguna": ["Amtali", "Bamna", "Barguna", "Betagi", "Patharghata"],
+    "Jhalokathi": ["Jhalokathi", "Nalchity"],
+    "Sylhet": ["Golapganj", "Beanibazar", "Kanaighat", "Zakiganj", "Bishwanath", "Jaintiapur"],
+    "Moulvibazar": ["Kulaura", "Moulvibazar", "Sreemangal", "Kamalganj", "Barlekha"],
+    "Sunamganj": ["Chhatak", "Sunamganj", "Jagannathpur", "Derai"],
+    "Habiganj": ["Chunarughat", "Nabiganj", "Madhabpur", "Shaistaganj", "Habiganj", "Ajmiriganj"],
+    "Dinajpur": ["Dinajpur", "Parbatipur", "Fulbari", "Birampur", "Setabganj", "Birol", "Ghoraghat", "Hakimpur", "Chirirbandar"],
+    "Rangpur": ["Badarganj", "Pirganj", "Haragachh"],
+    "Kurigram": ["Kurigram", "Nageshwari", "Ulipur"],
+    "Gaibandha": ["Gaibandha", "Gobindaganj", "Sundarganj", "Palashbari"],
+    "Nilphamari": ["Nilphamari", "Saidpur", "Jaldhaka", "Domar"],
+    "Panchagarh": ["Panchagarh", "Boda", "Debiganj"],
+    "Thakurgaon": ["Thakurgaon", "Pirganj", "Ranishankail"],
+    "Lalmonirhat": ["Lalmonirhat", "Patgram"],
+    "Mymensingh": ["Gafargaon", "Trishal", "Muktagachha", "Ishwarganj", "Bhaluka", "Gauripur", "Phulpur", "Phulbaria", "Nandail", "Haluaghat"],
+    "Jamalpur": ["Jamalpur", "Melandaha", "Islampur", "Dewanganj", "Madarganj", "Sarishabari", "Bakshiganj", "Hazrabari"],
+    "Netrokona": ["Netrokona", "Mohanganj", "Durgapur", "Kendua", "Madan"],
+    "Sherpur": ["Sherpur", "Nalitabari", "Nakla", "Sreebardi"]
   };
 
   const DHAKA_POLY_DEPTS = [
@@ -211,638 +231,1002 @@
     "72 - Refrigeration & Air-Conditioning (RAC) Technology",
     "62 - Automobile Technology"
   ];
-
-  const ALLIED_EXTRA_DEPTS = [
-    ...DHAKA_POLY_DEPTS,
-    "92 - Mechatronics Technology"
-  ];
-
+  const ALLIED_EXTRA_DEPTS = [...DHAKA_POLY_DEPTS, "92 - Mechatronics Technology"];
   const MONTHS = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
 
-  const addressState = {
-    present: { mode: null },
-    permanent: { mode: null }
-  };
-
-  const form = document.getElementById("membershipForm");
-  const formWorkspace = document.getElementById("formWorkspace");
-  const submittedSummaryView = document.getElementById("submittedSummaryView");
-  const submittedSummaryBody = document.getElementById("submittedSummaryBody");
-  const registerAnotherBtn = document.getElementById("registerAnotherBtn");
-
-  // Populate DOB dropdowns
-  const dobDay = document.getElementById("dobDay");
-  const dobMonth = document.getElementById("dobMonth");
-  const dobYear = document.getElementById("dobYear");
-
-  for (let d = 1; d <= 31; d++) {
-    const val = String(d).padStart(2, "0");
-    dobDay.add(new Option(val, val));
-  }
-
-  MONTHS.forEach((m, idx) => {
-    dobMonth.add(new Option(m, String(idx + 1).padStart(2, "0")));
-  });
-
-  for (let y = CURRENT_YEAR; y >= 1930; y--) {
-    dobYear.add(new Option(String(y), String(y)));
-  }
-
-  // Populate Session & Passing Years
-  const diplomaSession = document.getElementById("diplomaSession");
-  for (let y = CURRENT_YEAR; y >= 1955; y--) {
-    const nextTwo = String(y + 1).slice(-2);
-    const label = `${y}-${nextTwo}`;
-    diplomaSession.add(new Option(label, label));
-  }
-  diplomaSession.add(new Option("Other", "Other"));
-
-  ["diplomaPassingYear", "alliedPassingYear", "makeupPassingYear"].forEach((id) => {
-    const sel = document.getElementById(id);
-    for (let y = CURRENT_YEAR; y >= 1955; y--) {
-      sel.add(new Option(String(y), String(y)));
-    }
-  });
-
-  // Photo Upload Preview & Remove
-  const photoInput = document.getElementById("photoInput");
-  const photoPreviewImg = document.getElementById("photoPreviewImg");
-  const photoPlaceholder = document.getElementById("photoPlaceholder");
-  const fileNameLabel = document.getElementById("fileNameLabel");
-  const removePhotoBtn = document.getElementById("removePhotoBtn");
-
-  function resetPhotoPreview() {
-    photoInput.value = "";
-    photoPreviewImg.src = "";
-    photoPreviewImg.hidden = true;
-    photoPlaceholder.hidden = false;
-    removePhotoBtn.hidden = true;
-    fileNameLabel.textContent = "No file chosen";
-  }
-
-  photoInput.addEventListener("change", () => {
-    const file = photoInput.files && photoInput.files[0];
-    if (!file) {
-      resetPhotoPreview();
-      return;
-    }
-    fileNameLabel.textContent = file.name;
-    removePhotoBtn.hidden = false;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      photoPreviewImg.src = e.target.result;
-      photoPreviewImg.hidden = false;
-      photoPlaceholder.hidden = true;
-    };
-    reader.readAsDataURL(file);
-  });
-
-  removePhotoBtn.addEventListener("click", resetPhotoPreview);
-
-  // Address Markup
-  function renderAddressFields(prefix, mode) {
-    const container = document.getElementById(`${prefix}AddressDynamic`);
-    addressState[prefix].mode = mode;
-    container.hidden = false;
-
-    if (mode === "city") {
-      const cityOptions = CITY_CORPORATIONS.map((c) => `<option value="${c}">${c}</option>`).join("");
-      const wardOptions = Array.from({ length: 99 }, (_, i) => {
-        const w = `Ward - ${String(i + 1).padStart(2, "0")}`;
-        return `<option value="${w}">${w}</option>`;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="grid-2">
-          <div class="field">
-            <label for="${prefix}CityCorp">City Corporation</label>
-            <select id="${prefix}CityCorp">
-              <option value="">Select City Corporation</option>
-              ${cityOptions}
-            </select>
-          </div>
-          <div class="field">
-            <label for="${prefix}CityWord">Ward</label>
-            <select id="${prefix}CityWord">
-              <option value="">Select Ward</option>
-              ${wardOptions}
-              <option value="Others">Others</option>
-            </select>
-            <div id="${prefix}CityWordOtherWrap" class="nested-input" hidden>
-              <input type="text" id="${prefix}CityWordOther" placeholder="Enter your ward" />
-            </div>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="${prefix}PostOffice">Post Office</label>
-            <input type="text" id="${prefix}PostOffice" placeholder="Enter your post office" />
-          </div>
-          <div class="field">
-            <label for="${prefix}PostCode">Post Code</label>
-            <input type="text" id="${prefix}PostCode" placeholder="Enter your post code" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="${prefix}StreetAddress">Address (House, Area, City)</label>
-            <input type="text" id="${prefix}StreetAddress" placeholder="Enter your house, area, and city" />
-          </div>
-          <div class="field empty-slot"></div>
-        </div>
-      `;
-
-      const cityWord = document.getElementById(`${prefix}CityWord`);
-      const cityWordOtherWrap = document.getElementById(`${prefix}CityWordOtherWrap`);
-      cityWord.addEventListener("change", () => {
-        cityWordOtherWrap.hidden = cityWord.value !== "Others";
-      });
-    } else if (mode === "district") {
-      const divOptions = Object.keys(BANGLADESH_GEO)
-        .map((d) => `<option value="${d}">${d}</option>`)
-        .join("");
-
-      const ward15Options = Array.from({ length: 15 }, (_, i) => {
-        const w = `Ward - ${String(i + 1).padStart(2, "0")}`;
-        return `<option value="${w}">${w}</option>`;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="grid-2">
-          <div class="field">
-            <label for="${prefix}Division">Division</label>
-            <select id="${prefix}Division">
-              <option value="">Select Division</option>
-              ${divOptions}
-            </select>
-          </div>
-          <div class="field">
-            <label for="${prefix}District">District</label>
-            <select id="${prefix}District">
-              <option value="">Select District</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="${prefix}Upazila">Upazila</label>
-            <select id="${prefix}Upazila">
-              <option value="">Select Upazila</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="${prefix}Union">Union / Municipality</label>
-            <input type="text" id="${prefix}Union" placeholder="Enter your union or municipality" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="${prefix}DistWard">Ward</label>
-            <select id="${prefix}DistWard">
-              <option value="">Select Ward</option>
-              ${ward15Options}
-            </select>
-          </div>
-          <div class="field">
-            <label for="${prefix}PostCode">Post Code</label>
-            <input type="text" id="${prefix}PostCode" placeholder="Enter your post code" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="${prefix}StreetAddress">Address (House, Area, City)</label>
-            <input type="text" id="${prefix}StreetAddress" placeholder="Enter your house, area, and city" />
-          </div>
-          <div class="field">
-            <label for="${prefix}PostOffice">Post Office</label>
-            <input type="text" id="${prefix}PostOffice" placeholder="Enter your post office" />
-          </div>
-        </div>
-      `;
-
-      const divSel = document.getElementById(`${prefix}Division`);
-      const distSel = document.getElementById(`${prefix}District`);
-      const upzSel = document.getElementById(`${prefix}Upazila`);
-
-      divSel.addEventListener("change", () => {
-        distSel.innerHTML = `<option value="">Select District</option>`;
-        upzSel.innerHTML = `<option value="">Select Upazila</option>`;
-        const districts = BANGLADESH_GEO[divSel.value];
-        if (districts) {
-          Object.keys(districts).forEach((dist) => {
-            distSel.add(new Option(dist, dist));
-          });
-        }
-      });
-
-      distSel.addEventListener("change", () => {
-        upzSel.innerHTML = `<option value="">Select Upazila</option>`;
-        const upazilas = (BANGLADESH_GEO[divSel.value] || {})[distSel.value];
-        if (upazilas) {
-          upazilas.forEach((upz) => {
-            upzSel.add(new Option(upz, upz));
-          });
-        }
-      });
-    }
-  }
-
-  function formatAddressSummary(prefix) {
-    const mode = addressState[prefix].mode;
-    if (!mode) return "";
-
-    const parts = [];
-    const street = document.getElementById(`${prefix}StreetAddress`)?.value.trim();
-    const po = document.getElementById(`${prefix}PostOffice`)?.value.trim();
-    const pc = document.getElementById(`${prefix}PostCode`)?.value.trim();
-
-    if (mode === "city") {
-      const cityCorp = document.getElementById(`${prefix}CityCorp`)?.value;
-      const wordSel = document.getElementById(`${prefix}CityWord`)?.value;
-      const wordOther = document.getElementById(`${prefix}CityWordOther`)?.value.trim();
-      const ward = wordSel === "Others" ? wordOther : wordSel;
-
-      if (street) parts.push(street);
-      if (ward) parts.push(ward);
-      if (po) parts.push(`PO: ${po}`);
-      if (pc) parts.push(`Code: ${pc}`);
-      if (cityCorp) parts.push(cityCorp);
-    } else if (mode === "district") {
-      const div = document.getElementById(`${prefix}Division`)?.value;
-      const dist = document.getElementById(`${prefix}District`)?.value;
-      const upz = document.getElementById(`${prefix}Upazila`)?.value;
-      const union = document.getElementById(`${prefix}Union`)?.value.trim();
-      const ward = document.getElementById(`${prefix}DistWard`)?.value;
-
-      if (street) parts.push(street);
-      if (union) parts.push(union);
-      if (ward) parts.push(ward);
-      if (upz) parts.push(`${upz} Upazila`);
-      if (po) parts.push(`PO: ${po}`);
-      if (pc) parts.push(`Code: ${pc}`);
-      if (dist) parts.push(`${dist} District`);
-      if (div) parts.push(`${div} Division`);
-    }
-
-    return parts.join(", ");
-  }
-
-  // Address With Pill Buttons
-  document.querySelectorAll(".pill-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.target;
-      const type = btn.dataset.type;
-
-      document
-        .querySelectorAll(`.pill-btn[data-target="${target}"]`)
-        .forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-
-      if (target === "permanent") {
-        document.getElementById("sameAsPresent").checked = false;
-      }
-
-      renderAddressFields(target, type);
-    });
-  });
-
-  // Same as Present Address
-  const sameAsPresent = document.getElementById("sameAsPresent");
-  sameAsPresent.addEventListener("change", () => {
-    const permBox = document.getElementById("permanentAddressDynamic");
-    if (sameAsPresent.checked) {
-      document
-        .querySelectorAll(`.pill-btn[data-target="permanent"]`)
-        .forEach((b) => b.classList.remove("active"));
-      permBox.hidden = true;
-      permBox.innerHTML = "";
-      addressState.permanent.mode = null;
-    }
-  });
-
-  // Academic Information Conditional Logic
-  const examDiploma = document.getElementById("examDiploma");
-  const examAllied = document.getElementById("examAllied");
-  const diplomaSection = document.getElementById("diplomaSection");
-  const alliedSection = document.getElementById("alliedSection");
-
-  examDiploma.addEventListener("change", () => {
-    diplomaSection.hidden = !examDiploma.checked;
-  });
-
-  examAllied.addEventListener("change", () => {
-    alliedSection.hidden = !examAllied.checked;
-  });
-
-  const diplomaDept = document.getElementById("diplomaDept");
-  const diplomaDeptWarning = document.getElementById("diplomaDeptWarning");
-  const diplomaDeptOtherWrap = document.getElementById("diplomaDeptOtherWrap");
-
-  diplomaDept.addEventListener("change", () => {
-    const val = diplomaDept.value;
-    diplomaDeptOtherWrap.hidden = val !== "Other";
-    diplomaDeptWarning.hidden = val === "" || val === "70 - Mechanical Technology";
-  });
-
-  diplomaSession.addEventListener("change", () => {
-    document.getElementById("diplomaSessionOtherWrap").hidden = diplomaSession.value !== "Other";
-  });
-
-  // Allied Polytechnic & Department Conditional Logic
-  const alliedPolytechnic = document.getElementById("alliedPolytechnic");
-  const alliedPolytechnicOtherWrap = document.getElementById("alliedPolytechnicOtherWrap");
-  const alliedDepartment = document.getElementById("alliedDepartment");
-
-  function populateAlliedDepartments(polyVal) {
-    alliedDepartment.innerHTML = `<option value="">Select Department</option>`;
-    const list =
-      polyVal === "Dhaka Polytechnic Institute"
-        ? DHAKA_POLY_DEPTS
-        : polyVal === "Others"
-        ? ALLIED_EXTRA_DEPTS
-        : [];
-
-    list.forEach((dept) => {
-      alliedDepartment.add(new Option(dept, dept));
-    });
-  }
-
-  alliedPolytechnic.addEventListener("change", () => {
-    const val = alliedPolytechnic.value;
-    alliedPolytechnicOtherWrap.hidden = val !== "Others";
-    populateAlliedDepartments(val);
-  });
-
-  // Current Status Conditional Logic
-  const statusChecks = document.querySelectorAll(".status-check");
-  const higherStudiesBox = document.getElementById("higherStudiesBox");
-  const jobHolderBox = document.getElementById("jobHolderBox");
-  const entrepreneurBox = document.getElementById("entrepreneurBox");
-  const otherStatusBox = document.getElementById("otherStatusBox");
-
-  function syncCurrentStatus() {
-    const selected = Array.from(statusChecks)
-      .filter((c) => c.checked)
-      .map((c) => c.value);
-
-    higherStudiesBox.hidden = !selected.includes("Higher Studies");
-    jobHolderBox.hidden = !selected.includes("Job Holder");
-    entrepreneurBox.hidden = !selected.includes("Entrepreneur / Business");
-    otherStatusBox.hidden = !selected.includes("Others");
-  }
-
-  statusChecks.forEach((chk) => chk.addEventListener("change", syncCurrentStatus));
-
-  const universitySelect = document.getElementById("universitySelect");
-  const universityOtherWrap = document.getElementById("universityOtherWrap");
-  universitySelect.addEventListener("change", () => {
-    universityOtherWrap.hidden = universitySelect.value !== "Others";
-  });
-
-  const jobSector = document.getElementById("jobSector");
-  const govJobFields = document.getElementById("govJobFields");
-  const privateJobFields = document.getElementById("privateJobFields");
-
-  jobSector.addEventListener("change", () => {
-    govJobFields.hidden = jobSector.value !== "Government Service";
-    privateJobFields.hidden = jobSector.value !== "Private";
-  });
-
-  // Contact Display Conditional Logic
-  const contactDisplayFields = document.getElementById("contactDisplayFields");
-  document.querySelectorAll('input[name="showContact"]').forEach((radio) => {
-    radio.addEventListener("change", () => {
-      contactDisplayFields.hidden = radio.value !== "yes";
-    });
-  });
+  const addressState = { present: { mode: null }, permanent: { mode: null } };
+  const searchableInstances = [];
+  let latestEntries = [];
+  let latestPhotoDataUrl = "";
+  let toastTimer = null;
 
   function escapeHtml(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  // Collect Summary for Modal & Submitted View
-  function collectSummaryEntries() {
-    const entries = [];
-    const add = (label, value) => {
-      if (value && String(value).trim() !== "") {
-        entries.push({ label, value: String(value).trim() });
-      }
-    };
-
-    add("Name (as per Certificate)", document.getElementById("fullName").value);
-    add("Father Name", document.getElementById("fatherName").value);
-    add("Mother Name", document.getElementById("motherName").value);
-
-    const d = dobDay.value;
-    const m = dobMonth.options[dobMonth.selectedIndex]?.text || "";
-    const y = dobYear.value;
-    if (d && dobMonth.value && y) {
-      add("Date of Birth", `${d} - ${m} - ${y}`);
-    }
-
-    add("Blood Group", document.getElementById("bloodGroup").value);
-    add("Contact Number", document.getElementById("contactNumber").value);
-    add("Email", document.getElementById("emailAddress").value);
-
-    add("Present Address", formatAddressSummary("present"));
-
-    if (sameAsPresent.checked) {
-      add("Permanent Address", "Same as Present Address");
-    } else {
-      add("Permanent Address", formatAddressSummary("permanent"));
-    }
-
-    const exams = [];
-    if (examDiploma.checked) exams.push("Diploma in Engineering");
-    if (examAllied.checked) exams.push("Allied Group Make-up Course");
-    if (exams.length) add("Selected Examination", exams.join(", "));
-
-    if (examDiploma.checked) {
-      const deptVal =
-        diplomaDept.value === "Other"
-          ? `Other (${document.getElementById("diplomaDeptOther").value})`
-          : diplomaDept.value;
-      const sessVal =
-        diplomaSession.value === "Other"
-          ? document.getElementById("diplomaSessionOther").value
-          : diplomaSession.value;
-      add("Diploma Department", deptVal);
-      add("Diploma Session", sessVal);
-      add("Diploma Roll", document.getElementById("diplomaRoll").value);
-      add("Diploma Reg", document.getElementById("diplomaReg").value);
-      add("Diploma CGPA", document.getElementById("diplomaCgpa").value);
-      add("Diploma Passing Year", document.getElementById("diplomaPassingYear").value);
-    }
-
-    if (examAllied.checked) {
-      const polyVal =
-        alliedPolytechnic.value === "Others"
-          ? `Others (${document.getElementById("alliedPolytechnicOther").value})`
-          : alliedPolytechnic.value;
-      add("Allied Polytechnic", polyVal);
-      add("Allied Department", alliedDepartment.value);
-      add("Diploma Board Roll", document.getElementById("alliedBoardRoll").value);
-      add("Diploma Board Reg", document.getElementById("alliedBoardReg").value);
-      add("Allied CGPA", document.getElementById("alliedCgpa").value);
-      add("Allied Passing Year", document.getElementById("alliedPassingYear").value);
-      add("Make-up Roll No", document.getElementById("makeupRoll").value);
-      add("Make-up Registration No", document.getElementById("makeupReg").value);
-      add("Make-up Passing Year", document.getElementById("makeupPassingYear").value);
-    }
-
-    const statuses = Array.from(statusChecks)
-      .filter((c) => c.checked)
-      .map((c) => c.value);
-    if (statuses.length) add("Current Status", statuses.join(", "));
-
-    if (statuses.includes("Higher Studies")) {
-      const uniVal =
-        universitySelect.value === "Others"
-          ? document.getElementById("universityOtherInput").value
-          : universitySelect.value;
-      add("University", uniVal);
-      add("Higher Studies Department", document.getElementById("higherDept").value);
-    }
-
-    if (statuses.includes("Job Holder")) {
-      add("Job Type", jobSector.value);
-      if (jobSector.value === "Government Service") {
-        add("Organization Name", document.getElementById("govOrg").value);
-        add("Designation", document.getElementById("govDesignation").value);
-        add("Job Department", document.getElementById("govDept").value);
-        add("Job Location", document.getElementById("govLocation").value);
-      } else if (jobSector.value === "Private") {
-        add("Organization/Company", document.getElementById("pvtOrg").value);
-        add("Designation", document.getElementById("pvtDesignation").value);
-        add("Job Department", document.getElementById("pvtDept").value);
-        add("Job Location", document.getElementById("pvtLocation").value);
-      }
-    }
-
-    if (statuses.includes("Entrepreneur / Business")) {
-      add("Business / Venture Name", document.getElementById("businessName").value);
-      add("Business Location", document.getElementById("businessLocation").value);
-    }
-
-    if (statuses.includes("Others")) {
-      add("Other Status", document.getElementById("otherStatusNote").value);
-    }
-
-    add("Suggestions", document.getElementById("suggestions").value);
-
-    const showContactVal =
-      document.querySelector('input[name="showContact"]:checked')?.value || "no";
-    add(
-      "Display Contact Details",
-      showContactVal === "yes" ? "Yes, show my contact details" : "No, keep them private"
-    );
-
-    if (showContactVal === "yes") {
-      add("WhatsApp", document.getElementById("whatsappNumber").value);
-      add("Public Email", document.getElementById("publicEmail").value);
-      add("Facebook", document.getElementById("facebookUrl").value);
-      add("LinkedIn", document.getElementById("linkedinUrl").value);
-    }
-
-    return entries;
-  }
-
-  function buildSummaryHtml(entries) {
-    if (!entries.length) {
-      return `<p class="help-text">No information entered yet.</p>`;
-    }
-    return entries
-      .map(
-        (item) =>
-          `<div class="preview-item"><strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.value)}</span></div>`
-      )
-      .join("");
-  }
-
-  // Modal & Confirmation Controls
-  const previewModal = document.getElementById("previewModal");
-  const previewContent = document.getElementById("previewContent");
-  const closeModalBtn = document.getElementById("closeModalBtn");
-  const backToEditBtn = document.getElementById("backToEditBtn");
-  const confirmBtn = document.getElementById("confirmBtn");
-  const toastBanner = document.getElementById("toastBanner");
-
-  let latestEntries = [];
-
-  function openPreviewModal() {
-    latestEntries = collectSummaryEntries();
-    previewContent.innerHTML = buildSummaryHtml(latestEntries);
-    previewModal.hidden = false;
-  }
-
-  function closePreviewModal() {
-    previewModal.hidden = true;
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function showToast(message) {
+    const toastBanner = document.getElementById("toastBanner");
+    if (!toastBanner) return;
     toastBanner.textContent = message;
     toastBanner.hidden = false;
-    clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
       toastBanner.hidden = true;
     }, 3200);
   }
 
-  closeModalBtn.addEventListener("click", closePreviewModal);
-  backToEditBtn.addEventListener("click", closePreviewModal);
+  function getPrefixKey(prefix) {
+    return prefix === "permanent" ? "perm" : "present";
+  }
 
-  previewModal.addEventListener("click", (e) => {
-    if (e.target === previewModal) closePreviewModal();
+  function buildWardOptions(maxWard) {
+    let html = "";
+    for (let i = 1; i <= maxWard; i += 1) {
+      html += `<option value="Ward ${i}">Ward ${i}</option>`;
+    }
+    return html;
+  }
+
+  function populateSelectOptions(selectEl, items, placeholderText) {
+    if (!selectEl) return;
+    const list = Array.isArray(items) ? items : [];
+    selectEl.innerHTML = `<option value="">${placeholderText || "Select..."}</option>`;
+    list.forEach((item) => selectEl.add(new Option(item, item)));
+    selectEl.value = "";
+    if (selectEl._ssInstance) {
+      selectEl._ssInstance.setDisabled(list.length === 0);
+      selectEl._ssInstance.reset();
+    } else {
+      selectEl.disabled = list.length === 0;
+    }
+  }
+
+  function createSearchableSelect(selectEl, customPlaceholder) {
+    if (!selectEl) return null;
+    if (selectEl._ssInstance) {
+      selectEl._ssInstance.refresh();
+      return selectEl._ssInstance;
+    }
+    const placeholder = customPlaceholder || selectEl.dataset.placeholder || "Select...";
+    selectEl.style.display = "none";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "ss-wrapper";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "ss-trigger";
+    trigger.disabled = Boolean(selectEl.disabled);
+    trigger.innerHTML =
+      `<span class="ss-value is-placeholder">${escapeHtml(placeholder)}</span>` +
+      `<svg class="ss-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7.5L10 12.5L15 7.5"></path></svg>`;
+
+    const panel = document.createElement("div");
+    panel.className = "ss-panel";
+    panel.innerHTML =
+      `<div class="ss-search-wrap">` +
+        `<div class="ss-hint" hidden>Search the list, or choose <strong>Others (Manual Entry)</strong> below.</div>` +
+        `<input type="text" class="ss-search-input" placeholder="Search..." />` +
+      `</div>` +
+      `<div class="ss-options"></div>`;
+
+    wrapper.appendChild(trigger);
+    wrapper.appendChild(panel);
+    selectEl.parentNode.insertBefore(wrapper, selectEl.nextSibling);
+
+    const valueEl = trigger.querySelector(".ss-value");
+    const searchInput = panel.querySelector(".ss-search-input");
+    const optionsContainer = panel.querySelector(".ss-options");
+    const hintEl = panel.querySelector(".ss-hint");
+
+    function getManualTarget() {
+      if (selectEl._manualController) return selectEl._manualController;
+      if (!selectEl.id) return null;
+      const existingManual = document.getElementById(`${selectEl.id}Manual`);
+      const fallbackPlaceholder = `Enter ${
+        selectEl.dataset.placeholder
+          ? selectEl.dataset.placeholder.replace(/^Select\s+/i, "")
+          : "value"
+      } manually`;
+      bindManualEntryToggle(selectEl, existingManual || null, fallbackPlaceholder);
+      return selectEl._manualController || null;
+    }
+
+    function syncManualControls() {
+      hintEl.hidden = selectEl.dataset.allowOthers !== "true";
+    }
+
+    function updateTriggerText() {
+      const val = selectEl.value;
+      const opt = selectEl.options[selectEl.selectedIndex];
+      if (val && val !== "__OTHERS_MANUAL__" && opt) {
+        valueEl.textContent = opt.text;
+        valueEl.classList.remove("is-placeholder");
+      } else {
+        valueEl.textContent = placeholder;
+        valueEl.classList.add("is-placeholder");
+      }
+      syncManualControls();
+    }
+
+    function renderOptions(q = "") {
+      optionsContainer.innerHTML = "";
+      const query = q.trim().toLowerCase();
+      let matchedCount = 0;
+      Array.from(selectEl.options).forEach((opt) => {
+        if (!opt.value || opt.value === "__OTHERS_MANUAL__") return;
+        if (query && !opt.text.toLowerCase().includes(query)) return;
+        matchedCount += 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ss-option" + (opt.value === selectEl.value ? " is-selected" : "");
+        btn.textContent = opt.text;
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const ctrl = selectEl._manualController;
+          if (ctrl) ctrl.setManualMode(false, false);
+          selectEl.value = opt.value;
+          selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+          updateTriggerText();
+          wrapper.classList.remove("open");
+        });
+        optionsContainer.appendChild(btn);
+      });
+      if (matchedCount === 0) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "ss-empty";
+        emptyEl.textContent = "No match found";
+        optionsContainer.appendChild(emptyEl);
+      }
+
+      if (selectEl.dataset.allowOthers === "true") {
+        const othersBtn = document.createElement("button");
+        othersBtn.type = "button";
+        const isManualActive = Boolean(selectEl._manualController && selectEl._manualController.isActive());
+        othersBtn.className =
+          "ss-option ss-option-others" + (selectEl.value === "__OTHERS_MANUAL__" || isManualActive ? " is-selected" : "");
+        othersBtn.textContent = "Others (Manual Entry)";
+        othersBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectEl.value = "__OTHERS_MANUAL__";
+          wrapper.classList.remove("open");
+          const ctrl = getManualTarget();
+          if (ctrl) ctrl.setManualMode(true, false);
+          selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+          updateTriggerText();
+        });
+        optionsContainer.appendChild(othersBtn);
+      }
+      syncManualControls();
+    }
+
+    panel.addEventListener("click", (e) => e.stopPropagation());
+
+    function openPanel() {
+      if (trigger.disabled) return;
+      document.querySelectorAll(".ss-wrapper.open").forEach((w) => w.classList.remove("open"));
+      wrapper.classList.add("open");
+      searchInput.value = "";
+      renderOptions("");
+      setTimeout(() => searchInput.focus(), 0);
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !wrapper.classList.contains("open");
+      if (willOpen) openPanel();
+      else wrapper.classList.remove("open");
+    });
+
+    searchInput.addEventListener("input", () => renderOptions(searchInput.value));
+    selectEl.addEventListener("change", () => {
+      if (selectEl.value === "__OTHERS_MANUAL__") {
+        const ctrl = getManualTarget();
+        if (ctrl && !ctrl.isActive()) ctrl.setManualMode(true, false);
+      }
+      updateTriggerText();
+    });
+
+    const inst = {
+      wrapper,
+      trigger,
+      setDisabled: (disabled) => {
+        selectEl.disabled = Boolean(disabled);
+        trigger.disabled = Boolean(disabled);
+        if (disabled) wrapper.classList.remove("open");
+      },
+      setValue: (val) => {
+        selectEl.value = val || "";
+        updateTriggerText();
+      },
+      refresh: () => {
+        updateTriggerText();
+        renderOptions(searchInput.value);
+      },
+      reset: () => {
+        selectEl.value = "";
+        wrapper.hidden = false;
+        wrapper.style.display = "";
+        wrapper.classList.remove("open");
+        if (selectEl._manualController) selectEl._manualController.setManualMode(false, false);
+        updateTriggerText();
+      }
+    };
+    selectEl._ssInstance = inst;
+    searchableInstances.push(inst);
+    updateTriggerText();
+    return inst;
+  }
+
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".ss-wrapper.open").forEach((w) => w.classList.remove("open"));
   });
 
-  confirmBtn.addEventListener("click", () => {
-    closePreviewModal();
-    submittedSummaryBody.innerHTML = buildSummaryHtml(latestEntries);
-    formWorkspace.hidden = true;
-    submittedSummaryView.hidden = false;
-    showToast("Registration confirmed successfully.");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".ss-wrapper.open").forEach((w) => w.classList.remove("open"));
+    }
   });
 
-  registerAnotherBtn.addEventListener("click", () => {
-    form.reset();
-    resetPhotoPreview();
-    addressState.present.mode = null;
-    addressState.permanent.mode = null;
-    document.getElementById("presentAddressDynamic").hidden = true;
-    document.getElementById("presentAddressDynamic").innerHTML = "";
-    document.getElementById("permanentAddressDynamic").hidden = true;
-    document.getElementById("permanentAddressDynamic").innerHTML = "";
-    document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+  function bindManualEntryToggle(selectEl, manualInputEl, placeholderText) {
+    if (!selectEl) return null;
+    if (selectEl._manualController) return selectEl._manualController;
 
-    diplomaSection.hidden = true;
-    alliedSection.hidden = true;
-    diplomaDeptWarning.hidden = true;
-    diplomaDeptOtherWrap.hidden = true;
-    document.getElementById("diplomaSessionOtherWrap").hidden = true;
-    alliedPolytechnicOtherWrap.hidden = true;
-    populateAlliedDepartments("");
+    const ssWrapper = selectEl._ssInstance ? selectEl._ssInstance.wrapper : null;
+    if (selectEl.dataset.allowOthers === undefined) selectEl.dataset.allowOthers = "true";
 
-    syncCurrentStatus();
-    universityOtherWrap.hidden = true;
-    govJobFields.hidden = true;
-    privateJobFields.hidden = true;
-    contactDisplayFields.hidden = true;
+    let inputEl = manualInputEl;
+    if (!inputEl) {
+      inputEl = document.createElement("input");
+      inputEl.type = "text";
+      inputEl.id = selectEl.id ? `${selectEl.id}Manual` : "";
+      inputEl.className = "nested-input";
+      const anchor = ssWrapper || selectEl;
+      anchor.parentNode.insertBefore(inputEl, anchor.nextSibling);
+    }
 
-    submittedSummaryView.hidden = true;
-    formWorkspace.hidden = false;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+    let rowEl = inputEl.closest(".manual-row");
+    if (!rowEl) {
+      rowEl = document.createElement("div");
+      rowEl.className = "manual-row";
+      inputEl.parentNode.insertBefore(rowEl, inputEl);
+      rowEl.appendChild(inputEl);
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    openPreviewModal();
-  });
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.className = "manual-back-btn";
+      backBtn.textContent = "← Back to List";
+      backBtn.addEventListener("click", () => setManualMode(false, false));
+      rowEl.appendChild(backBtn);
+    }
+
+    rowEl.hidden = true;
+    inputEl.hidden = true;
+    inputEl.disabled = true;
+    inputEl.style.display = "none";
+
+    let active = false;
+
+    function setManualMode(isManual, preserveValue) {
+      active = Boolean(isManual);
+      rowEl.hidden = !active;
+      inputEl.hidden = !active;
+      inputEl.disabled = !active;
+      inputEl.style.display = active ? "block" : "none";
+
+      if (ssWrapper) {
+        ssWrapper.hidden = active;
+        ssWrapper.style.display = active ? "none" : "";
+        ssWrapper.classList.remove("open");
+      } else {
+        selectEl.hidden = active;
+        selectEl.style.display = active ? "none" : "";
+      }
+
+      if (active) {
+        inputEl.placeholder = placeholderText || "Enter manually";
+        if (!preserveValue) setTimeout(() => inputEl.focus(), 0);
+      } else {
+        if (selectEl.value === "__OTHERS_MANUAL__") {
+          selectEl.value = "";
+          if (selectEl._ssInstance) selectEl._ssInstance.reset();
+        }
+        if (!preserveValue) inputEl.value = "";
+      }
+    }
+
+    selectEl.addEventListener("change", () => {
+      if (selectEl.value === "__OTHERS_MANUAL__") setManualMode(true, false);
+    });
+
+    const controller = { inputEl, setManualMode, isActive: () => active };
+    selectEl._manualController = controller;
+    return controller;
+  }
+
+  function resetManualForSelect(selectId) {
+    const sel = document.getElementById(selectId);
+    if (sel && sel._manualController) sel._manualController.setManualMode(false, false);
+  }
+
+  function initForm() {
+    const dobDay = document.getElementById("dobDay");
+    const dobMonth = document.getElementById("dobMonth");
+    const dobYear = document.getElementById("dobYear");
+    for (let d = 1; d <= 31; d += 1) dobDay.add(new Option(String(d), String(d)));
+    MONTHS.forEach((m, i) => dobMonth.add(new Option(m, String(i + 1))));
+    for (let y = CURRENT_YEAR - 14; y >= 1955; y -= 1) dobYear.add(new Option(String(y), String(y)));
+
+    const diplomaSession = document.getElementById("diplomaSession");
+    for (let y = CURRENT_YEAR; y >= 1975; y -= 1) {
+      const label = `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+      diplomaSession.add(new Option(label, label));
+    }
+    diplomaSession.add(new Option("Other", "Other"));
+
+    ["diplomaPassingYear", "alliedPassingYear", "makeupPassingYear"].forEach((id) => {
+      const sel = document.getElementById(id);
+      for (let y = CURRENT_YEAR + 1; y >= 1978; y -= 1) sel.add(new Option(String(y), String(y)));
+    });
+
+    document.querySelectorAll("select.searchable-target").forEach((sel) => createSearchableSelect(sel));
+
+    document.getElementById("homeNavLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      document.getElementById("submittedSummaryView").hidden = true;
+      document.getElementById("formWorkspace").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("directoryNavLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      if (latestEntries.length > 0) {
+        document.getElementById("formWorkspace").hidden = true;
+        document.getElementById("submittedSummaryView").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showToast("Submit a registration first to view the summary.");
+      }
+    });
+
+    // Photo Preview
+    const photoInput = document.getElementById("photoInput");
+    const photoPreviewImg = document.getElementById("photoPreviewImg");
+    const photoPlaceholder = document.getElementById("photoPlaceholder");
+    const fileNameLabel = document.getElementById("fileNameLabel");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        photoPreviewImg.src = ev.target.result;
+        photoPreviewImg.hidden = false;
+        photoPlaceholder.hidden = true;
+        fileNameLabel.textContent = file.name;
+        removePhotoBtn.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      photoInput.value = "";
+      photoPreviewImg.src = "";
+      photoPreviewImg.hidden = true;
+      photoPlaceholder.hidden = false;
+      fileNameLabel.textContent = "No file chosen";
+      removePhotoBtn.hidden = true;
+    });
+
+    // Cascading Address Builder
+    function renderAddressForm(prefix, mode) {
+      const key = getPrefixKey(prefix);
+      const box = document.getElementById(`${prefix}AddressDynamic`);
+      addressState[prefix].mode = mode;
+      box.hidden = false;
+
+      if (mode === "city") {
+        box.innerHTML = `
+          <div class="city-stack">
+            <div class="field">
+              <label for="${key}CityCorp">City Corporation <span class="req">*</span></label>
+              <select id="${key}CityCorp" class="searchable-target" data-placeholder="Select City Corporation" data-allow-others="true">
+                <option value="">Select City Corporation</option>
+                ${Object.keys(ALL_CITY_CORPS).map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}
+              </select>
+              <input type="text" id="${key}CityCorpManual" class="nested-input" hidden disabled style="display:none;" />
+            </div>
+            <div class="field">
+              <label for="${key}CityCorpThana">Thana <span class="req">*</span></label>
+              <select id="${key}CityCorpThana" class="searchable-target" data-placeholder="Select Thana" data-allow-others="true" disabled>
+                <option value="">Select Thana</option>
+              </select>
+              <input type="text" id="${key}CityCorpThanaManual" class="nested-input" hidden disabled style="display:none;" />
+            </div>
+            <div class="field">
+              <label for="${key}Ward">Ward <span class="req">*</span></label>
+              <select id="${key}Ward" class="searchable-target" data-placeholder="Select Ward" data-allow-others="true">
+                <option value="">Select Ward</option>
+                ${buildWardOptions(99)}
+              </select>
+              <input type="text" id="${key}WardManual" class="nested-input" hidden disabled style="display:none;" />
+            </div>
+            <div class="field">
+              <label for="${key}Details">Address (House, Road, Block) <span class="req">*</span></label>
+              <input type="text" id="${key}Details" placeholder="House, Road, Block" />
+            </div>
+            <div class="field">
+              <label for="${key}PostOffice">Post Office <span class="req">*</span></label>
+              <input type="text" id="${key}PostOffice" placeholder="Enter post office" />
+            </div>
+            <div class="field">
+              <label for="${key}PostCode">Post Code <span class="req">*</span></label>
+              <input type="text" id="${key}PostCode" placeholder="Enter post code" />
+            </div>
+          </div>
+        `;
+        const citySel = document.getElementById(`${key}CityCorp`);
+        const thanaSel = document.getElementById(`${key}CityCorpThana`);
+        const wardSel = document.getElementById(`${key}Ward`);
+
+        createSearchableSelect(citySel);
+        createSearchableSelect(thanaSel);
+        createSearchableSelect(wardSel);
+        bindManualEntryToggle(citySel, document.getElementById(`${key}CityCorpManual`), "Enter City Corporation manually");
+        bindManualEntryToggle(thanaSel, document.getElementById(`${key}CityCorpThanaManual`), "Enter Thana manually");
+        bindManualEntryToggle(wardSel, document.getElementById(`${key}WardManual`), "Enter Ward manually");
+
+        citySel.addEventListener("change", () => {
+          resetManualForSelect(`${key}CityCorpThana`);
+          resetManualForSelect(`${key}Ward`);
+          const selectedCity = citySel.value;
+          if (selectedCity === "__OTHERS_MANUAL__") {
+            populateSelectOptions(thanaSel, [], "Select Thana");
+            thanaSel._ssInstance.setDisabled(false);
+            populateSelectOptions(wardSel, Array.from({ length: 99 }, (_, i) => `Ward ${i + 1}`), "Select Ward");
+            return;
+          }
+          populateSelectOptions(thanaSel, ALL_CITY_CORPS[selectedCity] || [], "Select Thana");
+          const maxWard = CITY_CORP_WARD_MAX[selectedCity] || 99;
+          populateSelectOptions(wardSel, Array.from({ length: maxWard }, (_, i) => `Ward ${i + 1}`), "Select Ward");
+        });
+      } else if (mode === "upazila") {
+        box.innerHTML = `
+          <div class="grid-2">
+            <div class="field">
+              <label for="${key}Division">Division <span class="req">*</span></label>
+              <select id="${key}Division" class="searchable-target" data-placeholder="Select Division" data-allow-others="false">
+                <option value="">Select Division</option>
+                ${Object.keys(BD_DIVISIONS_DISTRICTS).map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="${key}District">District <span class="req">*</span></label>
+              <select id="${key}District" class="searchable-target" data-placeholder="Select District" data-allow-others="false" disabled>
+                <option value="">Select District</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="${key}Upazila">Upazila <span class="req">*</span></label>
+              <select id="${key}Upazila" class="searchable-target" data-placeholder="Select Upazila" data-allow-others="true" disabled>
+                <option value="">Select Upazila</option>
+              </select>
+              <input type="text" id="${key}UpazilaManual" class="nested-input" hidden disabled style="display:none;" />
+            </div>
+            <div class="field">
+              <label for="${key}Union">Union <span class="req">*</span></label>
+              <select id="${key}Union" class="searchable-target" data-placeholder="Select Union" data-allow-others="true">
+                <option value="">Select Union</option>
+              </select>
+              <input type="text" id="${key}UnionManual" class="nested-input" hidden disabled style="display:none;" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="${key}Ward">Ward <span class="req">*</span></label>
+              <select id="${key}Ward" class="searchable-target" data-placeholder="Select Ward" data-allow-others="true">
+                <option value="">Select Ward</option>
+                ${buildWardOptions(9)}
+              </select>
+              <input type="text" id="${key}WardManual" class="nested-input" hidden disabled style="display:none;" />
+            </div>
+            <div class="field">
+              <label for="${key}PostOffice">Post Office <span class="req">*</span></label>
+              <input type="text" id="${key}PostOffice" placeholder="Enter post office" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="${key}PostCode">Post Code <span class="req">*</span></label>
+              <input type="text" id="${key}PostCode" placeholder="Enter post code" />
+            </div>
+            <div class="field">
+              <label for="${key}Details">Address (Village, Area, House No) <span class="req">*</span></label>
+              <input type="text" id="${key}Details" placeholder="Village, Area, House No" />
+            </div>
+          </div>
+        `;
+        const divSel = document.getElementById(`${key}Division`);
+        const distSel = document.getElementById(`${key}District`);
+        const upaSel = document.getElementById(`${key}Upazila`);
+        const unionSel = document.getElementById(`${key}Union`);
+        const wardSel = document.getElementById(`${key}Ward`);
+        createSearchableSelect(divSel); createSearchableSelect(distSel); createSearchableSelect(upaSel); createSearchableSelect(unionSel); createSearchableSelect(wardSel);
+        bindManualEntryToggle(upaSel, document.getElementById(`${key}UpazilaManual`), "Enter Upazila manually");
+        bindManualEntryToggle(unionSel, document.getElementById(`${key}UnionManual`), "Enter Union manually");
+        bindManualEntryToggle(wardSel, document.getElementById(`${key}WardManual`), "Enter Ward manually");
+
+        divSel.addEventListener("change", () => {
+          populateSelectOptions(distSel, BD_DIVISIONS_DISTRICTS[divSel.value] || [], "Select District");
+          populateSelectOptions(upaSel, [], "Select Upazila");
+          populateSelectOptions(unionSel, [], "Select Union");
+        });
+        distSel.addEventListener("change", () => {
+          populateSelectOptions(upaSel, BD_UPAZILAS[distSel.value] || [], "Select Upazila");
+          populateSelectOptions(unionSel, [], "Select Union");
+        });
+        upaSel.addEventListener("change", () => {
+          const unions = BD_UNIONS[`${distSel.value}|${upaSel.value}`] || [];
+          populateSelectOptions(unionSel, unions, "Select Union");
+          if (unions.length === 0 && unionSel._ssInstance) unionSel._ssInstance.setDisabled(false);
+        });
+      } else {
+        box.innerHTML = `
+          <div class="grid-2">
+            <div class="field">
+              <label for="${key}MuniDivision">Division <span class="req">*</span></label>
+              <select id="${key}MuniDivision" class="searchable-target" data-placeholder="Select Division" data-allow-others="false">
+                <option value="">Select Division</option>
+                ${Object.keys(BD_DIVISIONS_DISTRICTS).map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="${key}MuniDistrict">District <span class="req">*</span></label>
+              <select id="${key}MuniDistrict" class="searchable-target" data-placeholder="Select District" data-allow-others="false" disabled>
+                <option value="">Select District</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="${key}Municipality">Municipality <span class="req">*</span></label>
+              <select id="${key}Municipality" class="searchable-target" data-placeholder="Select Municipality" data-allow-others="true" disabled>
+                <option value="">Select Municipality</option>
+              </select>
+              <input type="text" id="${key}MunicipalityManual" class="nested-input" hidden disabled style="display:none;" />
+            </div>
+            <div class="field">
+              <label for="${key}Ward">Ward <span class="req">*</span></label>
+              <select id="${key}Ward" class="searchable-target" data-placeholder="Select Ward" data-allow-others="true">
+                <option value="">Select Ward</option>
+                ${buildWardOptions(21)}
+              </select>
+              <input type="text" id="${key}WardManual" class="nested-input" hidden disabled style="display:none;" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="${key}PostOffice">Post Office <span class="req">*</span></label>
+              <input type="text" id="${key}PostOffice" placeholder="Enter post office" />
+            </div>
+            <div class="field">
+              <label for="${key}PostCode">Post Code <span class="req">*</span></label>
+              <input type="text" id="${key}PostCode" placeholder="Enter post code" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="${key}Details">Address (House, Road, Area) <span class="req">*</span></label>
+            <input type="text" id="${key}Details" placeholder="Enter detailed address" />
+          </div>
+        `;
+        const divSel = document.getElementById(`${key}MuniDivision`);
+        const distSel = document.getElementById(`${key}MuniDistrict`);
+        const muniSel = document.getElementById(`${key}Municipality`);
+        const wardSel = document.getElementById(`${key}Ward`);
+        createSearchableSelect(divSel); createSearchableSelect(distSel); createSearchableSelect(muniSel); createSearchableSelect(wardSel);
+        bindManualEntryToggle(muniSel, document.getElementById(`${key}MunicipalityManual`), "Enter Municipality manually");
+        bindManualEntryToggle(wardSel, document.getElementById(`${key}WardManual`), "Enter Ward manually");
+
+        divSel.addEventListener("change", () => {
+          populateSelectOptions(distSel, BD_DIVISIONS_DISTRICTS[divSel.value] || [], "Select District");
+          populateSelectOptions(muniSel, [], "Select Municipality");
+        });
+        distSel.addEventListener("change", () => {
+          populateSelectOptions(muniSel, BD_MUNICIPALITIES[distSel.value] || [], "Select Municipality");
+        });
+      }
+    }
+
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.target;
+        document.querySelectorAll(`#${target}Pills .pill-btn`).forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderAddressForm(target, btn.dataset.type);
+      });
+    });
+
+    const sameAsPresent = document.getElementById("sameAsPresent");
+    const permanentPills = document.getElementById("permanentPills");
+    const permanentDynamic = document.getElementById("permanentAddressDynamic");
+
+    function copyPresentToPermanent() {
+      const mode = addressState.present.mode;
+      if (!mode) return;
+      renderAddressForm("permanent", mode);
+      document.querySelectorAll("#permanentPills .pill-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.type === mode);
+      });
+      const copyVal = (fromId, toId) => {
+        const src = document.getElementById(fromId);
+        const dst = document.getElementById(toId);
+        if (!src || !dst) return;
+        dst.value = src.value;
+        if (dst._ssInstance) {
+          dst._ssInstance.setDisabled(src.disabled);
+          dst._ssInstance.setValue(src.value);
+        }
+      };
+      if (mode === "city") {
+        copyVal("presentCityCorp", "permCityCorp");
+        const c = document.getElementById("presentCityCorp").value;
+        populateSelectOptions(document.getElementById("permCityCorpThana"), ALL_CITY_CORPS[c] || [], "Select Thana");
+        populateSelectOptions(document.getElementById("permWard"), Array.from({ length: CITY_CORP_WARD_MAX[c] || 99 }, (_, i) => `Ward ${i + 1}`), "Select Ward");
+        copyVal("presentCityCorpThana", "permCityCorpThana");
+        copyVal("presentWard", "permWard");
+        copyVal("presentDetails", "permDetails");
+        copyVal("presentPostOffice", "permPostOffice");
+        copyVal("presentPostCode", "permPostCode");
+      } else if (mode === "upazila") {
+        copyVal("presentDivision", "permDivision");
+        const d = document.getElementById("presentDivision").value;
+        populateSelectOptions(document.getElementById("permDistrict"), BD_DIVISIONS_DISTRICTS[d] || [], "Select District");
+        copyVal("presentDistrict", "permDistrict");
+        const dist = document.getElementById("presentDistrict").value;
+        populateSelectOptions(document.getElementById("permUpazila"), BD_UPAZILAS[dist] || [], "Select Upazila");
+        copyVal("presentUpazila", "permUpazila");
+        const upa = document.getElementById("presentUpazila").value;
+        populateSelectOptions(document.getElementById("permUnion"), BD_UNIONS[`${dist}|${upa}`] || [], "Select Union");
+        copyVal("presentUnion", "permUnion");
+        copyVal("presentWard", "permWard");
+        copyVal("presentPostOffice", "permPostOffice");
+        copyVal("presentPostCode", "permPostCode");
+        copyVal("presentDetails", "permDetails");
+      } else {
+        copyVal("presentMuniDivision", "permMuniDivision");
+        const d = document.getElementById("presentMuniDivision").value;
+        populateSelectOptions(document.getElementById("permMuniDistrict"), BD_DIVISIONS_DISTRICTS[d] || [], "Select District");
+        copyVal("presentMuniDistrict", "permMuniDistrict");
+        const dist = document.getElementById("presentMuniDistrict").value;
+        populateSelectOptions(document.getElementById("permMunicipality"), BD_MUNICIPALITIES[dist] || [], "Select Municipality");
+        copyVal("presentMunicipality", "permMunicipality");
+        copyVal("presentWard", "permWard");
+        copyVal("presentPostOffice", "permPostOffice");
+        copyVal("presentPostCode", "permPostCode");
+        copyVal("presentDetails", "permDetails");
+      }
+    }
+
+    sameAsPresent.addEventListener("change", () => {
+      if (sameAsPresent.checked) {
+        permanentPills.classList.add("is-disabled");
+        copyPresentToPermanent();
+      } else {
+        permanentPills.classList.remove("is-disabled");
+        permanentDynamic.hidden = true;
+        permanentDynamic.innerHTML = "";
+        addressState.permanent.mode = null;
+        document.querySelectorAll("#permanentPills .pill-btn").forEach((b) => b.classList.remove("active"));
+      }
+    });
+
+    function resolveSelectOrManual(selectId, manualId) {
+      const sel = document.getElementById(selectId);
+      if (sel && sel._manualController && sel._manualController.isActive()) {
+        return (sel._manualController.inputEl.value || "").trim();
+      }
+      const manualEl = manualId ? document.getElementById(manualId) : null;
+      if (manualEl && !manualEl.hidden && manualEl.value.trim()) return manualEl.value.trim();
+      const val = (sel?.value || "").trim();
+      return val === "__OTHERS_MANUAL__" ? "" : val;
+    }
+
+    function formatAddressSummary(prefix) {
+      const mode = addressState[prefix].mode;
+      if (!mode) return "";
+      const key = getPrefixKey(prefix);
+      const val = (id) => (document.getElementById(id)?.value || "").trim();
+      const ward = resolveSelectOrManual(`${key}Ward`, `${key}WardManual`);
+      if (mode === "city") {
+        const city = resolveSelectOrManual(`${key}CityCorp`, `${key}CityCorpManual`);
+        const thana = resolveSelectOrManual(`${key}CityCorpThana`, `${key}CityCorpThanaManual`);
+        return [city, thana, ward, val(`${key}Details`), val(`${key}PostOffice`), val(`${key}PostCode`)].filter(Boolean).join(", ");
+      }
+      if (mode === "upazila") {
+        const upazila = resolveSelectOrManual(`${key}Upazila`, `${key}UpazilaManual`);
+        const unionVal = resolveSelectOrManual(`${key}Union`, `${key}UnionManual`);
+        return [val(`${key}Division`), val(`${key}District`), upazila, unionVal ? `Union: ${unionVal}` : "", ward, val(`${key}Details`), val(`${key}PostOffice`), val(`${key}PostCode`)].filter(Boolean).join(", ");
+      }
+      const muni = resolveSelectOrManual(`${key}Municipality`, `${key}MunicipalityManual`);
+      return [val(`${key}MuniDivision`), val(`${key}MuniDistrict`), muni, ward, val(`${key}Details`), val(`${key}PostOffice`), val(`${key}PostCode`)].filter(Boolean).join(", ");
+    }
+
+    // Academic Section Toggles
+    const examDiploma = document.getElementById("examDiploma");
+    const examAllied = document.getElementById("examAllied");
+    const diplomaSection = document.getElementById("diplomaSection");
+    const alliedSection = document.getElementById("alliedSection");
+    const examSelectionError = document.getElementById("examSelectionError");
+
+    examDiploma.addEventListener("change", () => {
+      diplomaSection.hidden = !examDiploma.checked;
+      examSelectionError.hidden = examDiploma.checked || examAllied.checked;
+    });
+    examAllied.addEventListener("change", () => {
+      alliedSection.hidden = !examAllied.checked;
+      examSelectionError.hidden = examDiploma.checked || examAllied.checked;
+    });
+
+    const diplomaDept = document.getElementById("diplomaDept");
+    const diplomaDeptNotice = document.getElementById("diplomaDeptNotice");
+    let deptResetTimer = null;
+    diplomaDept.addEventListener("change", () => {
+      const val = diplomaDept.value;
+      clearTimeout(deptResetTimer);
+      if (!val || val === "70 - Mechanical Technology") {
+        diplomaDeptNotice.hidden = true;
+        return;
+      }
+      diplomaDeptNotice.textContent = "Other Departments are not allowed";
+      diplomaDeptNotice.hidden = false;
+      deptResetTimer = setTimeout(() => {
+        diplomaDept.value = "";
+        if (diplomaDept._ssInstance) diplomaDept._ssInstance.reset();
+        diplomaDeptNotice.textContent = "Please select 70 - Mechanical Technology";
+      }, 1000);
+    });
+
+    diplomaSession.addEventListener("change", () => {
+      document.getElementById("diplomaSessionOtherWrap").hidden = diplomaSession.value !== "Other";
+    });
+
+    const alliedPolytechnic = document.getElementById("alliedPolytechnic");
+    const alliedDepartment = document.getElementById("alliedDepartment");
+    alliedPolytechnic.addEventListener("change", () => {
+      const v = alliedPolytechnic.value;
+      document.getElementById("alliedPolytechnicOtherWrap").hidden = v !== "Others";
+      populateSelectOptions(
+        alliedDepartment,
+        v === "Dhaka Polytechnic Institute" ? DHAKA_POLY_DEPTS : (v === "Others" ? ALLIED_EXTRA_DEPTS : []),
+        "Select Department"
+      );
+    });
+
+    // Current Status Toggles
+    const statusChecks = document.querySelectorAll(".status-check");
+    function syncCurrentStatus() {
+      const selected = Array.from(statusChecks).filter((c) => c.checked).map((c) => c.value);
+      document.getElementById("employmentBox").hidden = !selected.includes("Employment / Job");
+      document.getElementById("higherStudyBox").hidden = !selected.includes("Higher Study");
+      document.getElementById("businessBox").hidden = !selected.includes("Business / Entrepreneurship");
+      document.getElementById("seekingBox").hidden = !selected.includes("Seeking Opportunity");
+    }
+    statusChecks.forEach((chk) => chk.addEventListener("change", syncCurrentStatus));
+
+    document.getElementById("universitySelect").addEventListener("change", (e) => {
+      document.getElementById("universityOtherWrap").hidden = e.target.value !== "Others";
+    });
+
+    document.getElementById("jobSector").addEventListener("change", (e) => {
+      document.getElementById("govJobFields").hidden = e.target.value !== "Government Service";
+      document.getElementById("privateJobFields").hidden = e.target.value !== "Private";
+    });
+
+    document.querySelectorAll('input[name="showContact"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        document.getElementById("contactDisplayFields").hidden = r.value !== "yes";
+      });
+    });
+
+    // Validation & Preview
+    function clearValidationErrors() {
+      document.querySelectorAll(".field-error-msg").forEach((el) => el.remove());
+      document.querySelectorAll(".is-invalid-control").forEach((el) => el.classList.remove("is-invalid-control"));
+    }
+
+    function markInvalid(el, msg) {
+      if (!el) return null;
+      const target = el._ssInstance ? el._ssInstance.wrapper.querySelector(".ss-trigger") : el;
+      target.classList.add("is-invalid-control");
+      const err = document.createElement("div");
+      err.className = "field-error-msg";
+      err.textContent = msg;
+      const container = el._ssInstance ? el._ssInstance.wrapper.parentNode : el.parentNode;
+      container.appendChild(err);
+      return target;
+    }
+
+    function validateForm() {
+      clearValidationErrors();
+      const invalid = [];
+      [
+        ["fullName", "Name is required."],
+        ["fatherName", "Father Name is required."],
+        ["motherName", "Mother Name is required."],
+        ["dobDay", "Day is required."],
+        ["dobMonth", "Month is required."],
+        ["dobYear", "Year is required."],
+        ["gender", "Gender is required."],
+        ["bloodGroup", "Blood Group is required."],
+        ["contactNumber", "Contact Number is required."],
+        ["emailAddress", "Email is required."],
+        ["suggestions", "Suggestions are required."]
+      ].forEach(([id, msg]) => {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) invalid.push(markInvalid(el, msg));
+      });
+
+      if (!examDiploma.checked && !examAllied.checked) {
+        examSelectionError.hidden = false;
+        invalid.push(examSelectionError);
+      }
+
+      if (examDiploma.checked) {
+        [
+          ["diplomaDept", "Department is required."],
+          ["diplomaSession", "Session is required."],
+          ["diplomaShift", "Shift is required."],
+          ["diplomaRoll", "Diploma Roll is required."],
+          ["diplomaReg", "Diploma Reg is required."],
+          ["diplomaCgpa", "CGPA is required."],
+          ["diplomaPassingYear", "Passing Year is required."]
+        ].forEach(([id, msg]) => {
+          const el = document.getElementById(id);
+          if (!el.value.trim()) invalid.push(markInvalid(el, msg));
+        });
+      }
+
+      const showContactRadio = document.querySelector('input[name="showContact"]:checked');
+      if (!showContactRadio) {
+        const group = document.querySelector(".privacy-block");
+        const err = document.createElement("div");
+        err.className = "field-error-msg";
+        err.textContent = "Please choose whether to display your contact details.";
+        group.appendChild(err);
+        invalid.push(err);
+      }
+
+      if (invalid.length > 0) {
+        invalid[0].scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast("Please complete the highlighted required fields.");
+        return false;
+      }
+      return true;
+    }
+
+    function collectEntries() {
+      const out = [];
+      const add = (label, value) => {
+        const v = String(value ?? "").trim();
+        if (v) out.push({ label, value: v });
+      };
+      add("Name (as per Certificate)", document.getElementById("fullName").value);
+      add("Father Name", document.getElementById("fatherName").value);
+      add("Mother Name", document.getElementById("motherName").value);
+      add("Date of Birth", [dobDay.value, dobMonth.options[dobMonth.selectedIndex]?.text, dobYear.value].filter(Boolean).join(" - "));
+      add("Gender", document.getElementById("gender").value);
+      add("Blood Group", document.getElementById("bloodGroup").value);
+      add("Contact Number", document.getElementById("contactNumber").value);
+      add("Email", document.getElementById("emailAddress").value);
+      add("Present Address", formatAddressSummary("present"));
+      add("Permanent Address", sameAsPresent.checked ? `${formatAddressSummary("present")} (Same as Present)` : formatAddressSummary("permanent"));
+      const exams = [examDiploma.checked ? examDiploma.value : "", examAllied.checked ? examAllied.value : ""].filter(Boolean);
+      if (exams.length) add("Last Exam at DPI", exams.join(", "));
+      if (examDiploma.checked) {
+        add("Diploma Department", diplomaDept.value);
+        const sess = diplomaSession.value === "Other" ? document.getElementById("diplomaSessionOther").value : diplomaSession.value;
+        add("Diploma Session", sess);
+        add("Diploma Shift", document.getElementById("diplomaShift").value);
+        add("Diploma Roll", document.getElementById("diplomaRoll").value);
+        add("Diploma Reg", document.getElementById("diplomaReg").value);
+        add("Diploma CGPA", document.getElementById("diplomaCgpa").value);
+        add("Diploma Passing Year", document.getElementById("diplomaPassingYear").value);
+      }
+      if (examAllied.checked) {
+        const poly = alliedPolytechnic.value === "Others" ? document.getElementById("alliedPolytechnicOther").value : alliedPolytechnic.value;
+        add("Allied Polytechnic", poly);
+        add("Allied Department", alliedDepartment.value);
+        add("Diploma Board Roll", document.getElementById("alliedBoardRoll").value);
+        add("Diploma Board Reg", document.getElementById("alliedBoardReg").value);
+        add("Allied CGPA", document.getElementById("alliedCgpa").value);
+        add("Allied Passing Year", document.getElementById("alliedPassingYear").value);
+        add("Make-up Roll No", document.getElementById("makeupRoll").value);
+        add("Make-up Registration No", document.getElementById("makeupReg").value);
+        add("Make-up Passing Year", document.getElementById("makeupPassingYear").value);
+        add("Make-up Course", document.getElementById("makeupCourse").value);
+        add("Make-up Remarks", document.getElementById("makeupRemarks").value);
+      }
+      const statuses = Array.from(statusChecks).filter((c) => c.checked).map((c) => c.value);
+      if (statuses.length) add("Current Status", statuses.join(", "));
+      add("Suggestions", document.getElementById("suggestions").value);
+      const sc = document.querySelector('input[name="showContact"]:checked')?.value;
+      if (sc) add("Display Contact Details", sc === "yes" ? "Yes" : "No");
+      if (sc === "yes") {
+        add("WhatsApp", document.getElementById("whatsappNumber").value);
+        add("Public Email", document.getElementById("publicEmail").value);
+        add("Facebook", document.getElementById("facebookUrl").value);
+        add("LinkedIn", document.getElementById("linkedinUrl").value);
+      }
+      return out;
+    }
+
+    function renderRows(entries, photoUrl) {
+      const photoRow = photoUrl
+        ? `<div class="preview-item"><strong>Photo</strong><span><img src="${escapeHtml(photoUrl)}" alt="Applicant Photo" class="preview-photo-thumb" /></span></div>`
+        : "";
+      return photoRow + entries.map((e) => `<div class="preview-item"><strong>${escapeHtml(e.label)}</strong><span>${escapeHtml(e.value)}</span></div>`).join("");
+    }
+
+    const previewModal = document.getElementById("previewModal");
+    const previewContent = document.getElementById("previewContent");
+
+    document.getElementById("membershipForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (sameAsPresent.checked) copyPresentToPermanent();
+      if (!validateForm()) return;
+      latestEntries = collectEntries();
+      latestPhotoDataUrl = !photoPreviewImg.hidden && photoPreviewImg.src ? photoPreviewImg.src : "";
+      previewContent.innerHTML = renderRows(latestEntries, latestPhotoDataUrl);
+      previewModal.hidden = false;
+    });
+
+    document.getElementById("closeModalBtn").onclick = () => { previewModal.hidden = true; };
+    document.getElementById("backToEditBtn").onclick = () => { previewModal.hidden = true; };
+    document.getElementById("confirmBtn").onclick = () => {
+      previewModal.hidden = true;
+      document.getElementById("submittedSummaryBody").innerHTML = renderRows(latestEntries, latestPhotoDataUrl);
+      document.getElementById("formWorkspace").hidden = true;
+      document.getElementById("submittedSummaryView").hidden = false;
+      showToast("Registration confirmed successfully.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.getElementById("registerAnotherBtn").onclick = () => {
+      document.getElementById("membershipForm").reset();
+      clearValidationErrors();
+      photoPreviewImg.src = "";
+      photoPreviewImg.hidden = true;
+      photoPlaceholder.hidden = false;
+      removePhotoBtn.hidden = true;
+      fileNameLabel.textContent = "No file chosen";
+      addressState.present.mode = null;
+      addressState.permanent.mode = null;
+      document.getElementById("presentAddressDynamic").hidden = true;
+      permanentDynamic.hidden = true;
+      document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+      permanentPills.classList.remove("is-disabled");
+      diplomaSection.hidden = true;
+      alliedSection.hidden = true;
+      searchableInstances.forEach((s) => s.reset());
+      syncCurrentStatus();
+      document.getElementById("submittedSummaryView").hidden = true;
+      document.getElementById("formWorkspace").hidden = false;
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initForm);
+  } else {
+    initForm();
+  }
 })();
