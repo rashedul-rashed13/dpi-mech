@@ -1,1 +1,82 @@
-
+{
+  "Dhaka": {
+    "Kishoreganj": ["Kishoreganj", "Bhairab", "Katiadi", "Karimganj", "Kuliarchar", "Bajitpur", "Hossainpur", "Pakundia"],
+    "Gazipur": ["Kaliakair", "Sreepur", "Kaliganj"],
+    "Gopalganj": ["Gopalganj", "Tungipara", "Kotalipara", "Muksudpur"],
+    "Tangail": ["Gopalpur", "Ghatail", "Tangail", "Madhupur", "Sakhipur", "Kalihati", "Dhanbari", "Basail", "Bhuapur", "Mirzapur", "Elenga"],
+    "Dhaka": ["Dohar", "Dhamrai", "Savar"],
+    "Narsingdi": ["Ghorashal", "Narsingdi", "Madhabdi", "Monohardi", "Raipura", "Shibpur"],
+    "Narayanganj": ["Tarabo", "Araihazar", "Kanchan", "Gopaldi", "Sonargaon"],
+    "Faridpur": ["Faridpur", "Boalmari", "Alfadanga", "Madhukhali", "Bhanga", "Nagarkanda"],
+    "Madaripur": ["Madaripur", "Kalkini", "Rajoir", "Shibchar"],
+    "Manikganj": ["Manikganj", "Singair"],
+    "Munshiganj": ["Mirkadim", "Munshiganj"],
+    "Rajbari": ["Rajbari", "Pangsha", "Goalanda"],
+    "Shariatpur": ["Shariatpur", "Zajira", "Bhedarganj", "Gosairhat", "Damudya", "Naria"]
+  },
+  "Chattogram": {
+    "Cox's Bazar": ["Cox's Bazar", "Chakaria", "Teknaf", "Maheshkhali"],
+    "Cumilla": ["Chauddagram", "Nangalkot", "Laksam", "Barura", "Chandina", "Daudkandi", "Debidwar", "Homna", "Burichang"],
+    "Khagrachhari": ["Khagrachhari", "Matiranga", "Ramgarh"],
+    "Chattogram": ["Chandanaish", "Patiya", "Baroiyarhat", "Banshkhali", "Raozan", "Satkania", "Sitakunda", "Hathazari", "Mirsharai", "Fatikchhari", "Boalkhali", "Rangunia", "Sandwip", "Dohazari", "Nazirhat"],
+    "Chandpur": ["Chandpur", "Hajiganj", "Matlab", "Chengarchar", "Kachua", "Shahrasti", "Faridganj", "Narayanpur"],
+    "Noakhali": ["Chatkhil", "Chowmuhani", "Noakhali", "Basurhat", "Sonaimuri", "Kabirhat", "Senbagh", "Hatiya"],
+    "Feni": ["Chhagalnaiya", "Daganbhuiyan", "Feni", "Parshuram", "Sonagazi"],
+    "Bandarban": ["Bandarban", "Lama"],
+    "Brahmanbaria": ["Akhaura", "Nabinagar", "Brahmanbaria", "Kasba", "Bancharampur"],
+    "Rangamati": ["Rangamati", "Baghaichhari"],
+    "Lakshmipur": ["Lakshmipur", "Raipur", "Ramganj", "Ramgati"]
+  },
+  "Rajshahi": {
+    "Chapainawabganj": ["Chapainawabganj", "Rohanpur", "Shibganj", "Nachole"],
+    "Joypurhat": ["Akkelpur", "Kalai", "Joypurhat", "Panchbibi", "Khetlal"],
+    "Naogaon": ["Naogaon", "Nazipur", "Dhamoirhat"],
+    "Natore": ["Gurudaspur", "Natore", "Bonpara", "Singra", "Naldanga", "Baraigram", "Gopalpur", "Bagatipara"],
+    "Pabna": ["Ishwardi", "Pabna", "Faridpur", "Bera", "Bhangura", "Santhia", "Sujanagar", "Chatmohar", "Atgharia"],
+    "Bogura": ["Dupchanchia", "Nandigram", "Sherpur", "Santahar", "Gabtali", "Dhunat", "Sonatala", "Kahaloo", "Talora", "Shibganj", "Sariakandi", "Mokamtala"],
+    "Rajshahi": ["Kakanhat", "Godagari", "Taherpur", "Nowhata", "Bagha", "Charghat", "Bhawaniganj", "Arani", "Katakhali", "Kesharhat", "Durgapur", "Puthia", "Mundumala", "Tanore"],
+    "Sirajganj": ["Ullahpara", "Belkuchi", "Shahjadpur", "Sirajganj", "Kazipur", "Raiganj", "Tarash"]
+  },
+  "Khulna": {
+    "Kushtia": ["Kumarkhali", "Kushtia", "Bheramara", "Mirpur", "Khoksa"],
+    "Khulna": ["Paikgachha", "Chalna"],
+    "Chuadanga": ["Alamdanga", "Chuadanga", "Jibannagar", "Darshana"],
+    "Jhenaidah": ["Kaliganj", "Kotchandpur", "Jhenaidah", "Maheshpur", "Shailkupa", "Harinakundu"],
+    "Narail": ["Narail", "Kalia", "Lohagara"],
+    "Bagerhat": ["Bagerhat", "Mongla Port", "Morrelganj"],
+    "Magura": ["Magura"],
+    "Meherpur": ["Meherpur", "Gangni"],
+    "Jashore": ["Keshabpur", "Noapara", "Benapole", "Jashore", "Chaugachha", "Jhikargachha", "Manirampur", "Bagherpara"],
+    "Satkhira": ["Satkhira", "Kalaroa", "Shyamnagar"]
+  },
+  "Barishal": {
+    "Jhalokathi": ["Jhalokathi", "Nalchity"],
+    "Patuakhali": ["Patuakhali", "Galachipa", "Kalapara", "Bauphal", "Kuakata"],
+    "Pirojpur": ["Pirojpur", "Mathbaria", "Swarupkathi", "Bhandaria"],
+    "Barguna": ["Amtali", "Barguna", "Patharghata", "Betagi"],
+    "Barishal": ["Gaurnadi", "Bakerganj", "Muladi", "Banaripara", "Mehendiganj", "Wazirpur"],
+    "Bhola": ["Char Fasson", "Burhanuddin", "Bhola", "Lalmohan", "Daulatkhan"]
+  },
+  "Sylhet": {
+    "Moulvibazar": ["Kulaura", "Moulvibazar", "Sreemangal", "Kamalganj", "Barlekha"],
+    "Sylhet": ["Golapganj", "Beanibazar", "Kanaighat", "Zakiganj", "Bishwanath", "Jaintiapur"],
+    "Sunamganj": ["Chhatak", "Sunamganj", "Jagannathpur", "Derai"],
+    "Habiganj": ["Chunarughat", "Nabiganj", "Madhabpur", "Shaistaganj", "Habiganj", "Ajmiriganj"]
+  },
+  "Rangpur": {
+    "Kurigram": ["Kurigram", "Nageshwari", "Ulipur"],
+    "Gaibandha": ["Gaibandha", "Gobindaganj", "Sundarganj", "Palashbari"],
+    "Thakurgaon": ["Thakurgaon", "Pirganj", "Ranisankail"],
+    "Dinajpur": ["Dinajpur", "Parbatipur", "Phulbari", "Birampur", "Setabganj", "Birganj", "Ghoraghat", "Biral", "Hakimpur"],
+    "Nilphamari": ["Nilphamari", "Saidpur", "Jaldhaka", "Domar"],
+    "Panchagarh": ["Panchagarh", "Boda", "Debiganj"],
+    "Rangpur": ["Badarganj", "Pirganj", "Haragach"],
+    "Lalmonirhat": ["Patgram", "Lalmonirhat"]
+  },
+  "Mymensingh": {
+    "Jamalpur": ["Jamalpur", "Melandaha", "Islampur", "Madarganj", "Sarishabari", "Dewanganj", "Bakshiganj", "Hazrabari"],
+    "Netrokona": ["Netrokona", "Mohanganj", "Durgapur", "Kendua", "Madan"],
+    "Mymensingh": ["Ishwarganj", "Gaffargaon", "Gauripur", "Trishal", "Nandail", "Phulpur", "Bhaluka", "Muktagachha", "Fulbaria", "Haluaghat"],
+    "Sherpur": ["Sherpur", "Nakla", "Nalitabari", "Sreebardi"]
+  }
+}
