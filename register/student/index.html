@@ -15,8 +15,8 @@
 <body>
   <!-- Sticky Top Navigation Bar -->
   <nav class="top-corner-bar" aria-label="Top Navigation">
-    <a href="#top" class="corner-nav-btn" id="homeNavLink">&larr; Back to Home</a>
-    <a href="#submittedSummaryView" class="corner-nav-btn" id="directoryNavLink">Alumni Directory &rarr;</a>
+    <a href="index.html" class="corner-nav-btn" id="homeNavLink">&larr; Back to Home</a>
+    <a href="directory.html" class="corner-nav-btn" id="directoryNavLink">Alumni Directory &rarr;</a>
   </nav>
 
   <div class="page-wrap" id="top">
@@ -49,17 +49,24 @@
             <input type="text" id="fullName" placeholder="Enter your full name as per certificate" required />
           </div>
 
-          <div class="field">
-            <label for="fatherName">Father Name <span class="req">*</span></label>
-            <input type="text" id="fatherName" placeholder="Enter your father name" required />
-          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fatherName">Father Name <span class="req">*</span></label>
+              <input type="text" id="fatherName" placeholder="Enter your father name" required />
+            </div>
 
-          <div class="field">
-            <label for="motherName">Mother Name <span class="req">*</span></label>
-            <input type="text" id="motherName" placeholder="Enter your mother name" required />
+            <div class="field">
+              <label for="motherName">Mother Name <span class="req">*</span></label>
+              <input type="text" id="motherName" placeholder="Enter your mother name" required />
+            </div>
           </div>
 
           <div class="grid-2">
+            <div class="field">
+              <label for="nidBrcNumber">NID/BRC Number <span class="req">*</span></label>
+              <input type="text" id="nidBrcNumber" placeholder="Enter your NID or Birth Registration Number" required />
+            </div>
+
             <div class="field">
               <label>Date of Birth (D - M - Year) <span class="req">*</span></label>
               <div class="dob-grid">
@@ -68,7 +75,9 @@
                 <select id="dobYear" required><option value="">Year</option></select>
               </div>
             </div>
+          </div>
 
+          <div class="grid-2">
             <div class="field">
               <label for="gender">Gender <span class="req">*</span></label>
               <select id="gender" class="searchable-target" data-placeholder="Select Gender" data-allow-others="false" required>
@@ -78,9 +87,7 @@
                 <option value="Other">Other</option>
               </select>
             </div>
-          </div>
 
-          <div class="grid-2">
             <div class="field">
               <label for="bloodGroup">Blood Group <span class="req">*</span></label>
               <select id="bloodGroup" class="searchable-target" data-placeholder="Select Blood Group" data-allow-others="false" required>
@@ -91,54 +98,85 @@
                 <option value="AB+">AB+</option><option value="AB-">AB-</option>
               </select>
             </div>
+          </div>
 
+          <div class="grid-2">
             <div class="field">
               <label for="contactNumber">Contact Number <span class="req">*</span></label>
               <input type="tel" id="contactNumber" placeholder="Enter your contact number" required />
             </div>
+
+            <div class="field">
+              <label for="emailAddress">Email <span class="req">*</span></label>
+              <input type="email" id="emailAddress" placeholder="Enter your email address" required />
+            </div>
           </div>
 
-          <div class="field">
-            <label for="emailAddress">Email <span class="req">*</span></label>
-            <input type="email" id="emailAddress" placeholder="Enter your email address" required />
-          </div>
-        </section>
+          <div class="grid-2">
+            <div class="field">
+              <label for="emergencyContact">Emergency Contact <span class="req">*</span></label>
+              <input type="tel" id="emergencyContact" placeholder="Enter emergency contact number" required />
+            </div>
 
-        <!-- 2. Present Address -->
-        <section class="card">
-          <div class="address-top-bar">
-            <div class="card-title inline-title">Present Address</div>
-            <div class="address-with-group">
-              <span class="address-with-label">Address With</span>
-              <div class="choice-pills" id="presentPills">
-                <button type="button" class="pill-btn" data-target="present" data-type="city">City Corporation</button>
-                <button type="button" class="pill-btn" data-target="present" data-type="upazila">Upazila</button>
-                <button type="button" class="pill-btn" data-target="present" data-type="municipality">Municipality</button>
+            <div class="field">
+              <label for="emergencyRelationship">Select Relationship <span class="req">*</span></label>
+              <select id="emergencyRelationship" class="searchable-target" data-placeholder="Select Relationship" data-allow-others="false" required>
+                <option value="">Select Relationship</option>
+                <option value="Father">Father</option>
+                <option value="Mother">Mother</option>
+                <option value="Brother">Brother</option>
+                <option value="Sister">Sister</option>
+                <option value="Spouse">Spouse</option>
+                <option value="Son">Son</option>
+                <option value="Daughter">Daughter</option>
+                <option value="Guardian">Guardian</option>
+                <option value="Other">Other</option>
+              </select>
+              <div id="emergencyRelationshipOtherWrap" class="nested-input" hidden>
+                <input type="text" id="emergencyRelationshipOther" placeholder="Enter relationship manually" />
               </div>
             </div>
           </div>
-          <div id="presentAddressDynamic" class="conditional-box" hidden></div>
         </section>
 
-        <!-- 3. Permanent Address -->
-        <section class="card">
-          <div class="address-top-bar">
-            <div class="card-title inline-title">Permanent Address</div>
-            <div class="address-with-group">
-              <span class="address-with-label">Address With</span>
-              <div class="choice-pills" id="permanentPills">
-                <button type="button" class="pill-btn" data-target="permanent" data-type="city">City Corporation</button>
-                <button type="button" class="pill-btn" data-target="permanent" data-type="upazila">Upazila</button>
-                <button type="button" class="pill-btn" data-target="permanent" data-type="municipality">Municipality</button>
+        <!-- 2 & 3. Present & Permanent Address -->
+        <div class="address-cards-grid">
+          <!-- 2. Present Address -->
+          <section class="card">
+            <div class="address-top-bar">
+              <div class="card-title inline-title">Present Address</div>
+              <div class="address-with-group">
+                <span class="address-with-label">Address With</span>
+                <div class="choice-pills" id="presentPills">
+                  <button type="button" class="pill-btn" data-target="present" data-type="city">City Corporation</button>
+                  <button type="button" class="pill-btn" data-target="present" data-type="upazila">Upazila</button>
+                  <button type="button" class="pill-btn" data-target="present" data-type="municipality">Municipality</button>
+                </div>
               </div>
             </div>
-          </div>
-          <label class="checkbox-card compact-check">
-            <input type="checkbox" id="sameAsPresent" />
-            <span>Present Address &amp; Permanent Address same</span>
-          </label>
-          <div id="permanentAddressDynamic" class="conditional-box" hidden></div>
-        </section>
+            <div id="presentAddressDynamic" class="conditional-box" hidden></div>
+          </section>
+
+          <!-- 3. Permanent Address -->
+          <section class="card">
+            <div class="address-top-bar">
+              <div class="card-title inline-title">Permanent Address</div>
+              <div class="address-with-group">
+                <span class="address-with-label">Address With</span>
+                <div class="choice-pills" id="permanentPills">
+                  <button type="button" class="pill-btn" data-target="permanent" data-type="city">City Corporation</button>
+                  <button type="button" class="pill-btn" data-target="permanent" data-type="upazila">Upazila</button>
+                  <button type="button" class="pill-btn" data-target="permanent" data-type="municipality">Municipality</button>
+                </div>
+              </div>
+            </div>
+            <label class="checkbox-card compact-check">
+              <input type="checkbox" id="sameAsPresent" />
+              <span>Present Address &amp; Permanent Address same</span>
+            </label>
+            <div id="permanentAddressDynamic" class="conditional-box" hidden></div>
+          </section>
+        </div>
 
         <!-- 4. Academic Information -->
         <section class="card">
@@ -364,13 +402,20 @@
                 <label for="universitySelect">University / Institute <span class="req">*</span></label>
                 <select id="universitySelect" class="searchable-target" data-placeholder="Select University" data-allow-others="false">
                   <option value="">Select University</option>
-                  <option value="DUET">DUET</option>
-                  <option value="BUET">BUET</option>
-                  <option value="RUET">RUET</option>
-                  <option value="KUET">KUET</option>
-                  <option value="CUET">CUET</option>
-                  <option value="IUT">IUT</option>
-                  <option value="Others">Others</option>
+                  <option value="Dhaka University of Engineering &amp; Technology (DUET)">Dhaka University of Engineering &amp; Technology (DUET)</option>
+                  <option value="Islamic University of Technology (IUT)">Islamic University of Technology (IUT)</option>
+                  <option value="Associate Member of the Institution of Engineers, Bangladesh (AMIE)">Associate Member of the Institution of Engineers, Bangladesh (AMIE)</option>
+                  <option value="Shahjalal University of Science and Technology (SUST)">Shahjalal University of Science and Technology (SUST)</option>
+                  <option value="BCMC College of Engineering &amp; Technology, Jashore">BCMC College of Engineering &amp; Technology, Jashore</option>
+                  <option value="Bangladesh Army University of Engineering &amp; Technology (BAUET)">Bangladesh Army University of Engineering &amp; Technology (BAUET)</option>
+                  <option value="Bangladesh Army University of Science &amp; Technology (BAUST)">Bangladesh Army University of Science &amp; Technology (BAUST)</option>
+                  <option value="Northern University Bangladesh">Northern University Bangladesh</option>
+                  <option value="City University">City University</option>
+                  <option value="European University of Bangladesh">European University of Bangladesh</option>
+                  <option value="World University of Bangladesh">World University of Bangladesh</option>
+                  <option value="Sonargaon University">Sonargaon University</option>
+                  <option value="International University of Business Agriculture and Technology (IUBAT)">International University of Business Agriculture and Technology (IUBAT)</option>
+                  <option value="Others (Manual Entry)">Others (Manual Entry)</option>
                 </select>
                 <div id="universityOtherWrap" class="nested-input" hidden>
                   <input type="text" id="universityOther" placeholder="Enter university name" />
