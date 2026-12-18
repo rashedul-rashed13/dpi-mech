@@ -828,14 +828,116 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =========================================
-     23. LANGUAGE BUTTON
+     23. LANGUAGE DROPDOWN (GOOGLE TRANSLATE)
   ========================================= */
 
   const languageToggle = document.getElementById("languageToggle");
+  const languageOptions = document.querySelectorAll(".lang-option");
 
-  if (languageToggle) {
-    languageToggle.addEventListener("click", function () {
-      showNotice("Language option will be available soon.");
+  function getGoogTransCookie() {
+    const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  function isBanglaActive() {
+    return getGoogTransCookie().endsWith("/bn");
+  }
+
+  function setGoogTransCookie(value) {
+    const host = window.location.hostname;
+    document.cookie = "googtrans=" + value + ";path=/";
+    if (host && host !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+      document.cookie = "googtrans=" + value + ";domain=." + host + ";path=/";
+    }
+  }
+
+  function clearGoogTransCookie() {
+    const host = window.location.hostname;
+    const expired = ";expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+    document.cookie = "googtrans=" + expired;
+    if (host && host !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+      document.cookie = "googtrans=;domain=." + host + expired;
+    }
+  }
+
+  function ensureGoogleTranslateContainer() {
+    let container = document.getElementById("google_translate_element");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "google_translate_element";
+      container.style.display = "none";
+      document.body.appendChild(container);
+    }
+
+    if (!window.googleTranslateElementInit) {
+      window.googleTranslateElementInit = function () {
+        if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+          new window.google.translate.TranslateElement(
+            {
+              pageLanguage: "en",
+              includedLanguages: "en,bn",
+              autoDisplay: false
+            },
+            "google_translate_element"
+          );
+        }
+      };
+    }
+
+    if (!document.getElementById("maaGoogleTranslateScript")) {
+      const script = document.createElement("script");
+      script.id = "maaGoogleTranslateScript";
+      script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }
+
+  function syncLanguageUI() {
+    const activeLang = isBanglaActive() ? "bn" : "en";
+    languageOptions.forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.lang === activeLang);
+    });
+  }
+
+  if (languageToggle || languageOptions.length > 0) {
+    ensureGoogleTranslateContainer();
+    syncLanguageUI();
+
+    if (languageToggle) {
+      languageToggle.addEventListener("click", function (event) {
+        event.preventDefault();
+        if (window.innerWidth <= 950) {
+          event.stopPropagation();
+          const parentItem = languageToggle.parentElement;
+          const isOpen = parentItem?.classList.toggle("open");
+          languageToggle.setAttribute("aria-expanded", String(!!isOpen));
+        }
+      });
+    }
+
+    languageOptions.forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const targetLang = btn.dataset.lang;
+        if (targetLang === "bn") {
+          setGoogTransCookie("/en/bn");
+        } else {
+          clearGoogTransCookie();
+        }
+
+        if (window.innerWidth <= 950) {
+          navMenu?.classList.remove("active");
+          menuToggle?.setAttribute("aria-expanded", "false");
+          document.querySelectorAll(".has-dropdown.open").forEach(function (item) {
+            item.classList.remove("open");
+          });
+        }
+
+        window.location.reload();
+      });
     });
   }
 
