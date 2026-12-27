@@ -13,21 +13,18 @@
   <link rel="stylesheet" href="student.css" />
 </head>
 <body>
-  <!-- Sticky Top Navigation Bar -->
   <nav class="top-corner-bar" aria-label="Top Navigation">
-    <a href="index.html" class="corner-nav-btn" id="homeNavLink">&larr; Back to Home</a>
-    <a href="directory.html" class="corner-nav-btn" id="directoryNavLink">Alumni Directory &rarr;</a>
+    <a href="../index.html" class="corner-nav-btn" id="homeNavLink">&larr; Back to Home</a>
+    <a href="alumni-directory/index.html" class="corner-nav-btn" id="directoryNavLink">Alumni Directory &rarr;</a>
   </nav>
 
   <div class="page-wrap" id="top">
-    <!-- Compact Single-Line Hero Header -->
     <header class="page-header">
       <h1>Student Registration Form</h1>
     </header>
 
     <main id="formWorkspace">
       <form id="membershipForm" class="form-stack" novalidate>
-        <!-- 1. Personal & Contact Information -->
         <section class="card">
           <div class="card-title">Personal &amp; Contact Information</div>
 
@@ -54,7 +51,6 @@
               <label for="fatherName">Father Name <span class="req">*</span></label>
               <input type="text" id="fatherName" placeholder="Enter your father name" required />
             </div>
-
             <div class="field">
               <label for="motherName">Mother Name <span class="req">*</span></label>
               <input type="text" id="motherName" placeholder="Enter your mother name" required />
@@ -66,7 +62,6 @@
               <label for="nidBrcNumber">NID/BRC Number <span class="req">*</span></label>
               <input type="text" id="nidBrcNumber" placeholder="Enter your NID or Birth Registration Number" required />
             </div>
-
             <div class="field">
               <label>Date of Birth (D - M - Year) <span class="req">*</span></label>
               <div class="dob-grid">
@@ -87,7 +82,6 @@
                 <option value="Other">Other</option>
               </select>
             </div>
-
             <div class="field">
               <label for="bloodGroup">Blood Group <span class="req">*</span></label>
               <select id="bloodGroup" class="searchable-target" data-placeholder="Select Blood Group" data-allow-others="false" required>
@@ -105,7 +99,6 @@
               <label for="contactNumber">Contact Number <span class="req">*</span></label>
               <input type="tel" id="contactNumber" placeholder="Enter your contact number" required />
             </div>
-
             <div class="field">
               <label for="emailAddress">Email <span class="req">*</span></label>
               <input type="email" id="emailAddress" placeholder="Enter your email address" required />
@@ -117,7 +110,6 @@
               <label for="emergencyContact">Emergency Contact <span class="req">*</span></label>
               <input type="tel" id="emergencyContact" placeholder="Enter emergency contact number" required />
             </div>
-
             <div class="field">
               <label for="emergencyRelationship">Select Relationship <span class="req">*</span></label>
               <select id="emergencyRelationship" class="searchable-target" data-placeholder="Select Relationship" data-allow-others="false" required>
@@ -139,9 +131,7 @@
           </div>
         </section>
 
-        <!-- 2 & 3. Present & Permanent Address -->
         <div class="address-cards-grid">
-          <!-- 2. Present Address -->
           <section class="card">
             <div class="address-top-bar">
               <div class="card-title inline-title">Present Address</div>
@@ -157,7 +147,6 @@
             <div id="presentAddressDynamic" class="conditional-box" hidden></div>
           </section>
 
-          <!-- 3. Permanent Address -->
           <section class="card">
             <div class="address-top-bar">
               <div class="card-title inline-title">Permanent Address</div>
@@ -178,7 +167,6 @@
           </section>
         </div>
 
-        <!-- 4. Academic Information -->
         <section class="card">
           <div class="card-title">Academic Information <span class="req">*</span></div>
           <p class="sub-question">Which was your last exam at DPI? Select one or both options below: <span class="req">*</span></p>
@@ -195,22 +183,30 @@
           </div>
           <div id="examSelectionError" class="field-error-msg" hidden>Please select at least one examination option.</div>
 
-          <!-- Diploma in Engineering -->
           <div id="diplomaSection" class="conditional-box" hidden>
             <div class="sub-heading">Diploma in Engineering Details</div>
-
             <div class="grid-2">
               <div class="field">
                 <label for="diplomaDept">Department <span class="req">*</span></label>
                 <select id="diplomaDept" class="searchable-target" data-placeholder="Select Department" data-allow-others="false">
                   <option value="">Select Department</option>
-                  <option value="70 - Mechanical Technology">70 - Mechanical Technology</option>
-                  <option value="66 - Computer Technology">66 - Computer Technology</option>
                   <option value="67 - Electrical Technology">67 - Electrical Technology</option>
                   <option value="64 - Civil Technology">64 - Civil Technology</option>
+                  <option value="70 - Mechanical Technology">70 - Mechanical Technology</option>
+                  <option value="85 - Computer Science &amp; Technology">85 - Computer Science &amp; Technology</option>
+                  <option value="71 - Power Technology">71 - Power Technology</option>
                   <option value="68 - Electronics Technology">68 - Electronics Technology</option>
+                  <option value="61 - Architecture Technology">61 - Architecture Technology</option>
+                  <option value="69 - Food Technology">69 - Food Technology</option>
+                  <option value="63 - Chemical Technology">63 - Chemical Technology</option>
+                  <option value="72 - Refrigeration &amp; Air-Conditioning (RAC) Technology">72 - Refrigeration &amp; Air-Conditioning (RAC) Technology</option>
+                  <option value="62 - Automobile Technology">62 - Automobile Technology</option>
+                  <option value="90 - Environmental Technology">90 - Environmental Technology</option>
                   <option value="Other">Other</option>
                 </select>
+                <div id="diplomaDeptOtherWrap" class="nested-input" hidden>
+                  <input type="text" id="diplomaDeptOther" placeholder="Enter department name manually" />
+                </div>
                 <div id="diplomaDeptNotice" class="alert-error" hidden></div>
               </div>
               <div class="field empty-slot"></div>
@@ -261,10 +257,8 @@
             </div>
           </div>
 
-          <!-- Allied Group Make-up Course -->
           <div id="alliedSection" class="conditional-box" hidden>
             <div class="sub-heading">Allied Group Make-up Course Details</div>
-
             <div class="grid-2">
               <div class="field">
                 <label for="alliedPolytechnic">Polytechnic Name <span class="req">*</span></label>
@@ -341,28 +335,15 @@
           </div>
         </section>
 
-        <!-- 5. Current Status -->
         <section class="card">
           <div class="card-title">Current Status</div>
           <p class="sub-question">Select all that currently apply to you:</p>
 
           <div class="grid-2">
-            <label class="checkbox-card">
-              <input type="checkbox" class="status-check" value="Employment / Job" />
-              <span>Employment / Job</span>
-            </label>
-            <label class="checkbox-card">
-              <input type="checkbox" class="status-check" value="Higher Study" />
-              <span>Higher Study</span>
-            </label>
-            <label class="checkbox-card">
-              <input type="checkbox" class="status-check" value="Business / Entrepreneurship" />
-              <span>Business / Entrepreneurship</span>
-            </label>
-            <label class="checkbox-card">
-              <input type="checkbox" class="status-check" value="Seeking Opportunity" />
-              <span>Seeking Opportunity</span>
-            </label>
+            <label class="checkbox-card"><input type="checkbox" class="status-check" value="Employment / Job" /><span>Employment / Job</span></label>
+            <label class="checkbox-card"><input type="checkbox" class="status-check" value="Higher Study" /><span>Higher Study</span></label>
+            <label class="checkbox-card"><input type="checkbox" class="status-check" value="Business / Entrepreneurship" /><span>Business / Entrepreneurship</span></label>
+            <label class="checkbox-card"><input type="checkbox" class="status-check" value="Seeking Opportunity" /><span>Seeking Opportunity</span></label>
           </div>
 
           <div id="employmentBox" class="conditional-box" hidden>
@@ -397,33 +378,69 @@
 
           <div id="higherStudyBox" class="conditional-box" hidden>
             <div class="sub-heading">Higher Study Details</div>
-            <div class="grid-2">
-              <div class="field">
-                <label for="universitySelect">University / Institute <span class="req">*</span></label>
-                <select id="universitySelect" class="searchable-target" data-placeholder="Select University" data-allow-others="false">
-                  <option value="">Select University</option>
-                  <option value="Dhaka University of Engineering &amp; Technology (DUET)">Dhaka University of Engineering &amp; Technology (DUET)</option>
-                  <option value="Islamic University of Technology (IUT)">Islamic University of Technology (IUT)</option>
-                  <option value="Associate Member of the Institution of Engineers, Bangladesh (AMIE)">Associate Member of the Institution of Engineers, Bangladesh (AMIE)</option>
-                  <option value="Shahjalal University of Science and Technology (SUST)">Shahjalal University of Science and Technology (SUST)</option>
-                  <option value="BCMC College of Engineering &amp; Technology, Jashore">BCMC College of Engineering &amp; Technology, Jashore</option>
-                  <option value="Bangladesh Army University of Engineering &amp; Technology (BAUET)">Bangladesh Army University of Engineering &amp; Technology (BAUET)</option>
-                  <option value="Bangladesh Army University of Science &amp; Technology (BAUST)">Bangladesh Army University of Science &amp; Technology (BAUST)</option>
-                  <option value="Northern University Bangladesh">Northern University Bangladesh</option>
-                  <option value="City University">City University</option>
-                  <option value="European University of Bangladesh">European University of Bangladesh</option>
-                  <option value="World University of Bangladesh">World University of Bangladesh</option>
-                  <option value="Sonargaon University">Sonargaon University</option>
-                  <option value="International University of Business Agriculture and Technology (IUBAT)">International University of Business Agriculture and Technology (IUBAT)</option>
-                  <option value="Others (Manual Entry)">Others (Manual Entry)</option>
-                </select>
-                <div id="universityOtherWrap" class="nested-input" hidden>
-                  <input type="text" id="universityOther" placeholder="Enter university name" />
-                </div>
+            <div class="field">
+              <label for="studyProgram">Program / Course Name <span class="req">*</span></label>
+              <select id="studyProgram" class="searchable-target" data-placeholder="Select Program / Course Name" data-allow-others="false">
+                <option value="">Select Program / Course Name</option>
+                <option value="B.Sc in Engineering">B.Sc in Engineering</option>
+                <option value="B.Sc in Technical Education">B.Sc in Technical Education</option>
+                <option value="B.Tech">B.Tech</option>
+                <option value="Others">Others</option>
+              </select>
+              <div id="studyProgramOtherWrap" class="nested-input" hidden>
+                <input type="text" id="studyProgramOther" placeholder="Enter program / course name" />
               </div>
-              <div class="field">
-                <label for="studyProgram">Program / Degree <span class="req">*</span></label>
-                <input type="text" id="studyProgram" placeholder="e.g., B.Sc. in Mechanical Engineering" />
+            </div>
+
+            <div class="field">
+              <label for="studyDepartment">Department <span class="req">*</span></label>
+              <select id="studyDepartment" class="searchable-target" data-placeholder="Select Department" data-allow-others="false">
+                <option value="">Select Department</option>
+                <option value="Mechanical Engineering - ME">Mechanical Engineering - ME</option>
+                <option value="Industrial and Production Engineering - IPE">Industrial and Production Engineering - IPE</option>
+                <option value="Mechatronics Engineering">Mechatronics Engineering</option>
+                <option value="Naval Architecture and Marine Engineering">Naval Architecture and Marine Engineering</option>
+                <option value="Other">Other</option>
+              </select>
+              <div id="studyDepartmentOtherWrap" class="nested-input" hidden>
+                <input type="text" id="studyDepartmentOther" placeholder="Enter department name" />
+              </div>
+            </div>
+
+            <div class="field uni-field-maroon">
+              <label for="universitySelect">University / Institute <span class="req">*</span></label>
+              <select id="universitySelect" class="searchable-target" data-placeholder="Select University" data-allow-others="true">
+                <option value="">Select University</option>
+                <option value="Dhaka University of Engineering &amp; Technology (DUET)">Dhaka University of Engineering &amp; Technology (DUET)</option>
+                <option value="Islamic University of Technology (IUT)">Islamic University of Technology (IUT)</option>
+                <option value="Associate Member of the Institution of Engineers, Bangladesh (AMIE)">Associate Member of the Institution of Engineers, Bangladesh (AMIE)</option>
+                <option value="Shahjalal University of Science and Technology (SUST)">Shahjalal University of Science and Technology (SUST)</option>
+                <option value="BCMC College of Engineering &amp; Technology, Jashore">BCMC College of Engineering &amp; Technology, Jashore</option>
+                <option value="Bangladesh Army University of Engineering &amp; Technology (BAUET)">Bangladesh Army University of Engineering &amp; Technology (BAUET)</option>
+                <option value="Bangladesh Army University of Science &amp; Technology (BAUST)">Bangladesh Army University of Science &amp; Technology (BAUST)</option>
+                <option value="Northern University Bangladesh">Northern University Bangladesh</option>
+                <option value="City University">City University</option>
+                <option value="European University of Bangladesh">European University of Bangladesh</option>
+                <option value="World University of Bangladesh">World University of Bangladesh</option>
+                <option value="Sonargaon University">Sonargaon University</option>
+                <option value="International University of Business Agriculture and Technology (IUBAT)">International University of Business Agriculture and Technology (IUBAT)</option>
+              </select>
+              <input type="text" id="universitySelectManual" class="nested-input" hidden disabled style="display:none;" />
+              <div id="universityOtherWrap" class="nested-input" hidden>
+                <input type="text" id="universityOther" placeholder="Enter university name" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 10px;">
+              <label class="checkbox-card compact-check" for="higherStudyGraduate">
+                <input type="checkbox" id="higherStudyGraduate" value="Graduate" />
+                <span>Graduate</span>
+              </label>
+              <div id="higherStudyPassingYearWrap" class="nested-input" hidden>
+                <label for="higherStudyPassingYear">Passing Year <span class="req">*</span></label>
+                <select id="higherStudyPassingYear" class="searchable-target" data-placeholder="Select Passing Year" data-allow-others="false">
+                  <option value="">Select Passing Year</option>
+                </select>
               </div>
             </div>
           </div>
@@ -445,7 +462,6 @@
           </div>
         </section>
 
-        <!-- 6. Association Details -->
         <section class="card">
           <div class="card-title">Association Details</div>
           <div class="field">
@@ -477,7 +493,6 @@
       </form>
     </main>
 
-    <!-- Submitted Summary View -->
     <section id="submittedSummaryView" class="card submitted-view" hidden>
       <div class="submitted-badge">Registration Confirmed</div>
       <h2 class="submitted-title">Submitted Registration Summary</h2>
@@ -488,7 +503,6 @@
     </section>
   </div>
 
-  <!-- Preview Modal -->
   <div id="previewModal" class="modal-backdrop" hidden>
     <div class="modal-card">
       <div class="modal-header">
@@ -503,9 +517,7 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toastBanner" class="toast" role="status" aria-live="polite" hidden></div>
-
   <script src="student.js"></script>
 </body>
 </html>
