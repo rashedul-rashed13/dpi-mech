@@ -10,9 +10,10 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="student.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Sticky Top Navigation Bar -->
   <nav class="top-corner-bar" aria-label="Top Navigation">
     <a href="../../index.html" class="corner-nav-btn" id="homeNavLink">&larr; Back to Home</a>
     <a href="../../alumni-directory/index.html" class="corner-nav-btn" id="directoryNavLink">Alumni Directory &rarr;</a>
@@ -25,6 +26,7 @@
 
     <main id="formWorkspace">
       <form id="membershipForm" class="form-stack" novalidate>
+        <!-- 1. Personal & Contact Information -->
         <section class="card">
           <div class="card-title">Personal &amp; Contact Information</div>
 
@@ -51,6 +53,7 @@
               <label for="fatherName">Father Name <span class="req">*</span></label>
               <input type="text" id="fatherName" placeholder="Enter your father name" required />
             </div>
+
             <div class="field">
               <label for="motherName">Mother Name <span class="req">*</span></label>
               <input type="text" id="motherName" placeholder="Enter your mother name" required />
@@ -62,6 +65,7 @@
               <label for="nidBrcNumber">NID/BRC Number <span class="req">*</span></label>
               <input type="text" id="nidBrcNumber" placeholder="Enter your NID or Birth Registration Number" required />
             </div>
+
             <div class="field">
               <label>Date of Birth (D - M - Year) <span class="req">*</span></label>
               <div class="dob-grid">
@@ -82,6 +86,7 @@
                 <option value="Other">Other</option>
               </select>
             </div>
+
             <div class="field">
               <label for="bloodGroup">Blood Group <span class="req">*</span></label>
               <select id="bloodGroup" class="searchable-target" data-placeholder="Select Blood Group" data-allow-others="false" required>
@@ -99,6 +104,7 @@
               <label for="contactNumber">Contact Number <span class="req">*</span></label>
               <input type="tel" id="contactNumber" placeholder="Enter your contact number" required />
             </div>
+
             <div class="field">
               <label for="emailAddress">Email <span class="req">*</span></label>
               <input type="email" id="emailAddress" placeholder="Enter your email address" required />
@@ -110,6 +116,7 @@
               <label for="emergencyContact">Emergency Contact <span class="req">*</span></label>
               <input type="tel" id="emergencyContact" placeholder="Enter emergency contact number" required />
             </div>
+
             <div class="field">
               <label for="emergencyRelationship">Select Relationship <span class="req">*</span></label>
               <select id="emergencyRelationship" class="searchable-target" data-placeholder="Select Relationship" data-allow-others="false" required>
@@ -131,6 +138,7 @@
           </div>
         </section>
 
+        <!-- 2 & 3. Present & Permanent Address -->
         <div class="address-cards-grid">
           <section class="card">
             <div class="address-top-bar">
@@ -167,6 +175,7 @@
           </section>
         </div>
 
+        <!-- 4. Academic Information -->
         <section class="card">
           <div class="card-title">Academic Information <span class="req">*</span></div>
           <p class="sub-question">Which was your last exam at DPI? Select one or both options below: <span class="req">*</span></p>
@@ -185,6 +194,7 @@
 
           <div id="diplomaSection" class="conditional-box" hidden>
             <div class="sub-heading">Diploma in Engineering Details</div>
+
             <div class="grid-2">
               <div class="field">
                 <label for="diplomaDept">Department <span class="req">*</span></label>
@@ -259,6 +269,7 @@
 
           <div id="alliedSection" class="conditional-box" hidden>
             <div class="sub-heading">Allied Group Make-up Course Details</div>
+
             <div class="grid-2">
               <div class="field">
                 <label for="alliedPolytechnic">Polytechnic Name <span class="req">*</span></label>
@@ -335,6 +346,7 @@
           </div>
         </section>
 
+        <!-- 5. Current Status -->
         <section class="card">
           <div class="card-title">Current Status</div>
           <p class="sub-question">Select all that currently apply to you:</p>
@@ -378,6 +390,7 @@
 
           <div id="higherStudyBox" class="conditional-box" hidden>
             <div class="sub-heading">Higher Study Details</div>
+
             <div class="field">
               <label for="studyProgram">Program / Course Name <span class="req">*</span></label>
               <select id="studyProgram" class="searchable-target" data-placeholder="Select Program / Course Name" data-allow-others="false">
@@ -462,6 +475,7 @@
           </div>
         </section>
 
+        <!-- 6. Association Details -->
         <section class="card">
           <div class="card-title">Association Details</div>
           <div class="field">
@@ -518,6 +532,7 @@
   </div>
 
   <div id="toastBanner" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="student.js"></script>
+
+  <script src="./script.js"></script>
 </body>
 </html>
