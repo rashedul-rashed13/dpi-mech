@@ -1,4 +1,4 @@
-// notices.js (Complete Live Sheet JS: Latest-First, Dynamic Button, Multi-Role Links, Modal Image Preview)
+// notices.js (Status: published / unpublished / archive + Button: none/empty hides CTA + Live Sheet CSV)
 const GOOGLE_SHEET_NOTICE_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
@@ -46,6 +46,19 @@ function getField(item, candidates) {
     }
   }
   return "";
+}
+
+function normalizeStatus(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (["archive", "archived", "আর্কাইভ"].includes(s)) return "archive";
+  if (["unpublished", "draft", "hidden", "আনপাবলিশড"].includes(s)) return "unpublished";
+  if (["published", "publish", "active", "পাবলিশড"].includes(s)) return "published";
+  return s || "published";
+}
+
+function isNoneButtonLabel(label) {
+  const clean = String(label || "").trim().toLowerCase();
+  return !clean || ["none", "n/a", "na", "null", "blank", "নান"].includes(clean);
 }
 
 function normalizeNoticeDate(raw) {
@@ -215,16 +228,15 @@ function buildFetchUrl(url) {
 
 function buildActionButtonHTML(notice, primary = false) {
   const label = String(notice.buttonLabel || "").trim();
-  const links = parseMultiRoleLinks(notice.fileUrl);
-
-  if (!label) {
+  if (isNoneButtonLabel(label)) {
     return primary ? "" : `<span></span>`;
   }
 
+  const links = parseMultiRoleLinks(notice.fileUrl);
   const cls = primary ? "notice-btn notice-btn-primary" : "notice-btn notice-btn-ghost";
 
   if (!links.length) {
-    return `<button type="button" class="${cls}" disabled aria-disabled="true">${escapeHtml(label)}</button>`;
+    return primary ? "" : `<span></span>`;
   }
 
   if (links.length > 1 || isChoiceButtonLabel(label)) {
@@ -265,9 +277,10 @@ function buildModalImagePreviewHTML(notice) {
 }
 
 function buildModalActionsHTML(notice, forceChoices = false) {
-  const links = parseMultiRoleLinks(notice.fileUrl);
   const label = String(notice.buttonLabel || "").trim();
+  if (isNoneButtonLabel(label)) return "";
 
+  const links = parseMultiRoleLinks(notice.fileUrl);
   if (links.length > 1 || (forceChoices && links.length > 0)) {
     return `
       <div class="notice-role-choices" role="group" aria-label="Registration links">
@@ -434,14 +447,16 @@ function initHomeTicker() {
     noticeScrollRafId = null;
   }
 
+  const homeNotices = activeNotices.filter((n) => n.status === "published");
+
   const countLabel =
     document.getElementById("notices-count-label") ||
     document.getElementById("noticeCountLabel");
   if (countLabel) {
-    countLabel.textContent = `Notices (${activeNotices.length})`;
+    countLabel.textContent = `Notices (${homeNotices.length})`;
   }
 
-  if (!activeNotices.length) {
+  if (!homeNotices.length) {
     const emptyHTML = `<p class="notice-published-text">No notices available.</p>`;
     if (target.trackEl) {
       target.trackEl.style.transform = "translate3d(0, 0, 0)";
@@ -452,8 +467,8 @@ function initHomeTicker() {
     return;
   }
 
-  const cardsHTML = activeNotices.map((n) => createNoticeCard(n, true)).join("");
-  const shouldLoop = activeNotices.length > 1;
+  const cardsHTML = homeNotices.map((n) => createNoticeCard(n, true)).join("");
+  const shouldLoop = homeNotices.length > 1;
   let track = target.trackEl;
 
   if (track) {
@@ -514,12 +529,12 @@ function initHomeTicker() {
   noticeScrollRafId = requestAnimationFrame(step);
 }
 
-function populateArchiveFilters(categoryEl, archiveEl) {
+function populateArchiveFilters(categoryEl, archiveEl, archivePool) {
   if (categoryEl) {
     const existing = new Set(
       [...categoryEl.options].map((opt) => opt.value.toLowerCase())
     );
-    activeNotices.forEach((n) => {
+    archivePool.forEach((n) => {
       if (n.category && !existing.has(n.category.toLowerCase())) {
         const opt = document.createElement("option");
         opt.value = n.category;
@@ -535,7 +550,7 @@ function populateArchiveFilters(categoryEl, archiveEl) {
     archiveEl.innerHTML = `<option value="all">Archive: All Dates</option>`;
     const months = [
       ...new Set(
-        activeNotices
+        archivePool
           .map((n) => String(n.publishedDate || "").slice(0, 7))
           .filter((ym) => /^\d{4}-\d{2}$/.test(ym))
       )
@@ -562,14 +577,18 @@ function initArchivePage() {
 
   if (!listEl) return;
 
-  populateArchiveFilters(categoryEl, archiveEl);
+  const archivePool = activeNotices.filter(
+    (n) => n.status === "published" || n.status === "archive"
+  );
+
+  populateArchiveFilters(categoryEl, archiveEl, archivePool);
 
   function renderFiltered() {
     const cat = categoryEl ? categoryEl.value.toLowerCase() : "all";
     const arch = archiveEl ? archiveEl.value : "all";
     const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
 
-    const filtered = activeNotices.filter((n) => {
+    const filtered = archivePool.filter((n) => {
       const matchesCat = cat === "all" || String(n.category || "").toLowerCase() === cat;
       const matchesArch = arch === "all" || String(n.publishedDate || "").startsWith(arch);
       const haystack = `${n.title} ${n.summary} ${n.category} ${n.publishedDate}`.toLowerCase();
@@ -646,9 +665,9 @@ async function loadNotices() {
         fileUrl: getField(row, ["file url", "file_url", "url", "attachment", "link"]),
         fileName: getField(row, ["file name", "file_name", "filename"]) || "notice-file",
         summary: getField(row, ["summary", "description", "details"]),
-        status: getField(row, ["status"]).toLowerCase()
+        status: normalizeStatus(getField(row, ["status"]))
       }))
-      .filter((n) => n.title && n.status !== "draft")
+      .filter((n) => n.title && n.status !== "unpublished")
       .sort(compareNoticesLatestFirst);
   } catch (err) {
     console.error("Notices load error:", err);
