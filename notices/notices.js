@@ -440,10 +440,7 @@ function resolveHomeNoticeTarget() {
   return null;
 }
 
-function initHomeTicker() {
-  const target = resolveHomeNoticeTarget();
-  if (!target) return;
-
+function startNoticeScrollLoop(track, shouldLoop) {
   if (noticeScrollRafId) {
     cancelAnimationFrame(noticeScrollRafId);
     noticeScrollRafId = null;
@@ -452,6 +449,43 @@ function initHomeTicker() {
     clearInterval(noticeScrollIntervalId);
     noticeScrollIntervalId = null;
   }
+
+  track.style.transform = "translate3d(0, 0, 0)";
+  if (!shouldLoop) return;
+
+  let offset = 0;
+  let lastTick = performance.now();
+  const speedPxPerSec = 32;
+
+  function applyStep(now) {
+    const dt = Math.min(0.1, (now - lastTick) / 1000);
+    lastTick = now;
+    const cycleHeight = track.scrollHeight / 3;
+    if (!noticeTickerPaused && !noticeTickerHoverPaused && cycleHeight > 10) {
+      offset += speedPxPerSec * dt;
+      if (offset >= cycleHeight) offset -= cycleHeight;
+      track.style.transform = `translate3d(0, -${offset.toFixed(2)}px, 0)`;
+    }
+  }
+
+  function rafLoop(now) {
+    applyStep(now);
+    noticeScrollRafId = requestAnimationFrame(rafLoop);
+  }
+
+  noticeScrollRafId = requestAnimationFrame(rafLoop);
+
+  noticeScrollIntervalId = setInterval(() => {
+    const now = performance.now();
+    if (now - lastTick > 120) {
+      applyStep(now);
+    }
+  }, 50);
+}
+
+function initHomeTicker() {
+  const target = resolveHomeNoticeTarget();
+  if (!target) return;
 
   const homeNotices = activeNotices.filter((n) => n.status === "published");
 
@@ -468,13 +502,14 @@ function initHomeTicker() {
   viewport.style.maxHeight = "270px";
 
   if (!homeNotices.length) {
-    const emptyHTML = `<p class="notice-published-text">No notices available.</p>`;
+    const emptyHTML = `<p class="notice-published-text" style="padding:12px;">No notices available.</p>`;
     if (target.trackEl) {
       target.trackEl.style.transform = "translate3d(0, 0, 0)";
       target.trackEl.innerHTML = emptyHTML;
     } else {
       viewport.innerHTML = emptyHTML;
     }
+    startNoticeScrollLoop(viewport, false);
     return;
   }
 
@@ -512,37 +547,7 @@ function initHomeTicker() {
     viewport.addEventListener("touchend", () => (noticeTickerHoverPaused = false));
   }
 
-  track.style.transform = "translate3d(0, 0, 0)";
-  if (!shouldLoop) return;
-
-  let offset = 0;
-  let lastTick = performance.now();
-  const speedPxPerSec = 32;
-
-  function applyStep(now) {
-    const dt = Math.min(0.1, (now - lastTick) / 1000);
-    lastTick = now;
-    const cycleHeight = track.scrollHeight / 3;
-    if (!noticeTickerPaused && !noticeTickerHoverPaused && cycleHeight > 10) {
-      offset += speedPxPerSec * dt;
-      if (offset >= cycleHeight) offset -= cycleHeight;
-      track.style.transform = `translate3d(0, -${offset.toFixed(2)}px, 0)`;
-    }
-  }
-
-  function rafLoop(now) {
-    applyStep(now);
-    noticeScrollRafId = requestAnimationFrame(rafLoop);
-  }
-
-  noticeScrollRafId = requestAnimationFrame(rafLoop);
-
-  noticeScrollIntervalId = setInterval(() => {
-    const now = performance.now();
-    if (now - lastTick > 120) {
-      applyStep(now);
-    }
-  }, 50);
+  startNoticeScrollLoop(track, shouldLoop);
 }
 
 function populateArchiveFilters(categoryEl, archiveEl, archivePool) {
@@ -694,6 +699,27 @@ async function bootNotices() {
   initModalEvents();
   await loadNotices();
   initHomeTicker();
+
+  const box = document.getElementById("homeNoticeTicker");
+  if (box && !box.querySelector(".notice-card")) {
+    setTimeout(() => {
+      initHomeTicker();
+      if (!box.querySelector(".notice-card")) {
+        const rows = activeNotices.filter((n) => n.status !== "unpublished");
+        if (rows.length) {
+          const cards = rows.map((n) => createNoticeCard(n, true)).join("");
+          box.style.overflow = "hidden";
+          box.style.height = "270px";
+          box.innerHTML = `<div class="notice-ticker-track">${rows.length > 1 ? cards + cards + cards : cards}</div>`;
+          const track = box.querySelector(".notice-ticker-track");
+          if (track) startNoticeScrollLoop(track, rows.length > 1);
+        } else {
+          box.innerHTML = `<p class="notice-published-text" style="padding:12px;">No notices found (check Sheet status/headers).</p>`;
+        }
+      }
+    }, 300);
+  }
+
   initArchivePage();
 }
 
