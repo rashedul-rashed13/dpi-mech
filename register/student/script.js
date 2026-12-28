@@ -1,6 +1,12 @@
 (function () {
   const CURRENT_YEAR = new Date().getFullYear();
 
+  const CLOUDINARY_CLOUD_NAME = "Ju4q30kb";
+  const CLOUDINARY_UPLOAD_PRESET = "alumni_preset";
+  const SUPABASE_URL = "https://cszefgpvuwkcbxgirwgc.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
+  const SUPABASE_TABLE = "alumni_registrations";
+
   const ALL_CITY_CORPS = {
     "Dhaka North City Corporation": [
       "Adabor", "Badda", "Banani", "Bhashantek", "Bhatara", "Cantonment",
@@ -188,6 +194,51 @@
     toastTimer = setTimeout(() => {
       toastBanner.hidden = true;
     }, 3200);
+  }
+
+  async function uploadToCloudinary(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const res = await fetch(
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_CLOUD_NAME)}/image/upload`,
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`Cloudinary upload failed (${res.status}): ${errText}`);
+    }
+
+    const data = await res.json();
+    if (!data.secure_url) {
+      throw new Error("Cloudinary did not return a secure_url");
+    }
+    return data.secure_url;
+  }
+
+  async function saveToSupabase(payload) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`Supabase insert failed (${res.status}): ${errText}`);
+    }
+
+    return res.json();
   }
 
   function bindTopNavFallback() {
@@ -1284,13 +1335,46 @@
 
     document.getElementById("closeModalBtn").onclick = () => { previewModal.hidden = true; };
     document.getElementById("backToEditBtn").onclick = () => { previewModal.hidden = true; };
-    document.getElementById("confirmBtn").onclick = () => {
-      previewModal.hidden = true;
-      document.getElementById("submittedSummaryBody").innerHTML = renderRows(latestEntries, latestPhotoDataUrl);
-      document.getElementById("formWorkspace").hidden = true;
-      document.getElementById("submittedSummaryView").hidden = false;
-      showToast("Registration confirmed successfully.");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+    document.getElementById("confirmBtn").onclick = async () => {
+      const confirmBtn = document.getElementById("confirmBtn");
+      const originalText = confirmBtn.textContent;
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Submitting...";
+      showToast("Uploading photo & saving registration...");
+
+      try {
+        let uploadedPhotoUrl = "";
+        const photoFile = photoInput.files && photoInput.files[0];
+        if (photoFile) {
+          uploadedPhotoUrl = await uploadToCloudinary(photoFile);
+        }
+
+        const formMap = Object.fromEntries(latestEntries.map((e) => [e.label, e.value]));
+        const payload = {
+          photo_url: uploadedPhotoUrl,
+          form_data: formMap,
+          submitted_at: new Date().toISOString()
+        };
+
+        await saveToSupabase(payload);
+
+        previewModal.hidden = true;
+        document.getElementById("submittedSummaryBody").innerHTML = renderRows(
+          latestEntries,
+          uploadedPhotoUrl || latestPhotoDataUrl
+        );
+        document.getElementById("formWorkspace").hidden = true;
+        document.getElementById("submittedSummaryView").hidden = false;
+        showToast("Registration confirmed & saved.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        console.error(err);
+        showToast("Submit failed. Check table/RLS or API key.");
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = originalText;
+      }
     };
 
     document.getElementById("registerAnotherBtn").onclick = () => {
