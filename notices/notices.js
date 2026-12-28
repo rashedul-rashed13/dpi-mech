@@ -1,4 +1,4 @@
-// notices.js (Status: published / unpublished / archive + Button: none/empty hides CTA + Live Sheet CSV)
+// notices/notices.js
 const GOOGLE_SHEET_NOTICE_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
@@ -333,6 +333,7 @@ function setModalVisibility(modal, visible) {
   if (!modal) return;
   modal.hidden = !visible;
   modal.classList.toggle("hidden", !visible);
+  modal.classList.toggle("open", visible);
   modal.setAttribute("aria-hidden", String(!visible));
 }
 
@@ -641,10 +642,7 @@ function initArchivePage() {
 
 async function loadNotices() {
   activeNotices = [];
-
-  if (!GOOGLE_SHEET_NOTICE_URL) {
-    return;
-  }
+  if (!GOOGLE_SHEET_NOTICE_URL) return;
 
   try {
     const res = await fetch(buildFetchUrl(GOOGLE_SHEET_NOTICE_URL), { cache: "no-store" });
@@ -665,19 +663,27 @@ async function loadNotices() {
         fileUrl: getField(row, ["file url", "file_url", "url", "attachment", "link"]),
         fileName: getField(row, ["file name", "file_name", "filename"]) || "notice-file",
         summary: getField(row, ["summary", "description", "details"]),
-        status: normalizeStatus(getField(row, ["status"]))
+        status: normalizeStatus(getField(row, ["status"])),
       }))
       .filter((n) => n.title && n.status !== "unpublished")
       .sort(compareNoticesLatestFirst);
+
+    console.info("[notices.js] Loaded notices:", activeNotices.length);
   } catch (err) {
-    console.error("Notices load error:", err);
+    console.error("[notices.js] Load error:", err);
     activeNotices = [];
   }
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
+async function bootNotices() {
   initModalEvents();
   await loadNotices();
   initHomeTicker();
   initArchivePage();
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootNotices);
+} else {
+  bootNotices();
+}
