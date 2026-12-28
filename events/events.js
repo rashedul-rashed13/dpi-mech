@@ -1,6 +1,8 @@
-// events.js (Matched to your events.html)
+// events.js (Exact match to your events.css & events.html)
 const EVENTS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=0&single=true&output=csv";
+
+const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 let allEvents = [];
 let activeFilter = "all"; // "all" | "upcoming" | "previous"
@@ -45,6 +47,16 @@ function normalizeDateISO(raw) {
     return `${y}-${m}-${d}`;
   }
   return s;
+}
+
+function parseDateParts(isoDate) {
+  const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return { day: "--", month: "---" };
+  const monthIndex = Math.max(0, Math.min(11, Number(match[2]) - 1));
+  return {
+    day: match[3],
+    month: MONTH_NAMES[monthIndex],
+  };
 }
 
 function parseCSV(text) {
@@ -115,30 +127,38 @@ function escapeHTML(str) {
 }
 
 function getEventStatus(ev, today) {
-  if (ev.status === "upcoming" || ev.status === "past") return ev.status;
+  if (ev.status === "upcoming" || ev.status === "past" || ev.status === "previous") {
+    return ev.status === "previous" ? "past" : ev.status;
+  }
   return ev.eventDate >= today ? "upcoming" : "past";
 }
 
-function buildCardHTML(ev, index, today, compact = false) {
+function buildEventCardHTML(ev, index, today, isListView = false) {
+  const { day, month } = parseDateParts(ev.eventDate);
   const status = getEventStatus(ev, today);
-  const badgeText = status === "upcoming" ? "Upcoming" : "Previous";
-  const badgeClass = status === "upcoming" ? "badge-upcoming" : "badge-previous";
-  const safeLink = /^https?:\/\//i.test(ev.link) ? ev.link : "";
+  const metaText = [ev.eventDate, ev.location ? `📍 ${ev.location}` : ""].filter(Boolean).join(" • ");
 
   return `
-    <article class="event-card ${compact ? "marquee-card" : ""}" data-event-index="${index}">
-      <div class="event-meta">
-        <span class="event-date">${escapeHTML(ev.eventDate)}</span>
-        <span class="event-badge ${badgeClass}">${badgeText}</span>
-        ${ev.category ? `<span class="event-category">${escapeHTML(ev.category)}</span>` : ""}
+    <article class="event-card" data-event-index="${index}">
+      <div class="date-box">
+        <span class="date-day">${escapeHTML(day)}</span>
+        <span class="date-month">${escapeHTML(month)}</span>
       </div>
-      <h3 class="event-title">${escapeHTML(ev.title)}</h3>
-      ${ev.location ? `<p class="event-location">📍 ${escapeHTML(ev.location)}</p>` : ""}
-      ${!compact && ev.description ? `<p class="event-desc">${escapeHTML(ev.description)}</p>` : ""}
-      <div class="event-actions">
-        <button type="button" class="btn-secondary btn-details" data-action="details" data-index="${index}">Details</button>
-        ${status === "upcoming" ? `<button type="button" class="btn-primary btn-join" data-action="join" data-index="${index}">Join Event</button>` : ""}
-        ${safeLink ? `<a class="event-link" href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">Link</a>` : ""}
+      <div class="event-content">
+        <div class="event-title-row">
+          <h3 class="event-title">${escapeHTML(ev.title)}</h3>
+          ${ev.category ? `<span class="category-tag">${escapeHTML(ev.category)}</span>` : ""}
+        </div>
+        <div class="event-meta">
+          <span>${escapeHTML(metaText)}</span>
+          ${isListView && ev.description ? `<span>${escapeHTML(ev.description)}</span>` : ""}
+        </div>
+        <div class="event-actions">
+          <div class="event-actions-left">
+            ${status === "upcoming" ? `<button type="button" class="join-btn" data-action="join" data-index="${index}">Join Event</button>` : ""}
+          </div>
+          <button type="button" class="details-link-btn" data-action="details" data-index="${index}">Details →</button>
+        </div>
       </div>
     </article>
   `;
@@ -157,38 +177,43 @@ function renderHomeMarquee() {
   }
 
   if (upcoming.length === 0) {
-    track.innerHTML = `<p class="empty-state">No upcoming events right now.</p>`;
+    track.style.transform = "translateY(0px)";
+    track.innerHTML = `<div class="empty-state">No upcoming events right now.</div>`;
     return;
   }
 
-  const cards = upcoming.map((ev) => {
-    const idx = allEvents.indexOf(ev);
-    return buildCardHTML(ev, idx, today, true);
-  });
+  const cardsHTML = upcoming
+    .map((ev) => buildEventCardHTML(ev, allEvents.indexOf(ev), today, false))
+    .join("");
 
-  // Loop-এর জন্য ডাবল কার্ড
-  track.innerHTML = cards.join("") + cards.join("");
-  startMarqueeLoop();
+  // Vertical smooth loop
+  track.innerHTML = upcoming.length > 1 ? cardsHTML + cardsHTML : cardsHTML;
+  startVerticalMarquee();
 }
 
-function startMarqueeLoop() {
+function startVerticalMarquee() {
   const viewport = document.getElementById("home-marquee-viewport");
   const track = document.getElementById("home-events-track");
   if (!viewport || !track) return;
 
   if (scrollAnimationId) cancelAnimationFrame(scrollAnimationId);
 
-  const step = () => {
-    if (!isScrollPaused && track.scrollWidth > viewport.clientWidth) {
-      viewport.scrollLeft += 0.5;
-      if (viewport.scrollLeft >= track.scrollWidth / 2) {
-        viewport.scrollLeft = 0;
+  let offset = 0;
+  const speed = 0.35;
+
+  const tick = () => {
+    const halfHeight = track.scrollHeight / 2;
+    if (!isScrollPaused && halfHeight > viewport.clientHeight - 10) {
+      offset += speed;
+      if (offset >= halfHeight) {
+        offset = 0;
       }
+      track.style.transform = `translateY(-${offset}px)`;
     }
-    scrollAnimationId = requestAnimationFrame(step);
+    scrollAnimationId = requestAnimationFrame(tick);
   };
 
-  scrollAnimationId = requestAnimationFrame(step);
+  scrollAnimationId = requestAnimationFrame(tick);
 }
 
 function renderAllEventsList() {
@@ -213,8 +238,7 @@ function renderAllEventsList() {
       (activeFilter === "upcoming" && status === "upcoming") ||
       (activeFilter === "previous" && status === "past");
 
-    const matchesCategory =
-      category === "all" || ev.category.toLowerCase() === category;
+    const matchesCategory = category === "all" || ev.category.toLowerCase() === category;
 
     const matchesSearch =
       !query ||
@@ -228,12 +252,12 @@ function renderAllEventsList() {
   });
 
   if (filtered.length === 0) {
-    listEl.innerHTML = `<p class="empty-state">No matching events found.</p>`;
+    listEl.innerHTML = `<div class="empty-state">No matching events found.</div>`;
     return;
   }
 
   listEl.innerHTML = filtered
-    .map((ev) => buildCardHTML(ev, allEvents.indexOf(ev), today, false))
+    .map((ev) => buildEventCardHTML(ev, allEvents.indexOf(ev), today, true))
     .join("");
 }
 
@@ -261,19 +285,30 @@ function handleEventActionClick(e) {
 
   if (btn.dataset.action === "details") {
     currentSelectedEvent = ev;
-    document.getElementById("details-title").textContent = ev.title;
-    document.getElementById("details-body").innerHTML = `
-      <p><strong>Date:</strong> ${escapeHTML(ev.eventDate)}</p>
-      ${ev.category ? `<p><strong>Category:</strong> ${escapeHTML(ev.category)}</p>` : ""}
-      ${ev.location ? `<p><strong>Location:</strong> ${escapeHTML(ev.location)}</p>` : ""}
-      ${ev.description ? `<p>${escapeHTML(ev.description)}</p>` : "<p>No additional details.</p>"}
-    `;
+    const titleEl = document.getElementById("details-title");
+    const bodyEl = document.getElementById("details-body");
+    if (titleEl) titleEl.textContent = ev.title;
+    if (bodyEl) {
+      const safeLink = /^https?:\/\//i.test(ev.link) ? ev.link : "";
+      bodyEl.innerHTML = `
+        <div class="detail-meta-box">
+          <div><strong>Date:</strong> ${escapeHTML(ev.eventDate)}</div>
+          ${ev.category ? `<div><strong>Category:</strong> ${escapeHTML(ev.category)}</div>` : ""}
+          ${ev.location ? `<div><strong>Location:</strong> ${escapeHTML(ev.location)}</div>` : ""}
+        </div>
+        <div class="detail-description">
+          <p>${escapeHTML(ev.description || "No additional details available.")}</p>
+          ${safeLink ? `<p><a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">Open Event Link →</a></p>` : ""}
+        </div>
+      `;
+    }
     openModal("details-modal");
   } else if (btn.dataset.action === "join") {
     currentSelectedEvent = ev;
-    document.getElementById("join-title").textContent = `Join: ${ev.title}`;
-    document.getElementById("join-event-subtitle").textContent =
-      `${ev.eventDate}${ev.location ? ` • ${ev.location}` : ""}`;
+    const titleEl = document.getElementById("join-title");
+    const subEl = document.getElementById("join-event-subtitle");
+    if (titleEl) titleEl.textContent = `Join: ${ev.title}`;
+    if (subEl) subEl.textContent = `${ev.eventDate}${ev.location ? ` • ${ev.location}` : ""}`;
     document.getElementById("join-event-form")?.classList.remove("hidden");
     document.getElementById("join-success-box")?.classList.add("hidden");
     openModal("join-modal");
@@ -307,7 +342,7 @@ async function loadEvents() {
     console.error("Events load error:", err);
     const track = document.getElementById("home-events-track");
     const listEl = document.getElementById("all-events-list");
-    const msg = `<p class="error-state">ইভেন্ট ডেটা লোড করতে সমস্যা হয়েছে।</p>`;
+    const msg = `<div class="empty-state">ইভেন্ট ডেটা লোড করতে সমস্যা হয়েছে।</div>`;
     if (track) track.innerHTML = msg;
     if (listEl) listEl.innerHTML = msg;
   }
@@ -316,7 +351,6 @@ async function loadEvents() {
 document.addEventListener("DOMContentLoaded", () => {
   loadEvents();
 
-  // View More / Back
   document.getElementById("view-more-btn")?.addEventListener("click", () => {
     document.getElementById("home-events-section")?.classList.add("hidden");
     document.getElementById("all-events-page")?.classList.remove("hidden");
@@ -328,13 +362,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("home-events-section")?.classList.remove("hidden");
   });
 
-  // Pause / Resume marquee
   document.getElementById("toggle-scroll-btn")?.addEventListener("click", (e) => {
     isScrollPaused = !isScrollPaused;
     e.currentTarget.textContent = isScrollPaused ? "▶ Resume" : "⏸ Pause";
   });
 
-  // Tabs
   document.querySelectorAll(".tab-btn[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn[data-filter]").forEach((b) => b.classList.remove("active"));
@@ -344,7 +376,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Search & Category
   document.getElementById("event-search-input")?.addEventListener("input", renderAllEventsList);
   document.getElementById("category-filter")?.addEventListener("change", renderAllEventsList);
   document.getElementById("clear-search-btn")?.addEventListener("click", () => {
@@ -353,16 +384,13 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAllEventsList();
   });
 
-  // Card actions (Details / Join)
   document.getElementById("home-events-track")?.addEventListener("click", handleEventActionClick);
   document.getElementById("all-events-list")?.addEventListener("click", handleEventActionClick);
 
-  // Close modals
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
     btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
   });
 
-  // Join form submit
   document.getElementById("join-event-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = document.getElementById("join-name")?.value.trim() || "";
