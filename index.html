@@ -164,7 +164,7 @@
   </div>
 
   <div class="home-notice-top">
-    <span class="notice-published-text">Latest Notices</span>
+    <span class="notice-published-text" id="notices-count-label">Latest Notices</span>
     <div class="home-notice-controls">
       <button type="button" id="toggleTickerBtn" class="notice-btn notice-btn-ghost">Pause</button>
     </div>
@@ -526,6 +526,21 @@
   </div>
 </div>
 
+<!-- NOTICE DETAILS MODAL -->
+<div id="noticeModal" class="modal-backdrop hidden" hidden aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalNoticeTitle">
+    <div class="modal-header">
+      <h3 id="modalNoticeTitle">Notice Details</h3>
+      <button type="button" id="closeNoticeModalBtn" class="close-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="modalNoticePublished" class="notice-published-text"></p>
+      <div id="modalNoticeBody"></div>
+    </div>
+    <div class="modal-footer" id="modalNoticeActions"></div>
+  </div>
+</div>
+
 <!-- JOIN EVENT MODAL -->
 <div id="join-modal" class="modal-backdrop hidden" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="join-title">
@@ -588,7 +603,7 @@
 <script src="./events/events.js"></script>
 
 <!-- NOTICES SCRIPT -->
-<script src="./notices/notices.js" defer></script>
+<script src="./notices/notices.js"></script>
 
 <!-- HOMEPAGE SCRIPT -->
 <script src="./script.js"></script>
