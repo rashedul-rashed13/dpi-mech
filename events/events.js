@@ -1,4 +1,4 @@
-// events.js (Updated for Join Event YES/NO + Any URL Support)
+// events.js (Complete Updated Version: Join Event YES/NO + Any URL + Fallback to All Events)
 const EVENTS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=0&single=true&output=csv";
 
@@ -227,24 +227,28 @@ function renderHomeMarquee() {
 
   const today = getTodayISO();
   const upcoming = allEvents.filter((ev) => getEventStatus(ev, today) === "upcoming");
+  const isFallbackToAll = upcoming.length === 0 && allEvents.length > 0;
+  const itemsToScroll = isFallbackToAll ? allEvents : upcoming;
 
   if (countLabel) {
-    countLabel.textContent = `Upcoming Events (${upcoming.length})`;
+    countLabel.textContent = isFallbackToAll
+      ? `All Events (${itemsToScroll.length})`
+      : `Upcoming Events (${itemsToScroll.length})`;
   }
 
-  if (upcoming.length === 0) {
+  if (itemsToScroll.length === 0) {
     track.dataset.loop = "false";
     track.style.transform = "translate3d(0, 0, 0)";
     track.innerHTML = `<div class="empty-state">No upcoming events right now.</div>`;
     return;
   }
 
-  const cardsHTML = upcoming
+  const cardsHTML = itemsToScroll
     .map((ev) => buildEventCardHTML(ev, allEvents.indexOf(ev), today, false))
     .join("");
 
-  track.dataset.loop = upcoming.length > 1 ? "true" : "false";
-  track.innerHTML = upcoming.length > 1 ? cardsHTML + cardsHTML : cardsHTML;
+  track.dataset.loop = itemsToScroll.length > 1 ? "true" : "false";
+  track.innerHTML = itemsToScroll.length > 1 ? cardsHTML + cardsHTML : cardsHTML;
   startVerticalMarquee();
 }
 
