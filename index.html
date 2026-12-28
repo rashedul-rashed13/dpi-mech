@@ -615,8 +615,7 @@
 
   function splitCSVLine(line) {
     const out = [];
-    let cur = "";
-    let q = false;
+    let cur = "", q = false;
     for (let i = 0; i < line.length; i++) {
       const ch = line[i];
       if (ch === '"') {
@@ -625,32 +624,10 @@
       } else if (ch === "," && !q) {
         out.push(cur.trim());
         cur = "";
-      } else {
-        cur += ch;
-      }
+      } else cur += ch;
     }
     out.push(cur.trim());
     return out;
-  }
-
-  function parseSheet(csv) {
-    const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
-    if (lines.length < 2) return [];
-    const headers = splitCSVLine(lines[0]).map((h) => h.toLowerCase().trim());
-    const idxTitle = headers.findIndex((h) => h.includes("title") || h.includes("subject"));
-    const idxDate = headers.findIndex((h) => h.includes("date"));
-    const idxStatus = headers.findIndex((h) => h.includes("status"));
-    const idxUrl = headers.findIndex((h) => h.includes("url") || h.includes("link") || h.includes("file"));
-
-    return lines.slice(1).map((l) => {
-      const c = splitCSVLine(l);
-      return {
-        title: (c[idxTitle] || c[1] || c[0] || "").trim(),
-        date: (c[idxDate] || "").trim(),
-        status: (c[idxStatus] || "published").trim().toLowerCase(),
-        url: (c[idxUrl] || "").trim(),
-      };
-    }).filter((n) => n.title && n.status !== "unpublished");
   }
 
   function esc(s) {
@@ -659,39 +636,177 @@
     }[m]));
   }
 
+  function cleanUrl(raw) {
+    const s = String(raw || "").trim();
+    if (!s || /^(javascript|data|vbscript|file):/i.test(s)) return "";
+    if (/^(https?:\/\/|\/\/|mailto:|tel:)/i.test(s)) return s.startsWith("//") ? "https:" + s : s;
+    return /^[.\/]/.test(s) ? s : "https://" + s;
+  }
+
+  function isImageUrl(url) {
+    const clean = String(url || "").split("?")[0].split("#")[0].trim();
+    return /\.(jpe?g|png|gif|webp|avif)$/i.test(clean) || /res\.cloudinary\.com\/.+\/image\/upload\//i.test(clean);
+  }
+
+  function parseLinks(rawFileUrl) {
+    return String(rawFileUrl || "")
+      .split(/\r?\n|\|/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l, i) => {
+        const m = l.match(/^([^:\r\n]+?)\s*(?:-|:|–|—)\s*((?:https?:\/\/|www\.)?\S+)$/i);
+        if (m) {
+          const url = cleanUrl(m[2]);
+          return url ? { label: m[1].trim(), url } : null;
+        }
+        const url = cleanUrl(l);
+        return url ? { label: `Option ${i + 1}`, url } : null;
+      })
+      .filter(Boolean);
+  }
+
+  function normalizeDate(raw) {
+    const s = String(raw || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const d = new Date(s);
+    if (!Number.isNaN(d.getTime())) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    return s;
+  }
+
+  function parseSheet(csv) {
+    const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return [];
+    const headers = splitCSVLine(lines[0]).map((h) => h.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+    const idx = (names) => headers.findIndex((h) => names.some((n) => h === n || h.includes(n)));
+
+    const iTitle = idx(["title", "notice title", "subject"]);
+    const iDate = idx(["published date", "date", "event date"]);
+    const iStatus = idx(["status"]);
+    const iBtn = idx(["button", "button label", "action", "cta"]);
+    const iUrl = idx(["file url", "file_url", "url", "attachment", "link"]);
+    const iSummary = idx(["summary", "description", "details"]);
+
+    return lines.slice(1).map((l, i) => {
+      const c = splitCSVLine(l);
+      return {
+        id: `n-${i}`,
+        title: (c[iTitle] || c[1] || c[0] || "").trim(),
+        date: normalizeDate(c[iDate] || ""),
+        status: (c[iStatus] || "published").trim().toLowerCase(),
+        buttonLabel: (c[iBtn] || "").trim(),
+        fileUrl: (c[iUrl] || "").trim(),
+        summary: (c[iSummary] || "").trim(),
+      };
+    }).filter((n) => n.title && n.status === "published");
+  }
+
+  function buildLeftAction(n) {
+    const label = n.buttonLabel.trim();
+    const low = label.toLowerCase();
+    if (!label || ["none", "n/a", "na", "null", "নান"].includes(low)) return "";
+    const links = parseLinks(n.fileUrl);
+    if (!links.length) return "";
+    if (links.length > 1 || ["apply", "register", "application", "এপ্লাই", "রেজিস্টার"].includes(low)) {
+      return `<button type="button" class="notice-btn notice-btn-ghost" data-hard-choice="${esc(n.id)}">${esc(label)}</button>`;
+    }
+    const isDl = low === "download" || low === "ডাউনলোড";
+    const ext = /^https?:\/\//i.test(links[0].url);
+    const attrs = isDl && !ext ? "download" : 'target="_blank" rel="noopener noreferrer"';
+    return `<a class="notice-btn notice-btn-ghost" href="${esc(links[0].url)}" ${attrs}>${esc(label)}</a>`;
+  }
+
+  function openHardModal(notice, forceChoices) {
+    const modal = document.getElementById("noticeModal");
+    if (!modal) return;
+    const titleEl = document.getElementById("modalNoticeTitle");
+    const pubEl = document.getElementById("modalNoticePublished");
+    const bodyEl = document.getElementById("modalNoticeBody");
+    const actionsEl = document.getElementById("modalNoticeActions");
+    const links = parseLinks(notice.fileUrl);
+    const imgs = links.filter((x) => isImageUrl(x.url));
+
+    if (titleEl) titleEl.textContent = notice.title;
+    if (pubEl) pubEl.textContent = `Notice Published: ${notice.date || "—"}`;
+    if (bodyEl) {
+      const imgHtml = imgs.length
+        ? `<div class="notice-modal-preview">${imgs.map((im) => `<img src="${esc(im.url)}" alt="${esc(notice.title)}" class="notice-modal-image" loading="lazy">`).join("")}</div>`
+        : "";
+      bodyEl.innerHTML = `<p class="notice-modal-summary">${esc(notice.summary || "No additional details available.")}</p>${imgHtml}`;
+    }
+    if (actionsEl) {
+      if ((links.length > 1 || forceChoices) && links.length) {
+        actionsEl.innerHTML = `<div class="notice-role-choices">${
+          links.map((x) => `<a class="notice-btn notice-btn-primary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`).join("")
+        }</div>`;
+      } else if (links.length) {
+        actionsEl.innerHTML = `<a class="notice-btn notice-btn-primary" href="${esc(links[0].url)}" target="_blank" rel="noopener noreferrer">${esc(notice.buttonLabel || "Open")}</a>`;
+      } else {
+        actionsEl.innerHTML = "";
+      }
+    }
+    modal.hidden = false;
+    modal.classList.remove("hidden");
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+  }
+
   async function renderHomeNoticesNow() {
     const box = document.getElementById("homeNoticeTicker");
     if (!box) return;
-
     box.style.height = "270px";
     box.style.maxHeight = "270px";
     box.style.overflow = "hidden";
 
     try {
       const res = await fetch(`${SHEET_CSV}&_=${Date.now()}`, { cache: "no-store" });
-      const text = await res.text();
-      const items = parseSheet(text).filter((n) => n.status === "published" || n.status === "archive");
-
+      const items = parseSheet(await res.text());
       const label = document.getElementById("notices-count-label");
       if (label) label.textContent = `Notices (${items.length})`;
-
       if (!items.length) {
-        box.innerHTML = `<p style="padding:12px;">No notices found.</p>`;
+        box.innerHTML = `<p class="notice-published-text" style="padding:12px;">No notices available.</p>`;
         return;
       }
 
+      const byId = Object.fromEntries(items.map((n) => [n.id, n]));
       const cards = items.map((n) => `
-        <div class="notice-card event-card notice-home-card" style="margin-bottom:10px;">
+        <article class="notice-card" style="margin-bottom:14px;">
           <div class="notice-card-content">
             <h3 class="notice-card-title">${esc(n.title)}</h3>
             <p class="notice-published-text">Notice Published: ${esc(n.date || "—")}</p>
-            ${n.url ? `<a class="notice-btn notice-btn-primary" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Open</a>` : ""}
+            <div class="notice-card-actions">
+              ${buildLeftAction(n)}
+              <button type="button" class="notice-btn notice-btn-primary" data-hard-read="${esc(n.id)}">Read More</button>
+            </div>
           </div>
-        </div>
+        </article>
       `).join("");
 
       const loop = items.length > 1;
-      box.innerHTML = `<div id="homeNoticeHardTrack">${loop ? cards + cards + cards : cards}</div>`;
+      box.innerHTML = `<div id="homeNoticeHardTrack" class="notice-ticker-track">${loop ? cards + cards + cards : cards}</div>`;
+
+      if (!box.dataset.modalBound) {
+        box.dataset.modalBound = "1";
+        box.addEventListener("click", (e) => {
+          const r = e.target.closest("[data-hard-read]");
+          if (r && byId[r.dataset.hardRead]) return openHardModal(byId[r.dataset.hardRead], false);
+          const c = e.target.closest("[data-hard-choice]");
+          if (c && byId[c.dataset.hardChoice]) openHardModal(byId[c.dataset.hardChoice], true);
+        });
+      }
+
+      const closeBtn = document.getElementById("closeNoticeModalBtn");
+      const modal = document.getElementById("noticeModal");
+      if (closeBtn && modal && !closeBtn.dataset.hardBound) {
+        closeBtn.dataset.hardBound = "1";
+        closeBtn.addEventListener("click", () => {
+          modal.hidden = true;
+          modal.classList.add("hidden");
+          modal.classList.remove("open");
+          modal.setAttribute("aria-hidden", "true");
+        });
+      }
 
       const track = document.getElementById("homeNoticeHardTrack");
       const btn = document.getElementById("toggleTickerBtn");
@@ -714,16 +829,14 @@
         if (y >= cycle) y = 0;
         track.style.transform = `translate3d(0, -${y}px, 0)`;
       }, 35);
-    } catch (e) {
-      box.innerHTML = `<p style="padding:12px;">Notice load failed.</p>`;
+    } catch (_) {
+      box.innerHTML = `<p class="notice-published-text" style="padding:12px;">Notice load failed.</p>`;
     }
   }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", renderHomeNoticesNow);
-  } else {
-    renderHomeNoticesNow();
-  }
+  } else renderHomeNoticesNow();
 })();
 </script>
 
