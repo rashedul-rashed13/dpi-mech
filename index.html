@@ -613,6 +613,13 @@
   const SHEET_CSV =
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
+  const MONTH_MAP = {
+    jan: "01", january: "01", feb: "02", february: "02", mar: "03", march: "03",
+    apr: "04", april: "04", may: "05", jun: "06", june: "06", jul: "07", july: "07",
+    aug: "08", august: "08", sep: "09", sept: "09", september: "09",
+    oct: "10", october: "10", nov: "11", november: "11", dec: "12", december: "12"
+  };
+
   function parseCSVRows(text) {
     const clean = String(text || "").replace(/^\uFEFF/, "");
     const rows = [];
@@ -677,12 +684,31 @@
 
   function normalizeDate(raw) {
     const s = String(raw || "").trim();
+    if (!s) return "";
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const named = s.match(/^(\d{1,2})[-\/\s]([A-Za-z]+)[-\/\s](\d{2,4})$/);
+    if (named) {
+      const m = MONTH_MAP[named[2].toLowerCase()];
+      const y = named[3].length === 2 ? `20${named[3]}` : named[3];
+      if (m) return `${y}-${m}-${named[1].padStart(2, "0")}`;
+    }
+    const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
     const d = new Date(s);
     if (!Number.isNaN(d.getTime())) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
     return s;
+  }
+
+  function compareLatestFirst(a, b) {
+    const validA = /^\d{4}-\d{2}-\d{2}$/.test(a.date);
+    const validB = /^\d{4}-\d{2}-\d{2}$/.test(b.date);
+    if (validA && validB && a.date !== b.date) return b.date.localeCompare(a.date);
+    if (validA !== validB) return validB ? 1 : -1;
+    const numA = Number(String(a.id || "").replace(/\D+/g, "")) || 0;
+    const numB = Number(String(b.id || "").replace(/\D+/g, "")) || 0;
+    return numB - numA;
   }
 
   function parseSheet(csv) {
@@ -722,7 +748,7 @@
       });
     });
 
-    return list;
+    return list.sort(compareLatestFirst);
   }
 
   function buildLeftAction(n) {
@@ -732,12 +758,12 @@
     const links = parseLinks(n.fileUrl);
     if (!links.length) return "";
     if (links.length > 1 || ["apply", "register", "application", "এপ্লাই", "রেজিস্টার"].includes(low)) {
-      return `<button type="button" class="notice-btn notice-btn-ghost" data-hard-choice="${esc(n.id)}">${esc(label)}</button>`;
+      return `<button type="button" class="notice-btn notice-btn-ghost" data-hard-choice="${esc(n.id)}" style="padding:6px 12px;font-size:12.5px;">${esc(label)}</button>`;
     }
     const isDl = low === "download" || low === "ডাউনলোড";
     const ext = /^https?:\/\//i.test(links[0].url);
     const attrs = isDl && !ext ? "download" : 'target="_blank" rel="noopener noreferrer"';
-    return `<a class="notice-btn notice-btn-ghost" href="${esc(links[0].url)}" ${attrs}>${esc(label)}</a>`;
+    return `<a class="notice-btn notice-btn-ghost" href="${esc(links[0].url)}" ${attrs} style="padding:6px 12px;font-size:12.5px;">${esc(label)}</a>`;
   }
 
   function openHardModal(notice, forceChoices) {
@@ -782,6 +808,7 @@
     box.style.maxHeight = "270px";
     box.style.overflowY = "auto";
     box.style.overflowX = "hidden";
+    box.style.padding = "4px 2px";
 
     try {
       const res = await fetch(`${SHEET_CSV}&_=${Date.now()}`, { cache: "no-store" });
@@ -795,13 +822,13 @@
 
       const byId = Object.fromEntries(items.map((n) => [n.id, n]));
       const cardsHTML = items.map((n) => `
-        <article class="notice-card" style="margin-bottom:14px;">
-          <div class="notice-card-content">
-            <h3 class="notice-card-title">${esc(n.title)}</h3>
-            <p class="notice-published-text">Notice Published: ${esc(n.date || "—")}</p>
-            <div class="notice-card-actions">
+        <article class="notice-card" style="margin-bottom:10px;padding:12px 14px;border-radius:12px;">
+          <div class="notice-card-content" style="gap:6px;">
+            <h3 class="notice-card-title" style="font-size:15px;line-height:1.35;margin:0;">${esc(n.title)}</h3>
+            <p class="notice-published-text" style="font-size:12.5px;margin:0;">Notice Published: ${esc(n.date || "—")}</p>
+            <div class="notice-card-actions" style="margin-top:4px;gap:8px;">
               ${buildLeftAction(n)}
-              <button type="button" class="notice-btn notice-btn-primary" data-hard-read="${esc(n.id)}">Read More</button>
+              <button type="button" class="notice-btn notice-btn-primary" data-hard-read="${esc(n.id)}" style="padding:6px 12px;font-size:12.5px;">Read More</button>
             </div>
           </div>
         </article>
@@ -833,6 +860,7 @@
 
       const btn = document.getElementById("toggleTickerBtn");
       let paused = false;
+      let hoverPaused = false;
       if (btn && !btn.dataset.hardBound) {
         btn.dataset.hardBound = "1";
         btn.addEventListener("click", () => {
@@ -841,12 +869,23 @@
         });
       }
 
+      if (!box.dataset.hoverBound) {
+        box.dataset.hoverBound = "1";
+        box.addEventListener("mouseenter", () => { hoverPaused = true; });
+        box.addEventListener("mouseleave", () => { hoverPaused = false; });
+        box.addEventListener("touchstart", () => { hoverPaused = true; }, { passive: true });
+        box.addEventListener("touchend", () => { hoverPaused = false; });
+      }
+
+      const shouldScroll = items.length > 3 || (box.scrollHeight - box.clientHeight > 45);
+      if (!shouldScroll) return;
+
       let dir = 1;
       setInterval(() => {
-        if (paused) return;
+        if (paused || hoverPaused) return;
         const maxScroll = box.scrollHeight - box.clientHeight;
         if (maxScroll <= 4) return;
-        box.scrollTop += dir * 0.8;
+        box.scrollTop += dir * 0.75;
         if (box.scrollTop >= maxScroll) dir = -1;
         else if (box.scrollTop <= 0) dir = 1;
       }, 35);
