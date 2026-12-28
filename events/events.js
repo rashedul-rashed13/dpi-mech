@@ -1,4 +1,4 @@
-// events.js (Complete Updated Version with AM/PM Time)
+// events.js (Complete Updated Version: Third-Party URL Fix + AM/PM Time + YES/NO Join + Fallback)
 const EVENTS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=0&single=true&output=csv";
 
@@ -50,8 +50,16 @@ function getField(item, candidates) {
 function normalizeJoinUrl(raw) {
   const s = String(raw || "").trim();
   if (!s) return "";
-  if (/^javascript:/i.test(s)) return "";
-  return s;
+
+  if (/^(javascript|data|vbscript|file):/i.test(s)) return "";
+
+  if (/^(https?:\/\/|\/\/|mailto:|tel:)/i.test(s)) {
+    return s.startsWith("//") ? `https:${s}` : s;
+  }
+
+  if (/^[.\/]/.test(s)) return s;
+
+  return `https://${s}`;
 }
 
 function getVenueLabel(eventType) {
@@ -224,7 +232,6 @@ function buildEventCardHTML(ev, index, today, isListView = false) {
     .filter(Boolean)
     .join(" • ");
 
-  // Show Join Event ONLY when upcoming + Join Event = YES + Url is present
   const showJoinButton = status === "upcoming" && ev.joinEnabled && Boolean(ev.joinUrl);
 
   return `
@@ -507,8 +514,6 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAllEventsList();
   });
 
-  // Document-level delegation for Details button & modal close
-  // Join Event links (<a>) open directly in a new tab
   document.addEventListener("click", (e) => {
     const closeBtn = e.target.closest("[data-close-modal]");
     if (closeBtn) {
