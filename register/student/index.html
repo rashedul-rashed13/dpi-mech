@@ -11,6 +11,347 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./style.css" />
+  <style>
+    :root {
+      --modal-green: #092c26;
+      --modal-green-light: #103e35;
+      --modal-gold: #c9a646;
+      --modal-gold-light: #e5cf82;
+      --modal-white: #ffffff;
+    }
+
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 20, 16, 0.68);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+    }
+
+    .success-modal {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      color: var(--modal-white);
+      background:
+        radial-gradient(circle at top, #174b3e 0%, transparent 45%),
+        linear-gradient(145deg, #103e35, #061e19 80%);
+      border: 1px solid rgba(229, 207, 130, 0.65);
+      box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.45),
+        inset 0 0 35px rgba(201, 166, 70, 0.04);
+      animation: statusModalShow 0.45s ease;
+    }
+
+    @keyframes statusModalShow {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .success-modal .modal-decoration {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border: 1px solid rgba(201, 166, 70, 0.07);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .success-modal .modal-decoration.one {
+      top: -100px;
+      left: -80px;
+      box-shadow:
+        0 0 0 25px rgba(201, 166, 70, 0.025),
+        0 0 0 50px rgba(201, 166, 70, 0.02);
+    }
+
+    .success-modal .modal-decoration.two {
+      bottom: -120px;
+      right: -90px;
+      box-shadow:
+        0 0 0 25px rgba(201, 166, 70, 0.025),
+        0 0 0 50px rgba(201, 166, 70, 0.02);
+    }
+
+    .success-modal .close-modal {
+      position: absolute;
+      top: 17px;
+      right: 17px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(229, 207, 130, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+      font-size: 23px;
+      line-height: 1;
+      cursor: pointer;
+      transition: 0.25s;
+      z-index: 2;
+    }
+
+    .success-modal .close-modal:hover {
+      background: var(--modal-gold);
+      color: var(--modal-green);
+      transform: rotate(90deg);
+    }
+
+    .success-modal .modal-content {
+      position: relative;
+      z-index: 1;
+      padding: 38px 38px 25px;
+      text-align: center;
+    }
+
+    .success-modal .success-icon {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 23px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--modal-green);
+      font-size: 40px;
+      font-weight: bold;
+      background: linear-gradient(145deg, #f5df91, #c9a646);
+      box-shadow:
+        0 0 0 7px rgba(201, 166, 70, 0.09),
+        0 0 30px rgba(201, 166, 70, 0.15);
+    }
+
+    .success-modal .applicant-name {
+      color: var(--modal-gold-light);
+      font-family: Georgia, serif;
+      font-size: 30px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .success-modal .success-heading {
+      font-size: 20px;
+      line-height: 1.5;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .success-modal .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 23px;
+      border-radius: 50px;
+      color: #f7e7a8;
+      background: rgba(201, 166, 70, 0.12);
+      border: 1px solid rgba(201, 166, 70, 0.55);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .success-modal .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--modal-gold-light);
+      box-shadow: 0 0 10px var(--modal-gold);
+    }
+
+    .success-modal .information {
+      margin: 24px auto 25px;
+      max-width: 490px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.83);
+    }
+
+    .success-modal .information strong {
+      color: var(--modal-gold-light);
+      font-weight: 600;
+    }
+
+    .success-modal .gold-divider {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 25px 0;
+    }
+
+    .success-modal .gold-divider::before,
+    .success-modal .gold-divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, rgba(201, 166, 70, 0.6));
+    }
+
+    .success-modal .gold-divider::after {
+      background: linear-gradient(90deg, rgba(201, 166, 70, 0.6), transparent);
+    }
+
+    .success-modal .divider-symbol {
+      color: var(--modal-gold);
+      font-size: 15px;
+    }
+
+    .success-modal .thank-you {
+      font-family: Georgia, serif;
+      font-size: 29px;
+      font-style: italic;
+      color: var(--modal-gold-light);
+      margin-bottom: 9px;
+    }
+
+    .success-modal .association-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: 0.3px;
+    }
+
+    .success-modal .modal-footer {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(201, 166, 70, 0.18);
+    }
+
+    .success-modal .footer-link {
+      color: var(--modal-gold-light);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.25s;
+    }
+
+    .success-modal .footer-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .success-modal .footer-link .arrow {
+      font-size: 17px;
+    }
+
+    .success-modal .contact-wrapper {
+      position: relative;
+    }
+
+    .success-modal .contact-options {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: 30px;
+      width: 220px;
+      padding: 8px;
+      background: #103e35;
+      border: 1px solid rgba(201, 166, 70, 0.55);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      text-align: left;
+    }
+
+    .success-modal .contact-options.show {
+      display: block;
+      animation: statusModalShow 0.2s ease;
+    }
+
+    .success-modal .contact-options a {
+      display: block;
+      padding: 11px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      text-decoration: none;
+      border-radius: 7px;
+      transition: 0.2s;
+    }
+
+    .success-modal .contact-options a:hover {
+      background: rgba(201, 166, 70, 0.15);
+      color: var(--modal-gold-light);
+    }
+
+    @media (max-width: 520px) {
+      .success-overlay {
+        padding: 14px;
+      }
+
+      .success-modal {
+        border-radius: 18px;
+      }
+
+      .success-modal .modal-content {
+        padding: 30px 20px 20px;
+      }
+
+      .success-modal .success-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 34px;
+        margin-bottom: 20px;
+      }
+
+      .success-modal .applicant-name {
+        font-size: 24px;
+      }
+
+      .success-modal .success-heading {
+        font-size: 17px;
+      }
+
+      .success-modal .status-badge {
+        font-size: 12px;
+        padding: 10px 16px;
+      }
+
+      .success-modal .information {
+        font-size: 13px;
+        margin: 20px auto;
+      }
+
+      .success-modal .thank-you {
+        font-size: 25px;
+      }
+
+      .success-modal .association-name {
+        font-size: 12px;
+      }
+
+      .success-modal .modal-footer {
+        margin-top: 24px;
+        padding-top: 18px;
+        gap: 8px;
+      }
+
+      .success-modal .footer-link {
+        font-size: 11px;
+      }
+
+      .success-modal .contact-options {
+        width: 190px;
+      }
+    }
+  </style>
 </head>
 <body>
   <!-- Sticky Top Navigation Bar -->
@@ -528,6 +869,64 @@
       <div class="modal-footer">
         <button type="button" id="backToEditBtn" class="btn btn-secondary">Back to Edit</button>
         <button type="button" id="confirmBtn" class="btn btn-primary">Confirm &amp; Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emerald & Gold Status Modal (Submission & Already Applied) -->
+  <div class="success-overlay" id="statusModalOverlay" hidden>
+    <div class="success-modal" id="statusModalCard">
+      <div class="modal-decoration one"></div>
+      <div class="modal-decoration two"></div>
+
+      <button class="close-modal" id="closeStatusModal" type="button" aria-label="Close popup">&times;</button>
+
+      <div class="modal-content">
+        <div class="success-icon" id="statusModalIcon">✓</div>
+
+        <h2 class="applicant-name">
+          Dear <span id="statusApplicantName">Applicant</span>,
+        </h2>
+
+        <p class="success-heading" id="statusModalHeading">
+          Your Application Has Been Received Successfully.
+        </p>
+
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span id="statusModalBadgeText">Awaiting Verification</span>
+        </div>
+
+        <p class="information" id="statusModalInfo">
+          Please contact your <strong>Divisional Administration</strong> for verification and approval.
+        </p>
+
+        <div class="gold-divider">
+          <span class="divider-symbol">✦</span>
+        </div>
+
+        <h3 class="thank-you" id="statusModalClosing">Thank You!</h3>
+        <p class="association-name">Mechanical Alumni Association of DPI</p>
+
+        <div class="modal-footer">
+          <a href="../../index.html" class="footer-link">
+            <span class="arrow">←</span>
+            Back to Home
+          </a>
+
+          <div class="contact-wrapper">
+            <a href="#" class="footer-link" id="statusContactBtn">
+              Contact Administration
+              <span class="arrow">↗</span>
+            </a>
+
+            <div class="contact-options" id="statusContactOptions">
+              <a href="../../contact/divisional-administration/">Divisional Administration</a>
+              <a href="../../contact/session-representative/">Sessional Representative</a>
+              <a href="../../contact/central-administration/">Central Administration</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
