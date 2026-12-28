@@ -1,4 +1,4 @@
-// events.js (Complete Updated Version: Join Event YES/NO + Any URL + Fallback to All Events)
+// events.js (Complete Updated Version)
 const EVENTS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=0&single=true&output=csv";
 
@@ -52,6 +52,13 @@ function normalizeJoinUrl(raw) {
   if (!s) return "";
   if (/^javascript:/i.test(s)) return "";
   return s;
+}
+
+function getVenueLabel(eventType) {
+  const t = String(eventType || "").trim().toLowerCase();
+  if (t === "online") return "Platform";
+  if (t === "offline") return "Venue";
+  return "Location";
 }
 
 function normalizeDateISO(raw) {
@@ -183,7 +190,12 @@ function buildEventCardHTML(ev, index, today, isListView = false) {
   const { day, month } = parseDateParts(ev.eventDate);
   const status = getEventStatus(ev, today);
   const displayDate = formatDisplayDate(ev.eventDate);
-  const metaText = [displayDate, ev.location ? `📍 ${ev.location}` : ""]
+  const venueLabel = getVenueLabel(ev.eventType);
+  const metaText = [
+    displayDate,
+    ev.time ? `🕒 ${ev.time}` : "",
+    ev.location ? `${venueLabel}: ${ev.location}` : "",
+  ]
     .filter(Boolean)
     .join(" • ");
 
@@ -318,6 +330,7 @@ function renderAllEventsList() {
       !query ||
       ev.title.toLowerCase().includes(query) ||
       ev.category.toLowerCase().includes(query) ||
+      ev.eventType.toLowerCase().includes(query) ||
       ev.location.toLowerCase().includes(query) ||
       ev.description.toLowerCase().includes(query) ||
       ev.eventDate.toLowerCase().includes(query) ||
@@ -356,13 +369,15 @@ function openDetailsModal(ev) {
   const bodyEl = document.getElementById("details-body");
   if (titleEl) titleEl.textContent = ev.title;
   if (bodyEl) {
+    const venueLabel = getVenueLabel(ev.eventType);
     const showLinkInModal = ev.joinEnabled && Boolean(ev.joinUrl);
     bodyEl.innerHTML = `
       <div class="detail-meta-box">
         <div><strong>Date:</strong> ${escapeHTML(formatDisplayDate(ev.eventDate))}</div>
         ${ev.time ? `<div><strong>Time:</strong> ${escapeHTML(ev.time)}</div>` : ""}
         ${ev.category ? `<div><strong>Category:</strong> ${escapeHTML(ev.category)}</div>` : ""}
-        ${ev.location ? `<div><strong>Location:</strong> ${escapeHTML(ev.location)}</div>` : ""}
+        ${ev.eventType ? `<div><strong>Event Type:</strong> ${escapeHTML(ev.eventType)}</div>` : ""}
+        ${ev.location ? `<div><strong>${escapeHTML(venueLabel)}:</strong> ${escapeHTML(ev.location)}</div>` : ""}
       </div>
       <div class="detail-description">
         <p>${escapeHTML(ev.description || "No additional details available.")}</p>
@@ -393,13 +408,22 @@ async function loadEvents() {
         const joinUrl = normalizeJoinUrl(
           getField(row, ["url", "join url", "join_url", "registration_url", "link"])
         );
+        const eventType = getField(row, ["event type", "event_type", "type"]);
+        const location = getField(row, [
+          "location / platform",
+          "location/platform",
+          "location",
+          "platform",
+          "venue",
+        ]);
 
         return {
           title: getField(row, ["title", "event title", "name"]),
           eventDate: normalizeDateISO(getField(row, ["event date", "date", "event_date"])),
           time: getField(row, ["time"]),
-          category: getField(row, ["category", "type"]),
-          location: getField(row, ["location", "venue"]),
+          category: getField(row, ["category"]),
+          eventType,
+          location,
           description: getField(row, ["description", "details"]),
           status: getField(row, ["status"]).toLowerCase(),
           joinEnabled,
