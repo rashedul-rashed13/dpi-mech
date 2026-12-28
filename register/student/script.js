@@ -6,6 +6,9 @@
   const SUPABASE_URL = "https://cszefgpvuwkcbxgirwgc.supabase.co";
   const SUPABASE_KEY = "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
   const SUPABASE_TABLE = "alumni_registrations";
+  const REGISTERED_STORAGE_KEY = "dpi_alumni_registered_v1";
+  const LAST_SUBMISSION_KEY = "dpi_alumni_last_submission";
+  const THANK_YOU_PATH = "thank-you.html";
 
   const ALL_CITY_CORPS = {
     "Dhaka North City Corporation": [
@@ -152,7 +155,6 @@
   };
 
   const BD_MUNICIPALITIES = {
-    // Dhaka Division
     Dhaka: ["Dhamrai", "Dohar", "Savar"],
     Faridpur: ["Alfadanga", "Bhanga", "Boalmari", "Faridpur", "Madhukhali", "Nagarkanda"],
     Gazipur: ["Kaliakair", "Kaliganj", "Sreepur"],
@@ -166,8 +168,6 @@
     Rajbari: ["Goalanda", "Pangsha", "Rajbari"],
     Shariatpur: ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur", "Zajira"],
     Tangail: ["Basail", "Bhuapur", "Dhanbari", "Elenga", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Sakhipur", "Tangail"],
-
-    // Chattogram Division
     Bandarban: ["Bandarban", "Lama"],
     Brahmanbaria: ["Akhaura", "Bancharampur", "Brahmanbaria", "Kasba", "Nabinagar"],
     Chandpur: ["Chandpur", "Chengachar", "Faridganj", "Hajiganj", "Kachua", "Matlab", "Narayanpur", "Shahrasti"],
@@ -179,8 +179,6 @@
     Lakshmipur: ["Lakshmipur", "Raipur", "Ramganj", "Ramgati"],
     Noakhali: ["Basurhat", "Chatkhil", "Chowmuhani", "Hatiya", "Kabirhat", "Noakhali", "Senbagh", "Sonaimuri"],
     Rangamati: ["Baghaichhari", "Rangamati"],
-
-    // Rajshahi Division
     Bogura: ["Adamdighi", "Bogura", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Santahar", "Sariakandi", "Sherpur", "Shibganj", "Sonatala", "Talora"],
     Chapainawabganj: ["Chapainawabganj", "Nachole", "Rohanpur", "Shibganj"],
     Joypurhat: ["Akkelpur", "Joypurhat", "Kalai", "Khetlal", "Panchbibi"],
@@ -189,8 +187,6 @@
     Pabna: ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna", "Santhia", "Sujanagar"],
     Rajshahi: ["Bagha", "Bhabaniganj", "Charghat", "Durgapur", "Godagari", "Kakanhat", "Katakhali", "Keshorehat", "Mundumala", "Naohata", "Puthia", "Taherpur", "Tanore"],
     Sirajganj: ["Belkuchi", "Kazipur", "Raiganj", "Shahjadpur", "Sirajganj", "Tarash", "Ullahpara"],
-
-    // Khulna Division
     Bagerhat: ["Bagerhat", "Mongla Port", "Morrelganj"],
     Chuadanga: ["Alamdanga", "Chuadanga", "Darshana", "Jibannagar"],
     Jashore: ["Bagharpara", "Benapole", "Chaugachha", "Jashore", "Jhikargachha", "Keshabpur", "Manirampur", "Noapara"],
@@ -201,22 +197,16 @@
     Meherpur: ["Gangni", "Meherpur"],
     Narail: ["Kalia", "Lohagara", "Narail"],
     Satkhira: ["Kalaroa", "Satkhira", "Shyamnagar"],
-
-    // Sylhet Division
     Habiganj: ["Ajmiriganj", "Chunarughat", "Habiganj", "Madhabpur", "Nabiganj", "Shaistaganj"],
-    Moulvibazar: ["Barlekha", "Kamalganj", "Kulaura", "Moulvibazar", "Sreemangal"],
+    Moulvibazar: ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar", "Rajnagar", "Sreemangal"],
     Sunamganj: ["Chhatak", "Derai", "Jagannathpur", "Sunamganj"],
     Sylhet: ["Beanibazar", "Bishwanath", "Golapganj", "Kanaighat", "Zakiganj"],
-
-    // Barishal Division
     Barguna: ["Amtali", "Barguna", "Betagi", "Patharghata"],
     Barishal: ["Bakerganj", "Banaripara", "Gaurnadi", "Mehendiganj", "Muladi", "Wazirpur"],
     Bhola: ["Bhola", "Borhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan"],
     Jhalokathi: ["Jhalokathi", "Nalchity"],
     Patuakhali: ["Bauphal", "Galachipa", "Kalapara", "Kuakata", "Patuakhali"],
     Pirojpur: ["Bhandaria", "Mathbaria", "Pirojpur", "Swarupkathi"],
-
-    // Rangpur Division
     Dinajpur: ["Birampur", "Birganj", "Biral", "Bochaganj", "Dinajpur", "Fulbari", "Ghoraghat", "Hakimpur", "Parbatipur", "Setabganj"],
     Gaibandha: ["Gaibandha", "Gobindaganj", "Palashbari", "Sundarganj"],
     Kurigram: ["Kurigram", "Nageshwari", "Ulipur"],
@@ -225,10 +215,8 @@
     Panchagarh: ["Boda", "Debiganj", "Panchagarh"],
     Rangpur: ["Badarganj", "Haragachh", "Pirganj"],
     Thakurgaon: ["Pirganj", "Ranisankail", "Thakurgaon"],
-
-    // Mymensingh Division
     Jamalpur: ["Bakshiganj", "Dewanganj", "Islampur", "Jamalpur", "Madarganj", "Melandaha", "Sarishabari", "Hazrabari"],
-    Mymensingh: ["Bhaluka", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Nandail", "Phulpur", "Trishal"],
+    Mymensingh: ["Bhaluka", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Nandail", "Phulpur", "Tara Khanda", "Trishal"],
     Netrokona: ["Durgapur", "Kendua", "Madan", "Mohanganj", "Netrokona"],
     Sherpur: ["Nakla", "Nalitabari", "Sherpur", "Sreebardi"]
   };
@@ -257,6 +245,151 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function normalizeIdentifier(val) {
+    return String(val ?? "").trim().toLowerCase();
+  }
+
+  function getLocalRegisteredRecord() {
+    try {
+      const raw = localStorage.getItem(REGISTERED_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveLocalRegisteredRecord(record) {
+    try {
+      localStorage.setItem(REGISTERED_STORAGE_KEY, JSON.stringify(record));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function saveLastSubmissionSummary(photoUrl, entries) {
+    try {
+      sessionStorage.setItem(
+        LAST_SUBMISSION_KEY,
+        JSON.stringify({
+          photoUrl: photoUrl || "",
+          entries: entries || [],
+          submittedAt: new Date().toISOString()
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function isStandalonePreviewEnv() {
+    return (
+      window.location.protocol === "blob:" ||
+      window.location.protocol === "data:" ||
+      window.location.protocol === "about:" ||
+      (window.frameElement && window.location.origin === "null")
+    );
+  }
+
+  function redirectToThankYou(entries, photoUrl) {
+    saveLastSubmissionSummary(photoUrl, entries);
+
+    if (isStandalonePreviewEnv()) {
+      showToast(`Preview mode: would redirect to ${THANK_YOU_PATH}.`);
+      return;
+    }
+
+    window.location.assign(THANK_YOU_PATH);
+  }
+
+  function showStatusGateView(options = {}) {
+    const {
+      badge = "Already You Are Registered",
+      message = "You are already applied. Please wait for approval.",
+      tone = "warning"
+    } = typeof options === "string" ? { message: options } : options;
+
+    const formWorkspace = document.getElementById("formWorkspace");
+    const submittedSummaryView = document.getElementById("submittedSummaryView");
+    const registerAnotherBtn = document.getElementById("registerAnotherBtn");
+
+    if (registerAnotherBtn) registerAnotherBtn.remove();
+    if (formWorkspace) formWorkspace.hidden = true;
+    if (submittedSummaryView) submittedSummaryView.hidden = false;
+
+    const palette =
+      tone === "verified"
+        ? { bg: "#ecfdf5", border: "#059669", text: "#065f46" }
+        : { bg: "#fffbeb", border: "#f59e0b", text: "#92400e" };
+
+    let noticeEl = document.getElementById("registrationStatusGate");
+    if (!noticeEl && submittedSummaryView) {
+      noticeEl = document.createElement("div");
+      noticeEl.id = "registrationStatusGate";
+      submittedSummaryView.prepend(noticeEl);
+    }
+
+    if (noticeEl) {
+      noticeEl.style.cssText = [
+        `background:${palette.bg}`,
+        `border-left:4px solid ${palette.border}`,
+        `color:${palette.text}`,
+        "padding:14px 16px",
+        "margin-bottom:16px",
+        "border-radius:8px",
+        "line-height:1.5"
+      ].join(";");
+
+      noticeEl.innerHTML = `
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px;">${escapeHtml(badge)}</div>
+        <div style="font-size:13.5px;">${escapeHtml(message)}</div>
+      `;
+    }
+  }
+
+  function classifyRecordStatus(row) {
+    if (!row || typeof row !== "object") return "applied";
+    const rawStatus = String(row.status ?? row.verification_status ?? row.state ?? "")
+      .trim()
+      .toLowerCase();
+    const isVerified =
+      row.is_verified === true ||
+      row.verified === true ||
+      ["verified", "approved", "alumni", "member", "active"].includes(rawStatus);
+    return isVerified ? "verified" : "applied";
+  }
+
+  async function lookupRegistrationInSupabase(email, nidBrc) {
+    const cleanEmail = normalizeIdentifier(email);
+    const cleanNid = normalizeIdentifier(nidBrc);
+    const filters = [];
+
+    if (cleanEmail) {
+      filters.push(`form_data->>Email.ilike.${encodeURIComponent(cleanEmail)}`);
+    }
+    if (cleanNid) {
+      filters.push(`form_data->>NID/BRC Number.eq.${encodeURIComponent(cleanNid)}`);
+    }
+    if (filters.length === 0) return null;
+
+    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&or=(${filters.join(",")})&limit=1`;
+    const res = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
+      }
+    });
+
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+
+    return {
+      exists: true,
+      state: classifyRecordStatus(rows[0]),
+      row: rows[0]
+    };
   }
 
   function showToast(message) {
@@ -320,11 +453,7 @@
       { id: "directoryNavLink", label: "Alumni Directory" }
     ];
 
-    const isStandalonePreview =
-      window.location.protocol === "blob:" ||
-      window.location.protocol === "data:" ||
-      window.location.protocol === "about:" ||
-      (window.frameElement && window.location.origin === "null");
+    const isStandalonePreview = isStandalonePreviewEnv();
 
     navLinks.forEach(({ id, label }) => {
       const link = document.getElementById(id);
@@ -1414,9 +1543,38 @@
       const originalText = confirmBtn.textContent;
       confirmBtn.disabled = true;
       confirmBtn.textContent = "Submitting...";
-      showToast("Uploading photo & saving registration...");
+      showToast("Checking registration & saving...");
 
       try {
+        const emailVal = document.getElementById("emailAddress").value;
+        const nidVal = document.getElementById("nidBrcNumber").value;
+
+        const existing = await lookupRegistrationInSupabase(emailVal, nidVal);
+        if (existing && existing.exists) {
+          previewModal.hidden = true;
+          saveLocalRegisteredRecord({
+            email: normalizeIdentifier(emailVal),
+            nid: normalizeIdentifier(nidVal),
+            state: existing.state
+          });
+          if (existing.state === "verified") {
+            showStatusGateView({
+              badge: "You are already alumni member",
+              message: "আপনি ইতিমধ্যে ভেরিফাইড অ্যালামনাই মেম্বার হিসেবে নিবন্ধিত আছেন।",
+              tone: "verified"
+            });
+          } else {
+            showStatusGateView({
+              badge: "You are already applied",
+              message: "আপনার আবেদনটি ইতিমধ্যে জমা হয়েছে। অনুগ্রহ করে অনুমোদনের জন্য অপেক্ষা করুন।",
+              tone: "warning"
+            });
+          }
+          showToast("Registration already exists.");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
         let uploadedPhotoUrl = "";
         const photoFile = photoInput.files && photoInput.files[0];
         if (photoFile) {
@@ -1427,20 +1585,19 @@
         const payload = {
           photo_url: uploadedPhotoUrl,
           form_data: formMap,
+          status: "pending",
           submitted_at: new Date().toISOString()
         };
 
         await saveToSupabase(payload);
+        saveLocalRegisteredRecord({
+          email: normalizeIdentifier(emailVal),
+          nid: normalizeIdentifier(nidVal),
+          state: "applied"
+        });
 
         previewModal.hidden = true;
-        document.getElementById("submittedSummaryBody").innerHTML = renderRows(
-          latestEntries,
-          uploadedPhotoUrl || latestPhotoDataUrl
-        );
-        document.getElementById("formWorkspace").hidden = true;
-        document.getElementById("submittedSummaryView").hidden = false;
-        showToast("Registration confirmed & saved.");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        redirectToThankYou(latestEntries, uploadedPhotoUrl || latestPhotoDataUrl);
       } catch (err) {
         console.error(err);
         showToast(err.message || "Submit failed. Check table/RLS or API key.");
@@ -1450,36 +1607,39 @@
       }
     };
 
-    document.getElementById("registerAnotherBtn").onclick = () => {
-      document.getElementById("membershipForm").reset();
-      clearValidationErrors();
-      emergencyRelationshipOtherWrap.hidden = true;
-      diplomaDeptOtherWrap.hidden = true;
-      diplomaDeptNotice.hidden = true;
-      document.getElementById("diplomaSessionOtherWrap").hidden = true;
-      document.getElementById("universityOtherWrap").hidden = true;
-      studyProgramOtherWrap.hidden = true;
-      studyDepartmentOtherWrap.hidden = true;
-      higherStudyGraduate.checked = false;
-      higherStudyPassingYearWrap.hidden = true;
-      photoPreviewImg.src = "";
-      photoPreviewImg.hidden = true;
-      photoPlaceholder.hidden = false;
-      removePhotoBtn.hidden = true;
-      fileNameLabel.textContent = "No file chosen";
-      addressState.present.mode = null;
-      addressState.permanent.mode = null;
-      document.getElementById("presentAddressDynamic").hidden = true;
-      permanentDynamic.hidden = true;
-      document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
-      permanentPills.classList.remove("is-disabled");
-      diplomaSection.hidden = true;
-      alliedSection.hidden = true;
-      searchableInstances.forEach((s) => s.reset());
-      syncCurrentStatus();
-      document.getElementById("submittedSummaryView").hidden = true;
-      document.getElementById("formWorkspace").hidden = false;
-    };
+    const registerAnotherBtn = document.getElementById("registerAnotherBtn");
+    if (registerAnotherBtn) registerAnotherBtn.remove();
+
+    const localRec = getLocalRegisteredRecord();
+    if (localRec && (localRec.email || localRec.nid)) {
+      lookupRegistrationInSupabase(localRec.email, localRec.nid)
+        .then((res) => {
+          const state = res && res.exists ? res.state : (localRec.state || "applied");
+          if (state === "verified") {
+            showStatusGateView({
+              badge: "You are already alumni member",
+              message: "আপনি ইতিমধ্যে ভেরিফাইড অ্যালামনাই মেম্বার হিসেবে নিবন্ধিত আছেন।",
+              tone: "verified"
+            });
+          } else {
+            showStatusGateView({
+              badge: "You are already applied",
+              message: "আপনার আবেদনটি ইতিমধ্যে জমা হয়েছে। অনুগ্রহ করে অনুমোদনের জন্য অপেক্ষা করুন।",
+              tone: "warning"
+            });
+          }
+        })
+        .catch(() => {
+          showStatusGateView({
+            badge: localRec.state === "verified" ? "You are already alumni member" : "You are already applied",
+            message:
+              localRec.state === "verified"
+                ? "আপনি ইতিমধ্যে ভেরিফাইড অ্যালামনাই মেম্বার হিসেবে নিবন্ধিত আছেন।"
+                : "আপনার আবেদনটি ইতিমধ্যে জমা হয়েছে। অনুগ্রহ করে অনুমোদনের জন্য অপেক্ষা করুন।",
+            tone: localRec.state === "verified" ? "verified" : "warning"
+          });
+        });
+    }
 
     bindTopNavFallback();
   }
