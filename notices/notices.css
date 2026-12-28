@@ -47,6 +47,7 @@
 .notice-ticker-box {
   position: relative;
   height: 270px;
+  max-height: 270px;
   overflow: hidden;
   border: 1px solid var(--nb-border);
   border-radius: 12px;
@@ -64,9 +65,8 @@
 /* Compact notice card matching event-card */
 .notice-card {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 10px;
   background: var(--nb-bg);
   border: 1px solid var(--nb-border);
   border-left: 4px solid var(--nb-primary);
@@ -74,6 +74,40 @@
   padding: 8px 11px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
   font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+}
+
+.notice-home-card .date-box {
+  flex: 0 0 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 4px;
+  border-radius: 8px;
+  background: var(--nb-surface);
+  border: 1px solid var(--nb-border);
+  color: var(--nb-primary);
+  line-height: 1.1;
+}
+
+.notice-home-card .date-day {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.notice-home-card .date-month {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.notice-card-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .notice-card-title {
@@ -94,7 +128,7 @@
   font-family: 'Poppins', 'Hind Siliguri', sans-serif;
 }
 
-/* Bottom row: Download + Read More */
+/* Bottom row: Action + Read More */
 .notice-card-actions {
   display: flex;
   align-items: center;
@@ -242,12 +276,15 @@
   border-color: var(--nb-primary);
 }
 
-/* Modal */
-.notice-modal-backdrop[hidden] {
+/* Modal (both archive .notice-modal-backdrop and home #noticeModal.modal-backdrop) */
+.notice-modal-backdrop[hidden],
+#noticeModal.modal-backdrop[hidden],
+#noticeModal.modal-backdrop.hidden {
   display: none;
 }
 
-.notice-modal-backdrop {
+.notice-modal-backdrop,
+#noticeModal.modal-backdrop.open {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.55);
@@ -304,8 +341,35 @@
   color: #374151;
 }
 
+.notice-modal-summary {
+  margin: 0 0 12px;
+}
+
+.notice-modal-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.notice-modal-image {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--nb-surface);
+  border: 1px solid var(--nb-border);
+}
+
 .notice-modal-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notice-role-choices {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
