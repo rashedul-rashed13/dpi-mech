@@ -1,79 +1,6 @@
-const eventsData = [
-  {
-    id: 1,
-    eventDate: "2026-12-25",
-    title: "Grand Alumni Reunion 2026",
-    category: "Reunion",
-    time: "10:00 AM - 05:00 PM",
-    location: "DPI Main Auditorium, Dhaka",
-    canJoin: true,
-    details: [
-      "Annual gathering for alumni across all batches to reconnect, network, and share memories.",
-      "Includes welcome session, batch introductions, cultural program, and lunch."
-    ]
-  },
-  {
-    id: 2,
-    eventDate: "2027-01-15",
-    title: "Career & Higher Study Seminar",
-    category: "Seminar",
-    time: "03:00 PM - 05:30 PM",
-    location: "Mechanical Dept. Seminar Room",
-    canJoin: true,
-    details: [
-      "Practical session on job preparation, internship pathways, and higher study opportunities.",
-      "Open Q&A with senior alumni mentors."
-    ]
-  },
-  {
-    id: 3,
-    eventDate: "2027-02-10",
-    title: "Annual Picnic & Cultural Night",
-    category: "Picnic",
-    time: "08:00 AM - 08:00 PM",
-    location: "Gazipur Resort & Park",
-    canJoin: true,
-    details: [
-      "Full-day outdoor picnic with morning breakfast, raffle draw, games, and evening cultural performance."
-    ]
-  },
-  {
-    id: 4,
-    eventDate: "2027-03-05",
-    title: "Alumni Cultural Sandhya",
-    category: "Cultural",
-    time: "05:30 PM - 09:00 PM",
-    location: "Central Shaheed Minar Stage, Campus",
-    canJoin: false,
-    details: [
-      "Evening music, poetry, and drama performances by current students and alumni members."
-    ]
-  },
-  {
-    id: 5,
-    eventDate: "2026-10-18",
-    title: "Freshers Reception & Orientation",
-    category: "Cultural",
-    time: "11:00 AM - 02:00 PM",
-    location: "DPI Campus Ground",
-    canJoin: false,
-    details: [
-      "Welcoming newly admitted students with department orientation and alumni guidance."
-    ]
-  },
-  {
-    id: 6,
-    eventDate: "2026-08-05",
-    title: "Industrial Automation Workshop",
-    category: "Workshop",
-    time: "02:00 PM - 05:00 PM",
-    location: "CAD/CAM Lab, DPI",
-    canJoin: false,
-    details: [
-      "Hands-on technical workshop covering PLC basics, sensors, and modern manufacturing practices."
-    ]
-  }
-];
+const EVENTS_CSV_URL = "YOUR_PUBLISHED_EVENTS_CSV_URL_HERE";
+
+let eventsData = [];
 
 const MONTHS_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
@@ -83,13 +10,101 @@ function getTodayStart() {
 }
 
 function parseEventDate(isoDateStr) {
-  const [year, month, day] = isoDateStr.split("-").map(Number);
+  const clean = String(isoDateStr || "").trim();
+  const parts = clean.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) {
+    const fallback = new Date(0);
+    return { dateObj: fallback, dayStr: "00", monthStr: "EVT", yearStr: "0000" };
+  }
+  const [year, month, day] = parts;
   return {
     dateObj: new Date(year, month - 1, day),
     dayStr: String(day).padStart(2, "0"),
     monthStr: MONTHS_SHORT[month - 1] || "EVT",
     yearStr: String(year)
   };
+}
+
+function parseCsvRows(csvText) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    const next = csvText[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+      if (ch === "\r") i++;
+    } else if (ch !== "\r") {
+      cell += ch;
+    }
+  }
+
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function mapCsvToEvents(csvText) {
+  const rows = parseCsvRows(csvText).filter((r) => r.some((c) => c.trim() !== ""));
+  if (rows.length < 2) return [];
+
+  const headers = rows[0].map((h) => h.trim().toLowerCase());
+  const idx = (name) => headers.indexOf(name);
+
+  return rows
+    .slice(1)
+    .map((cols, i) => {
+      const get = (name) => {
+        const pos = idx(name);
+        return pos >= 0 ? (cols[pos] || "").trim() : "";
+      };
+
+      const rawCanJoin = get("canjoin").toLowerCase();
+      const canJoin = rawCanJoin === "true" || rawCanJoin === "1" || rawCanJoin === "yes";
+
+      const rawDetails = get("details");
+      const details = rawDetails
+        ? rawDetails.split("||").map((s) => s.trim()).filter(Boolean)
+        : [];
+
+      const rawId = Number(get("id"));
+      const id = Number.isFinite(rawId) && rawId > 0 ? rawId : i + 1;
+
+      return {
+        id,
+        eventDate: get("eventdate"),
+        title: get("title"),
+        category: get("category") || "Seminar",
+        time: get("time"),
+        location: get("location"),
+        canJoin,
+        details
+      };
+    })
+    .filter((item) => item.title && item.eventDate);
 }
 
 function getEnrichedEvents() {
@@ -340,28 +355,15 @@ function handleCardAction(e) {
   }
 }
 
-if (marqueeTrack) {
-  marqueeTrack.addEventListener("click", handleCardAction);
-}
-
-if (allEventsList) {
-  allEventsList.addEventListener("click", handleCardAction);
-}
+if (marqueeTrack) marqueeTrack.addEventListener("click", handleCardAction);
+if (allEventsList) allEventsList.addEventListener("click", handleCardAction);
 
 if (marqueeViewport) {
-  marqueeViewport.addEventListener("mouseenter", () => {
-    isHoverPaused = true;
-  });
-  marqueeViewport.addEventListener("mouseleave", () => {
-    isHoverPaused = false;
-  });
-  marqueeViewport.addEventListener("touchstart", () => {
-    isHoverPaused = true;
-  }, { passive: true });
+  marqueeViewport.addEventListener("mouseenter", () => { isHoverPaused = true; });
+  marqueeViewport.addEventListener("mouseleave", () => { isHoverPaused = false; });
+  marqueeViewport.addEventListener("touchstart", () => { isHoverPaused = true; }, { passive: true });
   marqueeViewport.addEventListener("touchend", () => {
-    setTimeout(() => {
-      isHoverPaused = false;
-    }, 1200);
+    setTimeout(() => { isHoverPaused = false; }, 1200);
   });
 }
 
@@ -443,10 +445,32 @@ document.addEventListener("click", (e) => {
     closeModal(closeTrigger.getAttribute("data-close-modal"));
     return;
   }
-
   if (e.target.classList.contains("modal-backdrop")) {
     closeModal(e.target.id);
   }
 });
 
-renderHomeUpcomingMarquee();
+async function loadEventsFromCsv() {
+  renderHomeUpcomingMarquee();
+
+  if (!EVENTS_CSV_URL || EVENTS_CSV_URL.includes("YOUR_PUBLISHED_EVENTS_CSV_URL_HERE")) {
+    return;
+  }
+
+  try {
+    const cacheBustUrl = `${EVENTS_CSV_URL}${EVENTS_CSV_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
+    const res = await fetch(cacheBustUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const csvText = await res.text();
+    eventsData = mapCsvToEvents(csvText);
+    renderHomeUpcomingMarquee();
+    if (allEventsPage && !allEventsPage.classList.contains("hidden")) {
+      renderAllEvents();
+    }
+  } catch (err) {
+    console.warn("Events CSV fetch failed:", err);
+  }
+}
+
+loadEventsFromCsv();
