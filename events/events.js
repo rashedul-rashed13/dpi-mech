@@ -1,8 +1,12 @@
-// events.js (Updated)
+// events.js (Matched to your events.html)
 const EVENTS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=0&single=true&output=csv";
 
 let allEvents = [];
+let activeFilter = "all"; // "all" | "upcoming" | "previous"
+let isScrollPaused = false;
+let scrollAnimationId = null;
+let currentSelectedEvent = null;
 
 function normalizeKey(key) {
   return String(key || "")
@@ -30,9 +34,7 @@ function normalizeDateISO(raw) {
 
   const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
   if (dmy) {
-    const day = dmy[1].padStart(2, "0");
-    const month = dmy[2].padStart(2, "0");
-    return `${dmy[3]}-${month}-${day}`;
+    return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
   }
 
   const parsed = new Date(s);
@@ -69,9 +71,7 @@ function parseCSV(text) {
     } else if ((char === "\n" || char === "\r") && !insideQuotes) {
       if (char === "\r" && nextChar === "\n") i++;
       currentRow.push(currentCell.trim());
-      if (currentRow.some((cell) => cell !== "")) {
-        rows.push(currentRow);
-      }
+      if (currentRow.some((cell) => cell !== "")) rows.push(currentRow);
       currentRow = [];
       currentCell = "";
     } else {
@@ -81,9 +81,7 @@ function parseCSV(text) {
 
   if (currentCell || currentRow.length > 0) {
     currentRow.push(currentCell.trim());
-    if (currentRow.some((cell) => cell !== "")) {
-      rows.push(currentRow);
-    }
+    if (currentRow.some((cell) => cell !== "")) rows.push(currentRow);
   }
 
   if (rows.length < 2) return [];
@@ -91,9 +89,8 @@ function parseCSV(text) {
 
   return rows.slice(1).map((row) => {
     const obj = {};
-    headers.forEach((header, index) => {
-      if (!header) return;
-      obj[header] = (row[index] ?? "").trim();
+    headers.forEach((h, idx) => {
+      if (h) obj[h] = (row[idx] ?? "").trim();
     });
     return obj;
   });
@@ -101,15 +98,11 @@ function parseCSV(text) {
 
 function getTodayISO() {
   const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-function buildFetchUrl(baseUrl) {
-  const sep = baseUrl.includes("?") ? "&" : "?";
-  return `${baseUrl}${sep}_t=${Date.now()}`;
+function buildFetchUrl(url) {
+  return `${url}${url.includes("?") ? "&" : "?"}_t=${Date.now()}`;
 }
 
 function escapeHTML(str) {
@@ -121,185 +114,235 @@ function escapeHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-function getContainer() {
-  return (
-    document.getElementById("eventsContainer") ||
-    document.getElementById("events-list") ||
-    document.querySelector("[data-events-container]")
-  );
+function getEventStatus(ev, today) {
+  if (ev.status === "upcoming" || ev.status === "past") return ev.status;
+  return ev.eventDate >= today ? "upcoming" : "past";
 }
 
-async function loadEvents() {
-  const container = getContainer();
+function buildCardHTML(ev, index, today, compact = false) {
+  const status = getEventStatus(ev, today);
+  const badgeText = status === "upcoming" ? "Upcoming" : "Previous";
+  const badgeClass = status === "upcoming" ? "badge-upcoming" : "badge-previous";
+  const safeLink = /^https?:\/\//i.test(ev.link) ? ev.link : "";
 
-  try {
-    const response = await fetch(buildFetchUrl(EVENTS_CSV_URL), {
-      cache: "no-store",
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const csvText = await response.text();
-    const rawData = parseCSV(csvText);
-
-    allEvents = rawData
-      .map((row) => {
-        const title = getField(row, ["title", "event title", "name"]);
-        const rawDate = getField(row, ["event date", "date", "event_date"]);
-        const eventDate = normalizeDateISO(rawDate);
-        const category = getField(row, ["category", "type", "tag"]);
-        const location = getField(row, ["location", "venue", "place"]);
-        const description = getField(row, ["description", "details", "summary"]);
-        const status = getField(row, ["status"]).toLowerCase();
-        const link = getField(row, ["link", "url", "registration"]);
-
-        return {
-          title,
-          eventDate,
-          category,
-          location,
-          description,
-          status,
-          link,
-        };
-      })
-      .filter((ev) => ev.title && ev.eventDate)
-      .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
-
-    populateCategoryFilter(allEvents);
-    applyFilters();
-  } catch (error) {
-    console.error("Events load error:", error);
-    if (container) {
-      container.innerHTML =
-        `<p style="color:#b91c1c; text-align:center; padding:1rem;">ইভেন্ট ডেটা লোড করতে সমস্যা হয়েছে।</p>`;
-    }
-  }
+  return `
+    <article class="event-card ${compact ? "marquee-card" : ""}" data-event-index="${index}">
+      <div class="event-meta">
+        <span class="event-date">${escapeHTML(ev.eventDate)}</span>
+        <span class="event-badge ${badgeClass}">${badgeText}</span>
+        ${ev.category ? `<span class="event-category">${escapeHTML(ev.category)}</span>` : ""}
+      </div>
+      <h3 class="event-title">${escapeHTML(ev.title)}</h3>
+      ${ev.location ? `<p class="event-location">📍 ${escapeHTML(ev.location)}</p>` : ""}
+      ${!compact && ev.description ? `<p class="event-desc">${escapeHTML(ev.description)}</p>` : ""}
+      <div class="event-actions">
+        <button type="button" class="btn-secondary btn-details" data-action="details" data-index="${index}">Details</button>
+        ${status === "upcoming" ? `<button type="button" class="btn-primary btn-join" data-action="join" data-index="${index}">Join Event</button>` : ""}
+        ${safeLink ? `<a class="event-link" href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">Link</a>` : ""}
+      </div>
+    </article>
+  `;
 }
 
-function populateCategoryFilter(events) {
-  const categorySelect =
-    document.getElementById("categoryFilter") ||
-    document.getElementById("eventCategory");
-  if (!categorySelect) return;
+function renderHomeMarquee() {
+  const track = document.getElementById("home-events-track");
+  const countLabel = document.getElementById("upcoming-count-label");
+  if (!track) return;
 
-  const previousValue = categorySelect.value || "all";
-  const categories = [
-    ...new Set(events.map((e) => e.category).filter(Boolean)),
-  ].sort((a, b) => a.localeCompare(b));
-
-  categorySelect.innerHTML = `<option value="all">All Categories</option>`;
-  categories.forEach((cat) => {
-    const opt = document.createElement("option");
-    opt.value = cat;
-    opt.textContent = cat;
-    categorySelect.appendChild(opt);
-  });
-
-  if ([...categorySelect.options].some((o) => o.value === previousValue)) {
-    categorySelect.value = previousValue;
-  }
-}
-
-function applyFilters() {
-  const searchInput =
-    document.getElementById("searchInput") ||
-    document.getElementById("eventSearch");
-  const categorySelect =
-    document.getElementById("categoryFilter") ||
-    document.getElementById("eventCategory");
-  const statusSelect =
-    document.getElementById("statusFilter") ||
-    document.getElementById("eventStatus");
-
-  const query = searchInput ? searchInput.value.toLowerCase().trim() : "";
-  const category = categorySelect ? categorySelect.value : "all";
-  const status = statusSelect ? statusSelect.value.toLowerCase() : "all";
   const today = getTodayISO();
+  const upcoming = allEvents.filter((ev) => getEventStatus(ev, today) === "upcoming");
 
-  const filtered = allEvents.filter((event) => {
-    const matchesSearch =
-      !query ||
-      event.title.toLowerCase().includes(query) ||
-      event.description.toLowerCase().includes(query) ||
-      event.location.toLowerCase().includes(query) ||
-      event.category.toLowerCase().includes(query);
+  if (countLabel) {
+    countLabel.textContent = `Upcoming Events (${upcoming.length})`;
+  }
 
-    const matchesCategory = category === "all" || event.category === category;
-
-    const isUpcoming = event.eventDate >= today;
-    const effectiveStatus =
-      event.status === "upcoming" || event.status === "past"
-        ? event.status
-        : isUpcoming
-          ? "upcoming"
-          : "past";
-
-    const matchesStatus = status === "all" || effectiveStatus === status;
-
-    return matchesSearch && matchesCategory && matchesStatus;
-  });
-
-  renderEvents(filtered);
-}
-
-function renderEvents(events) {
-  const container = getContainer();
-  if (!container) return;
-
-  if (events.length === 0) {
-    container.innerHTML =
-      `<p style="text-align:center; padding:1.5rem;">কোনো ইভেন্ট পাওয়া যায়নি।</p>`;
+  if (upcoming.length === 0) {
+    track.innerHTML = `<p class="empty-state">No upcoming events right now.</p>`;
     return;
   }
 
+  const cards = upcoming.map((ev) => {
+    const idx = allEvents.indexOf(ev);
+    return buildCardHTML(ev, idx, today, true);
+  });
+
+  // Loop-এর জন্য ডাবল কার্ড
+  track.innerHTML = cards.join("") + cards.join("");
+  startMarqueeLoop();
+}
+
+function startMarqueeLoop() {
+  const viewport = document.getElementById("home-marquee-viewport");
+  const track = document.getElementById("home-events-track");
+  if (!viewport || !track) return;
+
+  if (scrollAnimationId) cancelAnimationFrame(scrollAnimationId);
+
+  const step = () => {
+    if (!isScrollPaused && track.scrollWidth > viewport.clientWidth) {
+      viewport.scrollLeft += 0.5;
+      if (viewport.scrollLeft >= track.scrollWidth / 2) {
+        viewport.scrollLeft = 0;
+      }
+    }
+    scrollAnimationId = requestAnimationFrame(step);
+  };
+
+  scrollAnimationId = requestAnimationFrame(step);
+}
+
+function renderAllEventsList() {
+  const listEl = document.getElementById("all-events-list");
+  const searchInput = document.getElementById("event-search-input");
+  const clearBtn = document.getElementById("clear-search-btn");
+  const categorySelect = document.getElementById("category-filter");
+  if (!listEl) return;
+
+  const query = (searchInput?.value || "").toLowerCase().trim();
+  const category = (categorySelect?.value || "all").toLowerCase();
   const today = getTodayISO();
 
-  container.innerHTML = events
-    .map((event) => {
-      const isUpcoming =
-        event.status === "upcoming"
-          ? true
-          : event.status === "past"
-            ? false
-            : event.eventDate >= today;
+  if (clearBtn) {
+    clearBtn.classList.toggle("hidden", query.length === 0);
+  }
 
-      const badgeText = isUpcoming ? "Upcoming" : "Past";
-      const badgeClass = isUpcoming ? "badge-upcoming" : "badge-past";
-      const safeLink = /^https?:\/\//i.test(event.link) ? event.link : "";
+  const filtered = allEvents.filter((ev) => {
+    const status = getEventStatus(ev, today);
+    const matchesTab =
+      activeFilter === "all" ||
+      (activeFilter === "upcoming" && status === "upcoming") ||
+      (activeFilter === "previous" && status === "past");
 
-      return `
-        <article class="event-card">
-          <div class="event-meta">
-            <span class="event-date">${escapeHTML(event.eventDate)}</span>
-            <span class="event-badge ${badgeClass}">${badgeText}</span>
-            ${event.category ? `<span class="event-category">${escapeHTML(event.category)}</span>` : ""}
-          </div>
-          <h3 class="event-title">${escapeHTML(event.title)}</h3>
-          ${event.location ? `<p class="event-location">📍 ${escapeHTML(event.location)}</p>` : ""}
-          ${event.description ? `<p class="event-desc">${escapeHTML(event.description)}</p>` : ""}
-          ${safeLink ? `<a class="event-link" href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">Details</a>` : ""}
-        </article>
-      `;
-    })
+    const matchesCategory =
+      category === "all" || ev.category.toLowerCase() === category;
+
+    const matchesSearch =
+      !query ||
+      ev.title.toLowerCase().includes(query) ||
+      ev.category.toLowerCase().includes(query) ||
+      ev.location.toLowerCase().includes(query) ||
+      ev.description.toLowerCase().includes(query) ||
+      ev.eventDate.toLowerCase().includes(query);
+
+    return matchesTab && matchesCategory && matchesSearch;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<p class="empty-state">No matching events found.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered
+    .map((ev) => buildCardHTML(ev, allEvents.indexOf(ev), today, false))
     .join("");
+}
+
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden", "false");
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+function handleEventActionClick(e) {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+
+  const idx = Number(btn.dataset.index);
+  const ev = allEvents[idx];
+  if (!ev) return;
+
+  if (btn.dataset.action === "details") {
+    currentSelectedEvent = ev;
+    document.getElementById("details-title").textContent = ev.title;
+    document.getElementById("details-body").innerHTML = `
+      <p><strong>Date:</strong> ${escapeHTML(ev.eventDate)}</p>
+      ${ev.category ? `<p><strong>Category:</strong> ${escapeHTML(ev.category)}</p>` : ""}
+      ${ev.location ? `<p><strong>Location:</strong> ${escapeHTML(ev.location)}</p>` : ""} ${ev.description ? `<p>${escapeHTML(ev.description)}</p>` : "<p>No additional details.</p>"}
+    `;
+    openModal("details-modal");
+  } else if (btn.dataset.action === "join") {
+    currentSelectedEvent = ev;
+    document.getElementById("join-title").textContent = `Join: ${ev.title}`;
+    document.getElementById("join-event-subtitle").textContent =
+      `${ev.eventDate}${ev.location ? ` • ${ev.location}` : ""}`;
+    document.getElementById("join-event-form")?.classList.remove("hidden");
+    document.getElementById("join-success-box")?.classList.add("hidden");
+    openModal("join-modal");
+  }
+}
+
+async function loadEvents() {
+  try {
+    const res = await fetch(buildFetchUrl(EVENTS_CSV_URL), { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const csvText = await res.text();
+    const rows = parseCSV(csvText);
+
+    allEvents = rows
+      .map((row) => ({
+        title: getField(row, ["title", "event title", "name"]),
+        eventDate: normalizeDateISO(getField(row, ["event date", "date", "event_date"])),
+        category: getField(row, ["category", "type"]),
+        location: getField(row, ["location", "venue"]),
+        description: getField(row, ["description", "details"]),
+        status: getField(row, ["status"]).toLowerCase(),
+        link: getField(row, ["link", "url"]),
+      }))
+      .filter((ev) => ev.title && ev.eventDate)
+      .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+
+    renderHomeMarquee();
+    renderAllEventsList();
+  } catch (err) {
+    console.error("Events load error:", err);
+    const track = document.getElementById("home-events-track");
+    const listEl = document.getElementById("all-events-list");
+    const msg = `<p class="error-state">ইভেন্ট ডেটা লোড করতে সমস্যা হয়েছে।</p>`;
+    if (track) track.innerHTML = msg;
+    if (listEl) listEl.innerHTML = msg;
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   loadEvents();
 
-  const searchInput =
-    document.getElementById("searchInput") ||
-    document.getElementById("eventSearch");
-  const categorySelect =
-    document.getElementById("categoryFilter") ||
-    document.getElementById("eventCategory");
-  const statusSelect =
-    document.getElementById("statusFilter") ||
-    document.getElementById("eventStatus");
+  // View More / Back
+  document.getElementById("view-more-btn")?.addEventListener("click", () => {
+    document.getElementById("home-events-section")?.classList.add("hidden");
+    document.getElementById("all-events-page")?.classList.remove("hidden");
+    renderAllEventsList();
+  });
 
-  if (searchInput) searchInput.addEventListener("input", applyFilters);
-  if (categorySelect) categorySelect.addEventListener("change", applyFilters);
-  if (statusSelect) statusSelect.addEventListener("change", applyFilters);
-});
+  document.getElementById("back-home-btn")?.addEventListener("click", () => {
+    document.getElementById("all-events-page")?.classList.add("hidden");
+    document.getElementById("home-events-section")?.classList.remove("hidden");
+  });
+
+  // Pause / Resume marquee
+  document.getElementById("toggle-scroll-btn")?.addEventListener("click", (e) => {
+    isScrollPaused = !isScrollPaused;
+    e.currentTarget.textContent = isScrollPaused ? "▶ Resume" : "⏸ Pause";
+  });
+
+  // Tabs
+  document.querySelectorAll(".tab-btn[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn[data-filter]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      renderAllEventsList();
+    });
+  });
+
+  // Search & Category
+  document.getElementById("event-search-input")?.addEventListener("input", renderAllEventsList);
+  document.getElementBy
