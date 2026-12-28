@@ -152,11 +152,85 @@
   };
 
   const BD_MUNICIPALITIES = {
-    Dhaka: ["Dohar", "Dhamrai", "Savar"],
-    Gazipur: ["Kaliakair", "Sreepur", "Kaliganj"],
-    Rajshahi: ["Godagari", "Bagha", "Charghat", "Puthia", "Tanore"],
-    Chattogram: ["Patiya", "Mirsharai", "Rangunia", "Banshkhali", "Sitakunda"],
-    Sylhet: ["Golapganj", "Beanibazar", "Kanaighat", "Zakiganj"]
+    // Dhaka Division
+    Dhaka: ["Dhamrai", "Dohar", "Savar"],
+    Faridpur: ["Alfadanga", "Bhanga", "Boalmari", "Faridpur", "Madhukhali", "Nagarkanda"],
+    Gazipur: ["Kaliakair", "Kaliganj", "Sreepur"],
+    Gopalganj: ["Gopalganj", "Kotalipara", "Muksudpur", "Tungipara"],
+    Kishoreganj: ["Bajitpur", "Bhairab", "Hossainpur", "Karimganj", "Katiadi", "Kishoreganj", "Kuliarchar", "Pakundia"],
+    Madaripur: ["Kalkini", "Madaripur", "Rajoir", "Shibchar"],
+    Manikganj: ["Manikganj", "Singair"],
+    Munshiganj: ["Mirkadim", "Munshiganj"],
+    Narayanganj: ["Araihazar", "Gopaldi", "Kanchan", "Sonargaon", "Tarabo"],
+    Narsingdi: ["Ghorashal", "Madhabdi", "Monohardi", "Narsingdi", "Raipura", "Shibpur"],
+    Rajbari: ["Goalanda", "Pangsha", "Rajbari"],
+    Shariatpur: ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur", "Zajira"],
+    Tangail: ["Basail", "Bhuapur", "Dhanbari", "Elenga", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Sakhipur", "Tangail"],
+
+    // Chattogram Division
+    Bandarban: ["Bandarban", "Lama"],
+    Brahmanbaria: ["Akhaura", "Bancharampur", "Brahmanbaria", "Kasba", "Nabinagar"],
+    Chandpur: ["Chandpur", "Chengachar", "Faridganj", "Hajiganj", "Kachua", "Matlab", "Narayanpur", "Shahrasti"],
+    Chattogram: ["Banshkhali", "Baraiyarhat", "Boalkhali", "Chandanaish", "Dohazari", "Fatikchhari", "Hathazari", "Mirsharai", "Nazirhat", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda"],
+    "Cox's Bazar": ["Chakaria", "Cox's Bazar", "Maheshkhali", "Teknaf"],
+    Cumilla: ["Barura", "Burichang", "Chandina", "Chauddagram", "Daudkandi", "Debidwar", "Homna", "Laksham", "Nangalkot"],
+    Feni: ["Chhagalnaiya", "Daganbhuiyan", "Feni", "Parshuram", "Sonagazi"],
+    Khagrachhari: ["Khagrachhari", "Matiranga", "Ramgarh"],
+    Lakshmipur: ["Lakshmipur", "Raipur", "Ramganj", "Ramgati"],
+    Noakhali: ["Basurhat", "Chatkhil", "Chowmuhani", "Hatiya", "Kabirhat", "Noakhali", "Senbagh", "Sonaimuri"],
+    Rangamati: ["Baghaichhari", "Rangamati"],
+
+    // Rajshahi Division
+    Bogura: ["Adamdighi", "Bogura", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Santahar", "Sariakandi", "Sherpur", "Shibganj", "Sonatala", "Talora"],
+    Chapainawabganj: ["Chapainawabganj", "Nachole", "Rohanpur", "Shibganj"],
+    Joypurhat: ["Akkelpur", "Joypurhat", "Kalai", "Khetlal", "Panchbibi"],
+    Naogaon: ["Dhamoirhat", "Naogaon", "Nazipur"],
+    Natore: ["Bagatipara", "Baraigram", "Bonpara", "Gopalpur", "Gurudaspur", "Naldanga", "Natore", "Singra"],
+    Pabna: ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna", "Santhia", "Sujanagar"],
+    Rajshahi: ["Bagha", "Bhabaniganj", "Charghat", "Durgapur", "Godagari", "Kakanhat", "Katakhali", "Keshorehat", "Mundumala", "Naohata", "Puthia", "Taherpur", "Tanore"],
+    Sirajganj: ["Belkuchi", "Kazipur", "Raiganj", "Shahjadpur", "Sirajganj", "Tarash", "Ullahpara"],
+
+    // Khulna Division
+    Bagerhat: ["Bagerhat", "Mongla Port", "Morrelganj"],
+    Chuadanga: ["Alamdanga", "Chuadanga", "Darshana", "Jibannagar"],
+    Jashore: ["Bagharpara", "Benapole", "Chaugachha", "Jashore", "Jhikargachha", "Keshabpur", "Manirampur", "Noapara"],
+    Jhenaidah: ["Harinakundu", "Jhenaidah", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
+    Khulna: ["Chalna", "Paikgachha"],
+    Kushtia: ["Bheramara", "Khoksa", "Kumarkhali", "Kushtia", "Mirpur"],
+    Magura: ["Magura"],
+    Meherpur: ["Gangni", "Meherpur"],
+    Narail: ["Kalia", "Lohagara", "Narail"],
+    Satkhira: ["Kalaroa", "Satkhira", "Shyamnagar"],
+
+    // Sylhet Division
+    Habiganj: ["Ajmiriganj", "Chunarughat", "Habiganj", "Madhabpur", "Nabiganj", "Shaistaganj"],
+    Moulvibazar: ["Barlekha", "Kamalganj", "Kulaura", "Moulvibazar", "Sreemangal"],
+    Sunamganj: ["Chhatak", "Derai", "Jagannathpur", "Sunamganj"],
+    Sylhet: ["Beanibazar", "Bishwanath", "Golapganj", "Kanaighat", "Zakiganj"],
+
+    // Barishal Division
+    Barguna: ["Amtali", "Barguna", "Betagi", "Patharghata"],
+    Barishal: ["Bakerganj", "Banaripara", "Gaurnadi", "Mehendiganj", "Muladi", "Wazirpur"],
+    Bhola: ["Bhola", "Borhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan"],
+    Jhalokathi: ["Jhalokathi", "Nalchity"],
+    Patuakhali: ["Bauphal", "Galachipa", "Kalapara", "Kuakata", "Patuakhali"],
+    Pirojpur: ["Bhandaria", "Mathbaria", "Pirojpur", "Swarupkathi"],
+
+    // Rangpur Division
+    Dinajpur: ["Birampur", "Birganj", "Biral", "Bochaganj", "Dinajpur", "Fulbari", "Ghoraghat", "Hakimpur", "Parbatipur", "Setabganj"],
+    Gaibandha: ["Gaibandha", "Gobindaganj", "Palashbari", "Sundarganj"],
+    Kurigram: ["Kurigram", "Nageshwari", "Ulipur"],
+    Lalmonirhat: ["Lalmonirhat", "Patgram"],
+    Nilphamari: ["Domar", "Jaldhaka", "Nilphamari", "Saidpur"],
+    Panchagarh: ["Boda", "Debiganj", "Panchagarh"],
+    Rangpur: ["Badarganj", "Haragachh", "Pirganj"],
+    Thakurgaon: ["Pirganj", "Ranisankail", "Thakurgaon"],
+
+    // Mymensingh Division
+    Jamalpur: ["Bakshiganj", "Dewanganj", "Islampur", "Jamalpur", "Madarganj", "Melandaha", "Sarishabari", "Hazrabari"],
+    Mymensingh: ["Bhaluka", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Nandail", "Phulpur", "Trishal"],
+    Netrokona: ["Durgapur", "Kendua", "Madan", "Mohanganj", "Netrokona"],
+    Sherpur: ["Nakla", "Nalitabari", "Sherpur", "Sreebardi"]
   };
 
   const DHAKA_POLY_DEPTS = [
