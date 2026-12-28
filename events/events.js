@@ -265,7 +265,8 @@ function handleEventActionClick(e) {
     document.getElementById("details-body").innerHTML = `
       <p><strong>Date:</strong> ${escapeHTML(ev.eventDate)}</p>
       ${ev.category ? `<p><strong>Category:</strong> ${escapeHTML(ev.category)}</p>` : ""}
-      ${ev.location ? `<p><strong>Location:</strong> ${escapeHTML(ev.location)}</p>` : ""} ${ev.description ? `<p>${escapeHTML(ev.description)}</p>` : "<p>No additional details.</p>"}
+      ${ev.location ? `<p><strong>Location:</strong> ${escapeHTML(ev.location)}</p>` : ""}
+      ${ev.description ? `<p>${escapeHTML(ev.description)}</p>` : "<p>No additional details.</p>"}
     `;
     openModal("details-modal");
   } else if (btn.dataset.action === "join") {
@@ -345,4 +346,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Search & Category
   document.getElementById("event-search-input")?.addEventListener("input", renderAllEventsList);
-  document.getElementBy
+  document.getElementById("category-filter")?.addEventListener("change", renderAllEventsList);
+  document.getElementById("clear-search-btn")?.addEventListener("click", () => {
+    const input = document.getElementById("event-search-input");
+    if (input) input.value = "";
+    renderAllEventsList();
+  });
+
+  // Card actions (Details / Join)
+  document.getElementById("home-events-track")?.addEventListener("click", handleEventActionClick);
+  document.getElementById("all-events-list")?.addEventListener("click", handleEventActionClick);
+
+  // Close modals
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+  });
+
+  // Join form submit
+  document.getElementById("join-event-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("join-name")?.value.trim() || "";
+    const batch = document.getElementById("join-batch")?.value.trim() || "";
+    const guests = document.getElementById("join-guests")?.value || "0";
+
+    document.getElementById("join-event-form")?.classList.add("hidden");
+    const confirmText = document.getElementById("join-confirmation-text");
+    if (confirmText) {
+      confirmText.textContent = `${name} (${batch}), your request for "${currentSelectedEvent?.title || "Event"}" with ${guests} guest(s) has been recorded.`;
+    }
+    document.getElementById("join-success-box")?.classList.remove("hidden");
+    e.target.reset();
+  });
+});
