@@ -1,4 +1,4 @@
-// events.js (Complete Updated Version)
+// events.js (Complete Updated Version with AM/PM Time)
 const EVENTS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=0&single=true&output=csv";
 
@@ -59,6 +59,30 @@ function getVenueLabel(eventType) {
   if (t === "online") return "Platform";
   if (t === "offline") return "Venue";
   return "Location";
+}
+
+function formatTime12Hour(rawTime) {
+  const s = String(rawTime || "").trim();
+  if (!s) return "";
+
+  const match = s.match(/^(\d{1,2})\s*:\s*(\d{2})(?:\s*:\s*\d{2})?(?:\s*(AM|PM))?$/i);
+  if (!match) return s;
+
+  let hour = Number(match[1]);
+  const minute = match[2];
+  const explicitPeriod = match[3]?.toUpperCase();
+
+  if (explicitPeriod) {
+    return `${hour}:${minute} ${explicitPeriod}`;
+  }
+
+  if (hour < 0 || hour > 23) return s;
+
+  const period = hour >= 12 ? "PM" : "AM";
+  hour = hour % 12;
+  if (hour === 0) hour = 12;
+
+  return `${hour}:${minute} ${period}`;
 }
 
 function normalizeDateISO(raw) {
@@ -190,10 +214,11 @@ function buildEventCardHTML(ev, index, today, isListView = false) {
   const { day, month } = parseDateParts(ev.eventDate);
   const status = getEventStatus(ev, today);
   const displayDate = formatDisplayDate(ev.eventDate);
+  const formattedTime = formatTime12Hour(ev.time);
   const venueLabel = getVenueLabel(ev.eventType);
   const metaText = [
     displayDate,
-    ev.time ? `🕒 ${ev.time}` : "",
+    formattedTime ? `🕒 ${formattedTime}` : "",
     ev.location ? `${venueLabel}: ${ev.location}` : "",
   ]
     .filter(Boolean)
@@ -370,11 +395,12 @@ function openDetailsModal(ev) {
   if (titleEl) titleEl.textContent = ev.title;
   if (bodyEl) {
     const venueLabel = getVenueLabel(ev.eventType);
+    const formattedTime = formatTime12Hour(ev.time);
     const showLinkInModal = ev.joinEnabled && Boolean(ev.joinUrl);
     bodyEl.innerHTML = `
       <div class="detail-meta-box">
         <div><strong>Date:</strong> ${escapeHTML(formatDisplayDate(ev.eventDate))}</div>
-        ${ev.time ? `<div><strong>Time:</strong> ${escapeHTML(ev.time)}</div>` : ""}
+        ${formattedTime ? `<div><strong>Time:</strong> ${escapeHTML(formattedTime)}</div>` : ""}
         ${ev.category ? `<div><strong>Category:</strong> ${escapeHTML(ev.category)}</div>` : ""}
         ${ev.eventType ? `<div><strong>Event Type:</strong> ${escapeHTML(ev.eventType)}</div>` : ""}
         ${ev.location ? `<div><strong>${escapeHTML(venueLabel)}:</strong> ${escapeHTML(ev.location)}</div>` : ""}
