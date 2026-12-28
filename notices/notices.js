@@ -1,4 +1,4 @@
-// notices.js (Home Title-Only Cards + Summary in Read More Modal + Live Sheet CSV)
+// notices.js (Clean Title + Published Date Cards, Conditional Download, Summary in Read More Modal)
 const GOOGLE_SHEET_NOTICE_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
@@ -204,10 +204,7 @@ function createNoticeCard(notice, isHome = false) {
           : ""
       }
       <div class="notice-card-content">
-        <div class="notice-card-head">
-          <h3 class="notice-card-title">${escapeHtml(notice.title)}</h3>
-          ${!isHome && notice.category ? `<span class="category-tag">${escapeHtml(notice.category)}</span>` : ""}
-        </div>
+        <h3 class="notice-card-title">${escapeHtml(notice.title)}</h3>
         <p class="notice-published-text">Notice Published: ${escapeHtml(notice.publishedDate || "—")}</p>
         <div class="notice-card-actions">
           ${downloadBtn}
@@ -238,10 +235,7 @@ function openNoticeModal(noticeId) {
   const actionsEl = document.getElementById("modalNoticeActions");
 
   if (titleEl) titleEl.textContent = item.title;
-  if (pubEl) {
-    const catPart = item.category ? ` • ${item.category}` : "";
-    pubEl.textContent = `Notice Published: ${item.publishedDate || "—"}${catPart}`;
-  }
+  if (pubEl) pubEl.textContent = `Notice Published: ${item.publishedDate || "—"}`;
   if (bodyEl) bodyEl.textContent = item.summary || "No additional details available.";
   if (actionsEl) actionsEl.innerHTML = buildDownloadLinkHTML(item, true);
 
