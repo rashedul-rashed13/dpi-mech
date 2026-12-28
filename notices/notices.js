@@ -25,6 +25,7 @@ const MONTH_MAP = {
 let activeNotices = [];
 let modalEventsInitialized = false;
 let noticeScrollRafId = null;
+let noticeScrollIntervalId = null;
 let noticeTickerPaused = false;
 let noticeTickerHoverPaused = false;
 
@@ -447,6 +448,10 @@ function initHomeTicker() {
     cancelAnimationFrame(noticeScrollRafId);
     noticeScrollRafId = null;
   }
+  if (noticeScrollIntervalId) {
+    clearInterval(noticeScrollIntervalId);
+    noticeScrollIntervalId = null;
+  }
 
   const homeNotices = activeNotices.filter((n) => n.status === "published");
 
@@ -457,26 +462,35 @@ function initHomeTicker() {
     countLabel.textContent = `Notices (${homeNotices.length})`;
   }
 
+  const viewport = target.viewportEl;
+  viewport.style.overflow = "hidden";
+  viewport.style.height = "270px";
+  viewport.style.maxHeight = "270px";
+
   if (!homeNotices.length) {
     const emptyHTML = `<p class="notice-published-text">No notices available.</p>`;
     if (target.trackEl) {
       target.trackEl.style.transform = "translate3d(0, 0, 0)";
       target.trackEl.innerHTML = emptyHTML;
     } else {
-      target.viewportEl.innerHTML = emptyHTML;
+      viewport.innerHTML = emptyHTML;
     }
     return;
   }
 
   const cardsHTML = homeNotices.map((n) => createNoticeCard(n, true)).join("");
-  const shouldLoop = homeNotices.length > 1;
   let track = target.trackEl;
 
   if (track) {
-    track.innerHTML = shouldLoop ? cardsHTML + cardsHTML : cardsHTML;
+    track.innerHTML = cardsHTML;
   } else {
-    target.viewportEl.innerHTML = `<div class="notice-ticker-track">${shouldLoop ? cardsHTML + cardsHTML : cardsHTML}</div>`;
-    track = target.viewportEl.querySelector(".notice-ticker-track");
+    viewport.innerHTML = `<div class="notice-ticker-track">${cardsHTML}</div>`;
+    track = viewport.querySelector(".notice-ticker-track");
+  }
+
+  const shouldLoop = homeNotices.length > 1 || track.scrollHeight > viewport.clientHeight;
+  if (shouldLoop) {
+    track.innerHTML = cardsHTML + cardsHTML + cardsHTML;
   }
 
   const toggleBtn =
@@ -490,44 +504,45 @@ function initHomeTicker() {
     });
   }
 
-  if (!target.viewportEl.dataset.hoverBound) {
-    target.viewportEl.dataset.hoverBound = "true";
-    target.viewportEl.addEventListener("mouseenter", () => {
-      noticeTickerHoverPaused = true;
-    });
-    target.viewportEl.addEventListener("mouseleave", () => {
-      noticeTickerHoverPaused = false;
-    });
-    target.viewportEl.addEventListener("touchstart", () => {
-      noticeTickerHoverPaused = true;
-    }, { passive: true });
-    target.viewportEl.addEventListener("touchend", () => {
-      noticeTickerHoverPaused = false;
-    });
-  }
-
-  if (!shouldLoop) {
-    track.style.transform = "translate3d(0, 0, 0)";
-    return;
-  }
-
-  let offset = 0;
-  const speed = 0.45;
-
-  function step() {
-    const halfHeight = track.scrollHeight / 2;
-    if (!noticeTickerPaused && !noticeTickerHoverPaused && halfHeight > 0) {
-      offset += speed;
-      if (offset >= halfHeight) {
-        offset = 0;
-      }
-      track.style.transform = `translate3d(0, -${offset}px, 0)`;
-    }
-    noticeScrollRafId = requestAnimationFrame(step);
+  if (!viewport.dataset.hoverBound) {
+    viewport.dataset.hoverBound = "true";
+    viewport.addEventListener("mouseenter", () => (noticeTickerHoverPaused = true));
+    viewport.addEventListener("mouseleave", () => (noticeTickerHoverPaused = false));
+    viewport.addEventListener("touchstart", () => (noticeTickerHoverPaused = true), { passive: true });
+    viewport.addEventListener("touchend", () => (noticeTickerHoverPaused = false));
   }
 
   track.style.transform = "translate3d(0, 0, 0)";
-  noticeScrollRafId = requestAnimationFrame(step);
+  if (!shouldLoop) return;
+
+  let offset = 0;
+  let lastTick = performance.now();
+  const speedPxPerSec = 32;
+
+  function applyStep(now) {
+    const dt = Math.min(0.1, (now - lastTick) / 1000);
+    lastTick = now;
+    const cycleHeight = track.scrollHeight / 3;
+    if (!noticeTickerPaused && !noticeTickerHoverPaused && cycleHeight > 10) {
+      offset += speedPxPerSec * dt;
+      if (offset >= cycleHeight) offset -= cycleHeight;
+      track.style.transform = `translate3d(0, -${offset.toFixed(2)}px, 0)`;
+    }
+  }
+
+  function rafLoop(now) {
+    applyStep(now);
+    noticeScrollRafId = requestAnimationFrame(rafLoop);
+  }
+
+  noticeScrollRafId = requestAnimationFrame(rafLoop);
+
+  noticeScrollIntervalId = setInterval(() => {
+    const now = performance.now();
+    if (now - lastTick > 120) {
+      applyStep(now);
+    }
+  }, 50);
 }
 
 function populateArchiveFilters(categoryEl, archiveEl, archivePool) {
