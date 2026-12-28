@@ -174,7 +174,7 @@
     Cumilla: ["Barura", "Burichang", "Chandina", "Chauddagram", "Daudkandi", "Debidwar", "Homna", "Laksham", "Nangalkot"],
     Feni: ["Chhagalnaiya", "Daganbhuiyan", "Feni", "Parshuram", "Sonagazi"],
     Khagrachhari: ["Khagrachhari", "Matiranga", "Ramgarh"],
-    Lakshmipur: ["Kamalnagar", "Lakshmipur", "Raipur", "Ramganj", "Ramgati"],
+    Lakshmipur: ["Lakshmipur", "Raipur", "Ramganj", "Ramgati"],
     Noakhali: ["Basurhat", "Chatkhil", "Chowmuhani", "Hatiya", "Kabirhat", "Noakhali", "Senbagh", "Sonaimuri"],
     Rangamati: ["Baghaichhari", "Rangamati"],
     Bogura: ["Adamdighi", "Bogura", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Santahar", "Sariakandi", "Sherpur", "Shibganj", "Sonatala", "Talora"],
@@ -216,7 +216,7 @@
     Jamalpur: ["Bakshiganj", "Dewanganj", "Islampur", "Jamalpur", "Madarganj", "Melandaha", "Sarishabari", "Hazrabari"],
     Mymensingh: ["Bhaluka", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Nandail", "Phulpur", "Tara Khanda", "Trishal"],
     Netrokona: ["Durgapur", "Kendua", "Madan", "Mohanganj", "Netrokona"],
-    Sherpur: ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur", "Sreebardi"]
+    Sherpur: ["Nakla", "Nalitabari", "Sherpur", "Sreebardi"]
   };
 
   const DHAKA_POLY_DEPTS = [
@@ -258,7 +258,7 @@
     }
   }
 
-  function saveLocalRegisteredRecord(email, nid, roll, reg, name) {
+  function saveLocalRegisteredRecord(email, nid, roll, reg) {
     try {
       localStorage.setItem(
         REGISTERED_STORAGE_KEY,
@@ -266,64 +266,12 @@
           email: normalizeIdentifier(email),
           nid: normalizeIdentifier(nid),
           roll: normalizeIdentifier(roll),
-          reg: normalizeIdentifier(reg),
-          name: String(name || "").trim()
+          reg: normalizeIdentifier(reg)
         })
       );
     } catch {
       // ignore storage errors
     }
-  }
-
-  function openStatusModal({ name, heading, badge, info, closing, icon }) {
-    const overlay = document.getElementById("statusModalOverlay");
-    if (!overlay) return false;
-
-    const nameEl = document.getElementById("statusApplicantName");
-    const headingEl = document.getElementById("statusModalHeading");
-    const badgeEl = document.getElementById("statusModalBadgeText");
-    const infoEl = document.getElementById("statusModalInfo");
-    const closingEl = document.getElementById("statusModalClosing");
-    const iconEl = document.getElementById("statusModalIcon");
-
-    if (nameEl) nameEl.textContent = String(name || "").trim() || "Applicant";
-    if (headingEl) headingEl.textContent = heading;
-    if (badgeEl) badgeEl.textContent = badge;
-    if (infoEl) infoEl.innerHTML = info;
-    if (closingEl) closingEl.textContent = closing;
-    if (iconEl) iconEl.textContent = icon || "✓";
-
-    overlay.hidden = false;
-    overlay.style.display = "flex";
-    return true;
-  }
-
-  function bindStatusModalEvents() {
-    const overlay = document.getElementById("statusModalOverlay");
-    const closeBtn = document.getElementById("closeStatusModal");
-    const contactBtn = document.getElementById("statusContactBtn");
-    const contactOptions = document.getElementById("statusContactOptions");
-    if (!overlay) return;
-
-    const closeModal = () => {
-      overlay.style.display = "none";
-      overlay.hidden = true;
-      if (contactOptions) contactOptions.classList.remove("show");
-    };
-
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) closeModal();
-    });
-    if (contactBtn) {
-      contactBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (contactOptions) contactOptions.classList.toggle("show");
-      });
-    }
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
-    });
   }
 
   function renderNoticeBanner(title, text, tone) {
@@ -365,36 +313,20 @@
     }
   }
 
-  function showThankYouPart(applicantName) {
+  function showThankYouPart() {
     renderNoticeBanner(
       "Thank You",
       "আপনার আবেদন ফর্মটি সফলভাবে জমা হয়েছে। ধন্যবাদ!",
       "success"
     );
-    openStatusModal({
-      name: applicantName,
-      heading: "Your Application Has Been Received Successfully.",
-      badge: "Awaiting Verification",
-      info: "Please contact your <strong>Divisional Administration</strong> for verification and approval.",
-      closing: "Thank You!",
-      icon: "✓"
-    });
   }
 
-  function showAlreadyAppliedPart(applicantName) {
+  function showAlreadyAppliedPart() {
     renderNoticeBanner(
       "You are already applied",
       "আপনি ইতিমধ্যে রেজিস্ট্রেশন করেছেন। পুনরায় ফর্ম ওপেন হবে না।",
       "warning"
     );
-    openStatusModal({
-      name: applicantName,
-      heading: "You Have Already Applied — Form Access Is Locked.",
-      badge: "Already Registered",
-      info: "Your registration is already on file. For updates or verification, please contact <strong>Divisional Administration</strong>.",
-      closing: "Application on File",
-      icon: "!"
-    });
   }
 
   function showToast(message) {
@@ -851,8 +783,6 @@
   }
 
   function initForm() {
-    bindStatusModalEvents();
-
     const dobDay = document.getElementById("dobDay");
     const dobMonth = document.getElementById("dobMonth");
     const dobYear = document.getElementById("dobYear");
@@ -1614,7 +1544,6 @@
       showToast("Checking registration & saving...");
 
       try {
-        const nameVal = (document.getElementById("fullName")?.value || "").trim();
         const emailVal = document.getElementById("emailAddress").value;
         const nidVal = document.getElementById("nidBrcNumber").value;
         const rollVal =
@@ -1628,9 +1557,9 @@
 
         const duplicate = await checkDuplicateInSupabase(emailVal, nidVal, rollVal, regVal);
         if (duplicate) {
-          saveLocalRegisteredRecord(emailVal, nidVal, rollVal, regVal, nameVal);
+          saveLocalRegisteredRecord(emailVal, nidVal, rollVal, regVal);
           previewModal.hidden = true;
-          showAlreadyAppliedPart(nameVal);
+          showAlreadyAppliedPart();
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
@@ -1649,14 +1578,14 @@
         };
 
         await saveToSupabase(payload);
-        saveLocalRegisteredRecord(emailVal, nidVal, rollVal, regVal, nameVal);
+        saveLocalRegisteredRecord(emailVal, nidVal, rollVal, regVal);
 
         previewModal.hidden = true;
         document.getElementById("submittedSummaryBody").innerHTML = renderRows(
           latestEntries,
           uploadedPhotoUrl || latestPhotoDataUrl
         );
-        showThankYouPart(nameVal);
+        showThankYouPart();
         showToast("Registration confirmed & saved.");
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
@@ -1673,7 +1602,7 @@
 
     const localRec = getLocalRegisteredRecord();
     if (localRec && (localRec.email || localRec.nid || (localRec.roll && localRec.reg))) {
-      showAlreadyAppliedPart(localRec.name);
+      showAlreadyAppliedPart();
     }
 
     bindTopNavFallback();
