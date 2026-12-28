@@ -1,7 +1,7 @@
 (function () {
   const CURRENT_YEAR = new Date().getFullYear();
 
-  const CLOUDINARY_CLOUD_NAME = "Ju4q30kb";
+  const CLOUDINARY_CLOUD_NAME = "ju4q30kb";
   const CLOUDINARY_UPLOAD_PRESET = "alumni_preset";
   const SUPABASE_URL = "https://cszefgpvuwkcbxgirwgc.supabase.co";
   const SUPABASE_KEY = "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
@@ -193,7 +193,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastBanner.hidden = true;
-    }, 3200);
+    }, 5000);
   }
 
   async function uploadToCloudinary(file) {
@@ -227,8 +227,7 @@
       headers: {
         "Content-Type": "application/json",
         apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        Prefer: "return=representation"
+        Prefer: "return=minimal"
       },
       body: JSON.stringify(payload)
     });
@@ -238,7 +237,7 @@
       throw new Error(`Supabase insert failed (${res.status}): ${errText}`);
     }
 
-    return res.json();
+    return true;
   }
 
   function bindTopNavFallback() {
@@ -1370,7 +1369,7 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
         console.error(err);
-        showToast("Submit failed. Check table/RLS or API key.");
+        showToast(err.message || "Submit failed. Check table/RLS or API key.");
       } finally {
         confirmBtn.disabled = false;
         confirmBtn.textContent = originalText;
