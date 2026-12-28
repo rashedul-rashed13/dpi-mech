@@ -1,63 +1,162 @@
-// Future Google Sheet integration hook
-const GOOGLE_SHEET_NOTICE_URL = "";
+// notices.js (Live Google Sheet CSV Only — Demo Data Removed)
+const GOOGLE_SHEET_NOTICE_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
-const ALL_NOTICES = [
-  {
-    id: "n-101",
-    title: "Annual General Meeting & Reunion Schedule",
-    publishedDate: "2026-12-10",
-    category: "Events",
-    summary: "Venue, reporting time, and agenda for the upcoming alumni assembly.",
-    fileUrl: "agm-schedule.pdf",
-    fileName: "agm-schedule.pdf"
-  },
-  {
-    id: "n-102",
-    title: "Semester Exam Routine & Room Allocation",
-    publishedDate: "2026-12-05",
-    category: "Academic",
-    summary: "Updated examination dates and invigilation instructions for all batches.",
-    fileUrl: "",
-    fileName: ""
-  },
-  {
-    id: "n-103",
-    title: "Substation Equipment Maintenance Circular",
-    publishedDate: "2026-11-28",
-    category: "Admin",
-    summary: "Scheduled inspection and safety compliance checklist for technical staff.",
-    fileUrl: "substation-circular.pdf",
-    fileName: "substation-circular.pdf"
-  },
-  {
-    id: "n-104",
-    title: "Scholarship & Merit Grant Application Notice",
-    publishedDate: "2026-11-18",
-    category: "Academic",
-    summary: "Submission deadline and required documents for student grant applicants.",
-    fileUrl: "scholarship-form.pdf",
-    fileName: "scholarship-form.pdf"
+const MONTH_MAP = {
+  jan: "01", january: "01",
+  feb: "02", february: "02",
+  mar: "03", march: "03",
+  apr: "04", april: "04",
+  may: "05",
+  jun: "06", june: "06",
+  jul: "07", july: "07",
+  aug: "08", august: "08",
+  sep: "09", sept: "09", september: "09",
+  oct: "10", october: "10",
+  nov: "11", november: "11",
+  dec: "12", december: "12",
+};
+
+let activeNotices = [];
+let modalEventsInitialized = false;
+
+function normalizeKey(key) {
+  return String(key || "")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function getField(item, candidates) {
+  for (const cand of candidates) {
+    const target = normalizeKey(cand);
+    if (Object.prototype.hasOwnProperty.call(item, target)) {
+      const val = String(item[target] ?? "").trim();
+      if (val !== "") return val;
+    }
   }
-];
+  return "";
+}
+
+function normalizeNoticeDate(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+  const named = s.match(/^(\d{1,2})[-\/\s]([A-Za-z]+)[-\/\s](\d{2,4})$/);
+  if (named) {
+    const day = named[1].padStart(2, "0");
+    const month = MONTH_MAP[named[2].toLowerCase()];
+    const year = named[3].length === 2 ? `20${named[3]}` : named[3];
+    if (month) return `${year}-${month}-${day}`;
+  }
+
+  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (dmy) {
+    return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+  }
+
+  return s;
+}
 
 function escapeHtml(value = "") {
   return String(value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizeNoticeUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^(javascript|data|vbscript|file):/i.test(s)) return "";
+  if (/^(https?:\/\/|\/\/|mailto:|tel:)/i.test(s)) {
+    return s.startsWith("//") ? `https:${s}` : s;
+  }
+  if (/^[.\/]/.test(s)) return s;
+  return `https://${s}`;
+}
+
+function isExternalUrl(url) {
+  return /^(https?:\/\/|\/\/)/i.test(url);
+}
+
+function parseCSV(text) {
+  const cleanText = String(text || "").replace(/^\uFEFF/, "");
+  const rows = [];
+  let currentRow = [];
+  let currentCell = "";
+  let insideQuotes = false;
+
+  for (let i = 0; i < cleanText.length; i++) {
+    const char = cleanText[i];
+    const nextChar = cleanText[i + 1];
+
+    if (char === '"') {
+      if (insideQuotes && nextChar === '"') {
+        currentCell += '"';
+        i++;
+      } else {
+        insideQuotes = !insideQuotes;
+      }
+    } else if (char === "," && !insideQuotes) {
+      currentRow.push(currentCell.trim());
+      currentCell = "";
+    } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+      if (char === "\r" && nextChar === "\n") i++;
+      currentRow.push(currentCell.trim());
+      if (currentRow.some((cell) => cell !== "")) rows.push(currentRow);
+      currentRow = [];
+      currentCell = "";
+    } else {
+      currentCell += char;
+    }
+  }
+
+  if (currentCell || currentRow.length > 0) {
+    currentRow.push(currentCell.trim());
+    if (currentRow.some((cell) => cell !== "")) rows.push(currentRow);
+  }
+
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(normalizeKey);
+
+  return rows.slice(1).map((row) => {
+    const obj = {};
+    headers.forEach((h, idx) => {
+      if (h) obj[h] = (row[idx] ?? "").trim();
+    });
+    return obj;
+  });
+}
+
+function buildFetchUrl(url) {
+  return `${url}${url.includes("?") ? "&" : "?"}_t=${Date.now()}`;
+}
+
+function buildDownloadLinkHTML(notice, primary = false) {
+  const safeUrl = normalizeNoticeUrl(notice.fileUrl);
+  if (!safeUrl) return primary ? "" : `<span></span>`;
+
+  const cls = primary ? "notice-btn notice-btn-primary" : "notice-btn notice-btn-ghost";
+  const externalAttrs = isExternalUrl(safeUrl)
+    ? `target="_blank" rel="noopener noreferrer"`
+    : `download="${escapeHtml(notice.fileName || "notice-file")}"`;
+
+  return `<a class="${cls}" href="${escapeHtml(safeUrl)}" ${externalAttrs}>Download</a>`;
 }
 
 function createNoticeCard(notice) {
-  const downloadBtn = notice.fileUrl
-    ? `<a class="notice-btn notice-btn-ghost" href="${escapeHtml(notice.fileUrl)}" download="${escapeHtml(notice.fileName || "notice-file")}">Download</a>`
-    : `<span></span>`;
+  const downloadBtn = buildDownloadLinkHTML(notice, false);
 
   return `
     <article class="notice-card" data-notice-id="${escapeHtml(notice.id)}">
       <div>
         <h3 class="notice-card-title">${escapeHtml(notice.title)}</h3>
-        <p class="notice-published-text">Notice Published: ${escapeHtml(notice.publishedDate)}</p>
+        <p class="notice-published-text">Notice Published: ${escapeHtml(notice.publishedDate || "—")}</p>
       </div>
       <div class="notice-card-actions">
         ${downloadBtn}
@@ -67,26 +166,37 @@ function createNoticeCard(notice) {
   `;
 }
 
+function setModalVisibility(modal, visible) {
+  if (!modal) return;
+  modal.hidden = !visible;
+  modal.classList.toggle("hidden", !visible);
+  modal.setAttribute("aria-hidden", String(!visible));
+}
+
 function openNoticeModal(noticeId) {
   const modal = document.getElementById("noticeModal");
   if (!modal) return;
 
-  const item = ALL_NOTICES.find((n) => n.id === noticeId);
+  const item = activeNotices.find((n) => String(n.id) === String(noticeId));
   if (!item) return;
 
-  document.getElementById("modalNoticeTitle").textContent = item.title;
-  document.getElementById("modalNoticePublished").textContent = `Notice Published: ${item.publishedDate}`;
-  document.getElementById("modalNoticeBody").textContent = item.summary;
+  const titleEl = document.getElementById("modalNoticeTitle");
+  const pubEl = document.getElementById("modalNoticePublished");
+  const bodyEl = document.getElementById("modalNoticeBody");
+  const actionsEl = document.getElementById("modalNoticeActions");
 
-  const actions = document.getElementById("modalNoticeActions");
-  actions.innerHTML = item.fileUrl
-    ? `<a class="notice-btn notice-btn-primary" href="${escapeHtml(item.fileUrl)}" download="${escapeHtml(item.fileName || "notice-file")}">Download</a>`
-    : "";
+  if (titleEl) titleEl.textContent = item.title;
+  if (pubEl) pubEl.textContent = `Notice Published: ${item.publishedDate || "—"}`;
+  if (bodyEl) bodyEl.textContent = item.summary || "No additional details available.";
+  if (actionsEl) actionsEl.innerHTML = buildDownloadLinkHTML(item, true);
 
-  modal.hidden = false;
+  setModalVisibility(modal, true);
 }
 
 function initModalEvents() {
+  if (modalEventsInitialized) return;
+  modalEventsInitialized = true;
+
   const modal = document.getElementById("noticeModal");
   const closeBtn = document.getElementById("closeNoticeModalBtn");
 
@@ -98,26 +208,36 @@ function initModalEvents() {
   });
 
   if (closeBtn && modal) {
-    closeBtn.addEventListener("click", () => {
-      modal.hidden = true;
-    });
+    closeBtn.addEventListener("click", () => setModalVisibility(modal, false));
 
     modal.addEventListener("click", (event) => {
       if (event.target === modal) {
-        modal.hidden = true;
+        setModalVisibility(modal, false);
       }
     });
   }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && modal && !modal.hidden) {
+      setModalVisibility(modal, false);
+    }
+  });
 }
 
 function initHomeTicker() {
   const tickerBox = document.getElementById("homeNoticeTicker");
-  if (!tickerBox || !ALL_NOTICES.length) return;
+  if (!tickerBox) return;
+
+  tickerBox.innerHTML = "";
+  if (!activeNotices.length) {
+    tickerBox.innerHTML = `<p class="notice-published-text">No notices available.</p>`;
+    return;
+  }
 
   const track = document.createElement("div");
   track.className = "notice-ticker-track";
 
-  const looped = [...ALL_NOTICES, ...ALL_NOTICES];
+  const looped = activeNotices.length > 1 ? [...activeNotices, ...activeNotices] : activeNotices;
   track.innerHTML = looped.map(createNoticeCard).join("");
   tickerBox.appendChild(track);
 
@@ -127,7 +247,8 @@ function initHomeTicker() {
   const speed = 0.45;
 
   const toggleBtn = document.getElementById("toggleTickerBtn");
-  if (toggleBtn) {
+  if (toggleBtn && !toggleBtn.dataset.bound) {
+    toggleBtn.dataset.bound = "true";
     toggleBtn.addEventListener("click", () => {
       paused = !paused;
       toggleBtn.textContent = paused ? "Resume" : "Pause";
@@ -143,7 +264,7 @@ function initHomeTicker() {
   });
 
   function step() {
-    if (!paused && !hoverPaused) {
+    if (!paused && !hoverPaused && activeNotices.length > 1) {
       const halfHeight = track.scrollHeight / 2;
       offset += speed;
       if (halfHeight > 0 && offset >= halfHeight) {
@@ -157,6 +278,43 @@ function initHomeTicker() {
   requestAnimationFrame(step);
 }
 
+function populateArchiveFilters(categoryEl, archiveEl) {
+  if (categoryEl) {
+    const existing = new Set(
+      [...categoryEl.options].map((opt) => opt.value.toLowerCase())
+    );
+    activeNotices.forEach((n) => {
+      if (n.category && !existing.has(n.category.toLowerCase())) {
+        const opt = document.createElement("option");
+        opt.value = n.category;
+        opt.textContent = n.category;
+        categoryEl.appendChild(opt);
+        existing.add(n.category.toLowerCase());
+      }
+    });
+  }
+
+  if (archiveEl) {
+    const currentVal = archiveEl.value || "all";
+    archiveEl.innerHTML = `<option value="all">Archive: All Dates</option>`;
+    const months = [
+      ...new Set(
+        activeNotices
+          .map((n) => String(n.publishedDate || "").slice(0, 7))
+          .filter((ym) => /^\d{4}-\d{2}$/.test(ym))
+      )
+    ].sort((a, b) => b.localeCompare(a));
+
+    months.forEach((ym) => {
+      const opt = document.createElement("option");
+      opt.value = ym;
+      opt.textContent = `Archive: ${ym}`;
+      archiveEl.appendChild(opt);
+    });
+    archiveEl.value = months.includes(currentVal) ? currentVal : "all";
+  }
+}
+
 function initArchivePage() {
   const listEl = document.getElementById("allNoticesList");
   const categoryEl = document.getElementById("categoryFilter");
@@ -164,49 +322,57 @@ function initArchivePage() {
   const searchForm = document.getElementById("noticeSearchForm");
   const searchInput = document.getElementById("noticeSearchInput");
   const resetBtn = document.getElementById("resetNoticeFiltersBtn");
+  const countBadge = document.getElementById("noticeCountBadge");
 
   if (!listEl) return;
 
-  if (archiveEl) {
-    const months = [...new Set(ALL_NOTICES.map((n) => n.publishedDate.slice(0, 7)))];
-    months.forEach((ym) => {
-      const opt = document.createElement("option");
-      opt.value = ym;
-      opt.textContent = `Archive: ${ym}`;
-      archiveEl.appendChild(opt);
-    });
-  }
+  populateArchiveFilters(categoryEl, archiveEl);
 
   function renderFiltered() {
-    const cat = categoryEl ? categoryEl.value : "all";
+    const cat = categoryEl ? categoryEl.value.toLowerCase() : "all";
     const arch = archiveEl ? archiveEl.value : "all";
     const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
 
-    const filtered = ALL_NOTICES.filter((n) => {
-      const matchesCat = cat === "all" || n.category === cat;
-      const matchesArch = arch === "all" || n.publishedDate.startsWith(arch);
+    const filtered = activeNotices.filter((n) => {
+      const matchesCat = cat === "all" || String(n.category || "").toLowerCase() === cat;
+      const matchesArch = arch === "all" || String(n.publishedDate || "").startsWith(arch);
       const haystack = `${n.title} ${n.summary} ${n.category} ${n.publishedDate}`.toLowerCase();
       const matchesQuery = !query || haystack.includes(query);
       return matchesCat && matchesArch && matchesQuery;
     });
+
+    if (countBadge) {
+      countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "Notice" : "Notices"}`;
+    }
 
     listEl.innerHTML = filtered.length
       ? filtered.map(createNoticeCard).join("")
       : `<p class="notice-published-text">No matching notices found.</p>`;
   }
 
-  if (categoryEl) categoryEl.addEventListener("change", renderFiltered);
-  if (archiveEl) archiveEl.addEventListener("change", renderFiltered);
-  if (searchInput) searchInput.addEventListener("input", renderFiltered);
+  if (categoryEl && !categoryEl.dataset.bound) {
+    categoryEl.dataset.bound = "true";
+    categoryEl.addEventListener("change", renderFiltered);
+  }
+  if (archiveEl && !archiveEl.dataset.bound) {
+    archiveEl.dataset.bound = "true";
+    archiveEl.addEventListener("change", renderFiltered);
+  }
+  if (searchInput && !searchInput.dataset.bound) {
+    searchInput.dataset.bound = "true";
+    searchInput.addEventListener("input", renderFiltered);
+  }
 
-  if (searchForm) {
+  if (searchForm && !searchForm.dataset.bound) {
+    searchForm.dataset.bound = "true";
     searchForm.addEventListener("submit", (e) => {
       e.preventDefault();
       renderFiltered();
     });
   }
 
-  if (resetBtn) {
+  if (resetBtn && !resetBtn.dataset.bound) {
+    resetBtn.dataset.bound = "true";
     resetBtn.addEventListener("click", () => {
       if (categoryEl) categoryEl.value = "all";
       if (archiveEl) archiveEl.value = "all";
@@ -218,8 +384,43 @@ function initArchivePage() {
   renderFiltered();
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+async function loadNotices() {
+  activeNotices = [];
+
+  if (!GOOGLE_SHEET_NOTICE_URL) {
+    return;
+  }
+
+  try {
+    const res = await fetch(buildFetchUrl(GOOGLE_SHEET_NOTICE_URL), { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const csvText = await res.text();
+    const rows = parseCSV(csvText);
+
+    activeNotices = rows
+      .map((row, idx) => ({
+        id: getField(row, ["id", "notice id"]) || `n-${idx + 1}`,
+        title: getField(row, ["title", "notice title", "subject"]),
+        publishedDate: normalizeNoticeDate(
+          getField(row, ["date", "published date", "published_date", "event date", "event_date"])
+        ),
+        category: getField(row, ["category", "type"]) || "General",
+        summary: getField(row, ["summary", "description", "details"]),
+        fileUrl: getField(row, ["file url", "file_url", "url", "attachment", "link"]),
+        fileName: getField(row, ["file name", "file_name", "filename"]) || "notice-file",
+        status: getField(row, ["status"]).toLowerCase()
+      }))
+      .filter((n) => n.title && n.status !== "draft");
+  } catch (err) {
+    console.error("Notices load error:", err);
+    activeNotices = [];
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
   initModalEvents();
+  await loadNotices();
   initHomeTicker();
   initArchivePage();
 });
