@@ -608,5 +608,124 @@
 <!-- HOMEPAGE SCRIPT -->
 <script src="./script.js"></script>
 
+<script>
+(function () {
+  const SHEET_CSV =
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
+
+  function splitCSVLine(line) {
+    const out = [];
+    let cur = "";
+    let q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (q && line[i + 1] === '"') { cur += '"'; i++; }
+        else q = !q;
+      } else if (ch === "," && !q) {
+        out.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function parseSheet(csv) {
+    const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return [];
+    const headers = splitCSVLine(lines[0]).map((h) => h.toLowerCase().trim());
+    const idxTitle = headers.findIndex((h) => h.includes("title") || h.includes("subject"));
+    const idxDate = headers.findIndex((h) => h.includes("date"));
+    const idxStatus = headers.findIndex((h) => h.includes("status"));
+    const idxUrl = headers.findIndex((h) => h.includes("url") || h.includes("link") || h.includes("file"));
+
+    return lines.slice(1).map((l) => {
+      const c = splitCSVLine(l);
+      return {
+        title: (c[idxTitle] || c[1] || c[0] || "").trim(),
+        date: (c[idxDate] || "").trim(),
+        status: (c[idxStatus] || "published").trim().toLowerCase(),
+        url: (c[idxUrl] || "").trim(),
+      };
+    }).filter((n) => n.title && n.status !== "unpublished");
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  async function renderHomeNoticesNow() {
+    const box = document.getElementById("homeNoticeTicker");
+    if (!box) return;
+
+    box.style.height = "270px";
+    box.style.maxHeight = "270px";
+    box.style.overflow = "hidden";
+
+    try {
+      const res = await fetch(`${SHEET_CSV}&_=${Date.now()}`, { cache: "no-store" });
+      const text = await res.text();
+      const items = parseSheet(text).filter((n) => n.status === "published" || n.status === "archive");
+
+      const label = document.getElementById("notices-count-label");
+      if (label) label.textContent = `Notices (${items.length})`;
+
+      if (!items.length) {
+        box.innerHTML = `<p style="padding:12px;">No notices found.</p>`;
+        return;
+      }
+
+      const cards = items.map((n) => `
+        <div class="notice-card event-card notice-home-card" style="margin-bottom:10px;">
+          <div class="notice-card-content">
+            <h3 class="notice-card-title">${esc(n.title)}</h3>
+            <p class="notice-published-text">Notice Published: ${esc(n.date || "—")}</p>
+            ${n.url ? `<a class="notice-btn notice-btn-primary" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Open</a>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      const loop = items.length > 1;
+      box.innerHTML = `<div id="homeNoticeHardTrack">${loop ? cards + cards + cards : cards}</div>`;
+
+      const track = document.getElementById("homeNoticeHardTrack");
+      const btn = document.getElementById("toggleTickerBtn");
+      let paused = false;
+      if (btn && !btn.dataset.hardBound) {
+        btn.dataset.hardBound = "1";
+        btn.addEventListener("click", () => {
+          paused = !paused;
+          btn.textContent = paused ? "Resume" : "Pause";
+        });
+      }
+
+      if (!track || !loop) return;
+      let y = 0;
+      setInterval(() => {
+        if (paused) return;
+        const cycle = track.scrollHeight / 3;
+        if (cycle <= 10) return;
+        y += 1.2;
+        if (y >= cycle) y = 0;
+        track.style.transform = `translate3d(0, -${y}px, 0)`;
+      }, 35);
+    } catch (e) {
+      box.innerHTML = `<p style="padding:12px;">Notice load failed.</p>`;
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderHomeNoticesNow);
+  } else {
+    renderHomeNoticesNow();
+  }
+})();
+</script>
+
 </body>
 </html>
