@@ -1,4 +1,4 @@
-// notices.js (Button Fix: Header Aliases + Safe URL + Live Sheet CSV)
+// notices.js (Complete Live Sheet JS: Latest-First, Dynamic Button, Multi-Role Links, Modal Image Preview)
 const GOOGLE_SHEET_NOTICE_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
@@ -130,6 +130,36 @@ function isDownloadButtonLabel(label) {
   return clean === "download" || clean === "ডাউনলোড";
 }
 
+function isChoiceButtonLabel(label) {
+  const clean = String(label || "").trim().toLowerCase();
+  return ["apply", "register", "application", "এপ্লাই", "রেজিস্টার", "অ্যাপ্লিকেশন"].includes(clean);
+}
+
+function isNoticeImageUrl(url) {
+  const clean = String(url || "").split("?")[0].split("#")[0].trim();
+  if (/\.(jpe?g|png|gif|webp|avif)$/i.test(clean)) return true;
+  return /res\.cloudinary\.com\/.+\/image\/upload\//i.test(clean);
+}
+
+function parseMultiRoleLinks(rawFileUrl) {
+  return String(rawFileUrl || "")
+    .split(/\r?\n|\|/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line, idx) => {
+      const match = line.match(
+        /^([^:\r\n]+?)\s*(?:-|:|–|—)\s*((?:https?:\/\/|www\.)?\S+)$/i
+      );
+      if (match) {
+        const url = normalizeNoticeUrl(match[2].trim());
+        return url ? { label: match[1].trim(), url } : null;
+      }
+      const url = normalizeNoticeUrl(line);
+      return url ? { label: `Option ${idx + 1}`, url } : null;
+    })
+    .filter(Boolean);
+}
+
 function parseCSV(text) {
   const cleanText = String(text || "").replace(/^\uFEFF/, "");
   const rows = [];
@@ -185,7 +215,7 @@ function buildFetchUrl(url) {
 
 function buildActionButtonHTML(notice, primary = false) {
   const label = String(notice.buttonLabel || "").trim();
-  const safeUrl = normalizeNoticeUrl(notice.fileUrl);
+  const links = parseMultiRoleLinks(notice.fileUrl);
 
   if (!label) {
     return primary ? "" : `<span></span>`;
@@ -193,10 +223,15 @@ function buildActionButtonHTML(notice, primary = false) {
 
   const cls = primary ? "notice-btn notice-btn-primary" : "notice-btn notice-btn-ghost";
 
-  if (!safeUrl) {
+  if (!links.length) {
     return `<button type="button" class="${cls}" disabled aria-disabled="true">${escapeHtml(label)}</button>`;
   }
 
+  if (links.length > 1 || isChoiceButtonLabel(label)) {
+    return `<button type="button" class="${cls}" data-open-choices="${escapeHtml(notice.id)}">${escapeHtml(label)}</button>`;
+  }
+
+  const safeUrl = links[0].url;
   const isDownload = isDownloadButtonLabel(label);
   const external = isExternalUrl(safeUrl);
   const attrs = isDownload && !external
@@ -204,6 +239,55 @@ function buildActionButtonHTML(notice, primary = false) {
     : `target="_blank" rel="noopener noreferrer"`;
 
   return `<a class="${cls}" href="${escapeHtml(safeUrl)}" ${attrs}>${escapeHtml(label)}</a>`;
+}
+
+function buildModalImagePreviewHTML(notice) {
+  const links = parseMultiRoleLinks(notice.fileUrl);
+  const imageLinks = links.filter((item) => isNoticeImageUrl(item.url));
+  if (!imageLinks.length) return "";
+
+  return `
+    <div class="notice-modal-preview">
+      ${imageLinks
+        .map(
+          (img) => `
+            <img
+              src="${escapeHtml(img.url)}"
+              alt="${escapeHtml(notice.title || img.label || "Notice image")}"
+              class="notice-modal-image"
+              loading="lazy"
+            />
+          `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function buildModalActionsHTML(notice, forceChoices = false) {
+  const links = parseMultiRoleLinks(notice.fileUrl);
+  const label = String(notice.buttonLabel || "").trim();
+
+  if (links.length > 1 || (forceChoices && links.length > 0)) {
+    return `
+      <div class="notice-role-choices" role="group" aria-label="Registration links">
+        ${links
+          .map(
+            (item) => `
+              <a
+                class="notice-btn notice-btn-primary"
+                href="${escapeHtml(item.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >${escapeHtml(item.label)}</a>
+            `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  return buildActionButtonHTML(notice, true);
 }
 
 function createNoticeCard(notice, isHome = false) {
@@ -239,7 +323,7 @@ function setModalVisibility(modal, visible) {
   modal.setAttribute("aria-hidden", String(!visible));
 }
 
-function openNoticeModal(noticeId) {
+function openNoticeModal(noticeId, forceChoices = false) {
   const modal = document.getElementById("noticeModal");
   if (!modal) return;
 
@@ -253,8 +337,16 @@ function openNoticeModal(noticeId) {
 
   if (titleEl) titleEl.textContent = item.title;
   if (pubEl) pubEl.textContent = `Notice Published: ${item.publishedDate || "—"}`;
-  if (bodyEl) bodyEl.textContent = item.summary || "No additional details available.";
-  if (actionsEl) actionsEl.innerHTML = buildActionButtonHTML(item, true);
+  if (bodyEl) {
+    const summaryText = item.summary || "No additional details available.";
+    bodyEl.innerHTML = `
+      <p class="notice-modal-summary">${escapeHtml(summaryText)}</p>
+      ${buildModalImagePreviewHTML(item)}
+    `;
+  }
+  if (actionsEl) {
+    actionsEl.innerHTML = buildModalActionsHTML(item, forceChoices);
+  }
 
   setModalVisibility(modal, true);
 }
@@ -267,9 +359,15 @@ function initModalEvents() {
   const closeBtn = document.getElementById("closeNoticeModalBtn");
 
   document.addEventListener("click", (event) => {
+    const choiceBtn = event.target.closest("[data-open-choices]");
+    if (choiceBtn) {
+      openNoticeModal(choiceBtn.getAttribute("data-open-choices"), true);
+      return;
+    }
+
     const readBtn = event.target.closest("[data-read-more]");
     if (readBtn) {
-      openNoticeModal(readBtn.getAttribute("data-read-more"));
+      openNoticeModal(readBtn.getAttribute("data-read-more"), false);
     }
   });
 
