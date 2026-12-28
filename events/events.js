@@ -1,4 +1,4 @@
-// events.js (Complete Updated Version)
+// events.js (Updated for Join Event YES/NO + Any URL Support)
 const EVENTS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=0&single=true&output=csv";
 
@@ -45,6 +45,13 @@ function getField(item, candidates) {
     }
   }
   return "";
+}
+
+function normalizeJoinUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^javascript:/i.test(s)) return "";
+  return s;
 }
 
 function normalizeDateISO(raw) {
@@ -180,6 +187,9 @@ function buildEventCardHTML(ev, index, today, isListView = false) {
     .filter(Boolean)
     .join(" • ");
 
+  // Show Join Event ONLY when upcoming + Join Event = YES + Url is present
+  const showJoinButton = status === "upcoming" && ev.joinEnabled && Boolean(ev.joinUrl);
+
   return `
     <article class="event-card" data-event-index="${index}">
       <div class="date-box">
@@ -197,7 +207,11 @@ function buildEventCardHTML(ev, index, today, isListView = false) {
         </div>
         <div class="event-actions">
           <div class="event-actions-left">
-            ${status === "upcoming" ? `<button type="button" class="join-btn" data-action="join" data-index="${index}">Join Event</button>` : ""}
+            ${
+              showJoinButton
+                ? `<a href="${escapeHTML(ev.joinUrl)}" target="_blank" rel="noopener noreferrer" class="join-btn" style="text-decoration:none;display:inline-flex;align-items:center;">Join Event</a>`
+                : ""
+            }
           </div>
           <button type="button" class="details-link-btn" data-action="details" data-index="${index}">Details →</button>
         </div>
@@ -338,34 +352,21 @@ function openDetailsModal(ev) {
   const bodyEl = document.getElementById("details-body");
   if (titleEl) titleEl.textContent = ev.title;
   if (bodyEl) {
-    const safeLink = /^https?:\/\//i.test(ev.link) ? ev.link : "";
+    const showLinkInModal = ev.joinEnabled && Boolean(ev.joinUrl);
     bodyEl.innerHTML = `
       <div class="detail-meta-box">
         <div><strong>Date:</strong> ${escapeHTML(formatDisplayDate(ev.eventDate))}</div>
+        ${ev.time ? `<div><strong>Time:</strong> ${escapeHTML(ev.time)}</div>` : ""}
         ${ev.category ? `<div><strong>Category:</strong> ${escapeHTML(ev.category)}</div>` : ""}
         ${ev.location ? `<div><strong>Location:</strong> ${escapeHTML(ev.location)}</div>` : ""}
       </div>
       <div class="detail-description">
         <p>${escapeHTML(ev.description || "No additional details available.")}</p>
-        ${safeLink ? `<p><a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">Open Event Link →</a></p>` : ""}
+        ${showLinkInModal ? `<p><a href="${escapeHTML(ev.joinUrl)}" target="_blank" rel="noopener noreferrer" class="join-btn" style="text-decoration:none;display:inline-block;margin-top:8px;">Join Event →</a></p>` : ""}
       </div>
     `;
   }
   openModal("details-modal");
-}
-
-function openJoinModal(ev) {
-  currentSelectedEvent = ev;
-  const titleEl = document.getElementById("join-title");
-  const subEl = document.getElementById("join-event-subtitle");
-  if (titleEl) titleEl.textContent = `Join: ${ev.title}`;
-  if (subEl) {
-    const dateText = formatDisplayDate(ev.eventDate);
-    subEl.textContent = `${dateText}${ev.location ? ` • ${ev.location}` : ""}`;
-  }
-  document.getElementById("join-event-form")?.classList.remove("hidden");
-  document.getElementById("join-success-box")?.classList.add("hidden");
-  openModal("join-modal");
 }
 
 async function loadEvents() {
@@ -377,15 +378,30 @@ async function loadEvents() {
     const rows = parseCSV(csvText);
 
     allEvents = rows
-      .map((row) => ({
-        title: getField(row, ["title", "event title", "name"]),
-        eventDate: normalizeDateISO(getField(row, ["event date", "date", "event_date"])),
-        category: getField(row, ["category", "type"]),
-        location: getField(row, ["location", "venue"]),
-        description: getField(row, ["description", "details"]),
-        status: getField(row, ["status"]).toLowerCase(),
-        link: getField(row, ["link", "url"]),
-      }))
+      .map((row) => {
+        const rawJoin = getField(row, [
+          "join event",
+          "join_event",
+          "registration",
+          "registration_open",
+        ]);
+        const joinEnabled = /^(yes|true|1)$/i.test(rawJoin);
+        const joinUrl = normalizeJoinUrl(
+          getField(row, ["url", "join url", "join_url", "registration_url", "link"])
+        );
+
+        return {
+          title: getField(row, ["title", "event title", "name"]),
+          eventDate: normalizeDateISO(getField(row, ["event date", "date", "event_date"])),
+          time: getField(row, ["time"]),
+          category: getField(row, ["category", "type"]),
+          location: getField(row, ["location", "venue"]),
+          description: getField(row, ["description", "details"]),
+          status: getField(row, ["status"]).toLowerCase(),
+          joinEnabled,
+          joinUrl,
+        };
+      })
       .filter((ev) => ev.title && ev.eventDate)
       .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
 
@@ -437,7 +453,8 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAllEventsList();
   });
 
-  // Document-level delegation for Details & Join buttons + modal close
+  // Document-level delegation for Details button & modal close
+  // Join Event links (<a>) open directly in a new tab
   document.addEventListener("click", (e) => {
     const closeBtn = e.target.closest("[data-close-modal]");
     if (closeBtn) {
@@ -451,36 +468,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const btn = e.target.closest(
-      "[data-action='details'], [data-action='join'], .details-link-btn, .join-btn"
-    );
-    if (!btn) return;
+    const detailsBtn = e.target.closest("[data-action='details'], .details-link-btn");
+    if (!detailsBtn) return;
 
-    const card = btn.closest("[data-event-index]");
-    const idx = Number(btn.dataset.index ?? card?.dataset.eventIndex);
+    const card = detailsBtn.closest("[data-event-index]");
+    const idx = Number(detailsBtn.dataset.index ?? card?.dataset.eventIndex);
     const ev = allEvents[idx];
     if (!ev) return;
 
-    const isJoin = btn.dataset.action === "join" || btn.classList.contains("join-btn");
-    if (isJoin) {
-      openJoinModal(ev);
-    } else {
-      openDetailsModal(ev);
-    }
-  });
-
-  document.getElementById("join-event-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("join-name")?.value.trim() || "";
-    const batch = document.getElementById("join-batch")?.value.trim() || "";
-    const guests = document.getElementById("join-guests")?.value || "0";
-
-    document.getElementById("join-event-form")?.classList.add("hidden");
-    const confirmText = document.getElementById("join-confirmation-text");
-    if (confirmText) {
-      confirmText.textContent = `${name} (${batch}), your request for "${currentSelectedEvent?.title || "Event"}" with ${guests} guest(s) has been recorded.`;
-    }
-    document.getElementById("join-success-box")?.classList.remove("hidden");
-    e.target.reset();
+    openDetailsModal(ev);
   });
 });
