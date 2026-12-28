@@ -1,4 +1,4 @@
-// notices.js (Clean Title + Published Date Cards, Conditional Download, Summary in Read More Modal)
+// notices.js (Dynamic Sheet Button Column + Third-Party/Download URLs + Live Sheet CSV)
 const GOOGLE_SHEET_NOTICE_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
@@ -124,6 +124,11 @@ function isExternalUrl(url) {
   return /^(https?:\/\/|\/\/)/i.test(url);
 }
 
+function isDownloadButtonLabel(label) {
+  const clean = String(label || "").trim().toLowerCase();
+  return clean === "download" || clean === "ডাউনলোড";
+}
+
 function parseCSV(text) {
   const cleanText = String(text || "").replace(/^\uFEFF/, "");
   const rows = [];
@@ -177,20 +182,30 @@ function buildFetchUrl(url) {
   return `${url}${url.includes("?") ? "&" : "?"}_t=${Date.now()}`;
 }
 
-function buildDownloadLinkHTML(notice, primary = false) {
+function buildActionButtonHTML(notice, primary = false) {
+  const label = String(notice.buttonLabel || "").trim();
   const safeUrl = normalizeNoticeUrl(notice.fileUrl);
-  if (!safeUrl) return primary ? "" : `<span></span>`;
+
+  if (!label || !safeUrl) {
+    return primary ? "" : `<span></span>`;
+  }
 
   const cls = primary ? "notice-btn notice-btn-primary" : "notice-btn notice-btn-ghost";
-  const externalAttrs = isExternalUrl(safeUrl)
-    ? `target="_blank" rel="noopener noreferrer"`
-    : `download="${escapeHtml(notice.fileName || "notice-file")}"`;
+  const isDownload = isDownloadButtonLabel(label);
+  const external = isExternalUrl(safeUrl);
 
-  return `<a class="${cls}" href="${escapeHtml(safeUrl)}" ${externalAttrs}>Download</a>`;
+  let attrs = "";
+  if (isDownload && !external) {
+    attrs = `download="${escapeHtml(notice.fileName || "notice-file")}"`;
+  } else {
+    attrs = `target="_blank" rel="noopener noreferrer"`;
+  }
+
+  return `<a class="${cls}" href="${escapeHtml(safeUrl)}" ${attrs}>${escapeHtml(label)}</a>`;
 }
 
 function createNoticeCard(notice, isHome = false) {
-  const downloadBtn = buildDownloadLinkHTML(notice, false);
+  const actionBtn = buildActionButtonHTML(notice, false);
   const { day, month } = parseDateParts(notice.publishedDate);
 
   return `
@@ -207,7 +222,7 @@ function createNoticeCard(notice, isHome = false) {
         <h3 class="notice-card-title">${escapeHtml(notice.title)}</h3>
         <p class="notice-published-text">Notice Published: ${escapeHtml(notice.publishedDate || "—")}</p>
         <div class="notice-card-actions">
-          ${downloadBtn}
+          ${actionBtn}
           <button type="button" class="notice-btn notice-btn-primary" data-read-more="${escapeHtml(notice.id)}">Read More</button>
         </div>
       </div>
@@ -237,7 +252,7 @@ function openNoticeModal(noticeId) {
   if (titleEl) titleEl.textContent = item.title;
   if (pubEl) pubEl.textContent = `Notice Published: ${item.publishedDate || "—"}`;
   if (bodyEl) bodyEl.textContent = item.summary || "No additional details available.";
-  if (actionsEl) actionsEl.innerHTML = buildDownloadLinkHTML(item, true);
+  if (actionsEl) actionsEl.innerHTML = buildActionButtonHTML(item, true);
 
   setModalVisibility(modal, true);
 }
@@ -527,9 +542,10 @@ async function loadNotices() {
           getField(row, ["date", "published date", "published_date", "event date", "event_date"])
         ),
         category: getField(row, ["category", "type"]) || "General",
-        summary: getField(row, ["summary", "description", "details"]),
+        buttonLabel: getField(row, ["button", "button label", "button_text", "action"]),
         fileUrl: getField(row, ["file url", "file_url", "url", "attachment", "link"]),
         fileName: getField(row, ["file name", "file_name", "filename"]) || "notice-file",
+        summary: getField(row, ["summary", "description", "details"]),
         status: getField(row, ["status"]).toLowerCase()
       }))
       .filter((n) => n.title && n.status !== "draft")
