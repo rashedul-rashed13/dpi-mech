@@ -661,7 +661,7 @@
     const dobYear = document.getElementById("dobYear");
     for (let d = 1; d <= 31; d += 1) dobDay.add(new Option(String(d), String(d)));
     MONTHS.forEach((m, i) => dobMonth.add(new Option(m, String(i + 1))));
-    for (let y = CURRENT_YEAR - 14; y >= 1955; y -= 1) dobYear.add(new Option(String(y), String(y)));
+    for (let y = CURRENT_YEAR - 14; y >= 1930; y -= 1) dobYear.add(new Option(String(y), String(y)));
 
     const diplomaSession = document.getElementById("diplomaSession");
     for (let y = CURRENT_YEAR; y >= 1954; y -= 1) {
