@@ -1,4 +1,4 @@
-// notices.js (Dynamic Sheet Button Column + Third-Party/Download URLs + Live Sheet CSV)
+// notices.js (Button Fix: Header Aliases + Safe URL + Live Sheet CSV)
 const GOOGLE_SHEET_NOTICE_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
@@ -33,7 +33,8 @@ function normalizeKey(key) {
     .replace(/^\uFEFF/, "")
     .trim()
     .toLowerCase()
-    .replace(/\s+/g, " ");
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 function getField(item, candidates) {
@@ -186,20 +187,21 @@ function buildActionButtonHTML(notice, primary = false) {
   const label = String(notice.buttonLabel || "").trim();
   const safeUrl = normalizeNoticeUrl(notice.fileUrl);
 
-  if (!label || !safeUrl) {
+  if (!label) {
     return primary ? "" : `<span></span>`;
   }
 
   const cls = primary ? "notice-btn notice-btn-primary" : "notice-btn notice-btn-ghost";
+
+  if (!safeUrl) {
+    return `<button type="button" class="${cls}" disabled aria-disabled="true">${escapeHtml(label)}</button>`;
+  }
+
   const isDownload = isDownloadButtonLabel(label);
   const external = isExternalUrl(safeUrl);
-
-  let attrs = "";
-  if (isDownload && !external) {
-    attrs = `download="${escapeHtml(notice.fileName || "notice-file")}"`;
-  } else {
-    attrs = `target="_blank" rel="noopener noreferrer"`;
-  }
+  const attrs = isDownload && !external
+    ? `download="${escapeHtml(notice.fileName || "notice-file")}"`
+    : `target="_blank" rel="noopener noreferrer"`;
 
   return `<a class="${cls}" href="${escapeHtml(safeUrl)}" ${attrs}>${escapeHtml(label)}</a>`;
 }
@@ -542,7 +544,7 @@ async function loadNotices() {
           getField(row, ["date", "published date", "published_date", "event date", "event_date"])
         ),
         category: getField(row, ["category", "type"]) || "General",
-        buttonLabel: getField(row, ["button", "button label", "button_text", "action"]),
+        buttonLabel: getField(row, ["button", "button label", "button text", "action", "cta"]),
         fileUrl: getField(row, ["file url", "file_url", "url", "attachment", "link"]),
         fileName: getField(row, ["file name", "file_name", "filename"]) || "notice-file",
         summary: getField(row, ["summary", "description", "details"]),
