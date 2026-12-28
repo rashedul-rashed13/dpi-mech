@@ -7,8 +7,6 @@
   const SUPABASE_KEY = "sb_publishable_qN9-0iHThton1Tc-wohN8A_c3vLubYA";
   const SUPABASE_TABLE = "alumni_registrations";
   const REGISTERED_STORAGE_KEY = "dpi_alumni_registered_v1";
-  const LAST_SUBMISSION_KEY = "dpi_alumni_last_submission";
-  const THANK_YOU_PATH = "thank-you.html";
 
   const ALL_CITY_CORPS = {
     "Dhaka North City Corporation": [
@@ -104,7 +102,7 @@
     Lakshmipur: ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],
     Noakhali: ["Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"],
     Rangamati: ["Bagaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"],
-    Bogura: ["Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"],
+    Bogura: ["Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Santahar", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"],
     Chapainawabganj: ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],
     Joypurhat: ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"],
     Naogaon: ["Atrai", "Badalgachhi", "Dhamoirhat", "Mahadebpur", "Manda", "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"],
@@ -260,22 +258,15 @@
     }
   }
 
-  function saveLocalRegisteredRecord(record) {
+  function saveLocalRegisteredRecord(email, nid, roll, reg) {
     try {
-      localStorage.setItem(REGISTERED_STORAGE_KEY, JSON.stringify(record));
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  function saveLastSubmissionSummary(photoUrl, entries) {
-    try {
-      sessionStorage.setItem(
-        LAST_SUBMISSION_KEY,
+      localStorage.setItem(
+        REGISTERED_STORAGE_KEY,
         JSON.stringify({
-          photoUrl: photoUrl || "",
-          entries: entries || [],
-          submittedAt: new Date().toISOString()
+          email: normalizeIdentifier(email),
+          nid: normalizeIdentifier(nid),
+          roll: normalizeIdentifier(roll),
+          reg: normalizeIdentifier(reg)
         })
       );
     } catch {
@@ -283,33 +274,7 @@
     }
   }
 
-  function isStandalonePreviewEnv() {
-    return (
-      window.location.protocol === "blob:" ||
-      window.location.protocol === "data:" ||
-      window.location.protocol === "about:" ||
-      (window.frameElement && window.location.origin === "null")
-    );
-  }
-
-  function redirectToThankYou(entries, photoUrl) {
-    saveLastSubmissionSummary(photoUrl, entries);
-
-    if (isStandalonePreviewEnv()) {
-      showToast(`Preview mode: would redirect to ${THANK_YOU_PATH}.`);
-      return;
-    }
-
-    window.location.assign(THANK_YOU_PATH);
-  }
-
-  function showStatusGateView(options = {}) {
-    const {
-      badge = "Already You Are Registered",
-      message = "You are already applied. Please wait for approval.",
-      tone = "warning"
-    } = typeof options === "string" ? { message: options } : options;
-
+  function renderNoticeBanner(title, text, tone) {
     const formWorkspace = document.getElementById("formWorkspace");
     const submittedSummaryView = document.getElementById("submittedSummaryView");
     const registerAnotherBtn = document.getElementById("registerAnotherBtn");
@@ -319,14 +284,14 @@
     if (submittedSummaryView) submittedSummaryView.hidden = false;
 
     const palette =
-      tone === "verified"
+      tone === "success"
         ? { bg: "#ecfdf5", border: "#059669", text: "#065f46" }
         : { bg: "#fffbeb", border: "#f59e0b", text: "#92400e" };
 
-    let noticeEl = document.getElementById("registrationStatusGate");
+    let noticeEl = document.getElementById("registrationNoticeBanner");
     if (!noticeEl && submittedSummaryView) {
       noticeEl = document.createElement("div");
-      noticeEl.id = "registrationStatusGate";
+      noticeEl.id = "registrationNoticeBanner";
       submittedSummaryView.prepend(noticeEl);
     }
 
@@ -342,54 +307,26 @@
       ].join(";");
 
       noticeEl.innerHTML = `
-        <div style="font-weight:700;font-size:15px;margin-bottom:4px;">${escapeHtml(badge)}</div>
-        <div style="font-size:13.5px;">${escapeHtml(message)}</div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px;">${escapeHtml(title)}</div>
+        <div style="font-size:13.5px;">${escapeHtml(text)}</div>
       `;
     }
   }
 
-  function classifyRecordStatus(row) {
-    if (!row || typeof row !== "object") return "applied";
-    const rawStatus = String(row.status ?? row.verification_status ?? row.state ?? "")
-      .trim()
-      .toLowerCase();
-    const isVerified =
-      row.is_verified === true ||
-      row.verified === true ||
-      ["verified", "approved", "alumni", "member", "active"].includes(rawStatus);
-    return isVerified ? "verified" : "applied";
+  function showThankYouPart() {
+    renderNoticeBanner(
+      "Thank You",
+      "আপনার আবেদন ফর্মটি সফলভাবে জমা হয়েছে। ধন্যবাদ!",
+      "success"
+    );
   }
 
-  async function lookupRegistrationInSupabase(email, nidBrc) {
-    const cleanEmail = normalizeIdentifier(email);
-    const cleanNid = normalizeIdentifier(nidBrc);
-    const filters = [];
-
-    if (cleanEmail) {
-      filters.push(`form_data->>Email.ilike.${encodeURIComponent(cleanEmail)}`);
-    }
-    if (cleanNid) {
-      filters.push(`form_data->>NID/BRC Number.eq.${encodeURIComponent(cleanNid)}`);
-    }
-    if (filters.length === 0) return null;
-
-    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&or=(${filters.join(",")})&limit=1`;
-    const res = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
-      }
-    });
-
-    if (!res.ok) return null;
-    const rows = await res.json();
-    if (!Array.isArray(rows) || rows.length === 0) return null;
-
-    return {
-      exists: true,
-      state: classifyRecordStatus(rows[0]),
-      row: rows[0]
-    };
+  function showAlreadyAppliedPart() {
+    renderNoticeBanner(
+      "You are already applied",
+      "আপনি ইতিমধ্যে রেজিস্ট্রেশন করেছেন। পুনরায় ফর্ম ওপেন হবে না।",
+      "warning"
+    );
   }
 
   function showToast(message) {
@@ -428,6 +365,63 @@
     return data.secure_url;
   }
 
+  async function checkDuplicateInSupabase(email, nidBrc, roll, reg) {
+    const cleanEmail = normalizeIdentifier(email);
+    const cleanNid = normalizeIdentifier(nidBrc);
+    const cleanRoll = normalizeIdentifier(roll);
+    const cleanReg = normalizeIdentifier(reg);
+
+    const filters = [];
+    if (cleanEmail) {
+      filters.push(`form_data->>Email.ilike.${encodeURIComponent(cleanEmail)}`);
+    }
+    if (cleanNid) {
+      filters.push(`form_data->>NID/BRC Number.eq.${encodeURIComponent(cleanNid)}`);
+    }
+
+    if (filters.length > 0) {
+      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id&or=(${filters.join(",")})&limit=1`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) return true;
+      }
+    }
+
+    if (cleanRoll && cleanReg) {
+      const rollRegUrl = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=form_data&limit=500`;
+      const res = await fetch(rollRegUrl, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          return rows.some((row) => {
+            const fd = row && row.form_data ? row.form_data : {};
+            const dRoll = normalizeIdentifier(fd["Diploma Roll"]);
+            const dReg = normalizeIdentifier(fd["Diploma Reg"]);
+            const aRoll = normalizeIdentifier(fd["Diploma Board Roll"]);
+            const aReg = normalizeIdentifier(fd["Diploma Board Reg"]);
+            return (
+              (dRoll && dReg && dRoll === cleanRoll && dReg === cleanReg) ||
+              (aRoll && aReg && aRoll === cleanRoll && aReg === cleanReg)
+            );
+          });
+        }
+      }
+    }
+
+    return false;
+  }
+
   async function saveToSupabase(payload) {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
       method: "POST",
@@ -453,7 +447,11 @@
       { id: "directoryNavLink", label: "Alumni Directory" }
     ];
 
-    const isStandalonePreview = isStandalonePreviewEnv();
+    const isStandalonePreview =
+      window.location.protocol === "blob:" ||
+      window.location.protocol === "data:" ||
+      window.location.protocol === "about:" ||
+      (window.frameElement && window.location.origin === "null");
 
     navLinks.forEach(({ id, label }) => {
       const link = document.getElementById(id);
@@ -1548,29 +1546,20 @@
       try {
         const emailVal = document.getElementById("emailAddress").value;
         const nidVal = document.getElementById("nidBrcNumber").value;
+        const rollVal =
+          document.getElementById("diplomaRoll")?.value ||
+          document.getElementById("alliedBoardRoll")?.value ||
+          "";
+        const regVal =
+          document.getElementById("diplomaReg")?.value ||
+          document.getElementById("alliedBoardReg")?.value ||
+          "";
 
-        const existing = await lookupRegistrationInSupabase(emailVal, nidVal);
-        if (existing && existing.exists) {
+        const duplicate = await checkDuplicateInSupabase(emailVal, nidVal, rollVal, regVal);
+        if (duplicate) {
+          saveLocalRegisteredRecord(emailVal, nidVal, rollVal, regVal);
           previewModal.hidden = true;
-          saveLocalRegisteredRecord({
-            email: normalizeIdentifier(emailVal),
-            nid: normalizeIdentifier(nidVal),
-            state: existing.state
-          });
-          if (existing.state === "verified") {
-            showStatusGateView({
-              badge: "You are already alumni member",
-              message: "আপনি ইতিমধ্যে ভেরিফাইড অ্যালামনাই মেম্বার হিসেবে নিবন্ধিত আছেন।",
-              tone: "verified"
-            });
-          } else {
-            showStatusGateView({
-              badge: "You are already applied",
-              message: "আপনার আবেদনটি ইতিমধ্যে জমা হয়েছে। অনুগ্রহ করে অনুমোদনের জন্য অপেক্ষা করুন।",
-              tone: "warning"
-            });
-          }
-          showToast("Registration already exists.");
+          showAlreadyAppliedPart();
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
@@ -1585,19 +1574,20 @@
         const payload = {
           photo_url: uploadedPhotoUrl,
           form_data: formMap,
-          status: "pending",
           submitted_at: new Date().toISOString()
         };
 
         await saveToSupabase(payload);
-        saveLocalRegisteredRecord({
-          email: normalizeIdentifier(emailVal),
-          nid: normalizeIdentifier(nidVal),
-          state: "applied"
-        });
+        saveLocalRegisteredRecord(emailVal, nidVal, rollVal, regVal);
 
         previewModal.hidden = true;
-        redirectToThankYou(latestEntries, uploadedPhotoUrl || latestPhotoDataUrl);
+        document.getElementById("submittedSummaryBody").innerHTML = renderRows(
+          latestEntries,
+          uploadedPhotoUrl || latestPhotoDataUrl
+        );
+        showThankYouPart();
+        showToast("Registration confirmed & saved.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
         console.error(err);
         showToast(err.message || "Submit failed. Check table/RLS or API key.");
@@ -1611,34 +1601,8 @@
     if (registerAnotherBtn) registerAnotherBtn.remove();
 
     const localRec = getLocalRegisteredRecord();
-    if (localRec && (localRec.email || localRec.nid)) {
-      lookupRegistrationInSupabase(localRec.email, localRec.nid)
-        .then((res) => {
-          const state = res && res.exists ? res.state : (localRec.state || "applied");
-          if (state === "verified") {
-            showStatusGateView({
-              badge: "You are already alumni member",
-              message: "আপনি ইতিমধ্যে ভেরিফাইড অ্যালামনাই মেম্বার হিসেবে নিবন্ধিত আছেন।",
-              tone: "verified"
-            });
-          } else {
-            showStatusGateView({
-              badge: "You are already applied",
-              message: "আপনার আবেদনটি ইতিমধ্যে জমা হয়েছে। অনুগ্রহ করে অনুমোদনের জন্য অপেক্ষা করুন।",
-              tone: "warning"
-            });
-          }
-        })
-        .catch(() => {
-          showStatusGateView({
-            badge: localRec.state === "verified" ? "You are already alumni member" : "You are already applied",
-            message:
-              localRec.state === "verified"
-                ? "আপনি ইতিমধ্যে ভেরিফাইড অ্যালামনাই মেম্বার হিসেবে নিবন্ধিত আছেন।"
-                : "আপনার আবেদনটি ইতিমধ্যে জমা হয়েছে। অনুগ্রহ করে অনুমোদনের জন্য অপেক্ষা করুন।",
-            tone: localRec.state === "verified" ? "verified" : "warning"
-          });
-        });
+    if (localRec && (localRec.email || localRec.nid || (localRec.roll && localRec.reg))) {
+      showAlreadyAppliedPart();
     }
 
     bindTopNavFallback();
