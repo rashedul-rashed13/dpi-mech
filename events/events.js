@@ -1,8 +1,26 @@
-// events.js (Exact match to your events.css & events.html)
+// events.js (Complete Updated Version)
 const EVENTS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=0&single=true&output=csv";
 
-const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTH_NAMES = [
+  "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+  "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+];
+
+const MONTH_MAP = {
+  jan: "01", january: "01",
+  feb: "02", february: "02",
+  mar: "03", march: "03",
+  apr: "04", april: "04",
+  may: "05",
+  jun: "06", june: "06",
+  jul: "07", july: "07",
+  aug: "08", august: "08",
+  sep: "09", sept: "09", september: "09",
+  oct: "10", october: "10",
+  nov: "11", november: "11",
+  dec: "12", december: "12",
+};
 
 let allEvents = [];
 let activeFilter = "all"; // "all" | "upcoming" | "previous"
@@ -32,8 +50,18 @@ function getField(item, candidates) {
 function normalizeDateISO(raw) {
   const s = String(raw || "").trim();
   if (!s) return "";
+
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
 
+  // 26 - Dec - 2026 / 26 Dec 2026 / 26-Dec-2026
+  const named = s.match(/^(\d{1,2})\s*[-\/\s]\s*([A-Za-z]+)\s*[-\/\s]\s*(\d{4})$/);
+  if (named) {
+    const day = named[1].padStart(2, "0");
+    const month = MONTH_MAP[named[2].toLowerCase()];
+    if (month) return `${named[3]}-${month}-${day}`;
+  }
+
+  // DD/MM/YYYY or DD-MM-YYYY
   const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
   if (dmy) {
     return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
@@ -50,13 +78,24 @@ function normalizeDateISO(raw) {
 }
 
 function parseDateParts(isoDate) {
-  const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const normalized = normalizeDateISO(isoDate);
+  const match = normalized.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return { day: "--", month: "---" };
   const monthIndex = Math.max(0, Math.min(11, Number(match[2]) - 1));
   return {
     day: match[3],
     month: MONTH_NAMES[monthIndex],
   };
+}
+
+function formatDisplayDate(isoDate) {
+  const normalized = normalizeDateISO(isoDate);
+  const match = normalized.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return isoDate || "";
+  const monthIndex = Math.max(0, Math.min(11, Number(match[2]) - 1));
+  const monthTitle =
+    MONTH_NAMES[monthIndex][0] + MONTH_NAMES[monthIndex].slice(1).toLowerCase();
+  return `${match[3]} - ${monthTitle} - ${match[1]}`;
 }
 
 function parseCSV(text) {
@@ -136,7 +175,10 @@ function getEventStatus(ev, today) {
 function buildEventCardHTML(ev, index, today, isListView = false) {
   const { day, month } = parseDateParts(ev.eventDate);
   const status = getEventStatus(ev, today);
-  const metaText = [ev.eventDate, ev.location ? `📍 ${ev.location}` : ""].filter(Boolean).join(" • ");
+  const displayDate = formatDisplayDate(ev.eventDate);
+  const metaText = [displayDate, ev.location ? `📍 ${ev.location}` : ""]
+    .filter(Boolean)
+    .join(" • ");
 
   return `
     <article class="event-card" data-event-index="${index}">
@@ -177,7 +219,8 @@ function renderHomeMarquee() {
   }
 
   if (upcoming.length === 0) {
-    track.style.transform = "translateY(0px)";
+    track.dataset.loop = "false";
+    track.style.transform = "translate3d(0, 0, 0)";
     track.innerHTML = `<div class="empty-state">No upcoming events right now.</div>`;
     return;
   }
@@ -186,7 +229,7 @@ function renderHomeMarquee() {
     .map((ev) => buildEventCardHTML(ev, allEvents.indexOf(ev), today, false))
     .join("");
 
-  // Vertical smooth loop
+  track.dataset.loop = upcoming.length > 1 ? "true" : "false";
   track.innerHTML = upcoming.length > 1 ? cardsHTML + cardsHTML : cardsHTML;
   startVerticalMarquee();
 }
@@ -198,21 +241,34 @@ function startVerticalMarquee() {
 
   if (scrollAnimationId) cancelAnimationFrame(scrollAnimationId);
 
+  const shouldLoop = track.dataset.loop === "true";
+  if (!shouldLoop) {
+    track.style.transform = "translate3d(0, 0, 0)";
+    return;
+  }
+
   let offset = 0;
-  const speed = 0.35;
+  const speed = 0.45;
+  let isHoverPaused = false;
+
+  viewport.onmouseenter = () => { isHoverPaused = true; };
+  viewport.onmouseleave = () => { isHoverPaused = false; };
+  viewport.ontouchstart = () => { isHoverPaused = true; };
+  viewport.ontouchend = () => { isHoverPaused = false; };
 
   const tick = () => {
     const halfHeight = track.scrollHeight / 2;
-    if (!isScrollPaused && halfHeight > viewport.clientHeight - 10) {
+    if (!isScrollPaused && !isHoverPaused && halfHeight > 0) {
       offset += speed;
       if (offset >= halfHeight) {
         offset = 0;
       }
-      track.style.transform = `translateY(-${offset}px)`;
+      track.style.transform = `translate3d(0, -${offset}px, 0)`;
     }
     scrollAnimationId = requestAnimationFrame(tick);
   };
 
+  track.style.transform = "translate3d(0, 0, 0)";
   scrollAnimationId = requestAnimationFrame(tick);
 }
 
@@ -246,7 +302,8 @@ function renderAllEventsList() {
       ev.category.toLowerCase().includes(query) ||
       ev.location.toLowerCase().includes(query) ||
       ev.description.toLowerCase().includes(query) ||
-      ev.eventDate.toLowerCase().includes(query);
+      ev.eventDate.toLowerCase().includes(query) ||
+      formatDisplayDate(ev.eventDate).toLowerCase().includes(query);
 
     return matchesTab && matchesCategory && matchesSearch;
   });
@@ -275,44 +332,40 @@ function closeModal(id) {
   modal.setAttribute("aria-hidden", "true");
 }
 
-function handleEventActionClick(e) {
-  const btn = e.target.closest("[data-action]");
-  if (!btn) return;
-
-  const idx = Number(btn.dataset.index);
-  const ev = allEvents[idx];
-  if (!ev) return;
-
-  if (btn.dataset.action === "details") {
-    currentSelectedEvent = ev;
-    const titleEl = document.getElementById("details-title");
-    const bodyEl = document.getElementById("details-body");
-    if (titleEl) titleEl.textContent = ev.title;
-    if (bodyEl) {
-      const safeLink = /^https?:\/\//i.test(ev.link) ? ev.link : "";
-      bodyEl.innerHTML = `
-        <div class="detail-meta-box">
-          <div><strong>Date:</strong> ${escapeHTML(ev.eventDate)}</div>
-          ${ev.category ? `<div><strong>Category:</strong> ${escapeHTML(ev.category)}</div>` : ""}
-          ${ev.location ? `<div><strong>Location:</strong> ${escapeHTML(ev.location)}</div>` : ""}
-        </div>
-        <div class="detail-description">
-          <p>${escapeHTML(ev.description || "No additional details available.")}</p>
-          ${safeLink ? `<p><a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">Open Event Link →</a></p>` : ""}
-        </div>
-      `;
-    }
-    openModal("details-modal");
-  } else if (btn.dataset.action === "join") {
-    currentSelectedEvent = ev;
-    const titleEl = document.getElementById("join-title");
-    const subEl = document.getElementById("join-event-subtitle");
-    if (titleEl) titleEl.textContent = `Join: ${ev.title}`;
-    if (subEl) subEl.textContent = `${ev.eventDate}${ev.location ? ` • ${ev.location}` : ""}`;
-    document.getElementById("join-event-form")?.classList.remove("hidden");
-    document.getElementById("join-success-box")?.classList.add("hidden");
-    openModal("join-modal");
+function openDetailsModal(ev) {
+  currentSelectedEvent = ev;
+  const titleEl = document.getElementById("details-title");
+  const bodyEl = document.getElementById("details-body");
+  if (titleEl) titleEl.textContent = ev.title;
+  if (bodyEl) {
+    const safeLink = /^https?:\/\//i.test(ev.link) ? ev.link : "";
+    bodyEl.innerHTML = `
+      <div class="detail-meta-box">
+        <div><strong>Date:</strong> ${escapeHTML(formatDisplayDate(ev.eventDate))}</div>
+        ${ev.category ? `<div><strong>Category:</strong> ${escapeHTML(ev.category)}</div>` : ""}
+        ${ev.location ? `<div><strong>Location:</strong> ${escapeHTML(ev.location)}</div>` : ""}
+      </div>
+      <div class="detail-description">
+        <p>${escapeHTML(ev.description || "No additional details available.")}</p>
+        ${safeLink ? `<p><a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer">Open Event Link →</a></p>` : ""}
+      </div>
+    `;
   }
+  openModal("details-modal");
+}
+
+function openJoinModal(ev) {
+  currentSelectedEvent = ev;
+  const titleEl = document.getElementById("join-title");
+  const subEl = document.getElementById("join-event-subtitle");
+  if (titleEl) titleEl.textContent = `Join: ${ev.title}`;
+  if (subEl) {
+    const dateText = formatDisplayDate(ev.eventDate);
+    subEl.textContent = `${dateText}${ev.location ? ` • ${ev.location}` : ""}`;
+  }
+  document.getElementById("join-event-form")?.classList.remove("hidden");
+  document.getElementById("join-success-box")?.classList.add("hidden");
+  openModal("join-modal");
 }
 
 async function loadEvents() {
@@ -384,11 +437,36 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAllEventsList();
   });
 
-  document.getElementById("home-events-track")?.addEventListener("click", handleEventActionClick);
-  document.getElementById("all-events-list")?.addEventListener("click", handleEventActionClick);
+  // Document-level delegation for Details & Join buttons + modal close
+  document.addEventListener("click", (e) => {
+    const closeBtn = e.target.closest("[data-close-modal]");
+    if (closeBtn) {
+      closeModal(closeBtn.dataset.closeModal);
+      return;
+    }
 
-  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
-    btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+    const backdrop = e.target.classList?.contains("modal-backdrop") ? e.target : null;
+    if (backdrop?.id) {
+      closeModal(backdrop.id);
+      return;
+    }
+
+    const btn = e.target.closest(
+      "[data-action='details'], [data-action='join'], .details-link-btn, .join-btn"
+    );
+    if (!btn) return;
+
+    const card = btn.closest("[data-event-index]");
+    const idx = Number(btn.dataset.index ?? card?.dataset.eventIndex);
+    const ev = allEvents[idx];
+    if (!ev) return;
+
+    const isJoin = btn.dataset.action === "join" || btn.classList.contains("join-btn");
+    if (isJoin) {
+      openJoinModal(ev);
+    } else {
+      openDetailsModal(ev);
+    }
   });
 
   document.getElementById("join-event-form")?.addEventListener("submit", (e) => {
