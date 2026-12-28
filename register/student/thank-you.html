@@ -1,1 +1,550 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Received | Mechanical Alumni Association</title>
+
+<style>
+:root {
+    --green: #092c26;
+    --green-light: #103e35;
+    --gold: #c9a646;
+    --gold-light: #e5cf82;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1f4f2;
+}
+
+/* BACKDROP */
+
+.success-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 20, 16, 0.68);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+/* MODAL */
+
+.success-modal {
+    width: 100%;
+    max-width: 680px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    color: var(--white);
+    background:
+        radial-gradient(circle at top, #174b3e 0%, transparent 45%),
+        linear-gradient(145deg, #103e35, #061e19 80%);
+    border: 1px solid rgba(229, 207, 130, 0.65);
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.45),
+        inset 0 0 35px rgba(201, 166, 70, 0.04);
+    animation: modalShow 0.45s ease;
+}
+
+@keyframes modalShow {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* DECORATION */
+
+.modal-decoration {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border: 1px solid rgba(201, 166, 70, 0.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.modal-decoration.one {
+    top: -100px;
+    left: -80px;
+    box-shadow:
+        0 0 0 25px rgba(201, 166, 70, 0.025),
+        0 0 0 50px rgba(201, 166, 70, 0.02);
+}
+
+.modal-decoration.two {
+    bottom: -120px;
+    right: -90px;
+    box-shadow:
+        0 0 0 25px rgba(201, 166, 70, 0.025),
+        0 0 0 50px rgba(201, 166, 70, 0.02);
+}
+
+/* CLOSE */
+
+.close-modal {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(229, 207, 130, 0.35);
+    background: rgba(255, 255, 255, 0.04);
+    color: white;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.close-modal:hover {
+    background: var(--gold);
+    color: var(--green);
+    transform: rotate(90deg);
+}
+
+/* CONTENT */
+
+.modal-content {
+    position: relative;
+    z-index: 1;
+    padding: 38px 38px 25px;
+    text-align: center;
+}
+
+/* SUCCESS ICON */
+
+.success-icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 23px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    font-size: 40px;
+    font-weight: bold;
+    background: linear-gradient(145deg, #f5df91, #c9a646);
+    box-shadow:
+        0 0 0 7px rgba(201, 166, 70, 0.09),
+        0 0 30px rgba(201, 166, 70, 0.15);
+}
+
+/* HEADING */
+
+.applicant-name {
+    color: var(--gold-light);
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.success-heading {
+    font-size: 20px;
+    line-height: 1.5;
+    font-weight: 500;
+    margin-bottom: 24px;
+}
+
+/* STATUS */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 23px;
+    border-radius: 50px;
+    color: #f7e7a8;
+    background: rgba(201, 166, 70, 0.12);
+    border: 1px solid rgba(201, 166, 70, 0.55);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    box-shadow: 0 0 10px var(--gold);
+}
+
+/* MESSAGE */
+
+.information {
+    margin: 24px auto 25px;
+    max-width: 490px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.83);
+}
+
+.information strong {
+    color: var(--gold-light);
+    font-weight: 600;
+}
+
+/* DIVIDER */
+
+.gold-divider {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 25px 0;
+}
+
+.gold-divider::before,
+.gold-divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(201, 166, 70, 0.6)
+    );
+}
+
+.gold-divider::after {
+    background: linear-gradient(
+        90deg,
+        rgba(201, 166, 70, 0.6),
+        transparent
+    );
+}
+
+.divider-symbol {
+    color: var(--gold);
+    font-size: 15px;
+}
+
+/* THANK YOU */
+
+.thank-you {
+    font-family: Georgia, serif;
+    font-size: 29px;
+    font-style: italic;
+    color: var(--gold-light);
+    margin-bottom: 9px;
+}
+
+.association-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 0.3px;
+}
+
+/* FOOTER LINKS */
+
+.modal-footer {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(201, 166, 70, 0.18);
+}
+
+.footer-link {
+    color: var(--gold-light);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: 0.25s;
+}
+
+.footer-link:hover {
+    color: white;
+    text-decoration: underline;
+}
+
+.footer-link .arrow {
+    font-size: 17px;
+}
+
+/* CONTACT OPTIONS */
+
+.contact-wrapper {
+    position: relative;
+}
+
+.contact-options {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 30px;
+    width: 220px;
+    padding: 8px;
+    background: #103e35;
+    border: 1px solid rgba(201, 166, 70, 0.55);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    text-align: left;
+}
+
+.contact-options.show {
+    display: block;
+    animation: modalShow 0.2s ease;
+}
+
+.contact-options a {
+    display: block;
+    padding: 11px 12px;
+    color: white;
+    font-size: 13px;
+    text-decoration: none;
+    border-radius: 7px;
+    transition: 0.2s;
+}
+
+.contact-options a:hover {
+    background: rgba(201, 166, 70, 0.15);
+    color: var(--gold-light);
+}
+
+/* MOBILE */
+
+@media (max-width: 520px) {
+    .success-overlay {
+        padding: 14px;
+    }
+
+    .success-modal {
+        border-radius: 18px;
+    }
+
+    .modal-content {
+        padding: 30px 20px 20px;
+    }
+
+    .success-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 34px;
+        margin-bottom: 20px;
+    }
+
+    .applicant-name {
+        font-size: 24px;
+    }
+
+    .success-heading {
+        font-size: 17px;
+    }
+
+    .status-badge {
+        font-size: 12px;
+        padding: 10px 16px;
+    }
+
+    .information {
+        font-size: 13px;
+        margin: 20px auto;
+    }
+
+    .thank-you {
+        font-size: 25px;
+    }
+
+    .association-name {
+        font-size: 12px;
+    }
+
+    .modal-footer {
+        margin-top: 24px;
+        padding-top: 18px;
+        gap: 8px;
+    }
+
+    .footer-link {
+        font-size: 11px;
+    }
+
+    .contact-options {
+        width: 190px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- REGISTRATION SUCCESS MODAL -->
+
+<div class="success-overlay" id="successOverlay">
+
+    <div class="success-modal" id="successModal">
+
+        <div class="modal-decoration one"></div>
+        <div class="modal-decoration two"></div>
+
+        <button
+            class="close-modal"
+            id="closeSuccessModal"
+            aria-label="Close popup"
+        >&times;</button>
+
+        <div class="modal-content">
+
+            <div class="success-icon">✓</div>
+
+            <h2 class="applicant-name">
+                Dear <span id="applicantName">Applicant Name</span>,
+            </h2>
+
+            <p class="success-heading">
+                Your Application Has Been Received Successfully.
+            </p>
+
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Awaiting Verification
+            </div>
+
+            <p class="information">
+                Please contact your
+                <strong>Divisional Administration</strong>
+                for verification and approval.
+            </p>
+
+            <div class="gold-divider">
+                <span class="divider-symbol">✦</span>
+            </div>
+
+            <h3 class="thank-you">Thank You!</h3>
+
+            <p class="association-name">
+                Mechanical Alumni Association of DPI
+            </p>
+
+            <div class="modal-footer">
+
+                <!-- LEFT LINK -->
+                <a href="/" class="footer-link">
+                    <span class="arrow">←</span>
+                    Back to Home
+                </a>
+
+                <!-- RIGHT LINK -->
+                <div class="contact-wrapper">
+
+                    <a
+                        href="#"
+                        class="footer-link"
+                        id="contactAdministration"
+                    >
+                        Contact Administration
+                        <span class="arrow">↗</span>
+                    </a>
+
+                    <div class="contact-options" id="contactOptions">
+
+                        <a href="/contact/divisional-administration/">
+                            Divisional Administration
+                        </a>
+
+                        <a href="/contact/session-representative/">
+                            Sessional Representative
+                        </a>
+
+                        <a href="/contact/central-administration/">
+                            Central Administration
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const overlay = document.getElementById("successOverlay");
+    const modal = document.getElementById("successModal");
+    const closeBtn = document.getElementById("closeSuccessModal");
+    const applicantName = document.getElementById("applicantName");
+    const contactBtn = document.getElementById("contactAdministration");
+    const contactOptions = document.getElementById("contactOptions");
+
+    /* DYNAMIC APPLICANT NAME */
+
+    window.showRegistrationSuccess = function (name) {
+        applicantName.textContent = name || "Applicant";
+        overlay.style.display = "flex";
+    };
+
+    /* CLOSE MODAL */
+
+    function closeModal() {
+        overlay.style.display = "none";
+        contactOptions.classList.remove("show");
+    }
+
+    closeBtn.addEventListener("click", closeModal);
+
+    /* CLOSE WHEN CLICKING OUTSIDE */
+
+    overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+            closeModal();
+        }
+    });
+
+    /* CONTACT ADMINISTRATION MENU */
+
+    contactBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+        contactOptions.classList.toggle("show");
+    });
+
+    /* ESCAPE KEY */
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    });
+
+    /* DEMO NAME - REPLACE WITH ACTUAL FORM SUBMISSION NAME */
+
+    window.showRegistrationSuccess("Rashedul Islam");
+
+})();
+</script>
+
+</body>
+</html>
