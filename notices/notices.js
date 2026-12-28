@@ -1,4 +1,4 @@
-// notices.js (Live Google Sheet CSV + Latest-First Sorting + Events-Style Home Cards)
+// notices.js (Home Title-Only Cards + Summary in Read More Modal + Live Sheet CSV)
 const GOOGLE_SHEET_NOTICE_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQLxfk0gJfkptN09LWb-IV88BWccSByDiyuFRNMh2wCFowVY3jb5xLBvYLztuBHzCHXL0ZId4GlJNtJ/pub?gid=2130790439&single=true&output=csv";
 
@@ -91,7 +91,7 @@ function compareNoticesLatestFirst(a, b) {
   const validB = /^\d{4}-\d{2}-\d{2}$/.test(dateB);
 
   if (validA && validB && dateA !== dateB) {
-    return dateB.localeCompare(dateA); // Latest / current date on top
+    return dateB.localeCompare(dateA);
   }
   if (validA !== validB) return validB ? 1 : -1;
 
@@ -206,10 +206,9 @@ function createNoticeCard(notice, isHome = false) {
       <div class="notice-card-content">
         <div class="notice-card-head">
           <h3 class="notice-card-title">${escapeHtml(notice.title)}</h3>
-          ${notice.category ? `<span class="category-tag">${escapeHtml(notice.category)}</span>` : ""}
+          ${!isHome && notice.category ? `<span class="category-tag">${escapeHtml(notice.category)}</span>` : ""}
         </div>
         <p class="notice-published-text">Notice Published: ${escapeHtml(notice.publishedDate || "—")}</p>
-        ${!isHome && notice.summary ? `<p class="notice-card-summary">${escapeHtml(notice.summary)}</p>` : ""}
         <div class="notice-card-actions">
           ${downloadBtn}
           <button type="button" class="notice-btn notice-btn-primary" data-read-more="${escapeHtml(notice.id)}">Read More</button>
@@ -281,20 +280,37 @@ function initModalEvents() {
 }
 
 function resolveHomeNoticeTarget() {
+  if (document.getElementById("allNoticesList")) return null;
+
   const trackEl =
     document.getElementById("home-notices-track") ||
-    document.getElementById("homeNoticeTrack");
+    document.getElementById("homeNoticeTrack") ||
+    document.querySelector("[data-notices-track]");
   if (trackEl) {
     const viewportEl =
       trackEl.closest(".notice-ticker-viewport, .marquee-viewport") || trackEl.parentElement;
-    return { viewportEl, trackEl, isDedicatedTrack: true };
+    return { viewportEl, trackEl };
   }
 
   const boxEl =
     document.getElementById("homeNoticeTicker") ||
-    document.getElementById("home-notices-list");
+    document.getElementById("home-notices-list") ||
+    document.querySelector("[data-notices-home], .home-notices-list, .notices-ticker, .notice-board-list");
   if (boxEl) {
-    return { viewportEl: boxEl, trackEl: null, isDedicatedTrack: false };
+    return { viewportEl: boxEl, trackEl: null };
+  }
+
+  const noticeSection = [...document.querySelectorAll("section, div")].find((el) => {
+    if (el.id === "allNoticesList" || el.querySelector("#allNoticesList")) return false;
+    const text = (el.querySelector("h1, h2, h3")?.textContent || "").toLowerCase();
+    return text.includes("notice") || text.includes("নোটিশ");
+  });
+
+  if (noticeSection) {
+    const host =
+      noticeSection.querySelector(".notice-board-body, .notices-body, .ticker-viewport, .marquee-viewport") ||
+      noticeSection;
+    return { viewportEl: host, trackEl: null };
   }
 
   return null;
