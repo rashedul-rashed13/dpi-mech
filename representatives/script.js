@@ -1,11 +1,24 @@
-// ১. গুগল শিটের Published CSV লিংক
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOpGckSa0h109LeMg19bM3mVvuZnRs9ex7WreHuVb61aBgJ06sm1KJ3AZsi-ih2SCMLpuIFrxXOlxS/pub?output=csv";
+// ১. গুগল শিটের দুটি ট্যাবের Published CSV লিংক
+const CSV_URLS = {
+  central: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOpGckSa0h109LeMg19bM3mVvuZnRs9ex7WreHuVb61aBgJ06sm1KJ3AZsi-ih2SCMLpuIFrxXOlxS/pub?gid=0&single=true&output=csv",
+  sessionWise: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOpGckSa0h109LeMg19bM3mVvuZnRs9ex7WreHuVb61aBgJ06sm1KJ3AZsi-ih2SCMLpuIFrxXOlxS/pub?gid=610458629&single=true&output=csv"
+};
 
 // ডাইনামিক ডাটা স্টোর করার অবজেক্ট
 let representativesData = {
   central: [],
   sessionWise: []
 };
+
+// HTML / Attribute নিরাপদ রাখার হেল্পার
+function escapeHTML(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 // ২. অফিশিয়াল WhatsApp, Email, Facebook ও LinkedIn SVG আইকন
 const iconsSVG = {
@@ -78,7 +91,63 @@ function formatWhatsApp(phone) {
   return digits;
 }
 
-// গুগল শিট থেকে ডাটা ফেচ ও প্রসেস করা
+// কমন রো-ম্যাপার (Central ও Session Wise উভয়ের জন্য)
+function mapRowsToPeople(rows, isSessionTab = false) {
+  if (!rows || rows.length < 2) return [];
+
+  const headers = rows[0].map(h => h.toLowerCase().trim());
+  const idx = {
+    subCategory: headers.findIndex(h =>
+      ['sub category', 'subcategory', 'section', 'session'].includes(h)
+    ),
+    name: headers.findIndex(h => h === 'name'),
+    designation: headers.findIndex(h => ['designation', 'role'].includes(h)),
+    phone: headers.findIndex(h => ['phone', 'whatsapp'].includes(h)),
+    email: headers.findIndex(h => h === 'email'),
+    facebook: headers.findIndex(h => h === 'facebook'),
+    linkedin: headers.findIndex(h => h === 'linkedin'),
+    photo: headers.findIndex(h => ['photo', 'image', 'avatar'].includes(h))
+  };
+
+  const result = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const name = idx.name !== -1 ? (r[idx.name] || '').trim() : '';
+    if (!name) continue;
+
+    const subCategory = idx.subCategory !== -1
+      ? (r[idx.subCategory] || '').trim()
+      : (isSessionTab ? '' : 'General');
+
+    const personObj = {
+      name,
+      role: idx.designation !== -1 ? (r[idx.designation] || '').trim() : '',
+      photo: idx.photo !== -1 ? (r[idx.photo] || '').trim() : '',
+      whatsapp: idx.phone !== -1 ? formatWhatsApp(r[idx.phone]) : '',
+      email: idx.email !== -1 ? (r[idx.email] || '').trim() : '',
+      facebook: idx.facebook !== -1 ? (r[idx.facebook] || '').trim() : '',
+      linkedin: idx.linkedin !== -1 ? (r[idx.linkedin] || '').trim() : ''
+    };
+
+    if (isSessionTab) {
+      personObj.session = subCategory;
+    } else {
+      personObj.section = subCategory || 'General';
+    }
+
+    result.push(personObj);
+  }
+  return result;
+}
+
+async function fetchSingleCSV(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const csvText = await response.text();
+  return parseCSV(csvText);
+}
+
+// দুই ট্যাব থেকেই একসাথে ডাটা ফেচ ও প্রসেস করা
 async function fetchSheetData() {
   const container = document.getElementById('directoryContainer');
   if (container) {
@@ -86,76 +155,44 @@ async function fetchSheetData() {
   }
 
   try {
-    const response = await fetch(CSV_URL);
-    if (!response.ok) throw new Error('Network response was not ok');
-    const csvText = await response.text();
-    const rows = parseCSV(csvText);
+    const [centralRes, sessionRes] = await Promise.allSettled([
+      fetchSingleCSV(CSV_URLS.central),
+      fetchSingleCSV(CSV_URLS.sessionWise)
+    ]);
 
-    if (rows.length < 2) {
-      renderDirectory();
+    if (centralRes.status === 'fulfilled') {
+      const centralPeople = mapRowsToPeople(centralRes.value, false);
+      const centralMap = new Map();
+
+      for (const person of centralPeople) {
+        if (!centralMap.has(person.section)) {
+          centralMap.set(person.section, []);
+        }
+        centralMap.get(person.section).push(person);
+      }
+
+      representativesData.central = Array.from(centralMap, ([section, members]) => ({
+        section,
+        members
+      }));
+    } else {
+      console.error('Central tab fetch failed:', centralRes.reason);
+      representativesData.central = [];
+    }
+
+    if (sessionRes.status === 'fulfilled') {
+      representativesData.sessionWise = mapRowsToPeople(sessionRes.value, true);
+    } else {
+      console.error('Session Wise tab fetch failed:', sessionRes.reason);
+      representativesData.sessionWise = [];
+    }
+
+    if (centralRes.status === 'rejected' && sessionRes.status === 'rejected') {
+      if (container) {
+        container.innerHTML = `<div class="empty-state">ডাটা লোড করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ চেক করে পেজটি রিফ্রেশ করুন।</div>`;
+      }
       return;
     }
-
-    // হেডার কলাম ইনডেক্স বের করা (Case-insensitive)
-    const headers = rows[0].map(h => h.toLowerCase().trim());
-    const idx = {
-      category: headers.findIndex(h => h === 'category'),
-      subCategory: headers.findIndex(h => h === 'sub category' || h === 'subcategory'),
-      name: headers.findIndex(h => h === 'name'),
-      designation: headers.findIndex(h => h === 'designation' || h === 'role'),
-      phone: headers.findIndex(h => h === 'phone' || h === 'whatsapp'),
-      email: headers.findIndex(h => h === 'email'),
-      facebook: headers.findIndex(h => h === 'facebook'),
-      linkedin: headers.findIndex(h => h === 'linkedin'),
-      photo: headers.findIndex(h => h === 'photo' || h === 'image' || h === 'avatar')
-    };
-
-    const centralMap = new Map();
-    const sessionList = [];
-
-    for (let i = 1; i < rows.length; i++) {
-      const r = rows[i];
-      const name = idx.name !== -1 ? (r[idx.name] || '').trim() : '';
-      
-      // যেসব সারিতে নাম খালি আছে সেগুলো বাদ যাবে
-      if (!name) continue;
-
-      const category = idx.category !== -1 ? (r[idx.category] || '').trim() : '';
-      const subCategory = idx.subCategory !== -1 ? (r[idx.subCategory] || '').trim() : 'General';
-      const role = idx.designation !== -1 ? (r[idx.designation] || '').trim() : '';
-      const whatsapp = idx.phone !== -1 ? formatWhatsApp(r[idx.phone]) : '';
-      const email = idx.email !== -1 ? (r[idx.email] || '').trim() : '';
-      const facebook = idx.facebook !== -1 ? (r[idx.facebook] || '').trim() : '';
-      const linkedin = idx.linkedin !== -1 ? (r[idx.linkedin] || '').trim() : '';
-      const photo = idx.photo !== -1 ? (r[idx.photo] || '').trim() : '';
-
-      const personObj = {
-        name,
-        role,
-        photo,
-        whatsapp,
-        email,
-        facebook,
-        linkedin
-      };
-
-      if (category.toLowerCase() === 'central') {
-        if (!centralMap.has(subCategory)) {
-          centralMap.set(subCategory, []);
-        }
-        centralMap.get(subCategory).push(personObj);
-      } else {
-        // Session Wise ক্যাটাগরির জন্য
-        personObj.session = subCategory;
-        sessionList.push(personObj);
-      }
-    }
-
-    representativesData.central = Array.from(centralMap, ([section, members]) => ({
-      section,
-      members
-    }));
-    representativesData.sessionWise = sessionList;
 
     renderDirectory();
   } catch (error) {
@@ -199,12 +236,18 @@ function getInitials(name) {
 
 // ৫. সিঙ্গেল কার্ড HTML তৈরি
 function createCardHTML(person) {
-  const initials = getInitials(person.name);
-  
+  const safeName = escapeHTML(person.name);
+  const safeRole = escapeHTML(person.role);
+  const safePhoto = escapeHTML(person.photo);
+  const safeEmail = escapeHTML(person.email);
+  const safeFacebook = escapeHTML(person.facebook);
+  const safeLinkedin = escapeHTML(person.linkedin);
+  const initials = escapeHTML(getInitials(person.name));
+
   const avatarHTML = person.photo
-    ? `<img 
-         src="${person.photo}" 
-         alt="${person.name}" 
+    ? `<img
+         src="${safePhoto}"
+         alt="${safeName}"
          class="rep-avatar"
          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
        >
@@ -212,25 +255,25 @@ function createCardHTML(person) {
     : `<div class="avatar-fallback" style="display:flex;">${initials}</div>`;
 
   const whatsappBtn = person.whatsapp
-    ? `<a href="https://wa.me/${person.whatsapp}" target="_blank" rel="noopener" class="icon-circle" title="WhatsApp: +${person.whatsapp}" onclick="showToast('Opening WhatsApp for ${person.name}')">
+    ? `<a href="https://wa.me/${encodeURIComponent(person.whatsapp)}" target="_blank" rel="noopener" class="icon-circle" title="WhatsApp: +${escapeHTML(person.whatsapp)}" onclick="showToast('Opening WhatsApp for ${safeName}')">
         ${iconsSVG.whatsapp}
       </a>`
     : '';
 
   const emailBtn = person.email
-    ? `<a href="mailto:${person.email}" class="icon-circle" title="Email: ${person.email}" onclick="showToast('Email: ${person.email}')">
+    ? `<a href="mailto:${safeEmail}" class="icon-circle" title="Email: ${safeEmail}" onclick="showToast('Email: ${safeEmail}')">
         ${iconsSVG.email}
       </a>`
     : '';
 
   const facebookBtn = person.facebook
-    ? `<a href="${person.facebook}" target="_blank" rel="noopener" class="icon-circle" title="Facebook Profile" onclick="showToast('Opening Facebook Profile')">
+    ? `<a href="${safeFacebook}" target="_blank" rel="noopener" class="icon-circle" title="Facebook Profile" onclick="showToast('Opening Facebook Profile')">
         ${iconsSVG.facebook}
       </a>`
     : '';
 
   const linkedinBtn = person.linkedin
-    ? `<a href="${person.linkedin}" target="_blank" rel="noopener" class="icon-circle" title="LinkedIn Profile" onclick="showToast('Opening LinkedIn Profile')">
+    ? `<a href="${safeLinkedin}" target="_blank" rel="noopener" class="icon-circle" title="LinkedIn Profile" onclick="showToast('Opening LinkedIn Profile')">
         ${iconsSVG.linkedin}
       </a>`
     : '';
@@ -242,8 +285,8 @@ function createCardHTML(person) {
           ${avatarHTML}
         </div>
         <div class="card-info">
-          <h3 class="rep-name">${person.name}</h3>
-          <p class="rep-role">${person.role}</p>
+          <h3 class="rep-name">${safeName}</h3>
+          <p class="rep-role">${safeRole}</p>
         </div>
       </div>
       <div class="card-divider"></div>
@@ -278,7 +321,7 @@ function renderDirectory() {
         <div class="section-header">
           <div class="section-title-wrap">
             <span class="section-bar"></span>
-            <h2 class="section-title">${group.section}</h2>
+            <h2 class="section-title">${escapeHTML(group.section)}</h2>
           </div>
           <span class="count-badge">${group.members.length} Representatives</span>
         </div>
@@ -295,8 +338,8 @@ function renderDirectory() {
 
     const filtered = representativesData.sessionWise.filter(member => {
       const matchesDropdown = selectedSession === 'all' || member.session === selectedSession;
-      const matchesSearch = !searchQuery || 
-        member.session.toLowerCase().includes(searchQuery) || 
+      const matchesSearch = !searchQuery ||
+        (member.session || '').toLowerCase().includes(searchQuery) ||
         member.name.toLowerCase().includes(searchQuery) ||
         member.role.toLowerCase().includes(searchQuery);
       return matchesDropdown && matchesSearch;
