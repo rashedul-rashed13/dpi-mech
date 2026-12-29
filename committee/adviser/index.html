@@ -3,60 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Advisory Committee — Mechanical Alumni Association (DPI)</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Advisory Committee — Mechanical Association of DPI</title>
+  <link rel="stylesheet" href="adviser.css" />
 </head>
 <body>
-  <header class="portal-header">
-    <div class="header-top">
-      <div class="emblem-box">DPI ME</div>
-      <div class="org-info">
-        <h1>Mechanical Alumni Association</h1>
-        <p class="subtitle">Dhaka Govt. Polytechnic Institute</p>
-        <p class="address">94, Shaheed Tajuddin Ahammed Avenue, Tejgaon I/A, Dhaka-1208</p>
+  <div class="outer-mat">
+    <main class="frame">
+      <header class="header">
+        <h1>Advisory Committee</h1>
+        <div class="divider"></div>
+        <p class="subtitle">Mechanical Association of DPI</p>
+      </header>
+
+      <div class="search-wrap">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search by name, role, designation, company, batch..."
+          autocomplete="off"
+        />
       </div>
-      <div class="emblem-box">DPI</div>
-    </div>
 
-    <nav class="main-nav" aria-label="Primary Navigation">
-      <div class="nav-links">
-        <a href="../../index.html" class="nav-item">Home</a>
+      <div id="statusText" class="status-text"></div>
+      <section id="list" class="list" aria-live="polite"></section>
+    </main>
+  </div>
 
-        <div class="dropdown">
-          <button type="button" class="nav-item active dropdown-toggle" aria-expanded="false">
-            Committee ▾
-          </button>
-          <div class="dropdown-menu">
-            <a href="../executive/index.html" class="dropdown-link">Executive Committee</a>
-            <a href="../adviser/index.html" class="dropdown-link active">Advisory Committee</a>
-            <a href="../former/index.html" class="dropdown-link">Former Leaders</a>
-          </div>
+  <div id="sheetBackdrop" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+      <div class="sheet-handle"></div>
+
+      <div class="sheet-head">
+        <div id="sheetAvatar" class="avatar"></div>
+        <div>
+          <h2 id="sheetName"></h2>
+          <p id="sheetRole" class="sheet-role"></p>
         </div>
-
-        <a href="../../directory/index.html" class="nav-item">Alumni Directory</a>
-        <a href="../../contact/index.html" class="nav-item">Contact</a>
       </div>
 
-      <button type="button" id="langToggle" class="lang-btn" aria-label="Switch Language">
-        BN / EN
-      </button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <section class="page-head">
-      <div class="switch-tabs">
-        <a href="../executive/index.html" class="tab-pill">Executive Committee</a>
-        <a href="../adviser/index.html" class="tab-pill active">Advisory Committee</a>
-        <a href="../former/index.html" class="tab-pill">Former Leaders</a>
+      <div class="details">
+        <div class="detail-row" id="workRow">
+          <span>Workplace</span>
+          <strong id="sheetWork"></strong>
+        </div>
+        <div class="detail-row" id="batchRow">
+          <span>Batch / Session</span>
+          <strong id="sheetBatchSession"></strong>
+        </div>
+        <div class="detail-row" id="phoneRow">
+          <span>Phone</span>
+          <strong id="sheetPhone"></strong>
+        </div>
+        <div class="detail-row" id="emailRow">
+          <span>Email</span>
+          <strong id="sheetEmail"></strong>
+        </div>
       </div>
-      <h2 id="pageTitle">Advisory Committee</h2>
-      <p id="pageDesc">Senior mentors and advisors of Mechanical Alumni Association, DPI.</p>
-    </section>
 
-    <section id="memberList" class="member-list"></section>
-  </main>
+      <div class="actions">
+        <a id="callBtn" class="btn" href="#">Call</a>
+        <a id="waBtn" class="btn" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="mailBtn" class="btn" href="#">Email</a>
+        <a id="fbBtn" class="btn" href="#" target="_blank" rel="noopener">Facebook</a>
+      </div>
 
-  <script src="script.js"></script>
+      <button id="closeSheetBtn" class="btn close-btn" type="button">Close</button>
+    </div>
+  </div>
+
+  <script src="adviser.js"></script>
 </body>
 </html>
