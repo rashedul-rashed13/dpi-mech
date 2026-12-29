@@ -3,32 +3,84 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Executive Committee — DPI Mechanical Alumni</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="styles.css" />
+  <title>Executive Committee — Dhaka Govt. Polytechnic Institute</title>
+  <link rel="stylesheet" href="executive.css" />
 </head>
 <body>
-  <main class="directory-shell">
-    <section class="committee-section" aria-label="Executive Committee">
-      <div class="section-header-row">
-        <div class="section-title-wrap">
-          <h1 class="section-title">Executive Committee</h1>
-          <div class="gold-rule" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="page-header">
+      <h1 class="page-title">Executive Committee</h1>
+      <div class="header-divider" aria-hidden="true"></div>
+      <p class="page-subtitle">Mechanical Alumni Association &bull; 2026&ndash;2028</p>
+    </header>
+
+    <section class="meta-bar" aria-label="Committee summary">
+      <span>Dhaka Govt. Polytechnic Institute</span>
+      <span class="member-count" id="memberCount">0 Members</span>
+    </section>
+
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">&#128269;</span>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search by name, designation, company, batch, session..."
+        autocomplete="off"
+      />
+    </div>
+
+    <main id="memberList" class="member-list" aria-live="polite"></main>
+  </div>
+
+  <!-- Slide-up Bottom Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-avatar-wrap">
+          <div class="sheet-avatar" id="sheetAvatar">MR</div>
+          <span class="sheet-star" id="sheetStar" hidden>&#9733;</span>
         </div>
-        <span class="member-count" id="memberCount">0 Members</span>
+        <div class="sheet-title-group">
+          <h2 class="sheet-name" id="sheetName"></h2>
+          <div class="sheet-badges">
+            <span class="role-badge" id="sheetRole"></span>
+            <span class="meta-pill" id="sheetBatch"></span>
+            <span class="meta-pill" id="sheetSession"></span>
+          </div>
+        </div>
+        <button type="button" class="sheet-close" id="sheetClose" aria-label="Close">&times;</button>
       </div>
 
-      <div id="committeeList" class="committee-list" role="list"></div>
-    </section>
-  </main>
+      <div class="sheet-details">
+        <div class="detail-row">
+          <span class="detail-label">Organization</span>
+          <span class="detail-value" id="sheetCompany"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Location</span>
+          <span class="detail-value" id="sheetLocation"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Phone</span>
+          <span class="detail-value" id="sheetPhone"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Email</span>
+          <span class="detail-value" id="sheetEmail"></span>
+        </div>
+      </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div class="action-grid">
+        <a id="btnCall" class="action-btn" href="#">Call</a>
+        <a id="btnWhatsapp" class="action-btn" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a id="btnEmail" class="action-btn" href="#">Email</a>
+        <a id="btnFacebook" class="action-btn" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+      </div>
+    </div>
+  </div>
 
-  <script src="script.js"></script>
+  <script src="executive.js"></script>
 </body>
 </html>
