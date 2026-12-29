@@ -26,14 +26,57 @@ function showBox(html) {
   listEl.innerHTML = `<div class="advisor-card" style="display:block;padding:12px;color:var(--text);font-size:12px;line-height:1.45;">${html}</div>`;
 }
 
-function buildAvatarSvg(name) {
+function resolvePhotoUrl(rawUrl = "") {
+  const url = String(rawUrl || "").trim();
+  if (!url) return "";
+
+  // Google Drive /file/d/<ID>/view or open?id=<ID> -> direct thumbnail/viewable image URL
+  const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (driveFileMatch) {
+    return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w400`;
+  }
+
+  const driveOpenMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (url.includes("drive.google.com") && driveOpenMatch) {
+    return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w400`;
+  }
+
+  // Google Photos / Dropbox / direct image links
+  if (url.includes("dropbox.com")) {
+    return url.replace(/([?&])dl=0\b/, "$1raw=1").replace(/([?&])dl=1\b/, "$1raw=1");
+  }
+
+  return url;
+}
+
+function buildFallbackAvatar(name) {
   return `
-    <div class="avatar" title="${escapeHtml(name)}">
-      <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
-        <rect width="40" height="40" fill="#e2f1ec"></rect>
-        <circle cx="20" cy="14.5" r="6.2" fill="#5e8372"></circle>
-        <path d="M6.5 38c1.9-7.2 7.2-11 13.5-11s11.6 3.8 13.5 11" fill="#0f6b56"></path>
-      </svg>
+    <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" style="width:100%;height:100%;display:block;">
+      <rect width="40" height="40" fill="#e2f1ec"></rect>
+      <circle cx="20" cy="14.5" r="6.2" fill="#5e8372"></circle>
+      <path d="M6.5 38c1.9-7.2 7.2-11 13.5-11s11.6 3.8 13.5 11" fill="#0f6b56"></path>
+    </svg>
+  `;
+}
+
+function buildAvatarHtml(name, photoUrl = "") {
+  const resolved = resolvePhotoUrl(photoUrl);
+  const safeName = escapeHtml(name);
+  if (!resolved) {
+    return `<div class="avatar" title="${safeName}">${buildFallbackAvatar(name)}</div>`;
+  }
+
+  return `
+    <div class="avatar" title="${safeName}">
+      <img
+        src="${escapeHtml(resolved)}"
+        alt="${safeName}"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        style="width:100%;height:100%;object-fit:cover;display:block;"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+      />
+      <div style="display:none;width:100%;height:100%;">${buildFallbackAvatar(name)}</div>
     </div>
   `;
 }
@@ -86,6 +129,15 @@ function pickCol(row, headers, aliases) {
   return "";
 }
 
+function normalizeBdPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("880")) return `+${digits}`;
+  if (digits.startsWith("0")) return `+88${digits}`;
+  if (digits.length === 10 && digits.startsWith("1")) return `+880${digits}`;
+  return `+${digits}`;
+}
+
 function csvToMembers(csvText) {
   const trimmed = String(csvText || "").trim();
   if (!trimmed) return { error: "CSV is empty.", rows: [] };
@@ -110,19 +162,10 @@ function csvToMembers(csvText) {
     email: pickCol(r, headers, ["email", "mail"]),
     whatsapp: pickCol(r, headers, ["whatsapp", "wa"]),
     facebook: pickCol(r, headers, ["facebook", "fb"]),
-    photo_url: pickCol(r, headers, ["photo_url"])
+    photo_url: pickCol(r, headers, ["photo_url", "photo", "image", "image_url"])
   })).filter((m) => m.name);
 
   return { error: "", rows: parsed };
-}
-
-function normalizeBdPhone(raw) {
-  const digits = String(raw || "").replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("880")) return `+${digits}`;
-  if (digits.startsWith("0")) return `+88${digits}`;
-  if (digits.length === 10 && digits.startsWith("1")) return `+880${digits}`;
-  return `+${digits}`;
 }
 
 function fitCardText(el, basePx, minPx) {
@@ -163,7 +206,7 @@ function renderList(items) {
     btn.type = "button";
     btn.className = "advisor-card";
     btn.innerHTML = `
-      ${buildAvatarSvg(m.name)}
+      ${buildAvatarHtml(m.name, m.photo_url)}
       <div class="card-body">
         <div class="card-top">
           <span class="card-name fit-line">${escapeHtml(m.name)}</span>
@@ -198,7 +241,7 @@ function setActionLink(el, href, enabled, label) {
 
 function openSheet(m) {
   activeMember = m;
-  document.getElementById("sheetAvatar").innerHTML = buildAvatarSvg(m.name);
+  document.getElementById("sheetAvatar").innerHTML = buildAvatarHtml(m.name, m.photo_url);
   document.getElementById("sheetName").textContent = m.name;
 
   const roleEl = document.getElementById("sheetRole");
@@ -221,15 +264,15 @@ function openSheet(m) {
   document.getElementById("batchRow").classList.toggle("hidden", !batchSession);
   document.getElementById("sheetBatchSession").textContent = batchSession;
 
-  document.getElementById("phoneRow").classList.toggle("hidden", !m.phone);
-  document.getElementById("sheetPhone").textContent = m.phone || "";
+  const dialPhone = normalizeBdPhone(m.phone);
+  document.getElementById("phoneRow").classList.toggle("hidden", !dialPhone);
+  document.getElementById("sheetPhone").textContent = dialPhone;
 
   document.getElementById("emailRow").classList.toggle("hidden", !m.email);
   document.getElementById("sheetEmail").textContent = m.email || "";
 
-  const dial = normalizeBdPhone(m.phone);
-  const telHref = dial ? `tel:${dial}` : "";
-  const waNum = normalizeBdPhone(m.whatsapp).replace(/\D/g, "");
+  const telHref = dialPhone ? `tel:${dialPhone}` : "";
+  const waNum = normalizeBdPhone(m.whatsapp || m.phone).replace(/\D/g, "");
   const fbUrl = (m.facebook || "").trim();
 
   const callBtn = document.getElementById("callBtn");
@@ -272,7 +315,10 @@ async function copyVal(val, btn) {
   setTimeout(() => { btn.textContent = prev; }, 1400);
 }
 
-document.getElementById("copyPhoneBtn")?.addEventListener("click", (e) => copyVal(activeMember?.phone, e.currentTarget));
+document.getElementById("copyPhoneBtn")?.addEventListener("click", (e) => {
+  const phoneToCopy = normalizeBdPhone(activeMember?.phone);
+  copyVal(phoneToCopy, e.currentTarget);
+});
 document.getElementById("copyEmailBtn")?.addEventListener("click", (e) => copyVal(activeMember?.email, e.currentTarget));
 searchInput?.addEventListener("input", applyFilter);
 clearSearchBtn?.addEventListener("click", () => { searchInput.value = ""; applyFilter(); searchInput.focus(); });
