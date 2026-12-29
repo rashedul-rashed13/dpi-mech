@@ -92,6 +92,15 @@ function avatarFallbackSvg(name) {
   return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%23e2f1ec"/><circle cx="32" cy="24" r="11" fill="%230f6b56"/><path d="M12 58c2-12 11-18 20-18s18 6 20 18" fill="%230f6b56"/><text x="53" y="17" font-size="11" font-family="sans-serif" fill="%236b4b16" text-anchor="middle">${initial}</text></svg>`;
 }
 
+function attachAvatarFallback(imgEl, name) {
+  if (!imgEl) return;
+  imgEl.addEventListener("error", () => {
+    if (imgEl.dataset.fallbackApplied) return;
+    imgEl.dataset.fallbackApplied = "1";
+    imgEl.src = avatarFallbackSvg(name);
+  }, { once: true });
+}
+
 function renderList(items) {
   listEl.innerHTML = "";
   statusCount.textContent = `${items.length} advisor${items.length === 1 ? "" : "s"}`;
@@ -103,9 +112,10 @@ function renderList(items) {
 
   const frag = document.createDocumentFragment();
   items.forEach((m) => {
+    const orgLocation = [m.company, m.location].filter(Boolean).join(", ");
     const roleBadgeHtml = m.role
       ? `<span class="role-badge">${escapeHtml(m.role)}</span>`
-      : `<span class="role-badge role-badge--empty" aria-label="No role">&nbsp;</span>`;
+      : "";
 
     const btn = document.createElement("button");
     btn.type = "button";
@@ -119,12 +129,12 @@ function renderList(items) {
           <span class="card-name">${escapeHtml(m.name)}</span>
           ${roleBadgeHtml}
         </div>
-        <div class="card-line">${escapeHtml(m.work_designation || "")}</div>
-        <div class="card-sub">${escapeHtml(m.company || "")}</div>
-        <div class="card-loc">${escapeHtml(m.location || "")}</div>
+        ${m.work_designation ? `<div class="card-line">${escapeHtml(m.work_designation)}</div>` : ""}
+        ${orgLocation ? `<div class="card-sub">${escapeHtml(orgLocation)}</div>` : ""}
       </div>
       <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
     `;
+    attachAvatarFallback(btn.querySelector(".avatar img"), m.name);
     btn.addEventListener("click", () => openSheet(m));
     frag.appendChild(btn);
   });
@@ -155,11 +165,16 @@ function cleanPhoneForWa(raw) {
 function openSheet(m) {
   const avatar = document.getElementById("sheetAvatar");
   avatar.innerHTML = `<img src="${m.photo_url ? escapeHtml(m.photo_url) : avatarFallbackSvg(m.name)}" alt="${escapeHtml(m.name)}" />`;
+  attachAvatarFallback(avatar.querySelector("img"), m.name);
 
   document.getElementById("sheetName").textContent = m.name;
-  document.getElementById("sheetRole").textContent = m.role || "—";
+  const roleEl = document.getElementById("sheetRole");
+  roleEl.textContent = m.role || "";
+  roleEl.style.display = m.role ? "" : "none";
 
-  const workText = [m.work_designation, m.company, m.location].filter(Boolean).join(" • ");
+  const workText = [m.work_designation, [m.company, m.location].filter(Boolean).join(", ")]
+    .filter(Boolean)
+    .join(" • ");
   document.getElementById("workRow").style.display = workText ? "" : "none";
   document.getElementById("sheetWork").textContent = workText;
 
