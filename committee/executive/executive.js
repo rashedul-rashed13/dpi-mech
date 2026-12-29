@@ -1,76 +1,9 @@
-// Replace with your published Google Sheet CSV URL when ready:
-// Example: "https://docs.google.com/spreadsheets/d/SHEET_ID/export?format=csv&gid=0"
-const SHEET_CSV_URL = "";
+// Live Google Sheet CSV URL for Executive Committee:
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOpGckSa0h109LeMg19bM3mVvuZnRs9ex7WreHuVb61aBgJ06sm1KJ3AZsi-ih2SCMLpuIFrxXOlxS/pub?gid=1725243208&single=true&output=csv";
 
-const FALLBACK_MEMBERS = [
-  {
-    name: "Engr. Md. Rafiqul Islam",
-    designation: "President",
-    batch: "2005",
-    session: "2026-2028",
-    company: "Power Grid Bangladesh PLC",
-    location: "Dhaka",
-    phone: "+8801711000001",
-    whatsapp: "8801711000001",
-    email: "rafiqul@example.org",
-    facebook: "https://facebook.com",
-    photo: ""
-  },
-  {
-    name: "Engr. Tanvir Ahmed",
-    designation: "General Secretary",
-    batch: "2008",
-    session: "2026-2028",
-    company: "DESCO",
-    location: "Mirpur, Dhaka",
-    phone: "+8801711000002",
-    whatsapp: "8801711000002",
-    email: "tanvir@example.org",
-    facebook: "https://facebook.com",
-    photo: ""
-  },
-  {
-    name: "Md. Kamrul Hasan",
-    designation: "Senior Vice President",
-    batch: "2005",
-    session: "2026-2028",
-    company: "BSRM Steels Limited",
-    location: "Chattogram",
-    phone: "+8801711000003",
-    whatsapp: "8801711000003",
-    email: "kamrul@example.org",
-    facebook: "",
-    photo: ""
-  },
-  {
-    name: "Mahmudul Hasan",
-    designation: "Joint Secretary",
-    batch: "2010",
-    session: "2026-2028",
-    company: "Walton Hi-Tech Industries",
-    location: "Gazipur",
-    phone: "+8801711000004",
-    whatsapp: "8801711000004",
-    email: "",
-    facebook: "https://facebook.com",
-    photo: ""
-  },
-  {
-    name: "Nahidul Islam",
-    designation: "Treasurer",
-    batch: "2008",
-    session: "2026-2028",
-    company: "Berger Paints Bangladesh",
-    location: "Savar, Dhaka",
-    phone: "+8801711000005",
-    whatsapp: "",
-    email: "nahidul@example.org",
-    facebook: "",
-    photo: ""
-  }
-];
-
-let members = [...FALLBACK_MEMBERS];
+let members = [];
+let isLoading = false;
+let loadError = "";
 
 const memberListEl = document.getElementById("memberList");
 const memberCountEl = document.getElementById("memberCount");
@@ -175,6 +108,21 @@ function renderList(query = "") {
   memberCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? "Member" : "Members"}`;
   memberListEl.innerHTML = "";
 
+  if (isLoading) {
+    memberListEl.innerHTML = `<div class="empty-state">Loading live committee data...</div>`;
+    return;
+  }
+
+  if (loadError) {
+    memberListEl.innerHTML = `<div class="empty-state">${loadError}</div>`;
+    return;
+  }
+
+  if (!SHEET_CSV_URL) {
+    memberListEl.innerHTML = `<div class="empty-state">Configure SHEET_CSV_URL to load live committee data.</div>`;
+    return;
+  }
+
   if (filtered.length === 0) {
     memberListEl.innerHTML = `<div class="empty-state">No matching committee members found.</div>`;
     return;
@@ -274,18 +222,27 @@ function parseCSV(text) {
 }
 
 async function loadSheetData() {
-  if (!SHEET_CSV_URL) return;
+  if (!SHEET_CSV_URL) {
+    renderList(searchInputEl.value);
+    return;
+  }
+
+  isLoading = true;
+  loadError = "";
+  renderList(searchInputEl.value);
+
   try {
     const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
-    if (!res.ok) return;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const csvText = await res.text();
-    const parsed = parseCSV(csvText);
-    if (parsed.length) {
-      members = parsed;
-      renderList(searchInputEl.value);
-    }
+    members = parseCSV(csvText);
   } catch (err) {
-    console.warn("Google Sheet sync skipped, using fallback data:", err);
+    members = [];
+    loadError = "Failed to load live Google Sheet data.";
+    console.error("Google Sheet sync error:", err);
+  } finally {
+    isLoading = false;
+    renderList(searchInputEl.value);
   }
 }
 
@@ -298,5 +255,4 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeSheet();
 });
 
-renderList();
 loadSheetData();
