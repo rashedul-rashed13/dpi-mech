@@ -10,6 +10,11 @@ let representativesData = {
   sessionWise: []
 };
 
+// সিলেক্টেড সেশন ও পিকারের অপশন
+let selectedSessionValue = 'all';
+let allSessionOptions = ['all'];
+let currentTab = 'central';
+
 // HTML / Attribute নিরাপদ রাখার হেল্পার
 function escapeHTML(value = '') {
   return String(value)
@@ -18,6 +23,16 @@ function escapeHTML(value = '') {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// সেশন স্ট্রিং নর্মালাইজ করার হেল্পার (2019–20 / 2019-20 / Session 2019-20 মিলিয়ে নিতে)
+function normalizeSession(str = '') {
+  return String(str)
+    .toLowerCase()
+    .replace(/^session\s*/i, '')
+    .replace(/[–—]/g, '-')
+    .replace(/\s+/g, '')
+    .trim();
 }
 
 // ২. অফিশিয়াল WhatsApp, Email, Facebook ও LinkedIn SVG আইকন
@@ -194,6 +209,7 @@ async function fetchSheetData() {
       return;
     }
 
+    buildSessionOptions();
     renderDirectory();
   } catch (error) {
     console.error('Error fetching sheet data:', error);
@@ -203,26 +219,109 @@ async function fetchSheetData() {
   }
 }
 
-// ৩. সিস্টেম সাল অনুযায়ী অটো-সিঙ্কিং সেশন ড্রপডাউন (Current Year থেকে 1954-55 পর্যন্ত)
-function initAutoSessions() {
+// ৩. সিস্টেম সাল অনুযায়ী সেশন লিস্ট তৈরি (Current Year থেকে 1954-55 + শিটের সেশন)
+function buildSessionOptions() {
   const currentYear = new Date().getFullYear();
   const latestSession = `${currentYear}-${String(currentYear + 1).slice(-2)}`;
   const sessionLabel = document.getElementById('currentSessionLabel');
   if (sessionLabel) sessionLabel.textContent = latestSession;
 
-  const dropdown = document.getElementById('sessionDropdown');
-  if (!dropdown) return;
+  const set = new Set(['all']);
   for (let yr = currentYear; yr >= 1954; yr--) {
     const nextYr = String(yr + 1).slice(-2);
-    const sessionStr = `${yr}-${nextYr}`;
-    const option = document.createElement('option');
-    option.value = sessionStr;
-    option.textContent = `Session ${sessionStr}`;
-    dropdown.appendChild(option);
+    set.add(`${yr}-${nextYr}`);
   }
+
+  for (const member of representativesData.sessionWise) {
+    const s = (member.session || '').trim();
+    if (s) set.add(s);
+  }
+
+  allSessionOptions = Array.from(set);
+  renderSessionOptionsList();
 }
 
-// ৪. নামের আদ্যক্ষর তৈরি (ছবি না থাকলে ব্যাকআপ হিসেবে কাজ করবে)
+function renderSessionOptionsList() {
+  const listEl = document.getElementById('sessionOptionsList');
+  const searchEl = document.getElementById('sessionPickerSearch');
+  if (!listEl) return;
+
+  const qNorm = normalizeSession(searchEl ? searchEl.value : '');
+  const filteredOpts = allSessionOptions.filter(opt => {
+    if (opt === 'all') {
+      return !qNorm || 'all'.includes(qNorm) || 'allsessions'.includes(qNorm);
+    }
+    return !qNorm || normalizeSession(opt).includes(qNorm);
+  });
+
+  if (filteredOpts.length === 0) {
+    listEl.innerHTML = `<div class="session-option-item">কোনো সেশন মেলেনি</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filteredOpts.map(opt => {
+    const label = opt === 'all' ? 'All Sessions' : `Session ${escapeHTML(opt)}`;
+    const activeClass = opt === selectedSessionValue ? 'active' : '';
+    return `
+      <button
+        type="button"
+        class="session-option-item ${activeClass}"
+        data-session="${escapeHTML(opt)}"
+      >
+        ${label}
+      </button>
+    `;
+  }).join('');
+}
+
+function initSearchableSessionPicker() {
+  const pickerBtn = document.getElementById('sessionPickerBtn');
+  const panel = document.getElementById('sessionDropdownPanel');
+  const searchInput = document.getElementById('sessionPickerSearch');
+  const listEl = document.getElementById('sessionOptionsList');
+  const selectedText = document.getElementById('selectedSessionText');
+  const pickerWrap = document.getElementById('sessionPicker');
+
+  if (!pickerBtn || !panel || !searchInput || !listEl) return;
+
+  pickerBtn.addEventListener('click', () => {
+    const isHidden = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !isHidden);
+    pickerBtn.setAttribute('aria-expanded', String(isHidden));
+
+    if (isHidden) {
+      searchInput.value = '';
+      renderSessionOptionsList();
+      setTimeout(() => searchInput.focus(), 0);
+    }
+  });
+
+  searchInput.addEventListener('input', renderSessionOptionsList);
+
+  listEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.session-option-item[data-session]');
+    if (!btn) return;
+
+    selectedSessionValue = btn.getAttribute('data-session') || 'all';
+    if (selectedText) {
+      selectedText.textContent =
+        selectedSessionValue === 'all' ? 'Or Select Session' : `Session ${selectedSessionValue}`;
+    }
+
+    panel.classList.add('hidden');
+    pickerBtn.setAttribute('aria-expanded', 'false');
+    renderDirectory();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (pickerWrap && !pickerWrap.contains(e.target)) {
+      panel.classList.add('hidden');
+      pickerBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
+// ৪. নামের আদ্যক্ষর তৈরি
 function getInitials(name) {
   return name
     .replace(/^Engr\.\s*/i, '')
@@ -255,25 +354,25 @@ function createCardHTML(person) {
     : `<div class="avatar-fallback" style="display:flex;">${initials}</div>`;
 
   const whatsappBtn = person.whatsapp
-    ? `<a href="https://wa.me/${encodeURIComponent(person.whatsapp)}" target="_blank" rel="noopener" class="icon-circle" title="WhatsApp: +${escapeHTML(person.whatsapp)}" onclick="showToast('Opening WhatsApp for ${safeName}')">
+    ? `<a href="https://wa.me/${encodeURIComponent(person.whatsapp)}" target="_blank" rel="noopener" class="icon-circle" title="WhatsApp: +${escapeHTML(person.whatsapp)}" data-toast="Opening WhatsApp for ${safeName}">
         ${iconsSVG.whatsapp}
       </a>`
     : '';
 
   const emailBtn = person.email
-    ? `<a href="mailto:${safeEmail}" class="icon-circle" title="Email: ${safeEmail}" onclick="showToast('Email: ${safeEmail}')">
+    ? `<a href="mailto:${safeEmail}" class="icon-circle" title="Email: ${safeEmail}" data-toast="Email: ${safeEmail}">
         ${iconsSVG.email}
       </a>`
     : '';
 
   const facebookBtn = person.facebook
-    ? `<a href="${safeFacebook}" target="_blank" rel="noopener" class="icon-circle" title="Facebook Profile" onclick="showToast('Opening Facebook Profile')">
+    ? `<a href="${safeFacebook}" target="_blank" rel="noopener" class="icon-circle" title="Facebook Profile" data-toast="Opening Facebook Profile">
         ${iconsSVG.facebook}
       </a>`
     : '';
 
   const linkedinBtn = person.linkedin
-    ? `<a href="${safeLinkedin}" target="_blank" rel="noopener" class="icon-circle" title="LinkedIn Profile" onclick="showToast('Opening LinkedIn Profile')">
+    ? `<a href="${safeLinkedin}" target="_blank" rel="noopener" class="icon-circle" title="LinkedIn Profile" data-toast="Opening LinkedIn Profile">
         ${iconsSVG.linkedin}
       </a>`
     : '';
@@ -304,8 +403,6 @@ function createCardHTML(person) {
 }
 
 // ৬. Central ও Session Wise তালিকা রেন্ডার করা
-let currentTab = 'central';
-
 function renderDirectory() {
   const container = document.getElementById('directoryContainer');
   if (!container) return;
@@ -332,17 +429,22 @@ function renderDirectory() {
     `).join('');
   } else {
     const searchInput = document.getElementById('sessionSearchInput');
-    const sessionDropdown = document.getElementById('sessionDropdown');
-    const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const selectedSession = sessionDropdown ? sessionDropdown.value : 'all';
+    const rawSearch = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const searchNorm = normalizeSession(rawSearch);
+    const selectedNorm = normalizeSession(selectedSessionValue);
 
+    // শুধুমাত্র Session (2019-20 / 2010-11) এবং Name দিয়ে সার্চ (role বাদ)
     const filtered = representativesData.sessionWise.filter(member => {
-      const matchesDropdown = selectedSession === 'all' || member.session === selectedSession;
-      const matchesSearch = !searchQuery ||
-        (member.session || '').toLowerCase().includes(searchQuery) ||
-        member.name.toLowerCase().includes(searchQuery) ||
-        member.role.toLowerCase().includes(searchQuery);
-      return matchesDropdown && matchesSearch;
+      const memberSessionNorm = normalizeSession(member.session);
+      const matchesSession =
+        selectedSessionValue === 'all' || memberSessionNorm === selectedNorm;
+
+      const matchesSearch =
+        !rawSearch ||
+        memberSessionNorm.includes(searchNorm) ||
+        (member.name || '').toLowerCase().includes(rawSearch);
+
+      return matchesSession && matchesSearch;
     });
 
     if (filtered.length === 0) {
@@ -402,7 +504,7 @@ function switchTab(tab) {
   renderDirectory();
 }
 
-// ৮. টোস্ট মেসেজ
+// ৮. টোস্ট মেসেজ (Event Delegation - নামের মধ্যে apostrophe থাকলেও ভাঙবে না)
 let toastTimer;
 function showToast(message) {
   const toast = document.getElementById('toastMsg');
@@ -413,12 +515,18 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-// সার্চ ইনপুট ও ড্রপডাউন ইভেন্ট লিসেনার
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('[data-toast]');
+  if (link) {
+    showToast(link.getAttribute('data-toast'));
+  }
+});
+
+// সার্চ ইনপুট ইভেন্ট লিসেনার
 const searchInputEl = document.getElementById('sessionSearchInput');
-const dropdownEl = document.getElementById('sessionDropdown');
 if (searchInputEl) searchInputEl.addEventListener('input', renderDirectory);
-if (dropdownEl) dropdownEl.addEventListener('change', renderDirectory);
 
 // পেজ লোড হলে ইনিশিয়ালাইজ ও গুগল শিট থেকে ডাটা ফেচ করা
-initAutoSessions();
+initSearchableSessionPicker();
+buildSessionOptions();
 fetchSheetData();
