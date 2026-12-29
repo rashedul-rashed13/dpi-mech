@@ -11,7 +11,19 @@ let members = [];
 let activeMember = null;
 
 function escapeHtml(v = "") {
-  return String(v).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  return String(v).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function setStatus(sourceText, countText) {
+  if (statusSourceEl) statusSourceEl.textContent = sourceText;
+  if (statusCount && countText !== undefined) statusCount.textContent = countText;
+}
+
+function showBox(html) {
+  if (!listEl) return;
+  listEl.innerHTML = `<div class="advisor-card" style="display:block;padding:12px;color:var(--text);font-size:12px;line-height:1.45;">${html}</div>`;
 }
 
 function parseCsvRows(text) {
@@ -23,14 +35,18 @@ function parseCsvRows(text) {
       if (ch === '"' && next === '"') { cell += '"'; i++; }
       else if (ch === '"') inQuotes = false;
       else cell += ch;
-    } else if (ch === '"') inQuotes = true;
-    else if (ch === ",") { row.push(cell); cell = ""; }
-    else if (ch === "\n" || ch === "\r") {
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell); cell = "";
+    } else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && next === "\n") i++;
       row.push(cell);
       if (row.some((x) => x.trim() !== "")) rows.push(row);
       row = []; cell = "";
-    } else cell += ch;
+    } else {
+      cell += ch;
+    }
   }
   if (cell.length || row.length) {
     row.push(cell);
@@ -39,42 +55,66 @@ function parseCsvRows(text) {
   return rows;
 }
 
-function csvToMembers(csvText) {
-  const rows = parseCsvRows(csvText);
-  if (rows.length < 2) return [];
-  const headers = rows[0].map((h) => h.trim().toLowerCase());
-  const idx = (k) => headers.indexOf(k);
-  return rows.slice(1).map((r, i) => ({
-    id: (r[idx("id")] || String(i + 1)).trim(),
-    name: (r[idx("name")] || "").trim(),
-    role: (r[idx("role")] || "").trim(),
-    work_designation: (r[idx("work_designation")] || r[idx("designation")] || "").trim(),
-    company: (r[idx("company")] || r[idx("workplace")] || "").trim(),
-    location: (r[idx("location")] || "").trim(),
-    batch: (r[idx("batch")] || "").trim(),
-    session: (r[idx("session")] || "").trim(),
-    phone: (r[idx("phone")] || "").trim(),
-    email: (r[idx("email")] || "").trim(),
-    whatsapp: (r[idx("whatsapp")] || "").trim(),
-    facebook: (r[idx("facebook")] || "").trim()
-  })).filter((m) => m.name);
+function pickCol(row, headers, aliases) {
+  for (const key of aliases) {
+    const i = headers.indexOf(key);
+    if (i !== -1 && row[i] !== undefined) return String(row[i]).trim();
+  }
+  return "";
 }
 
-function showMessage(msg) {
-  if (statusCount) statusCount.textContent = "0 advisors";
-  if (listEl) {
-    listEl.innerHTML = `<div class="advisor-card" style="justify-content:center;padding:16px;color:var(--muted);">${escapeHtml(msg)}</div>`;
+function csvToMembers(csvText) {
+  const trimmed = String(csvText || "").trim();
+  if (!trimmed) return { error: "CSV is empty.", rows: [] };
+  if (/<!doctype html>|<html/i.test(trimmed)) {
+    return { error: "URL returned HTML instead of CSV. Check Publish to web.", rows: [] };
   }
+
+  const rows = parseCsvRows(trimmed);
+  if (rows.length < 2) return { error: "CSV has no data rows.", rows: [] };
+
+  const headers = rows[0].map((h) => h.replace(/^\uFEFF/, "").trim().toLowerCase());
+  const parsed = rows.slice(1).map((r, i) => ({
+    id: String(i + 1),
+    name: pickCol(r, headers, ["name", "full_name"]),
+    role: pickCol(r, headers, ["role"]),
+    work_designation: pickCol(r, headers, ["designation", "work_designation"]),
+    company: pickCol(r, headers, ["workplace", "company"]),
+    location: pickCol(r, headers, ["location"]),
+    batch: pickCol(r, headers, ["batch"]),
+    session: pickCol(r, headers, ["session"]),
+    phone: pickCol(r, headers, ["phone", "mobile"]),
+    email: pickCol(r, headers, ["email", "mail"]),
+    whatsapp: pickCol(r, headers, ["whatsapp", "wa"]),
+    facebook: pickCol(r, headers, ["facebook", "fb"]),
+    photo_url: pickCol(r, headers, ["photo_url"])
+  })).filter((m) => m.name);
+
+  return { error: "", rows: parsed };
+}
+
+function normalizeBdPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("880")) return `+${digits}`;
+  if (digits.startsWith("0")) return `+88${digits}`;
+  if (digits.length === 10 && digits.startsWith("1")) return `+880${digits}`;
+  return `+${digits}`;
+}
+
+function cleanPhoneForWa(raw) {
+  const norm = normalizeBdPhone(raw).replace(/\D/g, "");
+  return norm;
 }
 
 function renderList(items) {
-  const q = searchInput ? searchInput.value.trim() : "";
+  const q = (searchInput?.value || "").trim();
   if (clearSearchBtn) clearSearchBtn.classList.toggle("hidden", !q);
-  if (statusCount) statusCount.textContent = `${items.length} ${items.length === 1 ? "advisor" : "advisors"}`;
+  setStatus("Live Sheet", `${items.length} ${items.length === 1 ? "advisor" : "advisors"}`);
   if (!listEl) return;
 
   if (!items.length) {
-    showMessage(q ? "No matching advisor found." : "Live sheet returned 0 rows.");
+    showBox(q ? "No matching advisor found." : "No advisor rows found in CSV.");
     return;
   }
 
@@ -109,16 +149,6 @@ function applyFilter() {
   ));
 }
 
-function buildDirectTelHref(raw) {
-  const cleaned = String(raw || "").replace(/[^\d+]/g, "");
-  return cleaned ? `tel:${cleaned}` : "";
-}
-
-function cleanPhoneForWa(raw) {
-  const digits = String(raw || "").replace(/\D/g, "");
-  return digits ? (digits.startsWith("0") ? `88${digits}` : digits) : "";
-}
-
 function setActionLink(el, href, enabled, label) {
   if (!el) return;
   if (enabled && href) {
@@ -142,12 +172,16 @@ function openSheet(m) {
   document.getElementById("sheetDesignation").textContent = m.work_designation || "";
   document.getElementById("sheetWork").textContent = m.company || "";
   document.getElementById("sheetLocation").textContent = m.location || "";
-  document.getElementById("sheetBatchSession").textContent = [m.batch ? `Batch ${m.batch}` : "", m.session ? `Session ${m.session}` : ""].filter(Boolean).join(" • ");
+  document.getElementById("sheetBatchSession").textContent = [
+    m.batch ? `Batch ${m.batch}` : "",
+    m.session ? `Session ${m.session}` : ""
+  ].filter(Boolean).join(" • ");
   document.getElementById("sheetPhone").textContent = m.phone || "";
   document.getElementById("sheetEmail").textContent = m.email || "";
 
-  const telHref = buildDirectTelHref(m.phone);
-  const waNum = cleanPhoneForWa(m.whatsapp);
+  const dialPhone = normalizeBdPhone(m.phone);
+  const telHref = dialPhone ? `tel:${dialPhone}` : "";
+  const waNum = cleanPhoneForWa(m.whatsapp || m.phone);
   const fbUrl = (m.facebook || "").trim();
 
   const callBtn = document.getElementById("callBtn");
@@ -169,20 +203,27 @@ function closeSheet() {
 }
 
 async function init() {
-  if (statusSourceEl) statusSourceEl.textContent = "Loading Live Sheet...";
-  showMessage("Loading advisors from Google Sheet...");
+  setStatus("Loading CSV...", "0 advisors");
+  showBox("Fetching live CSV from Google Sheets...");
+
   try {
     const url = `${SHEET_CSV_URL}${SHEET_CSV_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`;
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const csvText = await res.text();
-    members = csvToMembers(csvText);
-    if (statusSourceEl) statusSourceEl.textContent = "Live Sheet";
+    const text = await res.text();
+    const result = csvToMembers(text);
+
+    if (result.error) {
+      setStatus("CSV Error", "0 advisors");
+      showBox(`<strong>CSV Problem:</strong> ${escapeHtml(result.error)}`);
+      return;
+    }
+
+    members = result.rows;
     applyFilter();
   } catch (err) {
-    members = [];
-    if (statusSourceEl) statusSourceEl.textContent = "Live Sheet Error";
-    showMessage(`Could not load live sheet: ${err?.message || "Fetch error"}`);
+    setStatus("Fetch Error", "0 advisors");
+    showBox(`<strong>Could not fetch CSV:</strong> ${escapeHtml(err?.message || "Fetch error")}`);
   }
 }
 
