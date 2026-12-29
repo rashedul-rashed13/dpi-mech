@@ -1,83 +1,4 @@
-const SHEET_CSV_URL = ""; // Publish to web -> CSV link here
-const USE_DEMO_PREVIEW_FALLBACK = true;
-
-const DEMO_MEMBERS = [
-  {
-    id: "1",
-    name: "Engr. Md. Rafiqul Islam",
-    role: "Chief Advisor",
-    work_designation: "Principal",
-    company: "Dhaka Polytechnic Institute",
-    location: "Dhaka",
-    batch: "",
-    session: "",
-    phone: "+8801711000001",
-    email: "rafiqul@example.org",
-    whatsapp: "8801711000001",
-    facebook: "https://facebook.com",
-    photo_url: ""
-  },
-  {
-    id: "2",
-    name: "Prof. Dr. ABM Kamrul Hasan",
-    role: "Senior Advisor",
-    work_designation: "Dean, Faculty of Mechanical Systems",
-    company: "National Institute of Industrial Research",
-    location: "Dhaka",
-    batch: "1992",
-    session: "1991-92",
-    phone: "+8801711000002",
-    email: "kamrul@example.org",
-    whatsapp: "8801711000002",
-    facebook: "https://facebook.com",
-    photo_url: ""
-  },
-  {
-    id: "3",
-    name: "Engr. Tariq Mahmud",
-    role: "Advisor",
-    work_designation: "Chief Engineer (Grid Maintenance)",
-    company: "Power Grid Company of Bangladesh",
-    location: "Dhaka",
-    batch: "1995",
-    session: "1994-95",
-    phone: "+8801711000003",
-    email: "tariq@example.org",
-    whatsapp: "",
-    facebook: "https://facebook.com",
-    photo_url: ""
-  },
-  {
-    id: "4",
-    name: "Engr. Farhana Yasmin",
-    role: "Advisor",
-    work_designation: "Executive Director",
-    company: "Apex Industrial Engineering",
-    location: "Gazipur",
-    batch: "1998",
-    session: "1997-98",
-    phone: "+8801711000004",
-    email: "farhana@example.org",
-    whatsapp: "8801711000004",
-    facebook: "",
-    photo_url: ""
-  },
-  {
-    id: "5",
-    name: "Engr. Mahbubur Rahman",
-    role: "Advisor",
-    work_designation: "Superintending Engineer",
-    company: "Bangladesh Railway Workshop",
-    location: "Saidpur",
-    batch: "1994",
-    session: "1993-94",
-    phone: "+8801711000005",
-    email: "mahbub@example.org",
-    whatsapp: "8801711000005",
-    facebook: "https://facebook.com",
-    photo_url: ""
-  }
-];
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOpGckSa0h109LeMg19bM3mVvuZnRs9ex7WreHuVb61aBgJ06sm1KJ3AZsi-ih2SCMLpuIFrxXOlxS/pub?gid=814030651&single=true&output=csv";
 
 const listEl = document.getElementById("list");
 const searchInput = document.getElementById("searchInput");
@@ -143,7 +64,7 @@ function parseCSV(text) {
       facebook: obj.facebook || "",
       photo_url: obj.photo_url || ""
     };
-  });
+  }).filter((m) => m.name);
 }
 
 function escapeHtml(str) {
@@ -166,7 +87,7 @@ function renderList(items) {
   statusCount.textContent = `${items.length} advisor${items.length === 1 ? "" : "s"}`;
 
   if (!items.length) {
-    listEl.innerHTML = `<div class="card"><div class="card-body"><div class="card-name">No matching advisor found.</div></div></div>`;
+    listEl.innerHTML = `<div class="card"><div class="card-body"><div class="card-name">No advisor records found.</div></div></div>`;
     return;
   }
 
@@ -257,24 +178,21 @@ function closeSheet() {
 }
 
 async function init() {
-  members = USE_DEMO_PREVIEW_FALLBACK ? DEMO_MEMBERS : [];
-  statusSource.textContent = "Demo Preview";
-  renderList(members);
-
-  if (!SHEET_CSV_URL) return;
+  statusSource.textContent = "Loading Sheet...";
+  renderList([]);
 
   try {
-    const res = await fetch(SHEET_CSV_URL);
+    const cacheBustUrl = `${SHEET_CSV_URL}${SHEET_CSV_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`;
+    const res = await fetch(cacheBustUrl, { cache: "no-store" });
     if (!res.ok) throw new Error("CSV fetch failed");
     const csv = await res.text();
-    const parsed = parseCSV(csv);
-    if (parsed.length) {
-      members = parsed;
-      statusSource.textContent = "Live Sheet";
-      renderList(members);
-    }
+    members = parseCSV(csv);
+    statusSource.textContent = "Live Sheet";
+    renderList(members);
   } catch {
-    statusSource.textContent = "Fallback Preview";
+    members = [];
+    statusSource.textContent = "Sheet Error";
+    renderList(members);
   }
 }
 
