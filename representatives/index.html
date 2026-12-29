@@ -58,31 +58,38 @@
           >
         </div>
 
-        <!-- ক্লিক করলে ভেতরে সার্চ বক্সসহ সেশন পিকার -->
-        <div class="select-wrap session-picker" id="sessionPicker">
+        <div class="select-wrap" id="sessionPicker" style="position: relative;">
           <button
             type="button"
             id="sessionPickerBtn"
-            class="session-select session-picker-btn"
+            class="session-select"
             aria-expanded="false"
             aria-haspopup="listbox"
             aria-controls="sessionDropdownPanel"
+            style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;"
           >
             <span id="selectedSessionText">Or Select Session</span>
           </button>
-          <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;transition:transform 0.2s ease;">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
 
-          <div id="sessionDropdownPanel" class="session-dropdown-panel hidden" role="dialog" aria-label="Search session">
+          <div
+            id="sessionDropdownPanel"
+            style="display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;width:100%;background:#ffffff;border:1.5px solid #1f2937;border-radius:6px;box-shadow:0 12px 28px rgba(15,23,42,0.14);padding:10px;z-index:999;box-sizing:border-box;"
+          >
             <input
               type="text"
               id="sessionPickerSearch"
-              class="session-picker-search"
-              placeholder="Search session (e.g. 2019-20)"
+              placeholder="Search..."
               autocomplete="off"
+              style="width:100%;height:44px;padding:10px 12px;border:1.5px solid #334155;border-radius:6px;font-size:16px;color:#0f172a;background:#ffffff;margin-bottom:8px;box-sizing:border-box;outline:none;"
             >
-            <div id="sessionOptionsList" class="session-options-list" role="listbox"></div>
+            <div
+              id="sessionOptionsList"
+              role="listbox"
+              style="max-height:310px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;"
+            ></div>
           </div>
         </div>
 
