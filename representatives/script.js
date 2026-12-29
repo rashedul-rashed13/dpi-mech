@@ -255,23 +255,47 @@ function renderSessionOptionsList() {
   });
 
   if (filteredOpts.length === 0) {
-    listEl.innerHTML = `<div class="session-option-item">কোনো সেশন মেলেনি</div>`;
+    listEl.innerHTML = `<div style="padding:12px 14px;color:#64748b;font-size:15px;">কোনো সেশন মেলেনি</div>`;
     return;
   }
 
   listEl.innerHTML = filteredOpts.map(opt => {
-    const label = opt === 'all' ? 'All Sessions' : `Session ${escapeHTML(opt)}`;
-    const activeClass = opt === selectedSessionValue ? 'active' : '';
+    const label = opt === 'all' ? 'All Sessions' : escapeHTML(opt);
+    const isActive = opt === selectedSessionValue;
+    const bg = isActive ? '#f1f5f9' : 'transparent';
+    const weight = isActive ? '600' : '500';
     return `
       <button
         type="button"
-        class="session-option-item ${activeClass}"
+        class="session-option-item"
         data-session="${escapeHTML(opt)}"
+        style="width:100%;padding:12px 14px;border:0;background:${bg};color:#1e293b;font-size:16px;font-weight:${weight};text-align:left;border-radius:4px;cursor:pointer;"
       >
         ${label}
       </button>
     `;
   }).join('');
+}
+
+function setPickerOpen(isOpen) {
+  const pickerBtn = document.getElementById('sessionPickerBtn');
+  const panel = document.getElementById('sessionDropdownPanel');
+  const chevron = document.querySelector('#sessionPicker .select-chevron');
+  const searchInput = document.getElementById('sessionPickerSearch');
+
+  if (!pickerBtn || !panel) return;
+
+  panel.style.display = isOpen ? 'block' : 'none';
+  pickerBtn.setAttribute('aria-expanded', String(isOpen));
+  if (chevron) {
+    chevron.style.transform = isOpen ? 'translateY(-50%) rotate(180deg)' : 'translateY(-50%)';
+  }
+
+  if (isOpen && searchInput) {
+    searchInput.value = '';
+    renderSessionOptionsList();
+    setTimeout(() => searchInput.focus(), 0);
+  }
 }
 
 function initSearchableSessionPicker() {
@@ -284,16 +308,10 @@ function initSearchableSessionPicker() {
 
   if (!pickerBtn || !panel || !searchInput || !listEl) return;
 
-  pickerBtn.addEventListener('click', () => {
-    const isHidden = panel.classList.contains('hidden');
-    panel.classList.toggle('hidden', !isHidden);
-    pickerBtn.setAttribute('aria-expanded', String(isHidden));
-
-    if (isHidden) {
-      searchInput.value = '';
-      renderSessionOptionsList();
-      setTimeout(() => searchInput.focus(), 0);
-    }
+  pickerBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = panel.style.display === 'block';
+    setPickerOpen(!isOpen);
   });
 
   searchInput.addEventListener('input', renderSessionOptionsList);
@@ -305,18 +323,16 @@ function initSearchableSessionPicker() {
     selectedSessionValue = btn.getAttribute('data-session') || 'all';
     if (selectedText) {
       selectedText.textContent =
-        selectedSessionValue === 'all' ? 'Or Select Session' : `Session ${selectedSessionValue}`;
+        selectedSessionValue === 'all' ? 'Or Select Session' : selectedSessionValue;
     }
 
-    panel.classList.add('hidden');
-    pickerBtn.setAttribute('aria-expanded', 'false');
+    setPickerOpen(false);
     renderDirectory();
   });
 
   document.addEventListener('click', (e) => {
     if (pickerWrap && !pickerWrap.contains(e.target)) {
-      panel.classList.add('hidden');
-      pickerBtn.setAttribute('aria-expanded', 'false');
+      setPickerOpen(false);
     }
   });
 }
@@ -433,7 +449,6 @@ function renderDirectory() {
     const searchNorm = normalizeSession(rawSearch);
     const selectedNorm = normalizeSession(selectedSessionValue);
 
-    // শুধুমাত্র Session (2019-20 / 2010-11) এবং Name দিয়ে সার্চ (role বাদ)
     const filtered = representativesData.sessionWise.filter(member => {
       const memberSessionNorm = normalizeSession(member.session);
       const matchesSession =
@@ -480,6 +495,8 @@ function switchTab(tab) {
   const tabSession = document.getElementById('tabSession');
   const filterBox = document.getElementById('sessionFilterBox');
 
+  setPickerOpen(false);
+
   if (tab === 'central') {
     if (tabCentral) {
       tabCentral.classList.add('active');
@@ -504,7 +521,7 @@ function switchTab(tab) {
   renderDirectory();
 }
 
-// ৮. টোস্ট মেসেজ (Event Delegation - নামের মধ্যে apostrophe থাকলেও ভাঙবে না)
+// ৮. টোস্ট মেসেজ (Event Delegation)
 let toastTimer;
 function showToast(message) {
   const toast = document.getElementById('toastMsg');
