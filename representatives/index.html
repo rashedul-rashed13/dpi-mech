@@ -11,8 +11,6 @@
 </head>
 <body>
 
-
-
   <!-- মেইন ডিরেক্টরি পেজ ভিউ -->
   <div class="rep-container">
 
@@ -51,22 +49,41 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input 
-            type="text" 
-            id="sessionSearchInput" 
-            class="search-input" 
+          <input
+            type="text"
+            id="sessionSearchInput"
+            class="search-input"
             placeholder="Eg - 2019-20, 2010-11 or Name"
             autocomplete="off"
           >
         </div>
 
-        <div class="select-wrap">
-          <select id="sessionDropdown" class="session-select">
-            <option value="all">Or Select Session</option>
-          </select>
+        <!-- ক্লিক করলে ভেতরে সার্চ বক্সসহ সেশন পিকার -->
+        <div class="select-wrap session-picker" id="sessionPicker">
+          <button
+            type="button"
+            id="sessionPickerBtn"
+            class="session-select session-picker-btn"
+            aria-expanded="false"
+            aria-haspopup="listbox"
+            aria-controls="sessionDropdownPanel"
+          >
+            <span id="selectedSessionText">Or Select Session</span>
+          </button>
           <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
+
+          <div id="sessionDropdownPanel" class="session-dropdown-panel hidden" role="dialog" aria-label="Search session">
+            <input
+              type="text"
+              id="sessionPickerSearch"
+              class="session-picker-search"
+              placeholder="Search session (e.g. 2019-20)"
+              autocomplete="off"
+            >
+            <div id="sessionOptionsList" class="session-options-list" role="listbox"></div>
+          </div>
         </div>
 
         <div class="sync-footer">
