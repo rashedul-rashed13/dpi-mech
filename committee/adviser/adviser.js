@@ -8,6 +8,15 @@ const backdrop = document.getElementById("sheetBackdrop");
 
 let members = [];
 
+function pickField(obj, keys) {
+  for (const k of keys) {
+    if (obj[k] !== undefined && String(obj[k]).trim() !== "") {
+      return String(obj[k]).trim();
+    }
+  }
+  return "";
+}
+
 function parseCSV(text) {
   const rows = [];
   let row = [];
@@ -42,27 +51,28 @@ function parseCSV(text) {
   }
 
   if (!rows.length) return [];
-  const headers = rows[0].map((h) => h.toLowerCase().trim());
+  const headers = rows[0].map((h) => h.toLowerCase().replace(/\s+/g, "_").trim());
 
   return rows.slice(1).map((cells, idx) => {
     const obj = {};
     headers.forEach((h, i) => {
       obj[h] = (cells[i] || "").trim();
     });
+
     return {
-      id: obj.id || String(idx + 1),
-      name: obj.name || "",
-      role: obj.role || "Advisor",
-      work_designation: obj.work_designation || "",
-      company: obj.company || "",
-      location: obj.location || "",
-      batch: obj.batch || "",
-      session: obj.session || "",
-      phone: obj.phone || "",
-      email: obj.email || "",
-      whatsapp: obj.whatsapp || "",
-      facebook: obj.facebook || "",
-      photo_url: obj.photo_url || ""
+      id: pickField(obj, ["id"]) || String(idx + 1),
+      name: pickField(obj, ["name", "full_name", "advisor_name"]),
+      role: pickField(obj, ["role", "committee_role", "position"]),
+      work_designation: pickField(obj, ["work_designation", "designation", "job_title", "title"]),
+      company: pickField(obj, ["company", "workplace", "organization", "institution"]),
+      location: pickField(obj, ["location", "address", "city", "area"]),
+      batch: pickField(obj, ["batch"]),
+      session: pickField(obj, ["session"]),
+      phone: pickField(obj, ["phone", "mobile", "contact"]),
+      email: pickField(obj, ["email", "mail"]),
+      whatsapp: pickField(obj, ["whatsapp", "wa"]),
+      facebook: pickField(obj, ["facebook", "fb"]),
+      photo_url: pickField(obj, ["photo_url", "photo", "image", "avatar"])
     };
   }).filter((m) => m.name);
 }
@@ -93,7 +103,10 @@ function renderList(items) {
 
   const frag = document.createDocumentFragment();
   items.forEach((m) => {
-    const companyLocation = [m.company, m.location].filter(Boolean).join(", ");
+    const roleBadgeHtml = m.role
+      ? `<span class="role-badge">${escapeHtml(m.role)}</span>`
+      : `<span class="role-badge role-badge--empty" aria-label="No role">&nbsp;</span>`;
+
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "card";
@@ -104,10 +117,11 @@ function renderList(items) {
       <div class="card-body">
         <div class="card-top">
           <span class="card-name">${escapeHtml(m.name)}</span>
-          ${m.role ? `<span class="role-badge">${escapeHtml(m.role)}</span>` : ""}
+          ${roleBadgeHtml}
         </div>
-        ${m.work_designation ? `<div class="card-line">${escapeHtml(m.work_designation)}</div>` : ""}
-        ${companyLocation ? `<div class="card-sub">${escapeHtml(companyLocation)}</div>` : ""}
+        <div class="card-line">${escapeHtml(m.work_designation || "")}</div>
+        <div class="card-sub">${escapeHtml(m.company || "")}</div>
+        <div class="card-loc">${escapeHtml(m.location || "")}</div>
       </div>
       <span class="card-chevron" aria-hidden="true">&rsaquo;</span>
     `;
@@ -143,11 +157,9 @@ function openSheet(m) {
   avatar.innerHTML = `<img src="${m.photo_url ? escapeHtml(m.photo_url) : avatarFallbackSvg(m.name)}" alt="${escapeHtml(m.name)}" />`;
 
   document.getElementById("sheetName").textContent = m.name;
-  document.getElementById("sheetRole").textContent = m.role || "";
+  document.getElementById("sheetRole").textContent = m.role || "—";
 
-  const workText = [m.work_designation, [m.company, m.location].filter(Boolean).join(", ")]
-    .filter(Boolean)
-    .join(" • ");
+  const workText = [m.work_designation, m.company, m.location].filter(Boolean).join(" • ");
   document.getElementById("workRow").style.display = workText ? "" : "none";
   document.getElementById("sheetWork").textContent = workText;
 
