@@ -1,9 +1,6 @@
-// ==========================================
-// 1. SAMPLE / DEFAULT ALUMNI DATA
-// ==========================================
-const alumniData = [
+const rawAlumniData = [
   {
-    id: "DPIANS-ME00001/2023-001",
+    id: "DPIANS-ME00001/DPIANS-ME2023/001",
     name: "Rashedul Islam",
     category: "Students",
     session: "2019-20",
@@ -21,14 +18,17 @@ const alumniData = [
     organization: "Banga Building Materials Ltd",
     workLocation: "Dhaka",
     role: "General Secretary",
-    memberSince: "2023",
+    memberSince: "2023-01-01",
+    contactPublic: true,
     contact: "01700000001",
     email: "rashedul@example.com",
+    facebook: "https://www.facebook.com/rashwd",
+    linkedin: "https://www.linkedin.com/in/rashedul-islam",
     address: "Dewanganj, Jamalpur",
     photo: ""
   },
   {
-    id: "DPIANS-ME00002/2018-001",
+    id: "DPIANS-ME00002/DPIANS-ME2018/001",
     name: "Nusrat Jahan",
     category: "Students",
     session: "2014-15",
@@ -46,14 +46,17 @@ const alumniData = [
     organization: "Walton Hi-Tech Industries",
     workLocation: "Gazipur",
     role: "Organizing Secretary",
-    memberSince: "2019",
+    memberSince: "2019-06-15",
+    contactPublic: true,
     contact: "01700000002",
     email: "nusrat@example.com",
+    facebook: "fb-profile-nusrat",
+    linkedin: "",
     address: "Tejgaon, Dhaka",
     photo: ""
   },
   {
-    id: "DPIANS-ME00003/2020-001",
+    id: "DPIANS-ME00003/DPIANS-ME2020/001",
     name: "Engr. Mahabubur Rahman",
     category: "Teachers",
     session: "2005-06",
@@ -71,14 +74,17 @@ const alumniData = [
     organization: "Dhaka Polytechnic Institute",
     workLocation: "Tejgaon, Dhaka",
     role: "Chief Advisor",
-    memberSince: "2015",
+    memberSince: "2015-03-10",
+    contactPublic: true,
     contact: "01700000003",
     email: "mahabub@example.com",
+    facebook: "",
+    linkedin: "in-profile-mahabub",
     address: "Tejgaon, Dhaka",
     photo: ""
   },
   {
-    id: "DPIANS-ME00004/2024-001",
+    id: "DPIANS-ME00004/DPIANS-ME2024/001",
     name: "Tanvir Ahmed",
     category: "Students",
     session: "2020-21",
@@ -91,25 +97,30 @@ const alumniData = [
     trade: "Mechanical Technology",
     lastExam: "Diploma in Engineering",
     institute: "Dhaka Polytechnic Institute",
-    profession: "Trainee Engineer",
+    profession: "Student",
     designation: "Junior Engineer",
     organization: "ACI Motors",
-    workLocation: "Dhaka",
+    workLocation: "Gazipur",
+    department: "Mechanical Engineering",
+    university: "Dhaka University of Engineering & Technology (DUET)",
     role: "",
-    memberSince: "2024",
+    memberSince: "2024-02-20",
+    contactPublic: false,
     contact: "01700000004",
     email: "tanvir@example.com",
+    facebook: "",
+    linkedin: "",
     address: "Rajshahi",
     photo: ""
   },
   {
-    id: "DPIANS-ME00005/1955-001",
+    id: "DPIANS-ME00005/DPIANS-ME1955/001",
     name: "Engr. Abdul Karim",
     category: "Students",
     session: "1954-55",
     passingYear: "1955",
     bloodGroup: "O-",
-    status: "Verified",
+    status: "Suspend",
     district: "Bogura",
     upazila: "Sadar",
     division: "Rajshahi",
@@ -121,17 +132,31 @@ const alumniData = [
     organization: "Bangladesh Power Development Board",
     workLocation: "Dhaka",
     role: "Founding Batch Patron",
-    memberSince: "1990",
+    memberSince: "1990-01-01",
+    contactPublic: true,
     contact: "01700000005",
     email: "karim1955@example.com",
+    facebook: "",
+    linkedin: "",
     address: "Bogura",
     photo: ""
   }
 ];
 
-// ==========================================
-// 2. ALL 64 DISTRICTS OF BANGLADESH
-// ==========================================
+const alumniData = rawAlumniData.map(member => {
+  const rawId = String(member.id || "");
+  const slashIndex = rawId.indexOf("/");
+  const alumniId = slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId;
+  const batchId = slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "-";
+  return {
+    ...member,
+    alumniId: alumniId.trim() || "-",
+    batchId: batchId.trim() || "-"
+  };
+});
+
+window.ALUMNI_DIRECTORY_DATA = alumniData;
+
 const bdDistricts = [
   "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura",
   "Brahmanbaria", "Chandpur", "Chapainawabganj", "Chattogram", "Chuadanga",
@@ -147,154 +172,289 @@ const bdDistricts = [
   "Sirajganj", "Sunamganj", "Sylhet", "Tangail", "Thakurgaon"
 ];
 
-// ==========================================
-// 3. DOM REFERENCES
-// ==========================================
-const directoryView = document.getElementById("directoryView");
-const profileView = document.getElementById("profileView");
+const bdSessions = [];
+const bdYears = [];
+const bdCategories = ["Students", "Teachers"];
+const bdStatuses = ["Verified", "Pending", "Suspend"];
+const bdBloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+
+function populateSessionsAndYears() {
+  const startYear = 2026;
+  bdSessions.length = 0;
+  bdYears.length = 0;
+
+  for (let y = startYear; y >= 1954; y--) {
+    const nextShort = String(y + 1).slice(-2);
+    bdSessions.push(`${y}-${nextShort}`);
+  }
+
+  for (let y = startYear; y >= 1955; y--) {
+    bdYears.push(String(y));
+  }
+}
 
 const alumniSearch = document.getElementById("alumniSearch");
 const searchBtn = document.getElementById("searchBtn");
 const resetBtn = document.getElementById("resetBtn");
-
-const sessionFilter = document.getElementById("sessionFilter");
-const yearFilter = document.getElementById("yearFilter");
-const categoryFilter = document.getElementById("categoryFilter");
-const statusFilter = document.getElementById("statusFilter");
-const bloodFilter = document.getElementById("bloodFilter");
-
-// Searchable District elements
-const districtSelectBox = document.getElementById("districtSelectBox");
-const districtDisplay = document.getElementById("districtDisplay");
-const districtSelectedText = document.getElementById("districtSelectedText");
-const districtFilter = document.getElementById("districtFilter");
-const districtDropdown = document.getElementById("districtDropdown");
-const districtSearchInput = document.getElementById("districtSearchInput");
-const districtOptionsList = document.getElementById("districtOptionsList");
-
 const memberList = document.getElementById("memberList");
 const resultCount = document.getElementById("resultCount");
-const backToDirectoryBtn = document.getElementById("backToDirectoryBtn");
+const backHomeBtn = document.getElementById("backHomeBtn");
+const toastMsg = document.getElementById("toastMsg");
 
-// ==========================================
-// 4. POPULATE SESSION & PASSING YEAR
-// ==========================================
-function populateSessionsAndYears() {
-  const currentYear = new Date().getFullYear();
-
-  // Session: Current (e.g., 2026-27) down to 1954-55
-  for (let y = currentYear; y >= 1954; y--) {
-    const nextShort = String(y + 1).slice(-2);
-    const sessionStr = `${y}-${nextShort}`;
-    const opt = document.createElement("option");
-    opt.value = sessionStr;
-    opt.textContent = sessionStr;
-    sessionFilter.appendChild(opt);
-  }
-
-  // Passing Year: Current (e.g., 2026) down to 1955
-  for (let y = currentYear; y >= 1955; y--) {
-    const opt = document.createElement("option");
-    opt.value = String(y);
-    opt.textContent = String(y);
-    yearFilter.appendChild(opt);
-  }
+let toastTimer = null;
+function showToast(msg, variant = "default") {
+  if (!toastMsg) return;
+  toastMsg.textContent = msg;
+  toastMsg.classList.toggle("toast-success", variant === "success");
+  toastMsg.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastMsg.classList.add("hidden");
+    toastMsg.classList.remove("toast-success");
+  }, 2200);
 }
 
-// ==========================================
-// 5. SEARCHABLE DISTRICT DROPDOWN LOGIC
-// ==========================================
-function renderDistrictOptions(searchTerm = "") {
-  const query = searchTerm.trim().toLowerCase();
-  const currentVal = districtFilter.value;
-  districtOptionsList.innerHTML = "";
-
-  // "All Districts" default option
-  if (!query || "all districts".includes(query)) {
-    const allLi = document.createElement("li");
-    allLi.textContent = "All Districts";
-    if (currentVal === "") allLi.classList.add("active");
-    allLi.addEventListener("click", () => selectDistrict(""));
-    districtOptionsList.appendChild(allLi);
-  }
-
-  const matched = bdDistricts.filter(d => d.toLowerCase().includes(query));
-
-  if (matched.length === 0) {
-    const emptyLi = document.createElement("li");
-    emptyLi.textContent = "No district found";
-    emptyLi.className = "no-district";
-    districtOptionsList.appendChild(emptyLi);
-    return;
-  }
-
-  matched.forEach(district => {
-    const li = document.createElement("li");
-    li.textContent = district;
-    if (currentVal === district) li.classList.add("active");
-    li.addEventListener("click", () => selectDistrict(district));
-    districtOptionsList.appendChild(li);
+if (backHomeBtn) {
+  backHomeBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    showToast("Live Preview: Back to Home clicked");
   });
 }
 
-function selectDistrict(value) {
-  districtFilter.value = value;
-  districtSelectedText.textContent = value || "All Districts";
-  closeDistrictDropdown();
-  filterMembers();
-}
+const dropdownControllers = [];
 
-function openDistrictDropdown() {
-  districtSelectBox.classList.add("open");
-  districtDropdown.classList.remove("hidden");
-  districtSearchInput.value = "";
-  renderDistrictOptions("");
-  setTimeout(() => districtSearchInput.focus(), 10);
-}
+function createCustomDropdown({
+  boxEl,
+  displayBtn,
+  selectedTextEl,
+  hiddenInput,
+  dropdownEl,
+  optionsListEl,
+  items,
+  allLabel,
+  searchable = false,
+  searchPlaceholder = "Type to filter...",
+  onSelect
+}) {
+  let searchInput = null;
 
-function closeDistrictDropdown() {
-  districtSelectBox.classList.remove("open");
-  districtDropdown.classList.add("hidden");
-}
+  if (searchable) {
+    const wrap = document.createElement("div");
+    wrap.className = "dropdown-search-wrap";
+    searchInput = document.createElement("input");
+    searchInput.type = "search";
+    searchInput.className = "dropdown-search-input";
+    searchInput.placeholder = searchPlaceholder;
+    searchInput.autocomplete = "off";
+    wrap.appendChild(searchInput);
+    dropdownEl.insertBefore(wrap, optionsListEl);
 
-districtDisplay.addEventListener("click", (e) => {
-  e.stopPropagation();
-  if (districtDropdown.classList.contains("hidden")) {
-    openDistrictDropdown();
-  } else {
-    closeDistrictDropdown();
+    searchInput.addEventListener("input", () => {
+      renderOptions(searchInput.value);
+    });
   }
+
+  function renderOptions(query = "") {
+    const currentVal = hiddenInput.value;
+    const normalizedQuery = String(query || "").trim().toLowerCase();
+    optionsListEl.innerHTML = "";
+
+    const allLi = document.createElement("li");
+    allLi.textContent = allLabel;
+    if (currentVal === "") allLi.classList.add("active");
+    allLi.addEventListener("click", () => selectValue(""));
+    optionsListEl.appendChild(allLi);
+
+    const matchedItems = items.filter(item =>
+      String(item).toLowerCase().includes(normalizedQuery)
+    );
+
+    matchedItems.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      if (currentVal === item) li.classList.add("active");
+      li.addEventListener("click", () => selectValue(item));
+      optionsListEl.appendChild(li);
+    });
+
+    if (matchedItems.length === 0) {
+      const emptyLi = document.createElement("li");
+      emptyLi.textContent = "No matching option";
+      emptyLi.style.color = "#7a8497";
+      emptyLi.style.cursor = "default";
+      optionsListEl.appendChild(emptyLi);
+    }
+  }
+
+  function closeDropdown() {
+    boxEl.classList.remove("open");
+    dropdownEl.classList.add("hidden");
+  }
+
+  function openDropdown() {
+    dropdownControllers.forEach(ctrl => {
+      if (ctrl.close !== closeDropdown) ctrl.close();
+    });
+    if (searchInput) searchInput.value = "";
+    renderOptions("");
+    boxEl.classList.add("open");
+    dropdownEl.classList.remove("hidden");
+    if (searchInput) {
+      setTimeout(() => searchInput.focus(), 0);
+    }
+  }
+
+  function selectValue(value) {
+    hiddenInput.value = value;
+    selectedTextEl.textContent = value || allLabel;
+    if (searchInput) searchInput.value = "";
+    renderOptions("");
+    closeDropdown();
+    if (typeof onSelect === "function") onSelect(value);
+  }
+
+  function resetValue() {
+    hiddenInput.value = "";
+    selectedTextEl.textContent = allLabel;
+    if (searchInput) searchInput.value = "";
+    renderOptions("");
+    closeDropdown();
+  }
+
+  displayBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (dropdownEl.classList.contains("hidden")) {
+      openDropdown();
+    } else {
+      closeDropdown();
+    }
+  });
+
+  dropdownEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+
+  const controller = {
+    close: closeDropdown,
+    reset: resetValue,
+    render: () => renderOptions(searchInput ? searchInput.value : "")
+  };
+  dropdownControllers.push(controller);
+  return controller;
+}
+
+populateSessionsAndYears();
+
+const sessionDropdownCtrl = createCustomDropdown({
+  boxEl: document.getElementById("sessionSelectBox"),
+  displayBtn: document.getElementById("sessionDisplay"),
+  selectedTextEl: document.getElementById("sessionSelectedText"),
+  hiddenInput: document.getElementById("sessionFilter"),
+  dropdownEl: document.getElementById("sessionDropdown"),
+  optionsListEl: document.getElementById("sessionOptionsList"),
+  items: bdSessions,
+  allLabel: "All Sessions",
+  searchable: true,
+  searchPlaceholder: "Search session (e.g. 2019-20)...",
+  onSelect: filterMembers
 });
 
-districtSearchInput.addEventListener("input", (e) => {
-  renderDistrictOptions(e.target.value);
+const yearDropdownCtrl = createCustomDropdown({
+  boxEl: document.getElementById("yearSelectBox"),
+  displayBtn: document.getElementById("yearDisplay"),
+  selectedTextEl: document.getElementById("yearSelectedText"),
+  hiddenInput: document.getElementById("yearFilter"),
+  dropdownEl: document.getElementById("yearDropdown"),
+  optionsListEl: document.getElementById("yearOptionsList"),
+  items: bdYears,
+  allLabel: "All Years",
+  searchable: true,
+  searchPlaceholder: "Search year (e.g. 2023)...",
+  onSelect: filterMembers
 });
 
-districtDropdown.addEventListener("click", (e) => {
-  e.stopPropagation();
+const categoryDropdownCtrl = createCustomDropdown({
+  boxEl: document.getElementById("categorySelectBox"),
+  displayBtn: document.getElementById("categoryDisplay"),
+  selectedTextEl: document.getElementById("categorySelectedText"),
+  hiddenInput: document.getElementById("categoryFilter"),
+  dropdownEl: document.getElementById("categoryDropdown"),
+  optionsListEl: document.getElementById("categoryOptionsList"),
+  items: bdCategories,
+  allLabel: "All Categories",
+  onSelect: filterMembers
+});
+
+const statusDropdownCtrl = createCustomDropdown({
+  boxEl: document.getElementById("statusSelectBox"),
+  displayBtn: document.getElementById("statusDisplay"),
+  selectedTextEl: document.getElementById("statusSelectedText"),
+  hiddenInput: document.getElementById("statusFilter"),
+  dropdownEl: document.getElementById("statusDropdown"),
+  optionsListEl: document.getElementById("statusOptionsList"),
+  items: bdStatuses,
+  allLabel: "All Status",
+  onSelect: filterMembers
+});
+
+const bloodDropdownCtrl = createCustomDropdown({
+  boxEl: document.getElementById("bloodSelectBox"),
+  displayBtn: document.getElementById("bloodDisplay"),
+  selectedTextEl: document.getElementById("bloodSelectedText"),
+  hiddenInput: document.getElementById("bloodFilter"),
+  dropdownEl: document.getElementById("bloodDropdown"),
+  optionsListEl: document.getElementById("bloodOptionsList"),
+  items: bdBloodGroups,
+  allLabel: "All Groups",
+  onSelect: filterMembers
+});
+
+const districtDropdownCtrl = createCustomDropdown({
+  boxEl: document.getElementById("districtSelectBox"),
+  displayBtn: document.getElementById("districtDisplay"),
+  selectedTextEl: document.getElementById("districtSelectedText"),
+  hiddenInput: document.getElementById("districtFilter"),
+  dropdownEl: document.getElementById("districtDropdown"),
+  optionsListEl: document.getElementById("districtOptionsList"),
+  items: bdDistricts,
+  allLabel: "All Districts",
+  searchable: true,
+  searchPlaceholder: "Search district (e.g. Dhaka)...",
+  onSelect: filterMembers
 });
 
 document.addEventListener("click", () => {
-  closeDistrictDropdown();
+  dropdownControllers.forEach(ctrl => ctrl.close());
 });
 
-// ==========================================
-// 6. FILTER & RENDER MEMBERS
-// ==========================================
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    dropdownControllers.forEach(ctrl => ctrl.close());
+  }
+});
+
 function getInitials(name) {
   if (!name) return "MA";
   const parts = name.replace(/^Engr\.\s*/i, "").trim().split(/\s+/);
   return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
 }
 
+function isPendingStatus(member) {
+  return String(member && member.status ? member.status : "").trim().toLowerCase() === "pending";
+}
+
+function getDisplayAlumniId(member) {
+  return isPendingStatus(member) ? "Verification on Process" : (member.alumniId || "-");
+}
+
 function filterMembers() {
   const keyword = alumniSearch.value.trim().toLowerCase();
-  const selectedSession = sessionFilter.value;
-  const selectedYear = yearFilter.value;
-  const selectedCategory = categoryFilter.value;
-  const selectedStatus = statusFilter.value;
-  const selectedBlood = bloodFilter.value;
-  const selectedDistrict = districtFilter.value;
+  const selectedSession = document.getElementById("sessionFilter").value;
+  const selectedYear = document.getElementById("yearFilter").value;
+  const selectedCategory = document.getElementById("categoryFilter").value;
+  const selectedStatus = document.getElementById("statusFilter").value;
+  const selectedBlood = document.getElementById("bloodFilter").value;
+  const selectedDistrict = document.getElementById("districtFilter").value;
 
   const filtered = alumniData.filter(member => {
     const matchSession = !selectedSession || member.session === selectedSession;
@@ -307,6 +467,8 @@ function filterMembers() {
     const searchableText = [
       member.name,
       member.id,
+      member.alumniId,
+      member.batchId,
       member.district,
       member.upazila,
       member.division,
@@ -314,12 +476,12 @@ function filterMembers() {
       member.passingYear,
       member.bloodGroup,
       member.contact,
+      member.facebook,
+      member.linkedin,
       member.email,
       member.role,
       member.organization
     ].join(" ").toLowerCase();
-
-    const matchKeyword = !keyword || searchableText.includes(keyword);
 
     return (
       matchSession &&
@@ -328,7 +490,7 @@ function filterMembers() {
       matchStatus &&
       matchBlood &&
       matchDistrict &&
-      matchKeyword
+      (!keyword || searchableText.includes(keyword))
     );
   });
 
@@ -358,129 +520,45 @@ function renderMembers(list) {
       : getInitials(member.name);
 
     const isTeacher = member.category === "Teachers";
+    const isPending = isPendingStatus(member);
+    const alumniIdLabel = getDisplayAlumniId(member);
+    const batchIdLabel = member.batchId || "-";
+    const roleBadgeHTML = member.role
+      ? `<span class="member-role-badge">${member.role}</span>`
+      : "";
 
     card.innerHTML = `
       <div class="member-avatar">${avatarHTML}</div>
       <div class="member-details">
-        <div class="member-name">${member.name}</div>
-        <div class="member-id">Alumni ID: ${member.id}</div>
-        ${member.role ? `<div class="member-role">${member.role}</div>` : ""}
+        <div class="member-name-row">
+          <div class="member-name">${member.name}</div>
+          ${roleBadgeHTML}
+        </div>
+        <div class="member-id"><span class="member-identity-label">Alumni ID:</span><span class="member-identity-value ${isPending ? "pending-id" : ""}">${alumniIdLabel}</span><span class="member-id-sep" aria-hidden="true">|</span><span class="member-identity-label">Batch:</span><span class="member-identity-value">${batchIdLabel}</span></div>
       </div>
       <div class="member-right">
         <span class="member-category ${isTeacher ? "teacher" : ""}">${member.category}</span>
-        <button type="button" class="view-profile">View Profile &rsaquo;</button>
+        <a class="view-profile" href="./profile.html?id=${encodeURIComponent(member.alumniId)}">View Profile &rsaquo;</a>
       </div>
     `;
 
-    card.querySelector(".view-profile").addEventListener("click", () => openProfile(member));
     memberList.appendChild(card);
   });
 }
 
-// ==========================================
-// 7. PROFILE VIEW LOGIC
-// ==========================================
-function openProfile(member) {
-  directoryView.classList.add("hidden");
-  profileView.classList.remove("hidden");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-
-  const photoBox = document.getElementById("profilePhoto");
-  photoBox.innerHTML = member.photo
-    ? `<img src="${member.photo}" alt="${member.name}" />`
-    : getInitials(member.name);
-
-  document.getElementById("profileName").textContent = member.name || "-";
-  document.getElementById("profileID").textContent = `Alumni ID: ${member.id || "-"}`;
-
-  const statusEl = document.getElementById("verificationStatus");
-  if (member.status === "Verified") {
-    statusEl.innerHTML = `<span class="verified-status">&#10004; Verified Member</span>`;
-  } else {
-    statusEl.innerHTML = `<span class="pending-status">&#9203; Pending Verification</span>`;
-  }
-
-  const tagsEl = document.getElementById("profileTags");
-  tagsEl.innerHTML = `
-    <span class="profile-tag">${member.category || "-"}</span>
-    <span class="profile-tag">Session: ${member.session || "-"}</span>
-    <span class="profile-tag">Passing: ${member.passingYear || "-"}</span>
-    <span class="profile-tag">Blood: ${member.bloodGroup || "-"}</span>
-    <span class="profile-tag">${member.district || "-"}</span>
-  `;
-
-  document.getElementById("personalName").textContent = member.name || "-";
-  document.getElementById("personalID").textContent = member.id || "-";
-  document.getElementById("personalCategory").textContent = member.category || "-";
-  document.getElementById("personalBlood").textContent = member.bloodGroup || "-";
-  document.getElementById("personalUpazila").textContent = member.upazila || "-";
-  document.getElementById("personalDistrict").textContent = member.district || "-";
-  document.getElementById("personalDivision").textContent = member.division || "-";
-
-  document.getElementById("educationExam").textContent = member.lastExam || "-";
-  document.getElementById("educationTrade").textContent = member.trade || "-";
-  document.getElementById("educationSession").textContent = member.session || "-";
-  document.getElementById("educationYear").textContent = member.passingYear || "-";
-  document.getElementById("educationInstitute").textContent = member.institute || "-";
-
-  document.getElementById("profession").textContent = member.profession || "-";
-  document.getElementById("designation").textContent = member.designation || "-";
-  document.getElementById("organization").textContent = member.organization || "-";
-  document.getElementById("workLocation").textContent = member.workLocation || "-";
-
-  const assocRoleEl = document.getElementById("associationRole");
-  if (member.role) {
-    assocRoleEl.textContent = `Designation in Association: ${member.role}`;
-    assocRoleEl.hidden = false;
-  } else {
-    assocRoleEl.hidden = true;
-  }
-
-  document.getElementById("membershipStatus").textContent = member.status || "-";
-  document.getElementById("memberSince").textContent = member.memberSince || "-";
-
-  const contactEl = document.getElementById("contactNumber");
-  contactEl.textContent = member.contact || "-";
-  contactEl.href = member.contact ? `tel:${member.contact}` : "#";
-
-  const emailEl = document.getElementById("contactEmail");
-  emailEl.textContent = member.email || "-";
-  emailEl.href = member.email ? `mailto:${member.email}` : "#";
-
-  document.getElementById("contactAddress").textContent = member.address || "-";
-}
-
-backToDirectoryBtn.addEventListener("click", () => {
-  profileView.classList.add("hidden");
-  directoryView.classList.remove("hidden");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-// ==========================================
-// 8. EVENT LISTENERS & INITIALIZATION
-// ==========================================
 alumniSearch.addEventListener("input", filterMembers);
 searchBtn.addEventListener("click", filterMembers);
-sessionFilter.addEventListener("change", filterMembers);
-yearFilter.addEventListener("change", filterMembers);
-categoryFilter.addEventListener("change", filterMembers);
-statusFilter.addEventListener("change", filterMembers);
-bloodFilter.addEventListener("change", filterMembers);
 
 resetBtn.addEventListener("click", () => {
   alumniSearch.value = "";
-  sessionFilter.value = "";
-  yearFilter.value = "";
-  categoryFilter.value = "";
-  statusFilter.value = "";
-  bloodFilter.value = "";
-  districtFilter.value = "";
-  districtSelectedText.textContent = "All Districts";
-  closeDistrictDropdown();
+  sessionDropdownCtrl.reset();
+  yearDropdownCtrl.reset();
+  categoryDropdownCtrl.reset();
+  statusDropdownCtrl.reset();
+  bloodDropdownCtrl.reset();
+  districtDropdownCtrl.reset();
   filterMembers();
 });
 
-// Initialize on load
-populateSessionsAndYears();
-renderDistrictOptions("");
+dropdownControllers.forEach(ctrl => ctrl.render());
 filterMembers();
