@@ -4,89 +4,153 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#101d39" />
-  <title>Alumni Members | Mechanical Alumni Association</title>
+  <title>Resigned Alumni List | Mechanical Alumni Association</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="alumni.css" />
+  <link rel="stylesheet" href="./alumni.css" />
 </head>
 <body>
   <main id="directoryView" class="directory-container">
-    <header class="directory-header">
-      <a href="#home" id="backHomeBtn" class="back-home">&larr; Back to Home</a>
-      <h1 class="directory-title">ALUMNI MEMBERS</h1>
-      <div class="header-logo-wrap">
-        <div id="logoFallback" class="logo-fallback" aria-label="Mechanical Alumni Association Logo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
-        </div>
+    <header class="alumni-masthead">
+      <a href="#home" id="backHomeBtn" class="masthead-home-link">
+        <span aria-hidden="true">&larr;</span>
+        <span>Home</span>
+      </a>
+
+      <h1 class="masthead-title">Our Registered Alumni</h1>
+
+      <div id="logoFallback" class="masthead-emblem" aria-label="Mechanical Alumni Association Emblem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2. 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
       </div>
     </header>
+
     <section class="directory-search-section">
-      <h2 class="search-heading"><span class="search-heading-icon">&#8981;</span>Find an Alumni</h2>
+      <h2 class="search-heading">
+        <span class="search-heading-icon">&#8981;</span>
+        Find an Alumni
+      </h2>
+
       <div class="search-row">
-        <input type="search" id="alumniSearch" placeholder="Name, ID, District, Contact, Email, Session, Year..." autocomplete="off" />
+        <input
+          type="search"
+          id="alumniSearch"
+          placeholder="Name, ID, District, Contact, Email, Session, Year..."
+          autocomplete="off"
+        />
         <button type="button" id="searchBtn" class="search-button">Search</button>
       </div>
+
       <div class="directory-filters">
         <div class="filter-group">
           <label for="sessionDisplay">Session</label>
           <div class="custom-select" id="sessionSelectBox">
-            <button type="button" id="sessionDisplay" class="select-trigger"><span id="sessionSelectedText">All Sessions</span><span class="select-arrow">&#9662;</span></button>
+            <button type="button" id="sessionDisplay" class="select-trigger">
+              <span id="sessionSelectedText">All Sessions</span>
+              <span class="select-arrow">&#9662;</span>
+            </button>
             <input type="hidden" id="sessionFilter" value="" />
-            <div id="sessionDropdown" class="select-dropdown hidden"><ul id="sessionOptionsList" class="dropdown-options"></ul></div>
+            <div id="sessionDropdown" class="select-dropdown hidden">
+              <ul id="sessionOptionsList" class="dropdown-options"></ul>
+            </div>
           </div>
         </div>
+
         <div class="filter-group">
           <label for="yearDisplay">Passing Year</label>
           <div class="custom-select" id="yearSelectBox">
-            <button type="button" id="yearDisplay" class="select-trigger"><span id="yearSelectedText">All Years</span><span class="select-arrow">&#9662;</span></button>
+            <button type="button" id="yearDisplay" class="select-trigger">
+              <span id="yearSelectedText">All Years</span>
+              <span class="select-arrow">&#9662;</span>
+            </button>
             <input type="hidden" id="yearFilter" value="" />
-            <div id="yearDropdown" class="select-dropdown hidden"><ul id="yearOptionsList" class="dropdown-options"></ul></div>
+            <div id="yearDropdown" class="select-dropdown hidden">
+              <ul id="yearOptionsList" class="dropdown-options"></ul>
+            </div>
           </div>
         </div>
+
         <div class="filter-group">
           <label for="categoryDisplay">Category</label>
           <div class="custom-select" id="categorySelectBox">
-            <button type="button" id="categoryDisplay" class="select-trigger"><span id="categorySelectedText">All Categories</span><span class="select-arrow">&#9662;</span></button>
+            <button type="button" id="categoryDisplay" class="select-trigger">
+              <span id="categorySelectedText">All Categories</span>
+              <span class="select-arrow">&#9662;</span>
+            </button>
             <input type="hidden" id="categoryFilter" value="" />
-            <div id="categoryDropdown" class="select-dropdown hidden"><ul id="categoryOptionsList" class="dropdown-options"></ul></div>
+            <div id="categoryDropdown" class="select-dropdown hidden">
+              <ul id="categoryOptionsList" class="dropdown-options"></ul>
+            </div>
           </div>
         </div>
+
         <div class="filter-group">
           <label for="statusDisplay">Status</label>
           <div class="custom-select" id="statusSelectBox">
-            <button type="button" id="statusDisplay" class="select-trigger"><span id="statusSelectedText">All Status</span><span class="select-arrow">&#9662;</span></button>
+            <button type="button" id="statusDisplay" class="select-trigger">
+              <span id="statusSelectedText">All Status</span>
+              <span class="select-arrow">&#9662;</span>
+            </button>
             <input type="hidden" id="statusFilter" value="" />
-            <div id="statusDropdown" class="select-dropdown hidden"><ul id="statusOptionsList" class="dropdown-options"></ul></div>
+            <div id="statusDropdown" class="select-dropdown hidden">
+              <ul id="statusOptionsList" class="dropdown-options"></ul>
+            </div>
           </div>
         </div>
+
         <div class="filter-group">
           <label for="bloodDisplay">Blood Group</label>
           <div class="custom-select" id="bloodSelectBox">
-            <button type="button" id="bloodDisplay" class="select-trigger"><span id="bloodSelectedText">All Groups</span><span class="select-arrow">&#9662;</span></button>
+            <button type="button" id="bloodDisplay" class="select-trigger">
+              <span id="bloodSelectedText">All Groups</span>
+              <span class="select-arrow">&#9662;</span>
+            </button>
             <input type="hidden" id="bloodFilter" value="" />
-            <div id="bloodDropdown" class="select-dropdown hidden"><ul id="bloodOptionsList" class="dropdown-options"></ul></div>
+            <div id="bloodDropdown" class="select-dropdown hidden">
+              <ul id="bloodOptionsList" class="dropdown-options"></ul>
+            </div>
           </div>
         </div>
+
         <div class="filter-group">
           <label for="districtDisplay">District</label>
           <div class="custom-select" id="districtSelectBox">
-            <button type="button" id="districtDisplay" class="select-trigger"><span id="districtSelectedText">All Districts</span><span class="select-arrow">&#9662;</span></button>
+            <button type="button" id="districtDisplay" class="select-trigger">
+              <span id="districtSelectedText">All Districts</span>
+              <span class="select-arrow">&#9662;</span>
+            </button>
             <input type="hidden" id="districtFilter" value="" />
-            <div id="districtDropdown" class="select-dropdown hidden"><ul id="districtOptionsList" class="dropdown-options"></ul></div>
+            <div id="districtDropdown" class="select-dropdown hidden">
+              <ul id="districtOptionsList" class="dropdown-options"></ul>
+            </div>
           </div>
         </div>
       </div>
-      <div class="filter-actions"><button type="button" id="resetBtn" class="reset-button">&#8634; Reset Filters</button></div>
+
+      <div class="filter-actions">
+        <button type="button" id="resetBtn" class="reset-button">&#8634; Reset Filters</button>
+      </div>
     </section>
-    <section class="result-header"><h3>Alumni Found</h3><span class="result-count"><strong id="resultCount">0</strong> Members</span></section>
+
+    <section class="result-header">
+      <h3>Alumni Found</h3>
+      <span class="result-count">
+        <strong id="resultCount">0</strong> Members
+      </span>
+    </section>
+
     <section id="memberList" class="member-list" aria-live="polite"></section>
-    <div class="directory-note">Mechanical Alumni Association</div>
+
+    <div class="directory-note">
+      Mechanical Alumni Association
+    </div>
   </main>
+
   <div id="toastMsg" class="toast-msg hidden"></div>
-  <script src="alumni.js"></script>
+
+  <script src="./alumni.js"></script>
 </body>
 </html>
