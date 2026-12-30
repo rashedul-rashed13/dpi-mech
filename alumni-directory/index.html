@@ -8,235 +8,85 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="alumni.css" />
 </head>
 <body>
-
-  <!-- ==========================================
-       1. DIRECTORY VIEW
-  ========================================== -->
   <main id="directoryView" class="directory-container">
-
     <header class="directory-header">
-      <a href="../index.html" id="backHomeBtn" class="back-home">&larr; Back to Home</a>
+      <a href="#home" id="backHomeBtn" class="back-home">&larr; Back to Home</a>
       <h1 class="directory-title">ALUMNI MEMBERS</h1>
       <div class="header-logo-wrap">
-        <img
-          src="../assets/alumni.png"
-          alt="Alumni Logo"
-          class="header-logo"
-          onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
-        />
-        <div id="logoFallback" class="logo-fallback" style="display:none;">ME</div>
+        <div id="logoFallback" class="logo-fallback" aria-label="Mechanical Alumni Association Logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </div>
       </div>
     </header>
-
     <section class="directory-search-section">
-      <h2 class="search-heading">
-        <span class="search-heading-icon">&#8981;</span>
-        Find an Alumni
-      </h2>
-
+      <h2 class="search-heading"><span class="search-heading-icon">&#8981;</span>Find an Alumni</h2>
       <div class="search-row">
-        <input
-          type="search"
-          id="alumniSearch"
-          placeholder="Name, ID, District, Contact, Email, Session, Year..."
-          autocomplete="off"
-        />
+        <input type="search" id="alumniSearch" placeholder="Name, ID, District, Contact, Email, Session, Year..." autocomplete="off" />
         <button type="button" id="searchBtn" class="search-button">Search</button>
       </div>
-
       <div class="directory-filters">
-        <!-- 1. Session -->
         <div class="filter-group">
-          <label for="sessionFilter">Session</label>
-          <select id="sessionFilter">
-            <option value="">All Sessions</option>
-          </select>
+          <label for="sessionDisplay">Session</label>
+          <div class="custom-select" id="sessionSelectBox">
+            <button type="button" id="sessionDisplay" class="select-trigger"><span id="sessionSelectedText">All Sessions</span><span class="select-arrow">&#9662;</span></button>
+            <input type="hidden" id="sessionFilter" value="" />
+            <div id="sessionDropdown" class="select-dropdown hidden"><ul id="sessionOptionsList" class="dropdown-options"></ul></div>
+          </div>
         </div>
-
-        <!-- 2. Passing Year -->
         <div class="filter-group">
-          <label for="yearFilter">Passing Year</label>
-          <select id="yearFilter">
-            <option value="">All Years</option>
-          </select>
+          <label for="yearDisplay">Passing Year</label>
+          <div class="custom-select" id="yearSelectBox">
+            <button type="button" id="yearDisplay" class="select-trigger"><span id="yearSelectedText">All Years</span><span class="select-arrow">&#9662;</span></button>
+            <input type="hidden" id="yearFilter" value="" />
+            <div id="yearDropdown" class="select-dropdown hidden"><ul id="yearOptionsList" class="dropdown-options"></ul></div>
+          </div>
         </div>
-
-        <!-- 3. Category -->
         <div class="filter-group">
-          <label for="categoryFilter">Category</label>
-          <select id="categoryFilter">
-            <option value="">All Categories</option>
-            <option value="Students">Students</option>
-            <option value="Teachers">Teachers</option>
-          </select>
+          <label for="categoryDisplay">Category</label>
+          <div class="custom-select" id="categorySelectBox">
+            <button type="button" id="categoryDisplay" class="select-trigger"><span id="categorySelectedText">All Categories</span><span class="select-arrow">&#9662;</span></button>
+            <input type="hidden" id="categoryFilter" value="" />
+            <div id="categoryDropdown" class="select-dropdown hidden"><ul id="categoryOptionsList" class="dropdown-options"></ul></div>
+          </div>
         </div>
-
-        <!-- 4. Status -->
         <div class="filter-group">
-          <label for="statusFilter">Status</label>
-          <select id="statusFilter">
-            <option value="">All Status</option>
-            <option value="Verified">Verified</option>
-            <option value="Pending">Pending</option>
-          </select>
+          <label for="statusDisplay">Status</label>
+          <div class="custom-select" id="statusSelectBox">
+            <button type="button" id="statusDisplay" class="select-trigger"><span id="statusSelectedText">All Status</span><span class="select-arrow">&#9662;</span></button>
+            <input type="hidden" id="statusFilter" value="" />
+            <div id="statusDropdown" class="select-dropdown hidden"><ul id="statusOptionsList" class="dropdown-options"></ul></div>
+          </div>
         </div>
-
-        <!-- 5. Blood Group -->
         <div class="filter-group">
-          <label for="bloodFilter">Blood Group</label>
-          <select id="bloodFilter">
-            <option value="">All Groups</option>
-            <option value="A+">A+</option>
-            <option value="A-">A-</option>
-            <option value="B+">B+</option>
-            <option value="B-">B-</option>
-            <option value="O+">O+</option>
-            <option value="O-">O-</option>
-            <option value="AB+">AB+</option>
-            <option value="AB-">AB-</option>
-          </select>
+          <label for="bloodDisplay">Blood Group</label>
+          <div class="custom-select" id="bloodSelectBox">
+            <button type="button" id="bloodDisplay" class="select-trigger"><span id="bloodSelectedText">All Groups</span><span class="select-arrow">&#9662;</span></button>
+            <input type="hidden" id="bloodFilter" value="" />
+            <div id="bloodDropdown" class="select-dropdown hidden"><ul id="bloodOptionsList" class="dropdown-options"></ul></div>
+          </div>
         </div>
-
-        <!-- 6. District (Click & Searchable) -->
         <div class="filter-group">
           <label for="districtDisplay">District</label>
-          <div class="searchable-select" id="districtSelectBox">
-            <button type="button" id="districtDisplay" class="select-trigger">
-              <span id="districtSelectedText">All Districts</span>
-              <span class="select-arrow">&#9662;</span>
-            </button>
+          <div class="custom-select" id="districtSelectBox">
+            <button type="button" id="districtDisplay" class="select-trigger"><span id="districtSelectedText">All Districts</span><span class="select-arrow">&#9662;</span></button>
             <input type="hidden" id="districtFilter" value="" />
-            <div id="districtDropdown" class="select-dropdown hidden">
-              <input
-                type="text"
-                id="districtSearchInput"
-                class="dropdown-search"
-                placeholder="Search district..."
-                autocomplete="off"
-              />
-              <ul id="districtOptionsList" class="dropdown-options"></ul>
-            </div>
+            <div id="districtDropdown" class="select-dropdown hidden"><ul id="districtOptionsList" class="dropdown-options"></ul></div>
           </div>
         </div>
       </div>
-
-      <div class="filter-actions">
-        <button type="button" id="resetBtn" class="reset-button">&#8634; Reset Filters</button>
-      </div>
+      <div class="filter-actions"><button type="button" id="resetBtn" class="reset-button">&#8634; Reset Filters</button></div>
     </section>
-
-    <section class="result-header">
-      <h3>Alumni Found</h3>
-      <span class="result-count">
-        <strong id="resultCount">0</strong> Members
-      </span>
-    </section>
-
+    <section class="result-header"><h3>Alumni Found</h3><span class="result-count"><strong id="resultCount">0</strong> Members</span></section>
     <section id="memberList" class="member-list" aria-live="polite"></section>
-
-    <div class="directory-note">
-      Mechanical Alumni Association
-    </div>
+    <div class="directory-note">Mechanical Alumni Association</div>
   </main>
-
-  <!-- ==========================================
-       2. DYNAMIC PROFILE VIEW
-  ========================================== -->
-  <main id="profileView" class="profile-container hidden">
-    <header class="profile-topbar">
-      <button type="button" id="backToDirectoryBtn" class="back-directory">
-        &larr; Back to Directory
-      </button>
-      <span class="topbar-title">Mechanical Alumni Profile</span>
-    </header>
-
-    <section class="profile-hero">
-      <div class="profile-cover"></div>
-      <div class="profile-identity">
-        <div id="profilePhoto" class="profile-photo">MA</div>
-        <div class="profile-basic">
-          <h1 id="profileName">Loading...</h1>
-          <p id="profileID"></p>
-          <div id="verificationStatus"></div>
-        </div>
-      </div>
-      <div class="profile-tags" id="profileTags"></div>
-    </section>
-
-    <section class="profile-section">
-      <h2>Personal Information</h2>
-      <div class="profile-grid">
-        <div class="profile-item"><small>Full Name</small><strong id="personalName">-</strong></div>
-        <div class="profile-item"><small>Alumni ID</small><strong id="personalID">-</strong></div>
-        <div class="profile-item"><small>Category</small><strong id="personalCategory">-</strong></div>
-        <div class="profile-item"><small>Blood Group</small><strong id="personalBlood">-</strong></div>
-        <div class="profile-item"><small>Upazila</small><strong id="personalUpazila">-</strong></div>
-        <div class="profile-item"><small>District</small><strong id="personalDistrict">-</strong></div>
-        <div class="profile-item"><small>Division</small><strong id="personalDivision">-</strong></div>
-      </div>
-    </section>
-
-    <section class="profile-section">
-      <h2>Educational Information</h2>
-      <div class="profile-grid">
-        <div class="profile-item"><small>Last Exam</small><strong id="educationExam">-</strong></div>
-        <div class="profile-item"><small>Trade / Technology</small><strong id="educationTrade">-</strong></div>
-        <div class="profile-item"><small>Session</small><strong id="educationSession">-</strong></div>
-        <div class="profile-item"><small>Passing Year</small><strong id="educationYear">-</strong></div>
-        <div class="profile-item"><small>Institute</small><strong id="educationInstitute">-</strong></div>
-      </div>
-    </section>
-
-    <section class="profile-section">
-      <h2>Professional Information</h2>
-      <div class="profile-grid">
-        <div class="profile-item"><small>Profession</small><strong id="profession">-</strong></div>
-        <div class="profile-item"><small>Designation</small><strong id="designation">-</strong></div>
-        <div class="profile-item"><small>Organization</small><strong id="organization">-</strong></div>
-        <div class="profile-item"><small>Work Location</small><strong id="workLocation">-</strong></div>
-      </div>
-    </section>
-
-    <section class="profile-section">
-      <h2>Association Information</h2>
-      <div id="associationRole" class="association-role" hidden></div>
-      <div class="profile-grid">
-        <div class="profile-item"><small>Membership Status</small><strong id="membershipStatus">-</strong></div>
-        <div class="profile-item"><small>Member Since</small><strong id="memberSince">-</strong></div>
-      </div>
-    </section>
-
-    <section class="profile-section">
-      <h2>Contact Information</h2>
-      <div class="contact-list">
-        <div>
-          <span>&#9742;</span>
-          <strong>Contact:</strong>
-          <a id="contactNumber" href="tel:01700000001">-</a>
-        </div>
-        <div>
-          <span>&#9993;</span>
-          <strong>Email:</strong>
-          <a id="contactEmail" href="mailto:alumni@example.com">-</a>
-        </div>
-        <div>
-          <span>&#8982;</span>
-          <strong>Address:</strong>
-          <span id="contactAddress">-</span>
-        </div>
-      </div>
-    </section>
-
-    <footer class="profile-footer">
-      Mechanical Alumni Association
-    </footer>
-  </main>
-
   <div id="toastMsg" class="toast-msg hidden"></div>
-
-  <script src="script.js"></script>
+  <script src="alumni.js"></script>
 </body>
 </html>
