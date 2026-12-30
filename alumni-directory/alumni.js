@@ -1,161 +1,154 @@
-const rawAlumniData = [
-  {
-    id: "DPIANS-ME00001/DPIANS-ME2023/001",
-    name: "Rashedul Islam",
-    category: "Students",
-    session: "2019-20",
-    passingYear: "2023",
-    bloodGroup: "O+",
-    status: "Verified",
-    district: "Jamalpur",
-    upazila: "Dewanganj",
-    division: "Mymensingh",
-    trade: "Mechanical Technology",
-    lastExam: "Diploma in Engineering",
-    institute: "Dhaka Polytechnic Institute",
-    profession: "Engineer",
-    designation: "Sub-Assistant Engineer",
-    organization: "Banga Building Materials Ltd",
-    workLocation: "Dhaka",
-    role: "General Secretary",
-    memberSince: "2023-01-01",
-    contactPublic: true,
-    contact: "01700000001",
-    email: "rashedul@example.com",
-    facebook: "https://www.facebook.com/rashwd",
-    linkedin: "https://www.linkedin.com/in/rashedul-islam",
-    address: "Dewanganj, Jamalpur",
-    photo: ""
-  },
-  {
-    id: "DPIANS-ME00002/DPIANS-ME2018/001",
-    name: "Nusrat Jahan",
-    category: "Students",
-    session: "2014-15",
-    passingYear: "2018",
-    bloodGroup: "A+",
-    status: "Verified",
-    district: "Dhaka",
-    upazila: "Tejgaon",
-    division: "Dhaka",
-    trade: "Mechanical Technology",
-    lastExam: "Diploma in Engineering",
-    institute: "Dhaka Polytechnic Institute",
-    profession: "Mechanical Engineer",
-    designation: "Assistant Manager",
-    organization: "Walton Hi-Tech Industries",
-    workLocation: "Gazipur",
-    role: "Organizing Secretary",
-    memberSince: "2019-06-15",
-    contactPublic: true,
-    contact: "01700000002",
-    email: "nusrat@example.com",
-    facebook: "fb-profile-nusrat",
-    linkedin: "",
-    address: "Tejgaon, Dhaka",
-    photo: ""
-  },
-  {
-    id: "DPIANS-ME00003/DPIANS-ME2020/001",
-    name: "Engr. Mahabubur Rahman",
-    category: "Teachers",
-    session: "2005-06",
-    passingYear: "2009",
-    bloodGroup: "B+",
-    status: "Verified",
-    district: "Cumilla",
-    upazila: "Sadar",
-    division: "Chattogram",
-    trade: "Mechanical Technology",
-    lastExam: "B.Sc in Mechanical Engineering",
-    institute: "Dhaka Polytechnic Institute",
-    profession: "Teaching",
-    designation: "Instructor (Mechanical)",
-    organization: "Dhaka Polytechnic Institute",
-    workLocation: "Tejgaon, Dhaka",
-    role: "Chief Advisor",
-    memberSince: "2015-03-10",
-    contactPublic: true,
-    contact: "01700000003",
-    email: "mahabub@example.com",
-    facebook: "",
-    linkedin: "in-profile-mahabub",
-    address: "Tejgaon, Dhaka",
-    photo: ""
-  },
-  {
-    id: "DPIANS-ME00004/DPIANS-ME2024/001",
-    name: "Tanvir Ahmed",
-    category: "Students",
-    session: "2020-21",
-    passingYear: "2024",
-    bloodGroup: "AB+",
-    status: "Pending",
-    district: "Rajshahi",
-    upazila: "Paba",
-    division: "Rajshahi",
-    trade: "Mechanical Technology",
-    lastExam: "Diploma in Engineering",
-    institute: "Dhaka Polytechnic Institute",
-    profession: "Student",
-    designation: "Junior Engineer",
-    organization: "ACI Motors",
-    workLocation: "Gazipur",
-    department: "Mechanical Engineering",
-    university: "Dhaka University of Engineering & Technology (DUET)",
-    role: "",
-    memberSince: "2024-02-20",
-    contactPublic: false,
-    contact: "01700000004",
-    email: "tanvir@example.com",
-    facebook: "",
-    linkedin: "",
-    address: "Rajshahi",
-    photo: ""
-  },
-  {
-    id: "DPIANS-ME00005/DPIANS-ME1955/001",
-    name: "Engr. Abdul Karim",
-    category: "Students",
-    session: "1954-55",
-    passingYear: "1955",
-    bloodGroup: "O-",
-    status: "Suspend",
-    district: "Bogura",
-    upazila: "Sadar",
-    division: "Rajshahi",
-    trade: "Mechanical Technology",
-    lastExam: "Diploma in Engineering",
-    institute: "Dhaka Polytechnic Institute",
-    profession: "Retired Chief Engineer",
-    designation: "Chief Engineer (Retd.)",
-    organization: "Bangladesh Power Development Board",
-    workLocation: "Dhaka",
-    role: "Founding Batch Patron",
-    memberSince: "1990-01-01",
-    contactPublic: true,
-    contact: "01700000005",
-    email: "karim1955@example.com",
-    facebook: "",
-    linkedin: "",
-    address: "Bogura",
-    photo: ""
-  }
-];
+const CSV_SOURCES = {
+  students: "https://docs.google.com/spreadsheets/d/e/2PACX-1vREKJsovPnWT8LaEjAgD3eqROGW1h1sSL4L_mxm0C9UVp_NrLmrIZp4zpFc_s-7oxRo2_j4e9s2eYOb/pub?gid=0&single=true&output=csv",
+  teachers: "https://docs.google.com/spreadsheets/d/e/2PACX-1vREKJsovPnWT8LaEjAgD3eqROGW1h1sSL4L_mxm0C9UVp_NrLmrIZp4zpFc_s-7oxRo2_j4e9s2eYOb/pub?gid=30757340&single=true&output=csv"
+};
 
-const alumniData = rawAlumniData.map(member => {
+function hydrateMember(member) {
   const rawId = String(member.id || "");
   const slashIndex = rawId.indexOf("/");
-  const alumniId = slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId;
-  const batchId = slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "-";
+  const alumniId = member.alumniId || (slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId);
+  const batchId = member.batchId || (slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "-");
   return {
     ...member,
-    alumniId: alumniId.trim() || "-",
-    batchId: batchId.trim() || "-"
+    alumniId: String(alumniId).trim() || "-",
+    batchId: String(batchId).trim() || "-"
   };
-});
+}
 
+let alumniData = [];
 window.ALUMNI_DIRECTORY_DATA = alumniData;
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\r" && next === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+      i++;
+    } else if (ch === "\n" || ch === "\r") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function normalizeHeader(h) {
+  return String(h || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function pickField(map, keys) {
+  for (const k of keys) {
+    const val = map[normalizeHeader(k)];
+    if (val !== undefined && String(val).trim() !== "") return String(val).trim();
+  }
+  return "";
+}
+
+function mapRowToDirectoryItem(map, defaultCategory) {
+  const alumniIdRaw = pickField(map, ["alumniid", "id"]);
+  const batchIdRaw = pickField(map, ["batchid", "batch"]);
+  const name = pickField(map, ["name", "fullname"]);
+  if (!name && !alumniIdRaw) return null;
+
+  const combinedId = alumniIdRaw.includes("/")
+    ? alumniIdRaw
+    : `${alumniIdRaw || "-"}/${batchIdRaw || "-"}`;
+
+  const publicRaw = pickField(map, ["publichide", "contactpublic", "public"]).toLowerCase();
+  const contactPublic = publicRaw === "" ? true : !["no", "false", "0", "hide", "hidden"].includes(publicRaw);
+
+  const profession = pickField(map, ["profession"]);
+  const comboRoleOrg = pickField(map, ["designationdepartment", "designation", "department"]);
+  const comboOrgUni = pickField(map, ["organizationuniversity", "organization", "university"]);
+  const isStudent = /^students?$/i.test(profession);
+
+  return hydrateMember({
+    id: combinedId,
+    alumniId: alumniIdRaw || "-",
+    batchId: batchIdRaw || "-",
+    name: name || "-",
+    category: pickField(map, ["category"]) || defaultCategory,
+    session: pickField(map, ["session"]),
+    passingYear: pickField(map, ["passingyear", "passing year", "year"]),
+    bloodGroup: pickField(map, ["bloodgroup", "blood"]),
+    status: pickField(map, ["status"]) || "Verified",
+    district: pickField(map, ["district"]),
+    upazila: pickField(map, ["upazila"]),
+    division: pickField(map, ["division"]),
+    trade: pickField(map, ["trade", "technology"]) || "Mechanical Technology",
+    lastExam: pickField(map, ["lastexam", "last exam"]),
+    institute: pickField(map, ["institute"]) || "Dhaka Polytechnic Institute",
+    profession,
+    designation: isStudent ? "" : comboRoleOrg,
+    department: isStudent ? comboRoleOrg : pickField(map, ["department"]),
+    organization: isStudent ? "" : comboOrgUni,
+    university: isStudent ? comboOrgUni : pickField(map, ["university"]),
+    workLocation: pickField(map, ["location", "worklocation"]),
+    role: pickField(map, ["responsible", "role"]),
+    memberSince: pickField(map, ["membership", "membersince"]),
+    contactPublic,
+    contact: pickField(map, ["contract", "contact", "phone"]),
+    email: pickField(map, ["email"]),
+    facebook: pickField(map, ["facebook"]),
+    linkedin: pickField(map, ["linkedin"]),
+    address: pickField(map, ["address"]),
+    photo: pickField(map, ["photo", "image", "avatar"])
+  });
+}
+
+async function fetchSheetRows(url, defaultCategory) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const csvText = await res.text();
+  sessionStorage.setItem(`alumni_csv_${defaultCategory}`, csvText);
+
+  const grid = parseCSV(csvText);
+  if (grid.length < 2) return [];
+  const headers = grid[0];
+
+  return grid
+    .slice(1)
+    .map(cells => {
+      const map = {};
+      headers.forEach((h, idx) => {
+        map[normalizeHeader(h)] = cells[idx] ?? "";
+      });
+      return mapRowToDirectoryItem(map, defaultCategory);
+    })
+    .filter(Boolean);
+}
 
 const bdDistricts = [
   "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura",
@@ -497,15 +490,24 @@ function filterMembers() {
   renderMembers(filtered);
 }
 
-function renderMembers(list) {
+function renderMembers(list, options = {}) {
+  const { isLoading = false, errorMessage = "" } = options;
   resultCount.textContent = list.length;
   memberList.innerHTML = "";
+
+  if (isLoading) {
+    memberList.innerHTML = `
+      <div class="no-results">
+        Loading live alumni data from Google Sheets...
+      </div>
+    `;
+    return;
+  }
 
   if (list.length === 0) {
     memberList.innerHTML = `
       <div class="no-results">
-        No Alumni Found.<br />
-        Try changing your search or filters.
+        ${errorMessage || "No Alumni Found.<br />Try changing your search or filters."}
       </div>
     `;
     return;
@@ -538,12 +540,35 @@ function renderMembers(list) {
       </div>
       <div class="member-right">
         <span class="member-category ${isTeacher ? "teacher" : ""}">${member.category}</span>
-        <a class="view-profile" href="./profile.html?id=${encodeURIComponent(member.alumniId)}">View Profile &rsaquo;</a>
+        <a class="view-profile" href="./profile.html?id=${encodeURIComponent(member.alumniId)}&category=${encodeURIComponent(member.category)}">View Profile &rsaquo;</a>
       </div>
     `;
 
     memberList.appendChild(card);
   });
+}
+
+async function initDirectory() {
+  dropdownControllers.forEach(ctrl => ctrl.render());
+  renderMembers([], { isLoading: true });
+
+  try {
+    const [students, teachers] = await Promise.all([
+      fetchSheetRows(CSV_SOURCES.students, "Students"),
+      fetchSheetRows(CSV_SOURCES.teachers, "Teachers")
+    ]);
+    const merged = [...students, ...teachers];
+    alumniData = merged;
+    window.ALUMNI_DIRECTORY_DATA = alumniData;
+    filterMembers();
+  } catch (err) {
+    console.error("CSV fetch failed:", err);
+    alumniData = [];
+    window.ALUMNI_DIRECTORY_DATA = alumniData;
+    renderMembers([], {
+      errorMessage: "Could not load sheet data right now.<br />Please check CSV publish settings and try again."
+    });
+  }
 }
 
 alumniSearch.addEventListener("input", filterMembers);
@@ -560,5 +585,4 @@ resetBtn.addEventListener("click", () => {
   filterMembers();
 });
 
-dropdownControllers.forEach(ctrl => ctrl.render());
-filterMembers();
+initDirectory();
