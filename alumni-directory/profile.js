@@ -1,23 +1,165 @@
-const rawAlumniData = [
-  { id: "DPIANS-ME00001/DPIANS-ME2023/001", name: "Rashedul Islam", category: "Students", session: "2019-20", passingYear: "2023", bloodGroup: "O+", status: "Verified", district: "Jamalpur", upazila: "Dewanganj", division: "Mymensingh", trade: "Mechanical Technology", lastExam: "Diploma in Engineering", institute: "Dhaka Polytechnic Institute", profession: "Engineer", designation: "Sub-Assistant Engineer", organization: "Banga Building Materials Ltd", workLocation: "Dhaka", role: "General Secretary", memberSince: "2023-01-01", contactPublic: true, contact: "01700000001", email: "rashedul@example.com", facebook: "https://www.facebook.com/rashwd", linkedin: "https://www.linkedin.com/in/rashedul-islam", address: "Dewanganj, Jamalpur", photo: "" },
-  { id: "DPIANS-ME00002/DPIANS-ME2018/001", name: "Nusrat Jahan", category: "Students", session: "2014-15", passingYear: "2018", bloodGroup: "A+", status: "Verified", district: "Dhaka", upazila: "Tejgaon", division: "Dhaka", trade: "Mechanical Technology", lastExam: "Diploma in Engineering", institute: "Dhaka Polytechnic Institute", profession: "Mechanical Engineer", designation: "Assistant Manager", organization: "Walton Hi-Tech Industries", workLocation: "Gazipur", role: "Organizing Secretary", memberSince: "2019-06-15", contactPublic: true, contact: "01700000002", email: "nusrat@example.com", facebook: "fb-profile-nusrat", linkedin: "", address: "Tejgaon, Dhaka", photo: "" },
-  { id: "DPIANS-ME00003/DPIANS-ME2020/001", name: "Engr. Mahabubur Rahman", category: "Teachers", session: "2005-06", passingYear: "2009", bloodGroup: "B+", status: "Verified", district: "Cumilla", upazila: "Sadar", division: "Chattogram", trade: "Mechanical Technology", lastExam: "B.Sc in Mechanical Engineering", institute: "Dhaka Polytechnic Institute", profession: "Teaching", designation: "Instructor (Mechanical)", organization: "Dhaka Polytechnic Institute", workLocation: "Tejgaon, Dhaka", role: "Chief Advisor", memberSince: "2015-03-10", contactPublic: true, contact: "01700000003", email: "mahabub@example.com", facebook: "", linkedin: "in-profile-mahabub", address: "Tejgaon, Dhaka", photo: "" },
-  { id: "DPIANS-ME00004/DPIANS-ME2024/001", name: "Tanvir Ahmed", category: "Students", session: "2020-21", passingYear: "2024", bloodGroup: "AB+", status: "Pending", district: "Rajshahi", upazila: "Paba", division: "Rajshahi", trade: "Mechanical Technology", lastExam: "Diploma in Engineering", institute: "Dhaka Polytechnic Institute", profession: "Trainee Engineer", designation: "Junior Engineer", organization: "ACI Motors", workLocation: "Dhaka", role: "", memberSince: "2024-02-20", contactPublic: false, contact: "01700000004", email: "tanvir@example.com", facebook: "", linkedin: "", address: "Rajshahi", photo: "" },
-  { id: "DPIANS-ME00005/DPIANS-ME1955/001", name: "Engr. Abdul Karim", category: "Students", session: "1954-55", passingYear: "1955", bloodGroup: "O-", status: "Suspend", district: "Bogura", upazila: "Sadar", division: "Rajshahi", trade: "Mechanical Technology", lastExam: "Diploma in Engineering", institute: "Dhaka Polytechnic Institute", profession: "Retired Chief Engineer", designation: "Chief Engineer (Retd.)", organization: "Bangladesh Power Development Board", workLocation: "Dhaka", role: "Founding Batch Patron", memberSince: "1990-01-01", contactPublic: true, contact: "01700000005", email: "karim1955@example.com", facebook: "", linkedin: "", address: "Bogura", photo: "" }
+const fallbackAlumniData = [
+  {
+    id: "DPIANS-ME00001/DPIANS-ME2023/001",
+    name: "Rashedul Islam",
+    category: "Students",
+    session: "2019-20",
+    passingYear: "2023",
+    bloodGroup: "O+",
+    status: "Verified",
+    district: "Jamalpur",
+    upazila: "Dewanganj",
+    division: "Mymensingh",
+    trade: "Mechanical Technology",
+    lastExam: "Diploma in Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Engineer",
+    designation: "Sub-Assistant Engineer",
+    organization: "Banga Building Materials Ltd",
+    workLocation: "Dhaka",
+    role: "General Secretary",
+    memberSince: "2023-01-01",
+    contactPublic: true,
+    contact: "01700000001",
+    email: "rashedul@example.com",
+    facebook: "https://www.facebook.com/rashwd",
+    linkedin: "https://www.linkedin.com/in/rashedul-islam",
+    address: "Dewanganj, Jamalpur",
+    photo: ""
+  },
+  {
+    id: "DPIANS-ME00002/DPIANS-ME2018/001",
+    name: "Nusrat Jahan",
+    category: "Students",
+    session: "2014-15",
+    passingYear: "2018",
+    bloodGroup: "A+",
+    status: "Verified",
+    district: "Dhaka",
+    upazila: "Tejgaon",
+    division: "Dhaka",
+    trade: "Mechanical Technology",
+    lastExam: "Diploma in Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Mechanical Engineer",
+    designation: "Assistant Manager",
+    organization: "Walton Hi-Tech Industries",
+    workLocation: "Gazipur",
+    role: "Organizing Secretary",
+    memberSince: "2019-06-15",
+    contactPublic: true,
+    contact: "01700000002",
+    email: "nusrat@example.com",
+    facebook: "fb-profile-nusrat",
+    linkedin: "",
+    address: "Tejgaon, Dhaka",
+    photo: ""
+  },
+  {
+    id: "DPIANS-ME00003/DPIANS-ME2020/001",
+    name: "Engr. Mahabubur Rahman",
+    category: "Teachers",
+    session: "2005-06",
+    passingYear: "2009",
+    bloodGroup: "B+",
+    status: "Verified",
+    district: "Cumilla",
+    upazila: "Sadar",
+    division: "Chattogram",
+    trade: "Mechanical Technology",
+    lastExam: "B.Sc in Mechanical Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Teaching",
+    designation: "Instructor (Mechanical)",
+    organization: "Dhaka Polytechnic Institute",
+    workLocation: "Tejgaon, Dhaka",
+    role: "Chief Advisor",
+    memberSince: "2015-03-10",
+    contactPublic: true,
+    contact: "01700000003",
+    email: "mahabub@example.com",
+    facebook: "",
+    linkedin: "in-profile-mahabub",
+    address: "Tejgaon, Dhaka",
+    photo: ""
+  },
+  {
+    id: "DPIANS-ME00004/DPIANS-ME2024/001",
+    name: "Tanvir Ahmed",
+    category: "Students",
+    session: "2020-21",
+    passingYear: "2024",
+    bloodGroup: "AB+",
+    status: "Pending",
+    district: "Rajshahi",
+    upazila: "Paba",
+    division: "Rajshahi",
+    trade: "Mechanical Technology",
+    lastExam: "Diploma in Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Student",
+    designation: "Junior Engineer",
+    organization: "ACI Motors",
+    workLocation: "Gazipur",
+    department: "Mechanical Engineering",
+    university: "Dhaka University of Engineering & Technology (DUET)",
+    role: "",
+    memberSince: "2024-02-20",
+    contactPublic: false,
+    contact: "01700000004",
+    email: "tanvir@example.com",
+    facebook: "",
+    linkedin: "",
+    address: "Rajshahi",
+    photo: ""
+  },
+  {
+    id: "DPIANS-ME00005/DPIANS-ME1955/001",
+    name: "Engr. Abdul Karim",
+    category: "Students",
+    session: "1954-55",
+    passingYear: "1955",
+    bloodGroup: "O-",
+    status: "Suspend",
+    district: "Bogura",
+    upazila: "Sadar",
+    division: "Rajshahi",
+    trade: "Mechanical Technology",
+    lastExam: "Diploma in Engineering",
+    institute: "Dhaka Polytechnic Institute",
+    profession: "Retired Chief Engineer",
+    designation: "Chief Engineer (Retd.)",
+    organization: "Bangladesh Power Development Board",
+    workLocation: "Dhaka",
+    role: "Founding Batch Patron",
+    memberSince: "1990-01-01",
+    contactPublic: true,
+    contact: "01700000005",
+    email: "karim1955@example.com",
+    facebook: "",
+    linkedin: "",
+    address: "Bogura",
+    photo: ""
+  }
 ];
 
-const alumniData = rawAlumniData.map(member => {
+function hydrateMember(member) {
   const rawId = String(member.id || "");
   const slashIndex = rawId.indexOf("/");
-  const alumniId = slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId;
-  const batchId = slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "-";
-  return { ...member, alumniId: alumniId.trim() || "-", batchId: batchId.trim() || "-" };
-});
+  const alumniId = member.alumniId || (slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId);
+  const batchId = member.batchId || (slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "-");
+  return {
+    ...member,
+    alumniId: String(alumniId).trim() || "-",
+    batchId: String(batchId).trim() || "-"
+  };
+}
 
 const profileContent = document.getElementById("profileContent");
 const toastMsg = document.getElementById("toastMsg");
-let toastTimer = null;
+let currentProfileMember = null;
 let activeProfileTab = "all";
+let toastTimer = null;
 
 function showToast(msg, variant = "default") {
   if (!toastMsg) return;
@@ -25,18 +167,74 @@ function showToast(msg, variant = "default") {
   toastMsg.classList.toggle("toast-success", variant === "success");
   toastMsg.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastMsg.classList.add("hidden"); toastMsg.classList.remove("toast-success"); }, 2200);
+  toastTimer = setTimeout(() => {
+    toastMsg.classList.add("hidden");
+    toastMsg.classList.remove("toast-success");
+  }, 2200);
 }
 
-function getInitials(name) { if (!name) return "MA"; const parts = name.replace(/^Engr\.\s*/i, "").trim().split(/\s+/); return parts.slice(0, 2).map(p => p[0].toUpperCase()).join(""); }
-function isPendingStatus(member) { return String(member && member.status ? member.status : "").trim().toLowerCase() === "pending"; }
-function isSuspendStatus(member) { const s = String(member && member.status ? member.status : "").trim().toLowerCase(); return s === "suspend" || s === "suspended"; }
-function getDisplayAlumniId(member) { return isPendingStatus(member) ? "Verification on Process" : (member.alumniId || "-"); }
+function getInitials(name) {
+  if (!name) return "MA";
+  const parts = name.replace(/^Engr\.\s*/i, "").trim().split(/\s+/);
+  return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
+}
+
+function isPendingStatus(member) {
+  return String(member && member.status ? member.status : "").trim().toLowerCase() === "pending";
+}
+
+function isSuspendStatus(member) {
+  const s = String(member && member.status ? member.status : "").trim().toLowerCase();
+  return s === "suspend" || s === "suspended";
+}
 
 function getStatusTheme(member) {
-  if (isSuspendStatus(member)) return { key: "suspend", tickClass: "suspend", tickLabel: "Suspended Account", sinceText: "Account Suspended", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>` };
-  if (isPendingStatus(member)) return { key: "pending", tickClass: "pending", tickLabel: "Pending Verification", sinceText: "Verification Pending", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>` };
-  return { key: "verified", tickClass: "verified", tickLabel: "Verified Alumni", sinceText: "Verified Alumni", icon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.5 12c0-1.36-.69-2.56-1.74-3.27.26-1.6-.29-3.29-1.52-4.38-1.23-1.09-2.95-1.39-4.48-.83C13.99 2.57 12.97 2 11.85 2s-2.14.57-2.91 1.52c-1.53-.56-3.25-.26-4.48.83-1.23 1.09-1.78 2.78-1.52 4.38C1.49 9.44.8 10.64.8 12s.69 2.56 1.74 3.27c-.26 1.6.29 3.29 1.52 4.38 1.23 1.09 2.95 1.39 4.48.83.77.95 1.79 1.52 2.91 1.52s2.14-.57 2.91-1.52c1.53.56 3.25.26 4.48-.83 1.23-1.09 1.78-2.78 1.52-4.38 1.05-.71 1.74-1.91 1.74-3.27z"/><path fill="#ffffff" d="M10.45 16.05l-3.2-3.2 1.45-1.45 1.75 1.75 4.6-4.6 1.45 1.45-6.05 6.05z"/></svg>` };
+  if (isSuspendStatus(member)) {
+    return {
+      key: "suspend",
+      tickClass: "suspend",
+      tickLabel: "Suspended Account",
+      sinceText: "Account Suspended",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+    };
+  }
+  if (isPendingStatus(member)) {
+    return {
+      key: "pending",
+      tickClass: "pending",
+      tickLabel: "Pending Verification",
+      sinceText: "Verification Pending",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`
+    };
+  }
+  return {
+    key: "verified",
+    tickClass: "verified",
+    tickLabel: "Verified Alumni",
+    sinceText: "Verified Alumni",
+    icon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.5 12c0-1.36-.69-2.56-1.74-3.27.26-1.6-.29-3.29-1.52-4.38-1.23-1.09-2.95-1.39-4.48-.83C13.99 2.57 12.97 2 11.85 2s-2.14.57-2.91 1.52c-1.53-.56-3.25-.26-4.48.83-1.23 1.09-1.78 2.78-1.52 4.38C1.49 9.44.8 10.64.8 12s.69 2.56 1.74 3.27c-.26 1.6.29 3.29 1.52 4.38 1.23 1.09 2.95 1.39 4.48.83.77.95 1.79 1.52 2.91 1.52s2.14-.57 2.91-1.52c1.53.56 3.25.26 4.48-.83 1.23-1.09 1.78-2.78 1.52-4.38 1.05-.71 1.74-1.91 1.74-3.27z"/><path fill="#ffffff" d="M10.45 16.05l-3.2-3.2 1.45-1.45 1.75 1.75 4.6-4.6 1.45 1.45-6.05 6.05z"/></svg>`
+  };
+}
+
+function getDisplayAlumniId(member) {
+  return isPendingStatus(member) ? "Verification on Process" : (member.alumniId || "-");
+}
+
+function animateTickTooltipLetters(tooltipEl, text) {
+  if (!tooltipEl) return;
+  tooltipEl.innerHTML = "";
+  Array.from(String(text || "")).forEach((ch, idx) => {
+    const span = document.createElement("span");
+    span.className = "status-letter";
+    span.textContent = ch === " " ? "\u00A0" : ch;
+    span.style.animationDelay = `${idx * 45}ms`;
+    tooltipEl.appendChild(span);
+  });
+}
+
+function resetTickTooltipReveal(wrapEl, tooltipEl, text) {
+  if (wrapEl) wrapEl.classList.remove("revealed", "show-tooltip");
+  if (tooltipEl) tooltipEl.textContent = text || "";
 }
 
 function normalizeBDPhone(raw) {
@@ -44,30 +242,46 @@ function normalizeBDPhone(raw) {
   let digits = String(raw).replace(/\D/g, "");
   if (digits.startsWith("880") && digits.length === 13) digits = digits.slice(3);
   else if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
-  if (/^1[3-9]\d{8}$/.test(digits)) { const formatted = `+880 ${digits.slice(0,4)}-${digits.slice(4,10)}`, intl = `880${digits}`; return { display: formatted, copyText: formatted, telHref: `tel:+${intl}`, waHref: `https://wa.me/${intl}`, valid: true }; }
+  if (/^1[3-9]\d{8}$/.test(digits)) {
+    const formatted = `+880 ${digits.slice(0, 4)}-${digits.slice(4, 10)}`;
+    const intl = `880${digits}`;
+    return { display: formatted, copyText: formatted, telHref: `tel:+${intl}`, waHref: `https://wa.me/${intl}`, valid: true };
+  }
   const fallback = String(raw).trim() || "-";
   return { display: fallback, copyText: fallback, telHref: "", waHref: "", valid: false };
 }
 
-const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 function formatMemberSinceShort(raw) {
   if (!raw) return "01-Jan-26";
   const m = String(raw).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (m) return `${String(Number(m[3])).padStart(2,"0")}-${MONTH_SHORT[Number(m[2])-1]}-${m[1].slice(-2)}`;
+  if (m) return `${String(Number(m[3])).padStart(2, "0")}-${MONTH_SHORT[Number(m[2]) - 1]}-${m[1].slice(-2)}`;
   return "01-Jan-26";
 }
+
 function formatMemberSince(raw) {
   if (!raw) return "N/A";
   const m = String(raw).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (m) return `${String(Number(m[3])).padStart(2,"0")}-${MONTH_SHORT[Number(m[2])-1]}-${m[1]}`;
+  if (m) return `${String(Number(m[3])).padStart(2, "0")}-${MONTH_SHORT[Number(m[2]) - 1]}-${m[1]}`;
   return "N/A";
 }
 
 function copyTextToClipboard(text, label = "Text") {
   if (!text) return;
-  const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-  document.body.appendChild(ta); ta.select();
-  try { document.execCommand("copy"); showToast(`${label} copied: ${text}`); } catch (e) { showToast(`Could not copy ${label.toLowerCase()}`); }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(`${label} copied: ${text}`);
+  } catch (e) {
+    showToast(`Could not copy ${label.toLowerCase()}`);
+  }
   document.body.removeChild(ta);
 }
 
@@ -78,7 +292,9 @@ function normalizeSocialUrl(raw, platform) {
   let fullUrl = trimmed;
   if (!/^https?:\/\//i.test(fullUrl)) {
     const cleaned = fullUrl.replace(/^\/+/, "");
-    fullUrl = platform === "facebook" ? (cleaned.toLowerCase().includes("facebook.com") ? `https://${cleaned.replace(/^www\./i,"www.")}` : `https://www.facebook.com/${cleaned}`) : (cleaned.toLowerCase().includes("linkedin.com") ? `https://${cleaned.replace(/^www\./i,"www.")}` : `https://www.linkedin.com/in/${cleaned}`);
+    fullUrl = platform === "facebook"
+      ? (cleaned.toLowerCase().includes("facebook.com") ? `https://${cleaned.replace(/^www\./i, "www.")}` : `https://www.facebook.com/${cleaned}`)
+      : (cleaned.toLowerCase().includes("linkedin.com") ? `https://${cleaned.replace(/^www\./i, "www.")}` : `https://www.linkedin.com/in/${cleaned}`);
   }
   return { fullUrl, displayUrl: fullUrl.replace(/^https?:\/\//i, "") };
 }
@@ -93,77 +309,328 @@ const ICONS = {
   facebook: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>`
 };
 
-function animateTickTooltipLetters(tooltipEl, text) {
-  if (!tooltipEl) return; tooltipEl.innerHTML = "";
-  Array.from(String(text || "")).forEach((ch, idx) => { const span = document.createElement("span"); span.className = "status-letter"; span.textContent = ch === " " ? "\u00A0" : ch; span.style.animationDelay = `${idx * 45}ms`; tooltipEl.appendChild(span); });
-}
-function resetTickTooltipReveal(wrapEl, tooltipEl, text) { if (wrapEl) wrapEl.classList.remove("revealed", "show-tooltip"); if (tooltipEl) tooltipEl.textContent = text || ""; }
-
 function renderDesignBSections(m, tab) {
-  const phoneInfo = normalizeBDPhone(m.contact), rawPhoneCopy = (m.phone && String(m.phone).trim()) || (phoneInfo.copyText && phoneInfo.copyText !== "-" ? phoneInfo.copyText : ""), email = m.email && String(m.email).trim() ? m.email.trim() : "", mailHref = email ? `mailto:${email}` : "", fbInfo = normalizeSocialUrl(m.facebook, "facebook"), liInfo = normalizeSocialUrl(m.linkedin, "linkedin");
-  const fbCopyValue = (m.facebook && String(m.facebook).trim()) || fbInfo.fullUrl, liCopyValue = (m.linkedin && String(m.linkedin).trim()) || liInfo.fullUrl;
-  const hasWhatsApp = Boolean(phoneInfo.valid && phoneInfo.waHref), hasEmail = Boolean(email), hasFacebook = Boolean(fbInfo.fullUrl), hasLinkedIn = Boolean(liInfo.fullUrl);
-  const baseSlots = hasLinkedIn ? [{ key: "whatsapp", available: hasWhatsApp }, { key: "email", available: hasEmail }, { key: "facebook", available: hasFacebook }, { key: "linkedin", available: hasLinkedIn }] : [{ key: "call", available: Boolean(phoneInfo.valid && phoneInfo.telHref) }, { key: "whatsapp", available: hasWhatsApp }, { key: "email", available: hasEmail }, { key: "facebook", available: hasFacebook }];
+  const phoneInfo = normalizeBDPhone(m.contact);
+  const rawPhoneCopy = (m.phone && String(m.phone).trim()) || (phoneInfo.copyText && phoneInfo.copyText !== "-" ? phoneInfo.copyText : "");
+  const email = m.email && String(m.email).trim() ? m.email.trim() : "";
+  const mailHref = email ? `mailto:${email}` : "";
+  const fbInfo = normalizeSocialUrl(m.facebook, "facebook");
+  const liInfo = normalizeSocialUrl(m.linkedin, "linkedin");
+  const fbCopyValue = (m.facebook && String(m.facebook).trim()) || fbInfo.fullUrl;
+  const liCopyValue = (m.linkedin && String(m.linkedin).trim()) || liInfo.fullUrl;
+  const hasWhatsApp = Boolean(phoneInfo.valid && phoneInfo.waHref);
+  const hasEmail = Boolean(email);
+  const hasFacebook = Boolean(fbInfo.fullUrl);
+  const hasLinkedIn = Boolean(liInfo.fullUrl);
+
+  const baseSlots = hasLinkedIn
+    ? [
+        { key: "whatsapp", available: hasWhatsApp },
+        { key: "email", available: hasEmail },
+        { key: "facebook", available: hasFacebook },
+        { key: "linkedin", available: hasLinkedIn }
+      ]
+    : [
+        { key: "call", available: Boolean(phoneInfo.valid && phoneInfo.telHref) },
+        { key: "whatsapp", available: hasWhatsApp },
+        { key: "email", available: hasEmail },
+        { key: "facebook", available: hasFacebook }
+      ];
+
   const resolvedKeys = [];
-  for (const slot of baseSlots) { const key = slot.available ? slot.key : "call"; if (key === "call" && resolvedKeys.includes("call")) continue; resolvedKeys.push(key); }
+  for (const slot of baseSlots) {
+    const key = slot.available ? slot.key : "call";
+    if (key === "call" && resolvedKeys.includes("call")) continue;
+    resolvedKeys.push(key);
+  }
+
   const renderActionBtn = (key) => {
-    if (key === "call") { const canCall = Boolean(phoneInfo.valid && phoneInfo.telHref); return `<a class="b-action-icon-btn call ${canCall ? "" : "disabled"}" href="${phoneInfo.telHref || "#"}" ${canCall ? "" : 'aria-disabled="true" tabindex="-1"'}>${ICONS.phone} Call</a>`; }
+    if (key === "call") {
+      const canCall = Boolean(phoneInfo.valid && phoneInfo.telHref);
+      return `<a class="b-action-icon-btn call ${canCall ? "" : "disabled"}" href="${phoneInfo.telHref || "#"}" ${canCall ? "" : 'aria-disabled="true" tabindex="-1"'}>${ICONS.phone} Call</a>`;
+    }
     if (key === "whatsapp") return `<a class="b-action-icon-btn whatsapp ${hasWhatsApp ? "" : "disabled"}" href="${phoneInfo.waHref || "#"}" ${hasWhatsApp ? 'target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true" tabindex="-1"'}>${ICONS.whatsapp} WhatsApp</a>`;
     if (key === "email") return `<a class="b-action-icon-btn email ${hasEmail ? "" : "disabled"}" href="${mailHref || "#"}" ${hasEmail ? "" : 'aria-disabled="true" tabindex="-1"'}>${ICONS.mail} Email</a>`;
     if (key === "facebook") return `<a class="b-action-icon-btn facebook safe-social-link ${hasFacebook ? "" : "disabled"}" href="${fbInfo.fullUrl || "#"}" data-platform="Facebook" data-url="${fbInfo.fullUrl}" ${hasFacebook ? "" : 'aria-disabled="true" tabindex="-1"'}>${ICONS.facebook} Facebook</a>`;
     return `<a class="b-action-icon-btn linkedin safe-social-link ${hasLinkedIn ? "" : "disabled"}" href="${liInfo.fullUrl || "#"}" data-platform="LinkedIn" data-url="${liInfo.fullUrl}" ${hasLinkedIn ? "" : 'aria-disabled="true" tabindex="-1"'}>${ICONS.linkedin} LinkedIn</a>`;
   };
-  const isSingleRow = resolvedKeys.length <= 3, actionButtonsHTML = resolvedKeys.map(renderActionBtn).join(""), memberSinceFormatted = formatMemberSince(m.memberSince), contactPublic = m.contactPublic !== false, isPending = isPendingStatus(m), alumniIdDisplay = getDisplayAlumniId(m), show = (key) => tab === "all" || tab === key;
+
+  const isSingleRow = resolvedKeys.length <= 3;
+  const actionButtonsHTML = resolvedKeys.map(renderActionBtn).join("");
+  const memberSinceFormatted = formatMemberSince(m.memberSince);
+  const contactPublic = m.contactPublic !== false;
+  const isPending = isPendingStatus(m);
+  const alumniIdDisplay = getDisplayAlumniId(m);
+  const show = (key) => tab === "all" || tab === key;
+
   return `
-    ${show("personal") ? `<section class="b-panel" data-section="personal"><h2 class="b-panel-title">Personal Information</h2><div class="profile-grid"><div class="profile-grid-item full-width profile-name-blood-row"><div><small>Full Name</small><strong>${m.name || "-"}</strong></div><div style="text-align:right;"><small>Blood Group</small><span class="profile-blood-badge">${m.bloodGroup || "-"}</span></div></div><div class="profile-grid-item"><small>Alumni ID</small><strong style="${isPending ? "color:#9e670b;" : ""}">${alumniIdDisplay}</strong></div><div class="profile-grid-item"><small>Batch ID</small><strong>${m.batchId || "-"}</strong></div><div class="profile-grid-item"><small>Category</small><strong>${m.category || "-"}</strong></div><div class="profile-grid-item"><small>Upazila</small><strong>${m.upazila || "-"}</strong></div><div class="profile-grid-item"><small>District</small><strong>${m.district || "-"}</strong></div><div class="profile-grid-item"><small>Division</small><strong>${m.division || "-"}</strong></div></div></section>` : ""}
-    ${show("education") ? `<section class="b-panel" data-section="education"><h2 class="b-panel-title">Educational Information</h2><div class="profile-grid"><div class="profile-grid-item full-width"><small>Institute</small><strong>${m.institute || "-"}</strong></div><div class="profile-grid-item"><small>Last Exam</small><strong>${m.lastExam || "-"}</strong></div><div class="profile-grid-item"><small>Trade / Technology</small><strong>${m.trade || "-"}</strong></div><div class="profile-grid-item"><small>Session</small><strong>${m.session || "-"}</strong></div><div class="profile-grid-item"><small>Passing Year</small><strong>${m.passingYear || "-"}</strong></div></div></section>` : ""}
-    ${show("career") ? `<section class="b-panel" data-section="career"><h2 class="b-panel-title">Professional Information</h2><div class="profile-grid"><div class="profile-grid-item full-width"><small>Organization</small><strong>${m.organization || "-"}</strong></div><div class="profile-grid-item"><small>Profession</small><strong>${m.profession || "-"}</strong></div><div class="profile-grid-item"><small>Designation</small><strong>${m.designation || "-"}</strong></div><div class="profile-grid-item"><small>Work Location</small><strong>${m.workLocation || "-"}</strong></div></div></section><section class="b-panel" data-section="association"><h2 class="b-panel-title">Association Information</h2>${m.role ? `<div class="b-assoc-banner">Designation in Association: ${m.role}</div>` : ""}<div class="profile-grid"><div class="profile-grid-item"><small>Membership Status</small><strong>${m.status || "-"}</strong></div><div class="profile-grid-item"><small>Member Since</small><strong>${memberSinceFormatted}</strong></div></div></section>` : ""}
-    ${show("contact") ? `<section class="b-panel" data-section="contact"><h2 class="b-panel-title">Contact Information</h2>${contactPublic ? `<div class="b-kv-list"><div class="b-kv-row"><div class="b-kv-url-stack"><div class="b-kv-label-row"><strong>Contact</strong><span class="b-kv-sep" aria-hidden="true">-</span>${rawPhoneCopy ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${rawPhoneCopy}" data-copy-label="Contact" data-copy-icon="phone" data-copy-text="Click to Copy Contact">${ICONS.phone}<span>Click to Copy Contact</span></button>` : `<span style="display:inline-flex;align-items:center;color:#101d39;">${ICONS.phone}</span>`}</div>${phoneInfo.telHref ? `<a href="${phoneInfo.telHref}">${phoneInfo.display}</a>` : `<strong>${phoneInfo.display}</strong>`}</div></div><div class="b-kv-row"><div class="b-kv-url-stack"><div class="b-kv-label-row"><strong>Email</strong><span class="b-kv-sep" aria-hidden="true">-</span>${email ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${email}" data-copy-label="Email" data-copy-icon="mail" data-copy-text="Click to Copy Email">${ICONS.mail}<span>Click to Copy Email</span></button>` : `<span style="display:inline-flex;align-items:center;color:#1d5bb8;">${ICONS.mail}</span>`}</div>${email ? `<a href="${mailHref}">${email}</a>` : `<strong>-</strong>`}</div></div><div class="b-kv-row"><div class="b-kv-url-stack"><div class="b-kv-label-row"><strong>Facebook</strong><span class="b-kv-sep" aria-hidden="true">-</span>${fbCopyValue ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${fbInfo.fullUrl || fbCopyValue}" data-copy-label="Facebook Url" data-copy-icon="facebook" data-copy-text="Click to Copy Facebook Url">${ICONS.facebook}<span>Click to Copy Facebook Url</span></button>` : `<span style="display:inline-flex;align-items:center;color:#1877f2;">${ICONS.facebook}</span>`}</div></div></div><div class="b-kv-row"><div class="b-kv-url-stack"><div class="b-kv-label-row"><strong>LinkedIn</strong><span class="b-kv-sep" aria-hidden="true">-</span>${liCopyValue ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${liInfo.fullUrl || liCopyValue}" data-copy-label="LinkedIn Url" data-copy-icon="linkedin" data-copy-text="Click to Copy LinkedIn Url">${ICONS.linkedin}<span>Click to Copy LinkedIn Url</span></button>` : `<span style="display:inline-flex;align-items:center;color:#0a66c2;">${ICONS.linkedin}</span>`}</div></div></div><div class="b-kv-row"><span>Address</span><strong>${m.address || "-"}</strong></div></div><div class="b-contact-actions ${isSingleRow ? "single-row" : ""}" aria-label="Quick Contact Actions">${actionButtonsHTML}</div>` : `<div class="b-privacy-notice" role="status"><p class="b-privacy-notice-bn">ব্যবহারকারী তার ব্যক্তিগত তথ্য সর্বজনীনভাবে প্রকাশ না করায়, তার ব্যক্তিগত গোপনীয়তা ও পছন্দের প্রতি সম্মান জানিয়ে তথ্যটি প্রদর্শন করা হচ্ছে না।</p><p class="b-privacy-notice-en">This user has chosen not to make their contact details public. Out of respect for their privacy, this information is hidden.</p></div>`}</section>` : ""}
+    ${show("personal") ? `
+      <section class="b-panel" data-section="personal">
+        <h2 class="b-panel-title">Personal Information</h2>
+        <div class="profile-grid">
+          <div class="profile-grid-item full-width profile-name-blood-row">
+            <div><small>Full Name</small><strong>${m.name || "-"}</strong></div>
+            <div style="text-align:right;"><small>Blood Group</small><span class="profile-blood-badge">${m.bloodGroup || "-"}</span></div>
+          </div>
+          <div class="profile-grid-item"><small>Alumni ID</small><strong style="${isPending ? "color:#9e670b;" : ""}">${alumniIdDisplay}</strong></div>
+          <div class="profile-grid-item"><small>Batch ID</small><strong>${m.batchId || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Category</small><strong>${m.category || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Upazila</small><strong>${m.upazila || "-"}</strong></div>
+          <div class="profile-grid-item"><small>District</small><strong>${m.district || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Division</small><strong>${m.division || "-"}</strong></div>
+        </div>
+      </section>
+    ` : ""}
+    ${show("education") ? `
+      <section class="b-panel" data-section="education">
+        <h2 class="b-panel-title">Educational Information</h2>
+        <div class="profile-grid">
+          <div class="profile-grid-item full-width"><small>Institute</small><strong>${m.institute || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Last Exam</small><strong>${m.lastExam || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Trade / Technology</small><strong>${m.trade || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Session</small><strong>${m.session || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Passing Year</small><strong>${m.passingYear || "-"}</strong></div>
+        </div>
+      </section>
+    ` : ""}
+    ${show("career") ? `
+      <section class="b-panel" data-section="career">
+        <h2 class="b-panel-title">Professional Information</h2>
+        ${(() => {
+          const isStudent = /^(students?)$/i.test(String(m.profession || "").trim());
+          const secondLabel = isStudent ? "Department" : "Designation";
+          const secondValue = isStudent
+            ? (m.department || m.universityDepartment || m.trade || "-")
+            : (m.designation || "-");
+          const thirdLabel = isStudent ? "University / Institute" : "Organization";
+          const thirdValue = isStudent
+            ? (m.university || m.institute || m.organization || "-")
+            : (m.organization || "-");
+
+          return `
+            <div class="profile-grid profile-grid-career">
+              <div class="profile-grid-item"><small>Profession</small><strong>${m.profession || "-"}</strong></div>
+              <div class="profile-grid-item"><small>${secondLabel}</small><strong>${secondValue}</strong></div>
+              <div class="profile-grid-item"><small>${thirdLabel}</small><strong>${thirdValue}</strong></div>
+              <div class="profile-grid-item"><small>Location</small><strong>${m.workLocation || "-"}</strong></div>
+            </div>
+          `;
+        })()}
+      </section>
+      <section class="b-panel" data-section="association">
+        <h2 class="b-panel-title">Association Information</h2>
+        ${m.role ? `<div class="b-assoc-banner">Designation in Association: ${m.role}</div>` : ""}
+        <div class="profile-grid">
+          <div class="profile-grid-item"><small>Membership Status</small><strong>${m.status || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Member Since</small><strong>${memberSinceFormatted}</strong></div>
+        </div>
+      </section>
+    ` : ""}
+    ${show("contact") ? `
+      <section class="b-panel" data-section="contact">
+        <h2 class="b-panel-title">Contact Information</h2>
+        ${contactPublic ? `
+          <div class="b-kv-list">
+            <div class="b-kv-row">
+              <div class="b-kv-url-stack">
+                <div class="b-kv-label-row">
+                  <strong>Contact</strong>
+                  <span class="b-kv-sep" aria-hidden="true">-</span>
+                  ${rawPhoneCopy
+                    ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${rawPhoneCopy}" data-copy-label="Contact" data-copy-icon="phone" data-copy-text="Click to Copy Contact">${ICONS.phone}<span>Click to Copy Contact</span></button>`
+                    : `<span style="display:inline-flex;align-items:center;color:#101d39;">${ICONS.phone}</span>`}
+                </div>
+                ${phoneInfo.telHref ? `<a href="${phoneInfo.telHref}">${phoneInfo.display}</a>` : `<strong>${phoneInfo.display}</strong>`}
+              </div>
+            </div>
+            <div class="b-kv-row">
+              <div class="b-kv-url-stack">
+                <div class="b-kv-label-row">
+                  <strong>Email</strong>
+                  <span class="b-kv-sep" aria-hidden="true">-</span>
+                  ${email
+                    ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${email}" data-copy-label="Email" data-copy-icon="mail" data-copy-text="Click to Copy Email">${ICONS.mail}<span>Click to Copy Email</span></button>`
+                    : `<span style="display:inline-flex;align-items:center;color:#1d5bb8;">${ICONS.mail}</span>`}
+                </div>
+                ${email ? `<a href="${mailHref}">${email}</a>` : `<strong>-</strong>`}
+              </div>
+            </div>
+            <div class="b-kv-row">
+              <div class="b-kv-url-stack">
+                <div class="b-kv-label-row">
+                  <strong>Facebook</strong>
+                  <span class="b-kv-sep" aria-hidden="true">-</span>
+                  ${fbCopyValue
+                    ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${fbInfo.fullUrl || fbCopyValue}" data-copy-label="Facebook Url" data-copy-icon="facebook" data-copy-text="Click to Copy Facebook Url">${ICONS.facebook}<span>Click to Copy Facebook Url</span></button>`
+                    : `<span style="display:inline-flex;align-items:center;color:#1877f2;">${ICONS.facebook}</span>`}
+                </div>
+              </div>
+            </div>
+            <div class="b-kv-row">
+              <div class="b-kv-url-stack">
+                <div class="b-kv-label-row">
+                  <strong>LinkedIn</strong>
+                  <span class="b-kv-sep" aria-hidden="true">-</span>
+                  ${liCopyValue
+                    ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${liInfo.fullUrl || liCopyValue}" data-copy-label="LinkedIn Url" data-copy-icon="linkedin" data-copy-text="Click to Copy LinkedIn Url">${ICONS.linkedin}<span>Click to Copy LinkedIn Url</span></button>`
+                    : `<span style="display:inline-flex;align-items:center;color:#0a66c2;">${ICONS.linkedin}</span>`}
+                </div>
+              </div>
+            </div>
+            <div class="b-kv-row">
+              <span>Address</span>
+              <strong>${m.address || "-"}</strong>
+            </div>
+          </div>
+          <div class="b-contact-actions ${isSingleRow ? "single-row" : ""}" aria-label="Quick Contact Actions">
+            ${actionButtonsHTML}
+          </div>
+        ` : `
+          <div class="b-privacy-notice" role="status">
+            <p class="b-privacy-notice-bn">ব্যবহারকারী তার ব্যক্তিগত তথ্য সর্বজনীনভাবে প্রকাশ না করায়, তার ব্যক্তিগত গোপনীয়তা ও পছন্দের প্রতি সম্মান জানিয়ে তথ্যটি প্রদর্শন করা হচ্ছে না।</p>
+            <p class="b-privacy-notice-en">This user has chosen not to make their contact details public. Out of respect for their privacy, this information is hidden.</p>
+          </div>
+        `}
+      </section>
+    ` : ""}
   `;
 }
 
 function bindProfileSectionEvents(sectionsMount) {
   sectionsMount.querySelectorAll(".b-copy-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      const val = btn.dataset.copyValue || "", label = btn.dataset.copyLabel || "Text", defaultText = btn.dataset.copyText || "Copy", fieldIcon = ICONS[btn.dataset.copyIcon] || ICONS.copy;
-      copyTextToClipboard(val, label); btn.classList.add("copied"); btn.innerHTML = `${ICONS.check}<span>Copied</span>`;
-      clearTimeout(btn._copyResetTimer); btn._copyResetTimer = setTimeout(() => { btn.classList.remove("copied"); btn.innerHTML = `${fieldIcon}<span>${defaultText}</span>`; }, 1600);
+      const val = btn.dataset.copyValue || "";
+      const label = btn.dataset.copyLabel || "Text";
+      const defaultText = btn.dataset.copyText || "Copy";
+      const fieldIcon = ICONS[btn.dataset.copyIcon] || ICONS.copy;
+      copyTextToClipboard(val, label);
+      btn.classList.add("copied");
+      btn.innerHTML = `${ICONS.check}<span>Copied</span>`;
+      clearTimeout(btn._copyResetTimer);
+      btn._copyResetTimer = setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.innerHTML = `${fieldIcon}<span>${defaultText}</span>`;
+      }, 1600);
     });
   });
+
   sectionsMount.querySelectorAll(".safe-social-link").forEach(link => {
-    link.addEventListener("click", (e) => { e.preventDefault(); const platform = link.dataset.platform || "Profile", url = link.dataset.url || ""; showToast(url ? `Demo preview: ${platform} (${url})` : `Demo preview: ${platform} link clicked`); });
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const platform = link.dataset.platform || "Profile";
+      const url = link.dataset.url || "";
+      showToast(url ? `Live Preview: ${platform} (${url})` : `Live Preview: ${platform} link clicked`);
+    });
   });
 }
 
-function initProfilePage() {
+function resolveMemberFromQuery() {
   const params = new URLSearchParams(window.location.search);
-  const idParam = params.get("id");
-  const m = alumniData.find(item => item.id === idParam || item.alumniId === idParam) || alumniData[0];
-  document.title = `${m.name} | Mechanical Alumni Association`;
+  const queryId = (params.get("id") || "").trim();
+  const sourceList = Array.isArray(window.ALUMNI_DIRECTORY_DATA) && window.ALUMNI_DIRECTORY_DATA.length
+    ? window.ALUMNI_DIRECTORY_DATA
+    : fallbackAlumniData;
+  const members = sourceList.map(hydrateMember);
+  if (!queryId) return members[0];
+  return (
+    members.find(m => m.alumniId.toLowerCase() === queryId.toLowerCase()) ||
+    members.find(m => String(m.id || "").toLowerCase() === queryId.toLowerCase()) ||
+    members[0]
+  );
+}
 
-  const avatarHTML = m.photo ? `<img class="avatar-img" src="${m.photo}" alt="${m.name}" />` : getInitials(m.name);
-  const statusTheme = getStatusTheme(m), tickLabel = statusTheme.tickLabel, tickClass = statusTheme.tickClass, tickIcon = statusTheme.icon, sinceDateShort = formatMemberSinceShort(m.memberSince);
-  const secondaryStatusLine = statusTheme.key === "verified" ? `Verified Alumni Since - ${sinceDateShort}` : statusTheme.sinceText;
-  const tabs = [{ id: "all", label: "All Info" }, { id: "personal", label: "Personal" }, { id: "education", label: "Education" }, { id: "career", label: "Career" }, { id: "contact", label: "Contact" }];
-  const isPending = isPendingStatus(m), alumniIdDisplay = getDisplayAlumniId(m), pipeIdLine = `Alumni ID: ${alumniIdDisplay} | Batch ID: ${m.batchId || "-"}`;
+function renderProfilePage(m) {
+  currentProfileMember = hydrateMember(m);
+  document.title = `${currentProfileMember.name} | Mechanical Alumni Association`;
 
-  profileContent.innerHTML = `<section class="b-hero"><div class="b-banner"></div><div class="b-avatar">${avatarHTML}</div><div class="b-hero-body"><div class="b-name-row"><h1 class="b-name">${m.name || "-"}</h1><span class="verified-tick-wrap" id="verifiedTickWrap"><button type="button" id="verifiedTickBtn" class="verified-tick-btn ${tickClass}" title="${tickLabel}" aria-label="${tickLabel}" aria-describedby="verifiedTickTooltip">${tickIcon}</button><span class="verified-tick-tooltip" id="verifiedTickTooltip" role="tooltip">${tickLabel}</span></span></div><div class="b-id-pills"><span class="b-id-pill ${isPending ? "pending-id" : ""}"><strong>${pipeIdLine}</strong></span></div><div class="b-since-line ${statusTheme.key}">${secondaryStatusLine}</div></div></section><nav class="b-tabs-bar" id="profileTabsBar" aria-label="Profile Sections">${tabs.map(t => `<button type="button" class="b-tab-btn ${t.id === activeProfileTab ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`).join("")}</nav><div id="profileSectionsMount">${renderDesignBSections(m, activeProfileTab)}</div>`;
+  const avatarHTML = currentProfileMember.photo
+    ? `<img class="avatar-img" src="${currentProfileMember.photo}" alt="${currentProfileMember.name}" />`
+    : getInitials(currentProfileMember.name);
 
-  const tabsBar = document.getElementById("profileTabsBar"), sectionsMount = document.getElementById("profileSectionsMount"), verifiedTickWrap = document.getElementById("verifiedTickWrap"), verifiedTickBtn = document.getElementById("verifiedTickBtn"), verifiedTickTooltip = document.getElementById("verifiedTickTooltip");
+  const statusTheme = getStatusTheme(currentProfileMember);
+  const tickLabel = statusTheme.tickLabel;
+  const tickClass = statusTheme.tickClass;
+  const tickIcon = statusTheme.icon;
+  const sinceDateShort = formatMemberSinceShort(currentProfileMember.memberSince);
+  const secondaryStatusLine = statusTheme.key === "verified"
+    ? `Verified Alumni Since - ${sinceDateShort}`
+    : statusTheme.sinceText;
+
+  const tabs = [
+    { id: "all", label: "All Info" },
+    { id: "personal", label: "Personal" },
+    { id: "education", label: "Education" },
+    { id: "career", label: "Career" },
+    { id: "contact", label: "Contact" }
+  ];
+  const isPending = isPendingStatus(currentProfileMember);
+  const alumniIdDisplay = getDisplayAlumniId(currentProfileMember);
+  const pipeIdLine = `Alumni ID: ${alumniIdDisplay} | Batch ID: ${currentProfileMember.batchId || "-"}`;
+
+  profileContent.innerHTML = `
+    <section class="b-hero">
+      <div class="b-banner"></div>
+      <div class="b-avatar">${avatarHTML}</div>
+      <div class="b-hero-body">
+        <div class="b-name-row">
+          <h1 class="b-name">${currentProfileMember.name || "-"}</h1>
+          <span class="verified-tick-wrap" id="verifiedTickWrap">
+            <button
+              type="button"
+              id="verifiedTickBtn"
+              class="verified-tick-btn ${tickClass}"
+              title="${tickLabel}"
+              aria-label="${tickLabel}"
+              aria-describedby="verifiedTickTooltip"
+            >${tickIcon}</button>
+            <span class="verified-tick-tooltip" id="verifiedTickTooltip" role="tooltip">${tickLabel}</span>
+          </span>
+        </div>
+        <div class="b-id-pills">
+          <span class="b-id-pill ${isPending ? "pending-id" : ""}"><strong>${pipeIdLine}</strong></span>
+        </div>
+        <div class="b-since-line ${statusTheme.key}">${secondaryStatusLine}</div>
+      </div>
+    </section>
+    <nav class="b-tabs-bar" id="profileTabsBar" aria-label="Profile Sections">
+      ${tabs.map(t => `<button type="button" class="b-tab-btn ${t.id === activeProfileTab ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`).join("")}
+    </nav>
+    <div id="profileSectionsMount">${renderDesignBSections(currentProfileMember, activeProfileTab)}</div>
+  `;
+
+  const tabsBar = document.getElementById("profileTabsBar");
+  const sectionsMount = document.getElementById("profileSectionsMount");
+  const verifiedTickWrap = document.getElementById("verifiedTickWrap");
+  const verifiedTickBtn = document.getElementById("verifiedTickBtn");
+  const verifiedTickTooltip = document.getElementById("verifiedTickTooltip");
+
   resetTickTooltipReveal(verifiedTickWrap, verifiedTickTooltip, tickLabel);
 
   if (verifiedTickBtn && verifiedTickWrap && verifiedTickTooltip) {
     let tickTimer = null;
-    verifiedTickBtn.addEventListener("click", (e) => { e.stopPropagation(); verifiedTickWrap.classList.add("show-tooltip", "revealed"); animateTickTooltipLetters(verifiedTickTooltip, tickLabel); showToast(tickLabel, "success"); clearTimeout(tickTimer); tickTimer = setTimeout(() => resetTickTooltipReveal(verifiedTickWrap, verifiedTickTooltip, tickLabel), 2200); });
+    verifiedTickBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      verifiedTickWrap.classList.add("show-tooltip", "revealed");
+      animateTickTooltipLetters(verifiedTickTooltip, tickLabel);
+      showToast(tickLabel, "success");
+      clearTimeout(tickTimer);
+      tickTimer = setTimeout(() => {
+        resetTickTooltipReveal(verifiedTickWrap, verifiedTickTooltip, tickLabel);
+      }, 2200);
+    });
   }
 
   bindProfileSectionEvents(sectionsMount);
-  tabsBar.querySelectorAll(".b-tab-btn").forEach(btn => btn.addEventListener("click", () => {
-    activeProfileTab = btn.dataset.tab;
-    tabsBar.querySelectorAll(".b-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeProfileTab));
-    sectionsMount.innerHTML = renderDesignBSections(m, activeProfileTab);
-    bindProfileSectionEvents(sectionsMount);
-  }));
+  tabsBar.querySelectorAll(".b-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeProfileTab = btn.dataset.tab;
+      tabsBar.querySelectorAll(".b-tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === activeProfileTab);
+      });
+      sectionsMount.innerHTML = renderDesignBSections(currentProfileMember, activeProfileTab);
+      bindProfileSectionEvents(sectionsMount);
+    });
+  });
 }
 
-initProfilePage();
+renderProfilePage(resolveMemberFromQuery());
