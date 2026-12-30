@@ -4,14 +4,14 @@ const CSV_SOURCES = {
 };
 
 function hydrateMember(member) {
-  const rawId = String(member.id || "");
+  const rawId = String(member.id || "").trim();
   const slashIndex = rawId.indexOf("/");
-  const alumniId = member.alumniId || (slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId);
-  const batchId = member.batchId || (slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "-");
+  const alumniId = String(member.alumniId || (slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId)).trim();
+  const batchId = String(member.batchId || (slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "")).trim();
   return {
     ...member,
-    alumniId: String(alumniId).trim() || "-",
-    batchId: String(batchId).trim() || "-"
+    alumniId,
+    batchId
   };
 }
 
@@ -93,10 +93,10 @@ function mapCSVToMembers(csvText, defaultCategory) {
 
       const combinedId = alumniIdRaw.includes("/")
         ? alumniIdRaw
-        : `${alumniIdRaw || "-"}/${batchIdRaw || "-"}`;
+        : [alumniIdRaw, batchIdRaw].filter(Boolean).join("/");
 
       const publicRaw = pickField(map, ["publichide", "contactpublic", "public"]).toLowerCase();
-      const contactPublic = publicRaw === "" ? true : !["no", "false", "0", "hide", "hidden"].includes(publicRaw);
+      const contactPublic = !["no", "false", "0", "hide", "hidden"].includes(publicRaw);
 
       const profession = pickField(map, ["profession"]);
       const comboRoleOrg = pickField(map, ["designationdepartment", "designation", "department"]);
@@ -105,20 +105,20 @@ function mapCSVToMembers(csvText, defaultCategory) {
 
       return hydrateMember({
         id: combinedId,
-        alumniId: alumniIdRaw || "-",
-        batchId: batchIdRaw || "-",
-        name: name || "-",
+        alumniId: alumniIdRaw,
+        batchId: batchIdRaw,
+        name,
         category: pickField(map, ["category"]) || defaultCategory,
         session: pickField(map, ["session"]),
         passingYear: pickField(map, ["passingyear", "passing year", "year"]),
         bloodGroup: pickField(map, ["bloodgroup", "blood"]),
-        status: pickField(map, ["status"]) || "Verified",
+        status: pickField(map, ["status"]),
         district: pickField(map, ["district"]),
         upazila: pickField(map, ["upazila"]),
         division: pickField(map, ["division"]),
-        trade: pickField(map, ["trade", "technology"]) || "Mechanical Technology",
+        trade: pickField(map, ["trade", "technology"]),
         lastExam: pickField(map, ["lastexam", "last exam"]),
-        institute: pickField(map, ["institute"]) || "Dhaka Polytechnic Institute",
+        institute: pickField(map, ["institute"]),
         profession,
         designation: isStudent ? "" : comboRoleOrg,
         department: isStudent ? comboRoleOrg : pickField(map, ["department"]),
@@ -133,7 +133,8 @@ function mapCSVToMembers(csvText, defaultCategory) {
         facebook: pickField(map, ["facebook"]),
         linkedin: pickField(map, ["linkedin"]),
         address: pickField(map, ["address"]),
-        photo: pickField(map, ["photo", "image", "avatar"])
+        photo: pickField(map, ["photo", "image", "avatar"]),
+        cover: pickField(map, ["cover", "coverphoto", "coverimage", "banner"])
       });
     })
     .filter(Boolean);
@@ -172,7 +173,7 @@ function showToast(msg, variant = "default") {
 }
 
 function getInitials(name) {
-  if (!name) return "MA";
+  if (!name) return "";
   const parts = name.replace(/^Engr\.\s*/i, "").trim().split(/\s+/);
   return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
 }
@@ -184,6 +185,11 @@ function isPendingStatus(member) {
 function isSuspendStatus(member) {
   const s = String(member && member.status ? member.status : "").trim().toLowerCase();
   return s === "suspend" || s === "suspended";
+}
+
+function isVerifiedStatus(member) {
+  const s = String(member && member.status ? member.status : "").trim().toLowerCase();
+  return s === "verified" || s === "active";
 }
 
 function getStatusTheme(member) {
@@ -205,17 +211,27 @@ function getStatusTheme(member) {
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`
     };
   }
+  if (isVerifiedStatus(member)) {
+    return {
+      key: "verified",
+      tickClass: "verified",
+      tickLabel: "Verified Alumni",
+      sinceText: "Verified Alumni",
+      icon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.5 12c0-1.36-.69-2.56-1.74-3.27.26-1.6-.29-3.29-1.52-4.38-1.23-1.09-2.95-1.39-4.48-.83C13.99 2.57 12.97 2 11.85 2s-2.14.57-2.91 1.52c-1.53-.56-3.25-.26-4.48.83-1.23 1.09-1.78 2.78-1.52 4.38C1.49 9.44.8 10.64.8 12s.69 2.56 1.74 3.27c-.26 1.6.29 3.29 1.52 4.38 1.23 1.09 2.95 1.39 4.48.83.77.95 1.79 1.52 2.91 1.52s2.14-.57 2.91-1.52c1.53.56 3.25.26 4.48-.83 1.23-1.09 1.78-2.78 1.52-4.38 1.05-.71 1.74-1.91 1.74-3.27z"/><path fill="#ffffff" d="M10.45 16.05l-3.2-3.2 1.45-1.45 1.75 1.75 4.6-4.6 1.45 1.45-6.05 6.05z"/></svg>`
+    };
+  }
   return {
-    key: "verified",
-    tickClass: "verified",
-    tickLabel: "Verified Alumni",
-    sinceText: "Verified Alumni",
-    icon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.5 12c0-1.36-.69-2.56-1.74-3.27.26-1.6-.29-3.29-1.52-4.38-1.23-1.09-2.95-1.39-4.48-.83C13.99 2.57 12.97 2 11.85 2s-2.14.57-2.91 1.52c-1.53-.56-3.25-.26-4.48.83-1.23 1.09-1.78 2.78-1.52 4.38C1.49 9.44.8 10.64.8 12s.69 2.56 1.74 3.27c-.26 1.6.29 3.29 1.52 4.38 1.23 1.09 2.95 1.39 4.48.83.77.95 1.79 1.52 2.91 1.52s2.14-.57 2.91-1.52c1.53.56 3.25.26 4.48-.83 1.23-1.09 1.78-2.78 1.52-4.38 1.05-.71 1.74-1.91 1.74-3.27z"/><path fill="#ffffff" d="M10.45 16.05l-3.2-3.2 1.45-1.45 1.75 1.75 4.6-4.6 1.45 1.45-6.05 6.05z"/></svg>`
+    key: "none",
+    tickClass: "",
+    tickLabel: "",
+    sinceText: "",
+    icon: ""
   };
 }
 
 function getDisplayAlumniId(member) {
-  return isPendingStatus(member) ? "Verification on Process" : (member.alumniId || "-");
+  if (isPendingStatus(member)) return "Verification on Process";
+  return member.alumniId || "-";
 }
 
 function animateTickTooltipLetters(tooltipEl, text) {
@@ -251,18 +267,16 @@ function normalizeBDPhone(raw) {
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function formatMemberSinceShort(raw) {
-  if (!raw) return "01-Jan-26";
-  const m = String(raw).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (m) return `${String(Number(m[3])).padStart(2, "0")}-${MONTH_SHORT[Number(m[2]) - 1]}-${m[1].slice(-2)}`;
-  return "01-Jan-26";
-}
-
-function formatMemberSince(raw) {
-  if (!raw) return "N/A";
-  const m = String(raw).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (m) return `${String(Number(m[3])).padStart(2, "0")}-${MONTH_SHORT[Number(m[2]) - 1]}-${m[1]}`;
-  return "N/A";
+function formatMemberSinceDate(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  const iso = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (iso) {
+    const day = String(Number(iso[3])).padStart(2, "0");
+    const month = MONTH_SHORT[Number(iso[2]) - 1];
+    if (month) return `${day}-${month}-${iso[1]}`;
+  }
+  return trimmed;
 }
 
 function copyTextToClipboard(text, label = "Text") {
@@ -355,7 +369,7 @@ function renderDesignBSections(m, tab) {
 
   const isSingleRow = resolvedKeys.length <= 3;
   const actionButtonsHTML = resolvedKeys.map(renderActionBtn).join("");
-  const memberSinceFormatted = formatMemberSince(m.memberSince);
+  const memberSinceDate = formatMemberSinceDate(m.memberSince);
   const contactPublic = m.contactPublic !== false;
   const isPending = isPendingStatus(m);
   const alumniIdDisplay = getDisplayAlumniId(m);
@@ -397,13 +411,9 @@ function renderDesignBSections(m, tab) {
         ${(() => {
           const isStudent = /^(students?)$/i.test(String(m.profession || "").trim());
           const secondLabel = isStudent ? "Department" : "Designation";
-          const secondValue = isStudent
-            ? (m.department || m.universityDepartment || m.trade || "-")
-            : (m.designation || "-");
+          const secondValue = isStudent ? (m.department || "-") : (m.designation || "-");
           const thirdLabel = isStudent ? "University / Institute" : "Organization";
-          const thirdValue = isStudent
-            ? (m.university || m.institute || m.organization || "-")
-            : (m.organization || "-");
+          const thirdValue = isStudent ? (m.university || "-") : (m.organization || "-");
 
           return `
             <div class="profile-grid profile-grid-career">
@@ -420,7 +430,7 @@ function renderDesignBSections(m, tab) {
         ${m.role ? `<div class="b-assoc-banner">Designation in Association: ${m.role}</div>` : ""}
         <div class="profile-grid">
           <div class="profile-grid-item"><small>Membership Status</small><strong>${m.status || "-"}</strong></div>
-          <div class="profile-grid-item"><small>Member Since</small><strong>${memberSinceFormatted}</strong></div>
+          <div class="profile-grid-item"><small>Member Since</small><strong>${memberSinceDate || "-"}</strong></div>
         </div>
       </section>
     ` : ""}
@@ -475,7 +485,7 @@ function renderDesignBSections(m, tab) {
                 </div>
               </div>
             </div>
-            <div class="b-kv-row">
+            <div class="b-kv-row b-kv-row-address">
               <span>Address</span>
               <strong>${m.address || "-"}</strong>
             </div>
@@ -547,19 +557,23 @@ function renderProfileStateMessage(message) {
 
 function renderProfilePage(m) {
   currentProfileMember = hydrateMember(m);
-  document.title = `${currentProfileMember.name} | Mechanical Alumni Association`;
+  document.title = `${currentProfileMember.name || "Alumni Profile"} | Mechanical Alumni Association`;
 
   const avatarHTML = currentProfileMember.photo
-    ? `<img class="avatar-img" src="${currentProfileMember.photo}" alt="${currentProfileMember.name}" />`
+    ? `<img class="avatar-img" src="${currentProfileMember.photo}" alt="${currentProfileMember.name || ""}" />`
     : getInitials(currentProfileMember.name);
+
+  const bannerStyle = currentProfileMember.cover
+    ? ` style="background-image:url('${currentProfileMember.cover}');background-size:cover;background-position:center;"`
+    : "";
 
   const statusTheme = getStatusTheme(currentProfileMember);
   const tickLabel = statusTheme.tickLabel;
   const tickClass = statusTheme.tickClass;
   const tickIcon = statusTheme.icon;
-  const sinceDateShort = formatMemberSinceShort(currentProfileMember.memberSince);
-  const secondaryStatusLine = statusTheme.key === "verified"
-    ? `Verified Alumni Since - ${sinceDateShort}`
+  const memberSinceDate = formatMemberSinceDate(currentProfileMember.memberSince);
+  const secondaryStatusLine = statusTheme.key === "verified" && memberSinceDate
+    ? `Verified Alumni Since - ${memberSinceDate}`
     : statusTheme.sinceText;
 
   const tabs = [
@@ -571,31 +585,40 @@ function renderProfilePage(m) {
   ];
   const isPending = isPendingStatus(currentProfileMember);
   const alumniIdDisplay = getDisplayAlumniId(currentProfileMember);
-  const pipeIdLine = `Alumni ID: ${alumniIdDisplay} | Batch ID: ${currentProfileMember.batchId || "-"}`;
+  const idParts = [];
+  if (alumniIdDisplay) idParts.push(`Alumni ID: ${alumniIdDisplay}`);
+  if (currentProfileMember.batchId) idParts.push(`Batch ID: ${currentProfileMember.batchId}`);
+  const pipeIdLine = idParts.join(" | ");
+
+  const tickHTML = tickIcon ? `
+    <span class="verified-tick-wrap" id="verifiedTickWrap">
+      <button
+        type="button"
+        id="verifiedTickBtn"
+        class="verified-tick-btn ${tickClass}"
+        title="${tickLabel}"
+        aria-label="${tickLabel}"
+        aria-describedby="verifiedTickTooltip"
+      >${tickIcon}</button>
+      <span class="verified-tick-tooltip" id="verifiedTickTooltip" role="tooltip">${tickLabel}</span>
+    </span>
+  ` : "";
 
   profileContent.innerHTML = `
     <section class="b-hero">
-      <div class="b-banner"></div>
+      <div class="b-banner"${bannerStyle}></div>
       <div class="b-avatar">${avatarHTML}</div>
       <div class="b-hero-body">
         <div class="b-name-row">
           <h1 class="b-name">${currentProfileMember.name || "-"}</h1>
-          <span class="verified-tick-wrap" id="verifiedTickWrap">
-            <button
-              type="button"
-              id="verifiedTickBtn"
-              class="verified-tick-btn ${tickClass}"
-              title="${tickLabel}"
-              aria-label="${tickLabel}"
-              aria-describedby="verifiedTickTooltip"
-            >${tickIcon}</button>
-            <span class="verified-tick-tooltip" id="verifiedTickTooltip" role="tooltip">${tickLabel}</span>
-          </span>
+          ${tickHTML}
         </div>
-        <div class="b-id-pills">
-          <span class="b-id-pill ${isPending ? "pending-id" : ""}"><strong>${pipeIdLine}</strong></span>
-        </div>
-        <div class="b-since-line ${statusTheme.key}">${secondaryStatusLine}</div>
+        ${pipeIdLine ? `
+          <div class="b-id-pills">
+            <span class="b-id-pill ${isPending ? "pending-id" : ""}"><strong>${pipeIdLine}</strong></span>
+          </div>
+        ` : ""}
+        ${secondaryStatusLine ? `<div class="b-since-line ${statusTheme.key}">${secondaryStatusLine}</div>` : ""}
       </div>
     </section>
     <nav class="b-tabs-bar" id="profileTabsBar" aria-label="Profile Sections">
