@@ -4,14 +4,14 @@ const CSV_SOURCES = {
 };
 
 function hydrateMember(member) {
-  const rawId = String(member.id || "");
+  const rawId = String(member.id || "").trim();
   const slashIndex = rawId.indexOf("/");
-  const alumniId = member.alumniId || (slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId);
-  const batchId = member.batchId || (slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "-");
+  const alumniId = String(member.alumniId || (slashIndex >= 0 ? rawId.slice(0, slashIndex) : rawId)).trim();
+  const batchId = String(member.batchId || (slashIndex >= 0 ? rawId.slice(slashIndex + 1) : "")).trim();
   return {
     ...member,
-    alumniId: String(alumniId).trim() || "-",
-    batchId: String(batchId).trim() || "-"
+    alumniId,
+    batchId
   };
 }
 
@@ -84,10 +84,10 @@ function mapRowToDirectoryItem(map, defaultCategory) {
 
   const combinedId = alumniIdRaw.includes("/")
     ? alumniIdRaw
-    : `${alumniIdRaw || "-"}/${batchIdRaw || "-"}`;
+    : [alumniIdRaw, batchIdRaw].filter(Boolean).join("/");
 
   const publicRaw = pickField(map, ["publichide", "contactpublic", "public"]).toLowerCase();
-  const contactPublic = publicRaw === "" ? true : !["no", "false", "0", "hide", "hidden"].includes(publicRaw);
+  const contactPublic = !["no", "false", "0", "hide", "hidden"].includes(publicRaw);
 
   const profession = pickField(map, ["profession"]);
   const comboRoleOrg = pickField(map, ["designationdepartment", "designation", "department"]);
@@ -96,20 +96,20 @@ function mapRowToDirectoryItem(map, defaultCategory) {
 
   return hydrateMember({
     id: combinedId,
-    alumniId: alumniIdRaw || "-",
-    batchId: batchIdRaw || "-",
-    name: name || "-",
+    alumniId: alumniIdRaw,
+    batchId: batchIdRaw,
+    name,
     category: pickField(map, ["category"]) || defaultCategory,
     session: pickField(map, ["session"]),
     passingYear: pickField(map, ["passingyear", "passing year", "year"]),
     bloodGroup: pickField(map, ["bloodgroup", "blood"]),
-    status: pickField(map, ["status"]) || "Verified",
+    status: pickField(map, ["status"]),
     district: pickField(map, ["district"]),
     upazila: pickField(map, ["upazila"]),
     division: pickField(map, ["division"]),
-    trade: pickField(map, ["trade", "technology"]) || "Mechanical Technology",
+    trade: pickField(map, ["trade", "technology"]),
     lastExam: pickField(map, ["lastexam", "last exam"]),
-    institute: pickField(map, ["institute"]) || "Dhaka Polytechnic Institute",
+    institute: pickField(map, ["institute"]),
     profession,
     designation: isStudent ? "" : comboRoleOrg,
     department: isStudent ? comboRoleOrg : pickField(map, ["department"]),
@@ -124,7 +124,8 @@ function mapRowToDirectoryItem(map, defaultCategory) {
     facebook: pickField(map, ["facebook"]),
     linkedin: pickField(map, ["linkedin"]),
     address: pickField(map, ["address"]),
-    photo: pickField(map, ["photo", "image", "avatar"])
+    photo: pickField(map, ["photo", "image", "avatar"]),
+    cover: pickField(map, ["cover", "coverphoto", "coverimage", "banner"])
   });
 }
 
@@ -427,7 +428,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 function getInitials(name) {
-  if (!name) return "MA";
+  if (!name) return "";
   const parts = name.replace(/^Engr\.\s*/i, "").trim().split(/\s+/);
   return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
 }
@@ -437,7 +438,8 @@ function isPendingStatus(member) {
 }
 
 function getDisplayAlumniId(member) {
-  return isPendingStatus(member) ? "Verification on Process" : (member.alumniId || "-");
+  if (isPendingStatus(member)) return "Verification on Process";
+  return member.alumniId || "-";
 }
 
 function filterMembers() {
@@ -518,7 +520,7 @@ function renderMembers(list, options = {}) {
     card.className = "member-card";
 
     const avatarHTML = member.photo
-      ? `<img src="${member.photo}" alt="${member.name}" />`
+      ? `<img src="${member.photo}" alt="${member.name || ""}" />`
       : getInitials(member.name);
 
     const isTeacher = member.category === "Teachers";
@@ -533,7 +535,7 @@ function renderMembers(list, options = {}) {
       <div class="member-avatar">${avatarHTML}</div>
       <div class="member-details">
         <div class="member-name-row">
-          <div class="member-name">${member.name}</div>
+          <div class="member-name">${member.name || "-"}</div>
           ${roleBadgeHTML}
         </div>
         <div class="member-id"><span class="member-identity-label">Alumni ID:</span><span class="member-identity-value ${isPending ? "pending-id" : ""}">${alumniIdLabel}</span><span class="member-id-sep" aria-hidden="true">|</span><span class="member-identity-label">Batch:</span><span class="member-identity-value">${batchIdLabel}</span></div>
