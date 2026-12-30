@@ -126,7 +126,7 @@ function mapCSVToMembers(csvText, defaultCategory) {
         university: isStudent ? comboOrgUni : pickField(map, ["university"]),
         workLocation: pickField(map, ["location", "worklocation"]),
         role: pickField(map, ["responsible", "role"]),
-        memberSince: pickField(map, ["membership", "membersince"]),
+        memberSince: pickField(map, ["membership", "membersince", "membersincedate", "membersince"]),
         contactPublic,
         contact: pickField(map, ["contract", "contact", "phone"]),
         email: pickField(map, ["email"]),
@@ -275,6 +275,12 @@ function formatMemberSinceDate(raw) {
     const day = String(Number(iso[3])).padStart(2, "0");
     const month = MONTH_SHORT[Number(iso[2]) - 1];
     if (month) return `${day}-${month}-${iso[1]}`;
+  }
+  const dmy = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (dmy) {
+    const day = String(Number(dmy[1])).padStart(2, "0");
+    const month = MONTH_SHORT[Number(dmy[2]) - 1];
+    if (month) return `${day}-${month}-${dmy[3]}`;
   }
   return trimmed;
 }
@@ -572,8 +578,8 @@ function renderProfilePage(m) {
   const tickClass = statusTheme.tickClass;
   const tickIcon = statusTheme.icon;
   const memberSinceDate = formatMemberSinceDate(currentProfileMember.memberSince);
-  const secondaryStatusLine = statusTheme.key === "verified" && memberSinceDate
-    ? `Verified Alumni Since - ${memberSinceDate}`
+  const secondaryStatusLine = statusTheme.key === "verified"
+    ? (memberSinceDate ? `Verified Alumni Since - ${memberSinceDate}` : statusTheme.sinceText)
     : statusTheme.sinceText;
 
   const tabs = [
