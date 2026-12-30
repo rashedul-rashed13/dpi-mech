@@ -116,9 +116,9 @@ function mapCSVToMembers(csvText, defaultCategory) {
         district: pickField(map, ["district"]),
         upazila: pickField(map, ["upazila"]),
         division: pickField(map, ["division"]),
-        trade: pickField(map, ["trade", "technology"]),
-        lastExam: pickField(map, ["lastexam", "last exam"]),
-        institute: pickField(map, ["institute"]),
+        trade: pickField(map, ["trade", "technology"]) || "Mechanical Technology",
+        lastExam: pickField(map, ["lastexam", "last exam"]) || "Diploma in Engineering",
+        institute: pickField(map, ["institute"]) || "Dhaka Govt. Polytechnic Institute",
         profession,
         designation: isStudent ? "" : comboRoleOrg,
         department: isStudent ? comboRoleOrg : pickField(map, ["department"]),
@@ -126,7 +126,7 @@ function mapCSVToMembers(csvText, defaultCategory) {
         university: isStudent ? comboOrgUni : pickField(map, ["university"]),
         workLocation: pickField(map, ["location", "worklocation"]),
         role: pickField(map, ["responsible", "role"]),
-        memberSince: pickField(map, ["membership", "membersince", "membersincedate", "membersince"]),
+        memberSince: pickField(map, ["membership", "membersince", "membersincedate"]),
         contactPublic,
         contact: pickField(map, ["contract", "contact", "phone"]),
         email: pickField(map, ["email"]),
@@ -381,6 +381,10 @@ function renderDesignBSections(m, tab) {
   const alumniIdDisplay = getDisplayAlumniId(m);
   const show = (key) => tab === "all" || tab === key;
 
+  const lastExamVal = m.lastExam || "Diploma in Engineering";
+  const instituteVal = m.institute || "Dhaka Govt. Polytechnic Institute";
+  const tradeVal = m.trade || "Mechanical Technology";
+
   return `
     ${show("personal") ? `
       <section class="b-panel" data-section="personal">
@@ -403,9 +407,9 @@ function renderDesignBSections(m, tab) {
       <section class="b-panel" data-section="education">
         <h2 class="b-panel-title">Educational Information</h2>
         <div class="profile-grid">
-          <div class="profile-grid-item full-width"><small>Institute</small><strong>${m.institute || "-"}</strong></div>
-          <div class="profile-grid-item"><small>Last Exam</small><strong>${m.lastExam || "-"}</strong></div>
-          <div class="profile-grid-item"><small>Trade / Technology</small><strong>${m.trade || "-"}</strong></div>
+          <div class="profile-grid-item full-width"><small>Institute</small><strong>${instituteVal}</strong></div>
+          <div class="profile-grid-item"><small>Last Exam</small><strong>${lastExamVal}</strong></div>
+          <div class="profile-grid-item"><small>Trade / Technology</small><strong>${tradeVal}</strong></div>
           <div class="profile-grid-item"><small>Session</small><strong>${m.session || "-"}</strong></div>
           <div class="profile-grid-item"><small>Passing Year</small><strong>${m.passingYear || "-"}</strong></div>
         </div>
