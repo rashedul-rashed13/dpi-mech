@@ -178,8 +178,9 @@ function getInitials(name) {
   return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
 }
 
-function isPendingStatus(member) {
-  return String(member && member.status ? member.status : "").trim().toLowerCase() === "pending";
+function hasAlumniId(member) {
+  const id = String(member && member.alumniId ? member.alumniId : "").trim();
+  return Boolean(id && id !== "-" && id.toLowerCase() !== "verification on process");
 }
 
 function isSuspendStatus(member) {
@@ -188,8 +189,13 @@ function isSuspendStatus(member) {
 }
 
 function isVerifiedStatus(member) {
-  const s = String(member && member.status ? member.status : "").trim().toLowerCase();
-  return s === "verified" || s === "active";
+  if (isSuspendStatus(member)) return false;
+  return hasAlumniId(member);
+}
+
+function isPendingStatus(member) {
+  if (isSuspendStatus(member)) return false;
+  return !hasAlumniId(member);
 }
 
 function getStatusTheme(member) {
@@ -206,32 +212,26 @@ function getStatusTheme(member) {
     return {
       key: "pending",
       tickClass: "pending",
-      tickLabel: "Pending Verification",
-      sinceText: "Verification Pending",
+      tickLabel: "Verification on Process",
+      sinceText: "Verification on Process",
       icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`
     };
   }
-  if (isVerifiedStatus(member)) {
-    return {
-      key: "verified",
-      tickClass: "verified",
-      tickLabel: "Verified Alumni",
-      sinceText: "Verified Alumni",
-      icon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.5 12c0-1.36-.69-2.56-1.74-3.27.26-1.6-.29-3.29-1.52-4.38-1.23-1.09-2.95-1.39-4.48-.83C13.99 2.57 12.97 2 11.85 2s-2.14.57-2.91 1.52c-1.53-.56-3.25-.26-4.48.83-1.23 1.09-1.78 2.78-1.52 4.38C1.49 9.44.8 10.64.8 12s.69 2.56 1.74 3.27c-.26 1.6.29 3.29 1.52 4.38 1.23 1.09 2.95 1.39 4.48.83.77.95 1.79 1.52 2.91 1.52s2.14-.57 2.91-1.52c1.53.56 3.25.26 4.48-.83 1.23-1.09 1.78-2.78 1.52-4.38 1.05-.71 1.74-1.91 1.74-3.27z"/><path fill="#ffffff" d="M10.45 16.05l-3.2-3.2 1.45-1.45 1.75 1.75 4.6-4.6 1.45 1.45-6.05 6.05z"/></svg>`
-    };
-  }
   return {
-    key: "none",
-    tickClass: "",
-    tickLabel: "",
-    sinceText: "",
-    icon: ""
+    key: "verified",
+    tickClass: "verified",
+    tickLabel: "Verified Alumni",
+    sinceText: "Verified Alumni",
+    icon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.5 12c0-1.36-.69-2.56-1.74-3.27.26-1.6-.29-3.29-1.52-4.38-1.23-1.09-2.95-1.39-4.48-.83C13.99 2.57 12.97 2 11.85 2s-2.14.57-2.91 1.52c-1.53-.56-3.25-.26-4.48.83-1.23 1.09-1.78 2.78-1.52 4.38C1.49 9.44.8 10.64.8 12s.69 2.56 1.74 3.27c-.26 1.6.29 3.29 1.52 4.38 1.23 1.09 2.95 1.39 4.48.83.77.95 1.79 1.52 2.91 1.52s2.14-.57 2.91-1.52c1.53.56 3.25.26 4.48-.83 1.23-1.09 1.78-2.78 1.52-4.38 1.05-.71 1.74-1.91 1.74-3.27z"/><path fill="#ffffff" d="M10.45 16.05l-3.2-3.2 1.45-1.45 1.75 1.75 4.6-4.6 1.45 1.45-6.05 6.05z"/></svg>`
   };
 }
 
 function getDisplayAlumniId(member) {
-  if (isPendingStatus(member)) return "Verification on Process";
-  return member.alumniId || "-";
+  if (isSuspendStatus(member)) {
+    return member.alumniId || member.id || "-";
+  }
+  if (!hasAlumniId(member)) return "Verification on Process";
+  return member.alumniId;
 }
 
 function animateTickTooltipLetters(tooltipEl, text) {
@@ -383,10 +383,18 @@ function renderDesignBSections(m, tab) {
 
   const isSingleRow = resolvedKeys.length <= 3;
   const actionButtonsHTML = resolvedKeys.map(renderActionBtn).join("");
-  const memberSinceDate = formatMemberSinceDate(m.memberSince);
-  const membershipStatusLabel = m.status || "-";
-  const contactPublic = m.contactPublic !== false;
+
+  const isSuspended = isSuspendStatus(m);
+  const isVerified = isVerifiedStatus(m);
   const isPending = isPendingStatus(m);
+
+  const formattedSinceDate = formatMemberSinceDate(m.memberSince);
+  const showMemberSince = isVerified || isSuspended;
+  const membershipStatusLabel = isSuspended
+    ? "Suspended"
+    : (isVerified ? "Verified" : "Verification on Process");
+
+  const contactPublic = m.contactPublic !== false;
   const alumniIdDisplay = getDisplayAlumniId(m);
   const show = (key) => tab === "all" || tab === key;
 
@@ -403,7 +411,7 @@ function renderDesignBSections(m, tab) {
             <div><small>Full Name</small><strong>${m.name || "-"}</strong></div>
             <div style="text-align:right;"><small>Blood Group</small><span class="profile-blood-badge">${m.bloodGroup || "-"}</span></div>
           </div>
-          <div class="profile-grid-item"><small>Alumni ID</small><strong style="${isPending ? "color:#9e670b;" : ""}">${alumniIdDisplay}</strong></div>
+          <div class="profile-grid-item"><small>Alumni ID</small><strong style="${isPending ? "color:#9e670b;" : isSuspended ? "color:#b91c1c;" : ""}">${alumniIdDisplay}</strong></div>
           <div class="profile-grid-item"><small>Batch ID</small><strong>${m.batchId || "-"}</strong></div>
           <div class="profile-grid-item"><small>Category</small><strong>${m.category || "-"}</strong></div>
           <div class="profile-grid-item"><small>Upazila</small><strong>${m.upazila || "-"}</strong></div>
@@ -448,8 +456,8 @@ function renderDesignBSections(m, tab) {
         <h2 class="b-panel-title">Association Information</h2>
         ${m.role ? `<div class="b-assoc-banner">Designation in Association: ${m.role}</div>` : ""}
         <div class="profile-grid">
-          <div class="profile-grid-item"><small>Membership Status</small><strong>${membershipStatusLabel}</strong></div>
-          <div class="profile-grid-item"><small>Member Since</small><strong>${memberSinceDate || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Membership Status</small><strong style="${isPending ? "color:#9e670b;" : isSuspended ? "color:#b91c1c;" : ""}">${membershipStatusLabel}</strong></div>
+          ${showMemberSince ? `<div class="profile-grid-item"><small>Member Since</small><strong>${formattedSinceDate || "-"}</strong></div>` : ""}
         </div>
       </section>
     ` : ""}
@@ -595,13 +603,18 @@ function renderProfilePage(m) {
     : "";
 
   const statusTheme = getStatusTheme(currentProfileMember);
+  const isVerified = isVerifiedStatus(currentProfileMember);
+  const isPending = isPendingStatus(currentProfileMember);
+  const isSuspended = isSuspendStatus(currentProfileMember);
   const tickLabel = statusTheme.tickLabel;
   const tickClass = statusTheme.tickClass;
   const tickIcon = statusTheme.icon;
   const memberSinceDate = formatMemberSinceDate(currentProfileMember.memberSince);
-  const secondaryStatusLine = statusTheme.key === "verified"
+  const secondaryStatusLine = isVerified
     ? (memberSinceDate ? `Verified Alumni Since - ${memberSinceDate}` : statusTheme.sinceText)
-    : statusTheme.sinceText;
+    : (isSuspended
+        ? (memberSinceDate ? `Account Suspended (Member Since - ${memberSinceDate})` : statusTheme.sinceText)
+        : "");
 
   const tabs = [
     { id: "all", label: "All Info" },
@@ -610,7 +623,6 @@ function renderProfilePage(m) {
     { id: "career", label: "Career" },
     { id: "contact", label: "Contact" }
   ];
-  const isPending = isPendingStatus(currentProfileMember);
   const alumniIdDisplay = getDisplayAlumniId(currentProfileMember);
   const idParts = [];
   if (alumniIdDisplay) idParts.push(`Alumni ID: ${alumniIdDisplay}`);
