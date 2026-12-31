@@ -178,6 +178,11 @@ function getInitials(name) {
   return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
 }
 
+function hasValidAlumniId(member) {
+  const id = String(member && member.alumniId ? member.alumniId : "").trim();
+  return Boolean(id && id !== "-" && id.toLowerCase() !== "verification on process");
+}
+
 function isPendingStatus(member) {
   return String(member && member.status ? member.status : "").trim().toLowerCase() === "pending";
 }
@@ -189,7 +194,9 @@ function isSuspendStatus(member) {
 
 function isVerifiedStatus(member) {
   const s = String(member && member.status ? member.status : "").trim().toLowerCase();
-  return s === "verified" || s === "active";
+  if (s === "verified" || s === "active") return true;
+  if (!isPendingStatus(member) && !isSuspendStatus(member) && hasValidAlumniId(member)) return true;
+  return false;
 }
 
 function getStatusTheme(member) {
@@ -314,7 +321,15 @@ function normalizeSocialUrl(raw, platform) {
       ? (cleaned.toLowerCase().includes("facebook.com") ? `https://${cleaned.replace(/^www\./i, "www.")}` : `https://www.facebook.com/${cleaned}`)
       : (cleaned.toLowerCase().includes("linkedin.com") ? `https://${cleaned.replace(/^www\./i, "www.")}` : `https://www.linkedin.com/in/${cleaned}`);
   }
-  return { fullUrl, displayUrl: fullUrl.replace(/^https?:\/\//i, "") };
+  try {
+    const parsed = new URL(fullUrl);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return { fullUrl: "", displayUrl: "" };
+    }
+    return { fullUrl: parsed.toString(), displayUrl: parsed.toString().replace(/^https?:\/\//i, "") };
+  } catch (e) {
+    return { fullUrl: "", displayUrl: "" };
+  }
 }
 
 const ICONS = {
@@ -334,8 +349,8 @@ function renderDesignBSections(m, tab) {
   const mailHref = email ? `mailto:${email}` : "";
   const fbInfo = normalizeSocialUrl(m.facebook, "facebook");
   const liInfo = normalizeSocialUrl(m.linkedin, "linkedin");
-  const fbCopyValue = (m.facebook && String(m.facebook).trim()) || fbInfo.fullUrl;
-  const liCopyValue = (m.linkedin && String(m.linkedin).trim()) || liInfo.fullUrl;
+  const fbCopyValue = fbInfo.fullUrl || (m.facebook && String(m.facebook).trim()) || "";
+  const liCopyValue = liInfo.fullUrl || (m.linkedin && String(m.linkedin).trim()) || "";
   const hasWhatsApp = Boolean(phoneInfo.valid && phoneInfo.waHref);
   const hasEmail = Boolean(email);
   const hasFacebook = Boolean(fbInfo.fullUrl);
@@ -369,13 +384,14 @@ function renderDesignBSections(m, tab) {
     }
     if (key === "whatsapp") return `<a class="b-action-icon-btn whatsapp ${hasWhatsApp ? "" : "disabled"}" href="${phoneInfo.waHref || "#"}" ${hasWhatsApp ? 'target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true" tabindex="-1"'}>${ICONS.whatsapp} WhatsApp</a>`;
     if (key === "email") return `<a class="b-action-icon-btn email ${hasEmail ? "" : "disabled"}" href="${mailHref || "#"}" ${hasEmail ? "" : 'aria-disabled="true" tabindex="-1"'}>${ICONS.mail} Email</a>`;
-    if (key === "facebook") return `<a class="b-action-icon-btn facebook safe-social-link ${hasFacebook ? "" : "disabled"}" href="${fbInfo.fullUrl || "#"}" data-platform="Facebook" data-url="${fbInfo.fullUrl}" ${hasFacebook ? "" : 'aria-disabled="true" tabindex="-1"'}>${ICONS.facebook} Facebook</a>`;
-    return `<a class="b-action-icon-btn linkedin safe-social-link ${hasLinkedIn ? "" : "disabled"}" href="${liInfo.fullUrl || "#"}" data-platform="LinkedIn" data-url="${liInfo.fullUrl}" ${hasLinkedIn ? "" : 'aria-disabled="true" tabindex="-1"'}>${ICONS.linkedin} LinkedIn</a>`;
+    if (key === "facebook") return `<a class="b-action-icon-btn facebook safe-social-link ${hasFacebook ? "" : "disabled"}" href="${fbInfo.fullUrl || "#"}" data-platform="Facebook" data-url="${fbInfo.fullUrl}" ${hasFacebook ? 'target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true" tabindex="-1"'}>${ICONS.facebook} Facebook</a>`;
+    return `<a class="b-action-icon-btn linkedin safe-social-link ${hasLinkedIn ? "" : "disabled"}" href="${liInfo.fullUrl || "#"}" data-platform="LinkedIn" data-url="${liInfo.fullUrl}" ${hasLinkedIn ? 'target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true" tabindex="-1"'}>${ICONS.linkedin} LinkedIn</a>`;
   };
 
   const isSingleRow = resolvedKeys.length <= 3;
   const actionButtonsHTML = resolvedKeys.map(renderActionBtn).join("");
   const memberSinceDate = formatMemberSinceDate(m.memberSince);
+  const membershipStatusLabel = m.status || (isVerifiedStatus(m) ? "Verified" : "-");
   const contactPublic = m.contactPublic !== false;
   const isPending = isPendingStatus(m);
   const alumniIdDisplay = getDisplayAlumniId(m);
@@ -439,7 +455,7 @@ function renderDesignBSections(m, tab) {
         <h2 class="b-panel-title">Association Information</h2>
         ${m.role ? `<div class="b-assoc-banner">Designation in Association: ${m.role}</div>` : ""}
         <div class="profile-grid">
-          <div class="profile-grid-item"><small>Membership Status</small><strong>${m.status || "-"}</strong></div>
+          <div class="profile-grid-item"><small>Membership Status</small><strong>${membershipStatusLabel}</strong></div>
           <div class="profile-grid-item"><small>Member Since</small><strong>${memberSinceDate || "-"}</strong></div>
         </div>
       </section>
@@ -479,9 +495,10 @@ function renderDesignBSections(m, tab) {
                   <strong>Facebook</strong>
                   <span class="b-kv-sep" aria-hidden="true">-</span>
                   ${fbCopyValue
-                    ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${fbInfo.fullUrl || fbCopyValue}" data-copy-label="Facebook Url" data-copy-icon="facebook" data-copy-text="Click to Copy Facebook Url">${ICONS.facebook}<span>Click to Copy Facebook Url</span></button>`
+                    ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${fbCopyValue}" data-copy-label="Facebook Url" data-copy-icon="facebook" data-copy-text="Click to Copy Facebook Url">${ICONS.facebook}<span>Click to Copy Facebook Url</span></button>`
                     : `<span style="display:inline-flex;align-items:center;color:#1877f2;">${ICONS.facebook}</span>`}
                 </div>
+                ${hasFacebook ? `<a href="${fbInfo.fullUrl}" target="_blank" rel="noopener noreferrer">${fbInfo.displayUrl}</a>` : `<strong>-</strong>`}
               </div>
             </div>
             <div class="b-kv-row">
@@ -490,9 +507,10 @@ function renderDesignBSections(m, tab) {
                   <strong>LinkedIn</strong>
                   <span class="b-kv-sep" aria-hidden="true">-</span>
                   ${liCopyValue
-                    ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${liInfo.fullUrl || liCopyValue}" data-copy-label="LinkedIn Url" data-copy-icon="linkedin" data-copy-text="Click to Copy LinkedIn Url">${ICONS.linkedin}<span>Click to Copy LinkedIn Url</span></button>`
+                    ? `<button type="button" class="b-copy-btn b-copy-btn-sm" data-copy-value="${liCopyValue}" data-copy-label="LinkedIn Url" data-copy-icon="linkedin" data-copy-text="Click to Copy LinkedIn Url">${ICONS.linkedin}<span>Click to Copy LinkedIn Url</span></button>`
                     : `<span style="display:inline-flex;align-items:center;color:#0a66c2;">${ICONS.linkedin}</span>`}
                 </div>
+                ${hasLinkedIn ? `<a href="${liInfo.fullUrl}" target="_blank" rel="noopener noreferrer">${liInfo.displayUrl}</a>` : `<strong>-</strong>`}
               </div>
             </div>
             <div class="b-kv-row b-kv-row-address">
@@ -534,10 +552,12 @@ function bindProfileSectionEvents(sectionsMount) {
 
   sectionsMount.querySelectorAll(".safe-social-link").forEach(link => {
     link.addEventListener("click", (e) => {
-      e.preventDefault();
-      const platform = link.dataset.platform || "Profile";
-      const url = link.dataset.url || "";
-      showToast(url ? `Live Preview: ${platform} (${url})` : `Live Preview: ${platform} link clicked`);
+      const url = (link.dataset.url || link.getAttribute("href") || "").trim();
+      if (!url || url === "#" || link.classList.contains("disabled")) {
+        e.preventDefault();
+        const platform = link.dataset.platform || "Profile";
+        showToast(`${platform} link is not available`);
+      }
     });
   });
 }
