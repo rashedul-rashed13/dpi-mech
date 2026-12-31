@@ -507,9 +507,15 @@ function renderMembers(list, options = {}) {
   }
 
   if (list.length === 0) {
+    const isSheetEmpty = alumniData.length === 0 && !errorMessage;
     memberList.innerHTML = `
       <div class="no-results">
-        ${errorMessage || "Dear User,<br />Sorry, no matching profile was found in the Mechanical Alumni Association of DPI Database. Please check the link or Alumni ID and try again."}
+        ${
+          errorMessage ||
+          (isSheetEmpty
+            ? "Verification on process"
+            : "Dear User,<br />Sorry, no matching profile was found in the Mechanical Alumni Association of DPI Database. Please check the link or Alumni ID and try again.")
+        }
       </div>
     `;
     return;
