@@ -73,7 +73,9 @@ body {
   background: linear-gradient(125deg, #0d172e 0%, #1d3566 55%, #c5a45d 135%);
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
   position: relative;
+  overflow: hidden;
 }
 
 .b-banner::after {
@@ -87,6 +89,15 @@ body {
     transparent 10px,
     transparent 22px
   );
+  pointer-events: none;
+}
+
+.b-banner.has-cover {
+  background-color: #0d172e;
+}
+
+.b-banner.has-cover::after {
+  display: none;
 }
 
 .b-avatar {
