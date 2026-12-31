@@ -178,11 +178,6 @@ function getInitials(name) {
   return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
 }
 
-function hasValidAlumniId(member) {
-  const id = String(member && member.alumniId ? member.alumniId : "").trim();
-  return Boolean(id && id !== "-" && id.toLowerCase() !== "verification on process");
-}
-
 function isPendingStatus(member) {
   return String(member && member.status ? member.status : "").trim().toLowerCase() === "pending";
 }
@@ -194,9 +189,7 @@ function isSuspendStatus(member) {
 
 function isVerifiedStatus(member) {
   const s = String(member && member.status ? member.status : "").trim().toLowerCase();
-  if (s === "verified" || s === "active") return true;
-  if (!isPendingStatus(member) && !isSuspendStatus(member) && hasValidAlumniId(member)) return true;
-  return false;
+  return s === "verified" || s === "active";
 }
 
 function getStatusTheme(member) {
@@ -391,7 +384,7 @@ function renderDesignBSections(m, tab) {
   const isSingleRow = resolvedKeys.length <= 3;
   const actionButtonsHTML = resolvedKeys.map(renderActionBtn).join("");
   const memberSinceDate = formatMemberSinceDate(m.memberSince);
-  const membershipStatusLabel = m.status || (isVerifiedStatus(m) ? "Verified" : "-");
+  const membershipStatusLabel = m.status || "-";
   const contactPublic = m.contactPublic !== false;
   const isPending = isPendingStatus(m);
   const alumniIdDisplay = getDisplayAlumniId(m);
