@@ -107,9 +107,9 @@ function mapRowToDirectoryItem(map, defaultCategory) {
     district: pickField(map, ["district"]),
     upazila: pickField(map, ["upazila"]),
     division: pickField(map, ["division"]),
-    trade: pickField(map, ["trade", "technology"]),
-    lastExam: pickField(map, ["lastexam", "last exam"]),
-    institute: pickField(map, ["institute"]),
+    trade: pickField(map, ["trade", "technology"]) || "Mechanical Technology",
+    lastExam: pickField(map, ["lastexam", "last exam"]) || "Diploma in Engineering",
+    institute: pickField(map, ["institute"]) || "Dhaka Govt. Polytechnic Institute",
     profession,
     designation: isStudent ? "" : comboRoleOrg,
     department: isStudent ? comboRoleOrg : pickField(map, ["department"]),
@@ -500,7 +500,7 @@ function renderMembers(list, options = {}) {
   if (isLoading) {
     memberList.innerHTML = `
       <div class="no-results">
-        Loading live alumni data from Google Sheets...
+        Dear User,<br />Please wait, information is being loaded from the Mechanical Alumni Association of DPi Database.
       </div>
     `;
     return;
@@ -509,7 +509,7 @@ function renderMembers(list, options = {}) {
   if (list.length === 0) {
     memberList.innerHTML = `
       <div class="no-results">
-        ${errorMessage || "No Alumni Found.<br />Try changing your search or filters."}
+        ${errorMessage || "Dear User,<br />Sorry, no matching profile was found in the Mechanical Alumni Association of DPI Database. Please check the link or Alumni ID and try again."}
       </div>
     `;
     return;
@@ -568,7 +568,7 @@ async function initDirectory() {
     alumniData = [];
     window.ALUMNI_DIRECTORY_DATA = alumniData;
     renderMembers([], {
-      errorMessage: "Could not load sheet data right now.<br />Please check CSV publish settings and try again."
+      errorMessage: "Dear User,<br />Sorry, no matching profile was found in the Mechanical Alumni Association of DPI Database. Please check the link or Alumni ID and try again."
     });
   }
 }
