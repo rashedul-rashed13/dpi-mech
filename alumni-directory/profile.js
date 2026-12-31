@@ -556,11 +556,12 @@ function findMemberInList(list, queryId, queryCategory) {
   );
 }
 
-function renderProfileStateMessage(message) {
+function renderProfileStateMessage(message, subMessage = "") {
   document.title = "Alumni Profile | Mechanical Alumni Association";
   profileContent.innerHTML = `
     <section class="b-panel" style="text-align:center; padding:28px 20px;">
-      <p style="margin:0; font-size:13px; color:#4f5f7b; line-height:1.6;">${message}</p>
+      <p style="margin:0; font-size:13.5px; font-weight:700; color:#101d39; line-height:1.6;">${message}</p>
+      ${subMessage ? `<p style="margin:6px 0 0; font-size:12px; color:#4f5f7b; line-height:1.6;">${subMessage}</p>` : ""}
     </section>
   `;
 }
@@ -677,7 +678,10 @@ async function initProfile() {
   const queryId = (params.get("id") || "").trim();
   const queryCategory = (params.get("category") || "").trim();
 
-  renderProfileStateMessage("Loading live profile data from Google Sheets...");
+  renderProfileStateMessage(
+    "Dear User,",
+    "Please wait, information is being loaded from the Mechanical Alumni Association of DPi Database."
+  );
 
   try {
     const [students, teachers] = await Promise.all([
@@ -690,11 +694,17 @@ async function initProfile() {
     if (matched) {
       renderProfilePage(matched);
     } else {
-      renderProfileStateMessage("Alumni profile not found in live sheet data.");
+      renderProfileStateMessage(
+        "Dear User,",
+        "Sorry, no matching profile was found in the Mechanical Alumni Association of DPI Database. Please check the link or Alumni ID and try again."
+      );
     }
   } catch (err) {
     console.error("Profile CSV load failed:", err);
-    renderProfileStateMessage("Could not load profile data right now. Please try again later.");
+    renderProfileStateMessage(
+      "Dear User,",
+      "Sorry, no matching profile was found in the Mechanical Alumni Association of DPI Database. Please check the link or Alumni ID and try again."
+    );
   }
 }
 
