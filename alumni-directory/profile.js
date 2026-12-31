@@ -574,8 +574,11 @@ function renderProfilePage(m) {
     ? `<img class="avatar-img" src="${currentProfileMember.photo}" alt="${currentProfileMember.name || ""}" />`
     : getInitials(currentProfileMember.name);
 
-  const bannerStyle = currentProfileMember.cover
-    ? ` style="background-image:url('${currentProfileMember.cover}');background-size:cover;background-position:center;"`
+  const rawCover = String(currentProfileMember.cover || "").trim();
+  const safeCoverUrl = rawCover ? encodeURI(rawCover).replace(/'/g, "%27") : "";
+  const bannerClass = safeCoverUrl ? "b-banner has-cover" : "b-banner";
+  const bannerStyle = safeCoverUrl
+    ? ` style="background-image: url('${safeCoverUrl}');"`
     : "";
 
   const statusTheme = getStatusTheme(currentProfileMember);
@@ -617,7 +620,7 @@ function renderProfilePage(m) {
 
   profileContent.innerHTML = `
     <section class="b-hero">
-      <div class="b-banner"${bannerStyle}></div>
+      <div class="${bannerClass}"${bannerStyle}></div>
       <div class="b-avatar">${avatarHTML}</div>
       <div class="b-hero-body">
         <div class="b-name-row">
@@ -637,6 +640,22 @@ function renderProfilePage(m) {
     </nav>
     <div id="profileSectionsMount">${renderDesignBSections(currentProfileMember, activeProfileTab)}</div>
   `;
+
+  if (safeCoverUrl) {
+    const probe = new Image();
+    probe.onload = () => {
+      const el = profileContent.querySelector(".b-banner");
+      if (el) el.classList.add("has-cover");
+    };
+    probe.onerror = () => {
+      const el = profileContent.querySelector(".b-banner");
+      if (el) {
+        el.classList.remove("has-cover");
+        el.style.backgroundImage = "";
+      }
+    };
+    probe.src = safeCoverUrl;
+  }
 
   const tabsBar = document.getElementById("profileTabsBar");
   const sectionsMount = document.getElementById("profileSectionsMount");
