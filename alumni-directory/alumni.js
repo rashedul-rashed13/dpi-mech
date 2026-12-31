@@ -433,13 +433,9 @@ function getInitials(name) {
   return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
 }
 
-function isPendingStatus(member) {
-  return String(member && member.status ? member.status : "").trim().toLowerCase() === "pending";
-}
-
 function getDisplayAlumniId(member) {
-  if (isPendingStatus(member)) return "Verification on Process";
-  return member.alumniId || "-";
+  const id = String(member?.alumniId || "").trim();
+  return id || "Verification on Process";
 }
 
 function filterMembers() {
@@ -530,7 +526,8 @@ function renderMembers(list, options = {}) {
       : getInitials(member.name);
 
     const isTeacher = member.category === "Teachers";
-    const isPending = isPendingStatus(member);
+    const hasId = Boolean(String(member?.alumniId || "").trim());
+    const isPending = !hasId;
     const alumniIdLabel = getDisplayAlumniId(member);
     const batchIdLabel = member.batchId || "-";
     const roleBadgeHTML = member.role
