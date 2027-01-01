@@ -1,24 +1,28 @@
+```html
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Development On Procces | Mechanical Alumni Association</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Mechanical Alumni Association of DPI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-1: #0b192c;
-      --bg-2: #162e4f;
-      --bg-3: #1b4965;
-      --accent-amber: #f59e0b;
-      --accent-teal: #14b8a6;
-      --accent-indigo: #6366f1;
-      --card-bg: rgba(255, 255, 255, 0.96);
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --border-soft: rgba(148, 163, 184, 0.25);
+      --crimson-deep: #190709;
+      --crimson-dark: #2a0c10;
+      --crimson-mid: #7f1d1d;
+      --crimson-rich: #991b1b;
+      --crimson-accent: #b91c1c;
+      --crimson-bright: #dc2626;
+      --gold: #c9a646;
+      --gold-light: #e5cf82;
+      --surface: #ffffff;
+      --backdrop: #f9f3f3;
+      --ink-muted: #5a4346;
+      --border-soft: rgba(127, 29, 29, 0.16);
+      --border-gold: rgba(201, 166, 70, 0.48);
     }
 
     * {
@@ -27,322 +31,1112 @@
       padding: 0;
     }
 
+    html,
     body {
-      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      position: relative;
+      min-height: 100%;
+      width: 100%;
       overflow-x: hidden;
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 16% 12%, rgba(185, 28, 28, 0.09), transparent 44%),
+        radial-gradient(circle at 86% 88%, rgba(201, 166, 70, 0.13), transparent 48%),
+        var(--backdrop);
+      color: var(--crimson-deep);
     }
 
-    /* ব্যাকগ্রাউন্ড কালার গ্লো ইফেক্ট */
-    .ambient-glow {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(85px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.45;
-    }
-
-    .glow-1 {
-      width: 340px;
-      height: 340px;
-      background: var(--accent-teal);
-      top: -80px;
-      left: -80px;
-    }
-
-    .glow-2 {
-      width: 360px;
-      height: 360px;
-      background: var(--accent-amber);
-      bottom: -100px;
-      right: -80px;
-      opacity: 0.32;
-    }
-
-    .glow-3 {
-      width: 260px;
-      height: 260px;
-      background: var(--accent-indigo);
-      top: 45%;
-      right: 12%;
-      opacity: 0.28;
-    }
-
-    .card {
-      position: relative;
-      z-index: 1;
-      background: var(--card-bg);
-      max-width: 540px;
+    .viewport-shell {
+      min-height: 100dvh;
       width: 100%;
-      border-radius: 24px;
-      padding: 38px 30px 32px;
-      text-align: center;
-      box-shadow: 0 25px 60px rgba(2, 8, 23, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(12px);
-      overflow: hidden;
-    }
-
-    /* কার্ডের উপরের রঙিন বর্ডার স্ট্রিপ */
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 6px;
-      background: linear-gradient(90deg, var(--accent-teal), var(--accent-indigo), var(--accent-amber));
-    }
-
-    .logo-wrap {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 14px;
-      border-radius: 22px;
-      padding: 3px;
-      background: linear-gradient(135deg, var(--accent-teal), var(--accent-indigo), var(--accent-amber));
-      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
-    }
-
-    .logo-box {
-      width: 100%;
-      height: 100%;
-      border-radius: 19px;
-      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: clamp(12px, 3vw, 24px);
+    }
+
+    .error-card {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1px solid var(--border-soft);
+      box-shadow:
+        0 24px 60px rgba(25, 7, 9, 0.13),
+        0 2px 10px rgba(127, 29, 29, 0.06);
       overflow: hidden;
     }
 
-    .logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 8px;
+    /* Technical drafting corner brackets */
+    .draft-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--gold);
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: 2;
     }
+    .draft-corner.tl { top: 12px; left: 12px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 4px; }
+    .draft-corner.tr { top: 12px; right: 12px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 4px; }
+    .draft-corner.bl { bottom: 12px; left: 12px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 4px; }
+    .draft-corner.br { bottom: 12px; right: 12px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 4px; }
 
-    .brand-name {
-      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
-      font-size: 1.38rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #0f172a, #1d4ed8, #0f766e);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 14px;
-      letter-spacing: 0.2px;
-    }
-
-    .badge {
-      display: inline-flex;
+    .card-body {
+      padding: clamp(20px, 3.6vw, 32px) clamp(18px, 4.2vw, 34px);
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(20, 184, 166, 0.16));
-      color: #92400e;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 6px 16px;
-      border-radius: 999px;
-      margin-bottom: 16px;
+      text-align: center;
+      gap: 13px;
     }
 
-    .status-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent-amber);
-      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
-      animation: pulseDot 1.5s infinite;
+    /* Top continuous content-loading progress bar */
+    .content-loader {
+      width: 100%;
+      background: linear-gradient(135deg, #fdf6f6, #fbf0f0);
+      border: 1px solid rgba(153, 27, 27, 0.15);
+      border-radius: 12px;
+      padding: 10px 13px;
     }
 
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.7; }
-    }
-
-    h1 {
-      font-size: 1.65rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 12px;
-      line-height: 1.35;
-    }
-
-    p {
-      font-size: 1.05rem;
-      color: var(--text-muted);
-      line-height: 1.72;
-      margin-bottom: 22px;
-    }
-
-    /* Loading... সেকশন */
-    .loading-box {
-      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 14px 18px;
-      margin-bottom: 26px;
-    }
-
-    .loading-header {
+    .content-loader-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: #1e293b;
+      gap: 10px;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--crimson-dark);
     }
 
-    .loading-label {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    .content-loader-label {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      color: #0f766e;
-      font-weight: 700;
+      gap: 7px;
+      min-width: 0;
     }
 
-    .dots span {
-      display: inline-block;
-      animation: bounceDot 1.3s infinite ease-in-out;
-    }
-
-    .dots span:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-
-    .dots span:nth-child(3) {
-      animation-delay: 0.4s;
-    }
-
-    @keyframes bounceDot {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
-      40% { transform: translateY(-4px); opacity: 1; }
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
+    .content-loader-label span:last-child {
+      white-space: nowrap;
       overflow: hidden;
-      position: relative;
+      text-overflow: ellipsis;
     }
 
-    .progress-bar {
-      height: 100%;
-      width: 45%;
+    .loader-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-teal), var(--accent-indigo), var(--accent-amber));
-      animation: slideBar 1.8s infinite ease-in-out;
+      background: var(--crimson-bright);
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+      animation: pulseDot 1.8s ease-in-out infinite;
+      flex-shrink: 0;
     }
 
-    @keyframes slideBar {
-      0% { transform: translateX(-110%); width: 42%; }
-      50% { width: 65%; }
-      100% { transform: translateX(250%); width: 42%; }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .content-loader-phase {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--crimson-rich);
+      background: rgba(201, 166, 70, 0.16);
+      border: 1px solid rgba(201, 166, 70, 0.38);
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .content-loader-track {
+      position: relative;
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(127, 29, 29, 0.12);
+      overflow: hidden;
+    }
+
+    .content-loader-fill {
+      position: absolute;
+      top: 0;
+      left: -38%;
+      width: 38%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--crimson-mid), var(--gold), var(--gold-light), var(--crimson-accent));
+      animation: streamSlide 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes streamSlide {
+      0% { left: -38%; width: 32%; }
+      50% { left: 36%; width: 46%; }
+      100% { left: 104%; width: 32%; }
+    }
+
+    /* Circular logo upload slot with rotating segmented gold orbital ring */
+    .logo-orbit-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    .orbit-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: orbitSpin 16s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .logo-slot {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      border-radius: 999px;
+      border: 2px solid var(--border-gold);
+      background: radial-gradient(circle at 30% 25%, #ffffff, #f8ecec);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.9), 0 8px 20px rgba(25, 7, 9, 0.12);
+    }
+
+    .logo-slot:hover,
+    .logo-slot.drag-over {
+      border-color: var(--gold);
+      transform: scale(1.03);
+      box-shadow: 0 0 0 4px rgba(201, 166, 70, 0.22), 0 10px 24px rgba(127, 29, 29, 0.18);
+    }
+
+    .logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-slot.is-fallback img {
+      display: none;
+    }
+
+    .logo-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--crimson-rich);
+    }
+
+    .logo-slot.is-fallback .logo-fallback {
+      display: flex;
+    }
+
+    .logo-fallback-text {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--crimson-mid);
+    }
+
+    .logo-reset-btn {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #ffffff;
+      background: var(--crimson-rich);
+      border: 1px solid var(--gold-light);
+      border-radius: 999px;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .logo-orbit-wrap.has-custom-logo .logo-reset-btn {
+      display: inline-flex;
+    }
+
+    .title-group h1 {
+      font-size: clamp(22px, 4.2vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--crimson-deep);
+    }
+
+    .gold-rule {
+      width: 58px;
+      height: 3px;
+      margin: 7px auto 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--crimson-rich), var(--gold), var(--crimson-rich));
+    }
+
+    .description {
+      font-size: 13px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 46ch;
+    }
+
+    /* Side-by-side white action buttons */
+    .actions-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      margin-top: 2px;
     }
 
     .btn {
+      flex: 1 1 0;
+      min-width: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #ffffff;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 600;
-      font-size: 1.02rem;
-      padding: 12px 28px;
-      border-radius: 14px;
-      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.22);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--crimson-deep);
+      border: 1.5px solid rgba(201, 166, 70, 0.72);
+      box-shadow: 0 4px 12px rgba(25, 7, 9, 0.08);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
     }
 
     .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(30, 58, 138, 0.3);
+      background: #fffafa;
+      border-color: var(--crimson-rich);
+      box-shadow: 0 6px 16px rgba(127, 29, 29, 0.15);
     }
 
-    .footer-note {
-      margin-top: 22px;
-      font-size: 0.88rem;
-      color: #64748b;
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn[aria-expanded="true"] {
+      border-color: var(--crimson-rich);
+      box-shadow: 0 0 0 3px rgba(201, 166, 70, 0.24), 0 6px 16px rgba(127, 29, 29, 0.14);
+    }
+
+    /* Expandable Contact Administration drawer */
+    .contact-popover {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fdf6f6, #faf0f0);
+      border: 1px solid rgba(201, 166, 70, 0.52);
+      box-shadow: 0 8px 22px rgba(25, 7, 9, 0.08);
+    }
+
+    .contact-popover.is-open {
+      display: flex;
+    }
+
+    .contact-popover-caption {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--crimson-dark);
+      text-align: left;
+    }
+
+    .contact-popover-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .popover-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .popover-btn.mail-btn {
+      background: linear-gradient(135deg, var(--crimson-rich), var(--crimson-deep));
+      color: #ffffff;
+      border: 1px solid rgba(229, 207, 130, 0.65);
+    }
+
+    .popover-btn.mail-btn:hover {
+      background: linear-gradient(135deg, var(--crimson-accent), var(--crimson-dark));
+    }
+
+    .popover-btn.form-btn {
+      background: #ffffff;
+      color: var(--crimson-dark);
+      border: 1px solid rgba(127, 29, 29, 0.28);
+    }
+
+    .popover-btn.form-btn:hover {
+      background: #fff6f6;
+      border-color: var(--crimson-rich);
+    }
+
+    .popover-btn.is-active {
+      background: var(--crimson-deep);
+      color: #ffffff;
+      border-color: var(--gold);
+    }
+
+    /* Form sub-choice and inline submission panel */
+    .form-panel {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(127, 29, 29, 0.24);
+    }
+
+    .form-panel.is-open {
+      display: flex;
+    }
+
+    .form-choice-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .choice-chip {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--crimson-dark);
+      border: 1px solid rgba(127, 29, 29, 0.24);
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .choice-chip:hover {
+      border-color: var(--gold);
+      background: #fff9f9;
+    }
+
+    .choice-chip[aria-pressed="true"] {
+      background: linear-gradient(135deg, var(--crimson-rich), var(--crimson-deep));
+      color: #ffffff;
+      border-color: var(--gold-light);
+    }
+
+    .feedback-form {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .feedback-form.is-open {
+      display: flex;
+    }
+
+    .feedback-form-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .feedback-type-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--crimson-rich);
+      background: rgba(201, 166, 70, 0.22);
+      border: 1px solid rgba(201, 166, 70, 0.52);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .feedback-back-btn {
+      background: none;
+      border: none;
+      color: var(--crimson-mid);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .feedback-fields {
+      display: flex;
+      gap: 8px;
+    }
+
+    .feedback-input,
+    .feedback-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--crimson-deep);
+      background: #ffffff;
+      border: 1px solid rgba(127, 29, 29, 0.24);
+      border-radius: 9px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .feedback-input:focus,
+    .feedback-textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201, 166, 70, 0.22);
+    }
+
+    .feedback-textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .feedback-submit-btn {
+      align-self: flex-end;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(229, 207, 130, 0.65);
+      background: linear-gradient(135deg, var(--crimson-rich), var(--crimson-deep));
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .feedback-confirm {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid rgba(201, 166, 70, 0.65);
+      text-align: left;
+      font-size: 12px;
+      color: var(--crimson-dark);
+    }
+
+    .feedback-confirm.is-open {
+      display: flex;
+    }
+
+    .feedback-error {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--crimson-bright);
+      display: none;
+    }
+
+    .feedback-error.is-visible {
+      display: block;
+    }
+
+    /* Bottom single-line 5-second redirect drain bar (no Pause/Resume) */
+    .redirect-box {
+      width: 100%;
+      background: linear-gradient(135deg, var(--crimson-deep), var(--crimson-dark));
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(201, 166, 70, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .redirect-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .redirect-status {
+      color: #f8e9e9;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .countdown-readout {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--gold-light);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .redirect-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .redirect-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
     }
 
     @media (max-width: 480px) {
-      .card {
-        padding: 32px 20px 26px;
-        border-radius: 20px;
+      .actions-row {
+        gap: 8px;
       }
 
-      .brand-name {
-        font-size: 1.18rem;
+      .btn {
+        padding: 10px 8px;
+        font-size: 11.5px;
       }
 
-      h1 {
-        font-size: 1.42rem;
+      .popover-btn {
+        padding: 8px 8px;
+        font-size: 11.5px;
+      }
+
+      .choice-chip {
+        padding: 7px 6px;
+        font-size: 11px;
+      }
+
+      .feedback-fields {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .form-choice-row {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-ring-svg,
+      .loader-dot,
+      .content-loader-fill {
+        animation: none;
       }
     }
   </style>
 </head>
 <body>
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
-  <div class="ambient-glow glow-3"></div>
+  <main class="viewport-shell">
+    <section class="error-card" aria-label="404 Error Notice">
+      <span class="draft-corner tl" aria-hidden="true"></span>
+      <span class="draft-corner tr" aria-hidden="true"></span>
+      <span class="draft-corner bl" aria-hidden="true"></span>
+      <span class="draft-corner br" aria-hidden="true"></span>
 
-  <main class="card">
-    <div class="logo-wrap">
-      <div class="logo-box">
-        <img
-          src="/assets/alumni.png"
-          alt="Mechanical Alumni Association Logo"
-          onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
-        />
-        <div id="logoFallback" style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-weight:700; color:#0f766e; font-size:1.1rem;">
-          MAA
+      <div class="card-body">
+        <!-- Top continuous content-loading progress bar -->
+        <div class="content-loader" role="status" aria-live="polite">
+          <div class="content-loader-top">
+            <span class="content-loader-label">
+              <span class="loader-dot" aria-hidden="true"></span>
+              <span>Development in progress &bull; Content loading</span>
+            </span>
+            <span class="content-loader-phase" id="content-phase-badge">Connecting</span>
+          </div>
+          <div class="content-loader-track" aria-hidden="true">
+            <div class="content-loader-fill"></div>
+          </div>
+        </div>
+
+        <!-- Circular logo upload slot with rotating segmented gold orbital ring -->
+        <div class="logo-orbit-wrap" id="logo-orbit-wrap">
+          <svg class="orbit-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(201, 166, 70, 0.35)" stroke-width="1.2" />
+            <circle
+              cx="60" cy="60" r="55"
+              fill="none"
+              stroke="#c9a646"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-dasharray="26 14 10 14 34 18"
+            />
+            <circle cx="60" cy="5" r="2.6" fill="#e5cf82" />
+          </svg>
+
+          <label class="logo-slot" id="logo-slot" for="logo-input" title="Click or drop a logo image">
+            <img id="logo-preview" src="/assets/alumni.png" alt="Mechanical Alumni Association of DPI Logo">
+            <div class="logo-fallback">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+              </svg>
+              <span class="logo-fallback-text">Logo</span>
+            </div>
+          </label>
+          <input type="file" id="logo-input" accept="image/*" hidden>
+          <button type="button" class="logo-reset-btn" id="logo-reset" aria-label="Restore default logo">Reset</button>
+        </div>
+
+        <div class="title-group">
+          <h1>Page Not Found</h1>
+          <div class="gold-rule" aria-hidden="true"></div>
+        </div>
+
+        <p class="description">
+          This page or link may have moved, been archived, or is still being updated.
+          Return to the homepage or wait for automatic navigation below.
+        </p>
+
+        <!-- Side-by-side white actions -->
+        <div class="actions-row" id="actions-row">
+          <a class="btn" href="/">Back to Home</a>
+          <button
+            type="button"
+            class="btn"
+            id="contact-admin-btn"
+            aria-expanded="false"
+            aria-controls="contact-popover"
+          >
+            Contact Administration
+          </button>
+        </div>
+
+        <!-- Compact Contact Administration drawer (Mail & Form -> Compliment / Suggestion) -->
+        <div
+          class="contact-popover"
+          id="contact-popover"
+          role="region"
+          aria-label="Administration Contact Options"
+        >
+          <span class="contact-popover-caption">Reach administration via email or alumni form:</span>
+          <div class="contact-popover-actions">
+            <a
+              class="popover-btn mail-btn"
+              id="contact-mail-link"
+              href="mailto:rashedul.rashed13@gmail.com"
+            >
+              Mail
+            </a>
+            <button
+              type="button"
+              class="popover-btn form-btn"
+              id="contact-form-toggle"
+              aria-expanded="false"
+              aria-controls="contact-form-panel"
+            >
+              Form
+            </button>
+          </div>
+
+          <div class="form-panel" id="contact-form-panel">
+            <div class="form-choice-row" role="group" aria-label="Form category">
+              <button
+                type="button"
+                class="choice-chip"
+                id="choice-compliment"
+                data-feedback-type="Compliment"
+                aria-pressed="false"
+              >
+                Compliment
+              </button>
+              <button
+                type="button"
+                class="choice-chip"
+                id="choice-suggestion"
+                data-feedback-type="Suggestion"
+                aria-pressed="false"
+              >
+                Suggestion
+              </button>
+            </div>
+
+            <form class="feedback-form" id="feedback-form" novalidate>
+              <div class="feedback-form-head">
+                <span class="feedback-type-badge" id="feedback-type-badge">Compliment</span>
+                <button type="button" class="feedback-back-btn" id="feedback-back-btn">Back to Mail / Form</button>
+              </div>
+              <div class="feedback-fields">
+                <input
+                  type="text"
+                  class="feedback-input"
+                  id="feedback-name"
+                  name="name"
+                  placeholder="Name (optional)"
+                  autocomplete="name"
+                >
+                <input
+                  type="text"
+                  class="feedback-input"
+                  id="feedback-batch"
+                  name="batch"
+                  placeholder="Batch / Session (optional)"
+                >
+              </div>
+              <textarea
+                class="feedback-textarea"
+                id="feedback-message"
+                name="message"
+                placeholder="Write your note for the administration..."
+                required
+              ></textarea>
+              <span class="feedback-error" id="feedback-error">Please enter a message before submitting.</span>
+              <button type="submit" class="feedback-submit-btn">Send Note</button>
+            </form>
+
+            <div class="feedback-confirm" id="feedback-confirm" role="status" aria-live="polite">
+              <strong id="feedback-confirm-title">Note recorded</strong>
+              <span id="feedback-confirm-detail">Your message has been prepared for the administration.</span>
+              <button type="button" class="feedback-back-btn" id="feedback-reset-btn">Send another / Back to Mail &amp; Form</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom single-line 5-second redirect drain bar -->
+        <div class="redirect-box" role="status" aria-live="polite">
+          <div class="redirect-header">
+            <span class="redirect-status" id="redirect-status">Redirecting to current or previous page in 5.0s...</span>
+            <span class="countdown-readout" id="countdown-sec">5.0s</span>
+          </div>
+          <div class="redirect-track" aria-hidden="true">
+            <div class="redirect-fill" id="redirect-fill"></div>
+          </div>
         </div>
       </div>
-    </div>
-
-    <div class="brand-name">Mechanical Alumni Association</div>
-
-    <div class="badge">
-      <span class="status-dot"></span>
-      <span>Development On Process</span>
-    </div>
-
-    <h1>খুব শীঘ্রই কন্টেন্ট যুক্ত করা হবে</h1>
-
-    <p>
-      এই পেজটি বর্তমানে মেইনটেন্যান্স মোডে রয়েছে। আমরা পেজটিকে আরও সুন্দর ও সমৃদ্ধ করার কাজ করছি। খুব শীঘ্রই কন্টেন্ট অ্যাড করা হবে, সাথেই থাকুন।
-    </p>
-
-    <div class="loading-box" aria-live="polite">
-      <div class="loading-header">
-        <span>কন্টেন্ট প্রস্তুত হচ্ছে</span>
-        <span class="loading-label">
-          Loading<span class="dots"><span>.</span><span>.</span><span>.</span></span>
-        </span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-bar"></div>
-      </div>
-    </div>
-
-    <a href="/" class="btn">হোমপেজে ফিরে যান</a>
-
-    <div class="footer-note">ধৈর্য ধরে পাশে থাকার জন্য ধন্যবাদ • Mechanical Alumni Association</div>
+    </section>
   </main>
+
+  <script>
+    (function () {
+      const DEFAULT_LOGO = "/assets/alumni.png";
+
+      // Cycle content-loading phase badge continuously
+      const phases = ["Connecting", "Indexing", "Finalizing"];
+      let phaseIdx = 0;
+      const phaseBadge = document.getElementById("content-phase-badge");
+      window.setInterval(() => {
+        phaseIdx = (phaseIdx + 1) % phases.length;
+        if (phaseBadge) phaseBadge.textContent = phases[phaseIdx];
+      }, 1800);
+
+      // Logo upload, fallback, and reset handling
+      const wrapEl = document.getElementById("logo-orbit-wrap");
+      const slotEl = document.getElementById("logo-slot");
+      const inputEl = document.getElementById("logo-input");
+      const previewEl = document.getElementById("logo-preview");
+      const resetBtn = document.getElementById("logo-reset");
+      let objectUrl = null;
+
+      function setFallback(enabled) {
+        slotEl.classList.toggle("is-fallback", enabled);
+      }
+
+      previewEl.addEventListener("load", () => setFallback(false));
+      previewEl.addEventListener("error", () => setFallback(true));
+
+      function applyLogoFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        previewEl.src = objectUrl;
+        wrapEl.classList.add("has-custom-logo");
+        setFallback(false);
+      }
+
+      inputEl.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        applyLogoFile(file);
+      });
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        slotEl.addEventListener(evt, (e) => {
+          e.preventDefault();
+          slotEl.classList.add("drag-over");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evt) => {
+        slotEl.addEventListener(evt, (e) => {
+          e.preventDefault();
+          slotEl.classList.remove("drag-over");
+        });
+      });
+
+      slotEl.addEventListener("drop", (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        applyLogoFile(file);
+      });
+
+      resetBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+        }
+        inputEl.value = "";
+        wrapEl.classList.remove("has-custom-logo");
+        previewEl.src = DEFAULT_LOGO;
+      });
+
+      // Contact Administration drawer: Mail & Form -> Compliment / Suggestion
+      const contactBtn = document.getElementById("contact-admin-btn");
+      const contactPopover = document.getElementById("contact-popover");
+      const mailLink = document.getElementById("contact-mail-link");
+      const formToggleBtn = document.getElementById("contact-form-toggle");
+      const formPanel = document.getElementById("contact-form-panel");
+      const choiceCompliment = document.getElementById("choice-compliment");
+      const choiceSuggestion = document.getElementById("choice-suggestion");
+      const feedbackForm = document.getElementById("feedback-form");
+      const feedbackBadge = document.getElementById("feedback-type-badge");
+      const feedbackBackBtn = document.getElementById("feedback-back-btn");
+      const feedbackName = document.getElementById("feedback-name");
+      const feedbackBatch = document.getElementById("feedback-batch");
+      const feedbackMessage = document.getElementById("feedback-message");
+      const feedbackError = document.getElementById("feedback-error");
+      const feedbackConfirm = document.getElementById("feedback-confirm");
+      const feedbackConfirmTitle = document.getElementById("feedback-confirm-title");
+      const feedbackConfirmDetail = document.getElementById("feedback-confirm-detail");
+      const feedbackResetBtn = document.getElementById("feedback-reset-btn");
+      const actionsRow = document.getElementById("actions-row");
+
+      let activeFeedbackType = null;
+
+      function resetFormSubState() {
+        activeFeedbackType = null;
+        [choiceCompliment, choiceSuggestion].forEach((chip) => {
+          if (chip) chip.setAttribute("aria-pressed", "false");
+        });
+        if (feedbackForm) feedbackForm.classList.remove("is-open");
+        if (feedbackConfirm) feedbackConfirm.classList.remove("is-open");
+        if (feedbackError) feedbackError.classList.remove("is-visible");
+        if (feedbackMessage) feedbackMessage.value = "";
+      }
+
+      function setFormPanelOpen(open) {
+        if (!formPanel || !formToggleBtn) return;
+        formPanel.classList.toggle("is-open", open);
+        formToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        formToggleBtn.classList.toggle("is-active", open);
+        if (!open) resetFormSubState();
+      }
+
+      function selectFeedbackType(type) {
+        activeFeedbackType = type;
+        if (choiceCompliment) choiceCompliment.setAttribute("aria-pressed", String(type === "Compliment"));
+        if (choiceSuggestion) choiceSuggestion.setAttribute("aria-pressed", String(type === "Suggestion"));
+        if (feedbackBadge) feedbackBadge.textContent = type;
+        if (feedbackConfirm) feedbackConfirm.classList.remove("is-open");
+        if (feedbackError) feedbackError.classList.remove("is-visible");
+        if (feedbackForm) feedbackForm.classList.add("is-open");
+        if (feedbackMessage) feedbackMessage.focus();
+      }
+
+      function setPopoverOpen(open, returnFocus) {
+        if (!contactPopover || !contactBtn) return;
+        contactPopover.classList.toggle("is-open", open);
+        contactBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open && mailLink) {
+          mailLink.focus();
+        } else if (!open) {
+          setFormPanelOpen(false);
+          if (returnFocus) contactBtn.focus();
+        }
+      }
+
+      if (contactBtn && contactPopover) {
+        contactBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = contactPopover.classList.contains("is-open");
+          setPopoverOpen(!isOpen, false);
+        });
+
+        if (formToggleBtn) {
+          formToggleBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const nextOpen = !(formPanel && formPanel.classList.contains("is-open"));
+            setFormPanelOpen(nextOpen);
+            if (nextOpen && choiceCompliment) choiceCompliment.focus();
+          });
+        }
+
+        [choiceCompliment, choiceSuggestion].forEach((chip) => {
+          if (!chip) return;
+          chip.addEventListener("click", () => {
+            selectFeedbackType(chip.getAttribute("data-feedback-type") || "Compliment");
+          });
+        });
+
+        if (feedbackBackBtn) {
+          feedbackBackBtn.addEventListener("click", () => {
+            setFormPanelOpen(false);
+            if (mailLink) mailLink.focus();
+          });
+        }
+
+        if (feedbackResetBtn) {
+          feedbackResetBtn.addEventListener("click", () => {
+            setFormPanelOpen(false);
+            if (mailLink) mailLink.focus();
+          });
+        }
+
+        if (feedbackForm) {
+          feedbackForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const msg = feedbackMessage ? feedbackMessage.value.trim() : "";
+            if (!msg) {
+              if (feedbackError) feedbackError.classList.add("is-visible");
+              if (feedbackMessage) feedbackMessage.focus();
+              return;
+            }
+            if (feedbackError) feedbackError.classList.remove("is-visible");
+
+            const senderName = feedbackName && feedbackName.value.trim() ? feedbackName.value.trim() : "Alumni member";
+            const batchInfo = feedbackBatch && feedbackBatch.value.trim() ? ` (Batch ${feedbackBatch.value.trim()})` : "";
+            const category = activeFeedbackType || "Feedback";
+
+            if (feedbackConfirmTitle) feedbackConfirmTitle.textContent = `${category} recorded`;
+            if (feedbackConfirmDetail) {
+              feedbackConfirmDetail.textContent = `${senderName}${batchInfo} — thank you. Your note is ready for administration review.`;
+            }
+            feedbackForm.classList.remove("is-open");
+            if (feedbackConfirm) feedbackConfirm.classList.add("is-open");
+          });
+        }
+
+        document.addEventListener("click", (e) => {
+          if (!contactPopover.classList.contains("is-open")) return;
+          const target = e.target;
+          if (!contactPopover.contains(target) && (!actionsRow || !actionsRow.contains(target))) {
+            setPopoverOpen(false, false);
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape") return;
+          if (feedbackForm && feedbackForm.classList.contains("is-open")) {
+            e.preventDefault();
+            resetFormSubState();
+            if (choiceCompliment) choiceCompliment.focus();
+            return;
+          }
+          if (formPanel && formPanel.classList.contains("is-open")) {
+            e.preventDefault();
+            setFormPanelOpen(false);
+            if (formToggleBtn) formToggleBtn.focus();
+            return;
+          }
+          if (contactPopover.classList.contains("is-open")) {
+            e.preventDefault();
+            setPopoverOpen(false, true);
+          }
+        });
+      }
+
+      // 5-second redirect drain bar (no Pause/Resume toggle)
+      const totalMs = 5000;
+      let remainingMs = totalMs;
+      let prevNow = performance.now();
+
+      const statusEl = document.getElementById("redirect-status");
+      const countdownEl = document.getElementById("countdown-sec");
+      const fillEl = document.getElementById("redirect-fill");
+
+      function redirectToCurrentOrPrevious() {
+        try {
+          if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+            window.location.replace(document.referrer);
+            return;
+          }
+        } catch (_) {
+          // Fallback below
+        }
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.replace("/");
+        }
+      }
+
+      function renderRedirect() {
+        const clampedMs = Math.max(0, remainingMs);
+        const pct = Math.max(0, Math.min(100, (clampedMs / totalMs) * 100));
+        const secText = (clampedMs / 1000).toFixed(1) + "s";
+
+        if (fillEl) fillEl.style.width = pct.toFixed(2) + "%";
+        if (countdownEl) countdownEl.textContent = secText;
+        if (statusEl) {
+          statusEl.textContent = `Redirecting to current or previous page in ${secText}...`;
+        }
+      }
+
+      function tick(now) {
+        const dt = now - prevNow;
+        prevNow = now;
+
+        remainingMs = Math.max(0, remainingMs - dt);
+        renderRedirect();
+        if (remainingMs <= 0) {
+          redirectToCurrentOrPrevious();
+          return;
+        }
+        window.requestAnimationFrame(tick);
+      }
+
+      renderRedirect();
+      window.requestAnimationFrame(tick);
+    })();
+  </script>
 </body>
 </html>
+```
